@@ -2480,6 +2480,7 @@ async function netReady() {
 }
 function netName() { return ($('sName').value || 'Speler').trim().slice(0, 14); }
 function netPeers(peers) {
+  if (NET.mode === 'clientLobby' && peers.some(p => p.presence && p.presence.g === NET.code && p.presence.host)) $('netS').textContent = '✅ Je bent binnen bij tafel ' + NET.code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)';
   if (NET.mode === 'hostLobby') {
     const seen = new Set(), list = [];
     peers.forEach(p => { const pr = p.presence || {}; if (pr.g !== NET.code || !pr.want || !pr.cid || pr.cid === NET.cid || seen.has(pr.cid)) return; seen.add(pr.cid); list.push({ cid: String(pr.cid).slice(0, 12), name: String(pr.name || 'Vriend').slice(0, 14) }); });
@@ -2558,7 +2559,8 @@ $('nJoin').onclick = async () => {
   NET.room.presence({ g: code, cid: NET.cid, name: netName(), want: true, host: null, mv: null }).catch(() => {});
   $('netT').textContent = 'Tafel ' + code; $('netS').textContent = 'Zoeken naar de tafel…'; $('netL').innerHTML = ''; $('netGo').hidden = true;
   NET.lastErr = null;
-  setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Geen tafel gevonden met code ' + code + '. Klopt de code, en heeft de host de tafel open?' + (NET.via === 'p2p' ? ' (Host en vrienden: open de game in Safari of Chrome, niet in de Claude-app.)' : ' Is de host de eigenaar van de game?'); }, 3500);
+  $('netS').textContent = 'Verbinden met tafel ' + code + '… (kan tot 20 seconden duren)';
+  setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Nog geen verbinding met tafel ' + code + '. Klopt de code, en heeft de host de tafel open op suridays.github.io (in Safari of Chrome, niet in de Claude-app)? Lukt het niet via mobiel internet, probeer dan wifi.' + (NET.via === 'p2p' ? '' : ' Is de host de eigenaar van de game?'); }, NET.via === 'p2p' ? 20000 : 3500);
   $('netBox').classList.add('show');
   const t0 = Date.now();
   NET.unsub = NET.db.doc('games/' + code).onSnapshot(snap => {
@@ -2864,7 +2866,8 @@ function makeP2P() {
   const ID = c => 'heatabix-tafel-' + c.toLowerCase();
   async function host(code) {
     try { await lib(); } catch (e) { return fail('lib'); }
-    S.peer = new Peer(ID(code)); S.peer.on('error', e => fail(e.type || String(e)));
+    S.peer = new Peer(ID(code), { config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } }); S.peer.on('error', e => fail(e.type || String(e)));
+    S.peer.on('open', () => { S.ready = true; fire(); });
     S.peer.on('connection', c => {
       S.conns.push(c);
       c.on('open', () => Object.keys(S.cache).forEach(path => c.send({ t: 'db', path, d: S.cache[path] })));
@@ -2874,12 +2877,13 @@ function makeP2P() {
   }
   async function join(code) {
     try { await lib(); } catch (e) { return fail('lib'); }
-    S.peer = new Peer(); S.peer.on('error', e => fail(e.type || String(e)));
+    S.peer = new Peer({ config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }, { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }, { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }] } }); S.peer.on('error', e => fail(e.type || String(e)));
     S.peer.on('open', () => {
       const c = S.hostConn = S.peer.connect(ID(code), { reliable: true });
       c.on('open', () => { S.peers.host = { g: code, host: true }; c.send({ t: 'pres', p: S.me }); fire(); });
       c.on('data', d => { if (d && d.t === 'db') { S.cache[d.path] = d.d; (S.snaps[d.path] || []).forEach(f => f({ exists: true, data: () => d.d })); } });
       c.on('close', () => { delete S.peers.host; fire(); fail('De host heeft de tafel verlaten.'); });
+      c.on('error', e => fail((e && e.type) || 'conn'));
     });
   }
   const room = {
