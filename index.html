@@ -182,7 +182,7 @@ body.hs-hide #hand,body.hs-hide #meEye{filter:blur(14px);pointer-events:none}
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
     <h3 style="margin:0 0 4px;font-size:22px">🌐 Online met vrienden</h3>
     <p class="hint" style="margin:0 0 8px">Iedereen op zijn eigen telefoon. Eén speler maakt een tafel en deelt de code; de anderen doen mee met die code. Lege plekken vullen bots (aantal hierboven).</p>
-    <label>Verbinding <select id="nVia"><option value="p2p">🌍 Internet — iedereen met de link, geen account nodig</option><option value="claude">Claude — alleen uitgenodigde mensen</option></select></label>
+    <label>Verbinding <select id="nVia"><option value="relay">🌍 Internet — iedereen met de link (werkt op elk netwerk)</option><option value="p2p">📡 Internet direct (oude manier)</option><option value="claude">Claude — alleen uitgenodigde mensen</option></select></label>
     <div class="acts"><button id="nHost">Online tafel maken</button></div>
     <label style="margin-top:8px">Code van een tafel <input type="text" id="nCode" maxlength="4" style="text-transform:uppercase;max-width:110px" autocomplete="off"></label>
     <div class="acts"><button id="nJoin">Meedoen</button></div>
@@ -2459,6 +2459,12 @@ async function netReady() {
   const via = $('nVia').value;
   if (NET.room && NET.db && NET.via === via) return true;
   NET.room = null; NET.db = null; NET.via = via;
+  if (via === 'relay') {
+    if (typeof WebSocket === 'undefined') { netMsg('⚠ Deze browser kan niet online spelen. Open de game in Safari of Chrome.'); NET.via = null; return false; }
+    const P = makeRelay(); NET.room = P.room; NET.db = P.db;
+    NET.room.onPeers(ch => netPeers(ch.peers), e => { NET.lastErr = e.message; netMsg('⚠ ' + e.message); if ($('netBox').classList.contains('show')) $('netS').textContent = '⚠ ' + e.message; });
+    netMsg('🌍 Verbinding via internet-server.'); return true;
+  }
   if (via === 'p2p') {
     if (typeof RTCPeerConnection === 'undefined') { netMsg('⚠ Online spelen via internet werkt niet in de Claude-app. Open de game-link in Safari of Chrome (deel-knop → Openen in browser) en probeer het daar.'); NET.via = null; return false; }
     const P = makeP2P(); NET.room = P.room; NET.db = P.db;
@@ -2519,7 +2525,7 @@ async function netPush() {
   if (NET.again) { NET.again = false; netPush(); }
 }
 function netLeave() {
-  if (NET.via === 'p2p') { setTimeout(() => { NET.room = null; NET.db = null; }, 50); }
+  if (NET.via === 'p2p' || NET.via === 'relay') { setTimeout(() => { NET.room = null; NET.db = null; }, 50); }
   if (NET.unsub) { NET.unsub(); NET.unsub = null; }
   NET.mode = 'local'; ME = 0; NET.code = null;
   NET.room && NET.room.presence({ g: null, want: null, mv: null, host: null }).catch(() => {});
@@ -2559,8 +2565,8 @@ $('nJoin').onclick = async () => {
   NET.room.presence({ g: code, cid: NET.cid, name: netName(), want: true, host: null, mv: null }).catch(() => {});
   $('netT').textContent = 'Tafel ' + code; $('netS').textContent = 'Zoeken naar de tafel…'; $('netL').innerHTML = ''; $('netGo').hidden = true;
   NET.lastErr = null;
-  $('netS').textContent = 'Verbinden met tafel ' + code + '… (kan tot 20 seconden duren)';
-  setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Nog geen verbinding met tafel ' + code + '. Klopt de code, en heeft de host de tafel open op suridays.github.io (in Safari of Chrome, niet in de Claude-app)? Lukt het niet via mobiel internet, probeer dan wifi.' + (NET.via === 'p2p' ? '' : ' Is de host de eigenaar van de game?'); }, NET.via === 'p2p' ? 20000 : 3500);
+  $('netS').textContent = 'Verbinden met tafel ' + code + '… (even geduld)';
+  setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Nog geen verbinding met tafel ' + code + '. Klopt de code, en heeft de host de tafel open op suridays.github.io (in Safari of Chrome, niet in de Claude-app)? Lukt het niet via mobiel internet, probeer dan wifi.' + (NET.via === 'p2p' || NET.via === 'relay' ? '' : ' Is de host de eigenaar van de game?'); }, NET.via === 'p2p' ? 20000 : NET.via === 'relay' ? 15000 : 3500);
   $('netBox').classList.add('show');
   const t0 = Date.now();
   NET.unsub = NET.db.doc('games/' + code).onSnapshot(snap => {
@@ -2849,6 +2855,129 @@ function hotRender(G) {
   document.body.classList.toggle('hs-hide', !curHuman && G.winner == null);
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
+
+// ---------- Verbinding via internet-server (MQTT over WebSocket) — werkt op elk netwerk ----------
+function makeRelay() {
+  const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const S = { socks: [], code: null, me: {}, mev: 0, peers: {}, pv: {}, peerFns: [], errFns: [], snaps: {}, cache: {}, cs: {}, lastS: 0, id: 'r' + Math.random().toString(36).slice(2, 10), started: null, closed: false };
+  const T = () => 'heatabix/v2/' + S.code;
+  const list = () => [{ peer: 'me', isMe: true, sameTab: true, kind: 'viewer', guest: false, by: null, presence: Object.assign({}, S.me), updatedAt: Date.now() }]
+    .concat(Object.keys(S.peers).map(k => ({ peer: k, isMe: false, sameTab: false, kind: 'viewer', guest: false, by: null, presence: S.peers[k], updatedAt: Date.now() })));
+  const fire = () => { const l = list(); S.peerFns.forEach(f => f({ peers: l, joined: [], left: [], updated: l })); };
+  const fail = m => S.errFns.forEach(f => f({ code: 'relay', message: m }));
+  const sstr = s => { const b = enc.encode(s), o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+  const pkt = (h, parts) => {
+    const n = parts.reduce((a, p) => a + p.length, 0), len = []; let x = n;
+    do { let d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; len.push(d); } while (x > 0);
+    const o = new Uint8Array(1 + len.length + n); o[0] = h; o.set(len, 1); let k = 1 + len.length; parts.forEach(p => { o.set(p, k); k += p.length; }); return o;
+  };
+  const send = (so, b) => { try { if (so.ok && so.ws.readyState === 1) so.ws.send(b); } catch (e) {} };
+  function feed(so, chunk) {
+    const nb = new Uint8Array(so.buf.length + chunk.length); nb.set(so.buf); nb.set(chunk, so.buf.length); so.buf = nb;
+    for (;;) {
+      const b = so.buf; if (b.length < 2) return;
+      let mul = 1, len = 0, i = 1, d;
+      do { if (i >= b.length) return; d = b[i++]; len += (d & 127) * mul; mul *= 128; } while (d & 128 && i < 5);
+      if (b.length < i + len) return;
+      const body = b.subarray(i, i + len), type = b[0] >> 4; so.buf = b.slice(i + len);
+      if (type === 2) { if (body[1] === 0) so.onack(); else { try { so.ws.close(); } catch (e) {} } }
+      else if (type === 3) {
+        const q = (b[0] >> 1) & 3, tl = (body[0] << 8) | body[1], topic = dec.decode(body.subarray(2, 2 + tl));
+        onPub(topic, body.subarray(2 + tl + (q ? 2 : 0)));
+      }
+    }
+  }
+  function conn(url) {
+    return new Promise(res => {
+      let ws; try { ws = new WebSocket(url, 'mqtt'); } catch (e) { return res(null); }
+      ws.binaryType = 'arraybuffer';
+      const so = { ws, url, ok: false, dead: false, buf: new Uint8Array(0), ping: null, pid: 1 };
+      const to = setTimeout(() => { if (!so.ok) { so.dead = true; try { ws.close(); } catch (e) {} res(null); } }, 8000);
+      ws.onopen = () => { try { ws.send(pkt(0x10, [sstr('MQTT'), new Uint8Array([4, 2, 0, 45]), sstr('hx' + S.id + Math.random().toString(36).slice(2, 6))])); } catch (e) {} };
+      ws.onmessage = ev => { if (typeof ev.data !== 'string') feed(so, new Uint8Array(ev.data)); };
+      so.onack = () => {
+        if (so.ok) return; so.ok = true; clearTimeout(to);
+        so.ping = setInterval(() => send(so, new Uint8Array([0xC0, 0])), 20000);
+        S.socks.push(so); if (S.code) { sub(so); repub(so); } res(so);
+      };
+      const down = () => {
+        if (so.dead) return; so.dead = true; clearTimeout(to); if (so.ping) clearInterval(so.ping);
+        const was = so.ok; so.ok = false; S.socks = S.socks.filter(x => x !== so);
+        if (!was) return res(null);
+        if (!S.closed) setTimeout(() => { if (!S.closed) conn(url); }, 1500);
+      };
+      ws.onclose = down; ws.onerror = down;
+    });
+  }
+  function start() {
+    if (S.started) return S.started;
+    S.started = new Promise(res => {
+      let left = BROKERS.length, done = false;
+      BROKERS.forEach(u => conn(u).then(so => { left--; if (so && !done) { done = true; res(true); } if (!left && !done) res(false); }));
+    });
+    return S.started;
+  }
+  const sub = so => send(so, pkt(0x82, [new Uint8Array([0, so.pid++ & 255 || 1]), sstr(T() + '/#'), new Uint8Array([0])]));
+  const pubTo = (so, topic, obj) => send(so, pkt(0x31, [sstr(topic), obj == null ? new Uint8Array(0) : enc.encode(JSON.stringify(obj))]));
+  const pub = (topic, obj) => S.socks.forEach(so => pubTo(so, topic, obj));
+  const presMsg = () => ({ v: S.mev, t: Date.now(), p: S.me });
+  function repub(so) {
+    if (!S.code) return;
+    pubTo(so, T() + '/p/' + S.id, presMsg());
+    Object.keys(S.cache).forEach(path => { if (S.cs[path] && S.cs[path].mine) pubTo(so, T() + '/s', S.cs[path].msg); });
+  }
+  function onPub(topic, pl) {
+    if (!S.code || topic.indexOf(T() + '/') !== 0) return;
+    const rest = topic.slice(T().length + 1);
+    if (rest.indexOf('p/') === 0) {
+      const id = rest.slice(2); if (id === S.id) return;
+      if (!pl.length) { if (S.peers[id]) { delete S.peers[id]; delete S.pv[id]; fire(); } return; }
+      let m; try { m = JSON.parse(dec.decode(pl)); } catch (e) { return; }
+      if (!m || !m.p || m.t < Date.now() - 3 * 3600e3 || (S.pv[id] != null && m.v <= S.pv[id])) return;
+      S.pv[id] = m.v; S.peers[id] = m.p; fire(); return;
+    }
+    if (rest === 's' && pl.length) {
+      let m; try { m = JSON.parse(dec.decode(pl)); } catch (e) { return; }
+      if (!m || m.f === S.id || !m.path) return;
+      if (S.cs[m.path] && S.cs[m.path].s >= m.s) return;
+      S.cs[m.path] = { s: m.s, msg: m }; S.cache[m.path] = m.d;
+      (S.snaps[m.path] || []).forEach(f => f({ exists: true, data: () => m.d }));
+    }
+  }
+  const room = {
+    connected: () => S.socks.length > 0,
+    presence: async patch => {
+      Object.assign(S.me, patch); Object.keys(S.me).forEach(k => { if (S.me[k] === null) delete S.me[k]; });
+      if (patch.g === null) {
+        if (S.code) pub(T() + '/p/' + S.id, null);
+        S.code = null; S.peers = {}; S.pv = {}; S.cache = {}; S.cs = {}; S.closed = true;
+        setTimeout(() => S.socks.forEach(so => { so.dead = true; try { so.ws.close(); } catch (e) {} }), 300);
+        fire(); return;
+      }
+      if (patch.g && S.code !== patch.g) {
+        S.code = patch.g; S.closed = false;
+        const ok = await start();
+        if (!ok) { fail('Geen verbinding met de spelserver. Check je internet en probeer het opnieuw.'); return; }
+        S.socks.forEach(sub);
+      }
+      S.mev++;
+      if (S.code) pub(T() + '/p/' + S.id, presMsg());
+      fire();
+    },
+    onPeers: (f, e) => { S.peerFns.push(f); if (e) S.errFns.push(e); setTimeout(fire, 0); return () => {}; },
+    peers: () => list()
+  };
+  const db = { doc: path => ({
+    set: async d => {
+      const s = Math.max(Date.now(), S.lastS + 1); S.lastS = s;
+      const msg = { f: S.id, s, path, d }; S.cache[path] = d; S.cs[path] = { s, msg, mine: true };
+      if (S.code) pub(T() + '/s', msg);
+    },
+    onSnapshot: f => { (S.snaps[path] = S.snaps[path] || []).push(f); if (S.cache[path]) setTimeout(() => f({ exists: true, data: () => S.cache[path] }), 0); return () => { S.snaps[path] = (S.snaps[path] || []).filter(x => x !== f); }; }
+  }) };
+  return { room, db };
+}
 
 // ---------- Verbinding via internet (peer-to-peer met PeerJS), los van Claude ----------
 function makeP2P() {
