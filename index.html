@@ -374,7 +374,8 @@ var HX = (function () {
   var HEAT_TARGET = ['jshift', 's10shift', 'sniper', 's10sniper', 'demon'];
   var FUNC_R = ['A', '2', '7', '8', 'J', 'K', 'JK'];
   var REACT = ['cancel', 'dief', 'cloon', 'god', 'devil'];
-  var SNIPER_OK = ['stopheat', 'cancel', 'jverz', 'jshield', 'god', 'op', 'dief', 'cloon', 's10verz', 's10shield', 'angel', 'cancelp', 'diefp', 'resetheat'];
+  var SNIPER_INTO = ['stopheat', 'jverz', 'jshield', 's10verz', 's10shield', 'resetheat']; // Overheat tegen Sniper
+  var SNIPER_OK = ['overheat', 'stopheat', 'cancel', 'jverz', 'jshield', 'god', 'op', 'dief', 'cloon', 's10verz', 's10shield', 'angel', 'cancelp', 'diefp', 'resetheat'];
   var G = null, hooks = { render: function () {}, later: function (f, ms) { setTimeout(f, ms); }, log: function () {} };
 
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -504,7 +505,7 @@ var HX = (function () {
     var k = bk(c.k);
     if (heat) {
       if (k === 'cloon') return false; // Cloon mag niet tijdens actieve Heat
-      if (c.k === 'echo') return !!G.lastHeat;
+      if (c.k === 'echo') return !!G.lastHeat && !G.sniper; // Echo is geen verdediging tegen Sniper
       if (c.k === 'resetheat') return me.hand.some(function (x) { return x !== c && (isHeatBasic(x) || (isSp(x) && x.k !== 'resetheat' && (SPEC[x.k].heat || offerOpts(x).indexOf('JK') >= 0))); }); // daarna direct Heat spelen
       if (k === 'dief') return !!(G.lastHeat && G.lastHeat.by !== G.cur && !guarded(G.lastHeat.c));
       if (G.sniper) return SNIPER_OK.indexOf(c.k) >= 0;
@@ -643,7 +644,7 @@ var HX = (function () {
         q.push({ k: 'target', t: 'Snitch — wie moet zijn kaarten tonen?', o: others(pi) });
         q.push({ k: 'after', t: 'En daarna?', o: [['niks', 'Niks — beurt gaat door'], ['as', "A's — tijd terug"], ['joker', 'Joker — Heat starten']], w: function () { return !G.lock; } });
         break;
-      case 'jverz': if (heat) q.push({ k: 'mode', t: 'Joker Verzekering', o: [['joker', 'Joker Verzekering (+5, jij uit de Heat)'], ['as', "A's Verzekering (tijd terug, jij uit de Heat)"]] }); break;
+      case 'jverz': if (heat) q.push({ k: 'mode', t: 'Joker Verzekering', o: [['joker', 'Joker Verzekering (+5, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
       case 'onekaart': q.push({ k: 'target', t: '1 Kaart — wie gaat naar 1 kaart?', o: everyone(pi) }); break;
       case 'god':
         srQuestions(pi, q, function (a) { return a.f === 'superreset'; });
@@ -687,7 +688,7 @@ var HX = (function () {
         q.push({ k: 'target', t: '10 Shift — wie krijgt (het eerste deel van) de Heat?', o: others(pi, true) });
         q.push({ k: 'target2', t: '10 Shift — wie krijgt de rest (daarna)?', o: others(pi, true), w: function (a) { return a.split && a.split !== '10'; } });
         break;
-      case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)'], ['as', "A's Verzekering (tijd terug, jij uit de Heat)"]] }); break;
+      case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
       case 's10as': q.push({ k: 'mode', t: "10 A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen A's (tijd terug)"]] }); break;
       case 's10sniper': q.push({ k: 'target', t: '10 Sniper — op wie richt je?', o: others(pi, true) }); break;
       case 'magneet':
@@ -735,12 +736,12 @@ var HX = (function () {
         q.push({ k: 'target2', t: 'Blood — tweede speler', o: everyone(pi) });
         break;
       case 'overheat':
-        q.push({ k: 'into', t: 'Overheat — in welke Speciale Heatkaart verander je?', o: OVER.filter(function (k) { return heat ? HEAT_F.indexOf(k) >= 0 || k === 'jk' : ['stopheat', 'resetheat'].indexOf(k) < 0; }).map(function (k) { return [k, k === 'jk' ? 'Joker (+5)' : SPEC[k].n]; }) });
+        q.push({ k: 'into', t: 'Overheat — in welke Speciale Heatkaart verander je?', o: OVER.filter(function (k) { if (heat && G.sniper) return SNIPER_INTO.indexOf(k) >= 0; return heat ? HEAT_F.indexOf(k) >= 0 || k === 'jk' : ['stopheat', 'resetheat'].indexOf(k) < 0; }).map(function (k) { return [k, k === 'jk' ? 'Joker (+5)' : SPEC[k].n]; }) });
         OVER.forEach(function (k) { if (k === 'jk') return; specQuestions(pi, { r: 'SP', k: k, id: c.id }, heat).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
         break;
       case 'superreset': srQuestions(pi, q, null); break;
       case 'op':
-        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['as', "A's"]] : [['win', 'Winkaart (past op alles)']].concat(G.lock ? [] : [['joker', 'Joker — Heat']], [['8', '8 — overslaan'], ['as', 'A — rotatie om'], ['7', '7 — combo']]) });
+        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)']].concat(G.sniper ? [] : [['as', "A's"]]) : [['win', 'Winkaart (past op alles)']].concat(G.lock ? [] : [['joker', 'Joker — Heat']], [['8', '8 — overslaan'], ['as', 'A — rotatie om'], ['7', '7 — combo']]) });
         break;
     }
     return q;
@@ -861,6 +862,12 @@ var HX = (function () {
     if (G.mustHeat === pi && isSp(c) && ans.how === 'A') ans.how = 'JK';
     G.mustHeat = null;
     if (G.shineBy != null && G.shineBy !== pi) G.shineBy = null;
+    if (G.sniper && G.phase === 'heat' && isSp(c)) { // tegen Sniper / 10 Sniper nooit A's
+      if (ans.how === 'A') ans.how = 'func';
+      if (ans.mode === 'as') ans.mode = 'joker';
+      if (c.k === 'op' && ans.f === 'as') ans.f = 'stopheat';
+      if (c.k === 'overheat' && SNIPER_INTO.indexOf(ans.into) < 0) ans.into = 'stopheat';
+    }
     if (!legal(pi, c)) { say(p.name + ' speelt ' + name(c) + ' — mag niet. Kaart terug.'); penalty(pi, 2, 'verkeerde kaart gespeeld'); passTurn(1); return true; }
     if (p.hand.length === 1 && !p.knocked && !invis(pi)) { penalty(pi, 2, 'laatste kaart gespeeld zonder te kloppen'); passTurn(1); return true; }
     if (checkKnocks(pi)) return true;
