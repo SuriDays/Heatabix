@@ -166,7 +166,7 @@ body.dark.dheat .ring::before{box-shadow:0 0 60px rgba(255,0,0,.55);border-color
 #otBar b{position:relative;display:block;text-align:center;font:700 11px/20px Barlow,system-ui;color:#fff;text-shadow:0 1px 2px #000}
 body.myturn .ring::before{box-shadow:0 0 0 4px #22c55e,0 0 40px #22c55e!important}
 body:has(#askBox.show) #labPanel,body:has(#endBox.show) #labPanel{visibility:hidden}
-.seat.tm0{border-color:#ff9a3c!important;box-shadow:0 0 0 2px #ff9a3c}.seat.tm1{border-color:#4fa3ff!important;box-shadow:0 0 0 2px #4fa3ff}.seat.tm2{border-color:#3ddc84!important;box-shadow:0 0 0 2px #3ddc84}.seat.tm3{border-color:#b47cff!important;box-shadow:0 0 0 2px #b47cff}
+.seat.tm{border-color:var(--tc)!important;box-shadow:0 0 0 3px var(--tc),0 0 12px var(--tc)}.seat.tm .tnum{position:absolute;bottom:-8px;right:-6px;min-width:18px;padding:1px 4px;border-radius:9px;background:var(--tc);color:#111;font:800 10px/14px Barlow,system-ui;text-align:center;box-shadow:0 1px 3px #000}
 .seat.mate{position:relative}.seat.mate::before{content:'🤝 TEAMGENOOT';position:absolute;top:-15px;left:50%;transform:translateX(-50%);font:700 9px/1 Barlow,system-ui;letter-spacing:.08em;background:#0d3b1f;color:#9dffc4;padding:3px 6px;border-radius:6px;white-space:nowrap;border:1px solid #3ddc84}
 /* FPVS — HeatVision */
 #hv{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .5s;box-shadow:inset 0 0 120px 30px rgba(255,70,20,.55)}
@@ -639,7 +639,8 @@ var HX = (function () {
     if (!G || !G.hp) return;
     G.players.forEach(function (q, i) { var d = q.hand.length - G.hpLast[i]; if (d > 0) G.hp[i] -= d; G.hpLast[i] = q.hand.length; });
   }
-  var TEAMICON = ['🔶', '🔷', '🟩', '🟪', '🟥'];
+  var TEAMICON = ['🟠', '🔵', '🟢', '🟣', '🔴', '🟡', '🟤', '⚪', '⚫', '🌸', '💎', '🍀'];
+  var TEAMCOL = ['#ff9a3c', '#4fa3ff', '#3ddc84', '#b47cff', '#ff4d4d', '#ffe14d', '#b5713c', '#f2f2f2', '#8a8f98', '#ff7eb6', '#00e5ff', '#b6ff3d'];
   function teamOf(i) { return i % ((G && G.nTeams) || 2); }
   function hpCheck() {
     if (!G.hp || G.winner != null) return false;
@@ -2859,7 +2860,7 @@ var HX = (function () {
       G.seq++; var p = P(G.cur);
       if (p && p.bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed);
       hooks.render(); return true;
-    }, teamOf: function (i) { return teamOf(i); }, TEAMICON: TEAMICON, onlineTimeout: onlineTimeout, speedTimeout: speedTimeout, rotReact: rotReact, vote: vote, supporters: supporters, timeUp: timeUp, cardPrio: cardPrio, explosion: explosion, canExplode: canExplode, explosionCards: explosionCards, bingoPick: bingoPick, bingoPlay: bingoPlay, bingoCall: bingoCall, bCat: bCat, BCAT: BCAT, exposeGuess: exposeGuess, knownOf: knownOf, heatExpose: heatExpose, startChoice: startChoice, surrender: surrender, showCards: showCards, shownOf: shownOf, poortTake: function (pi, id) { return poortTake(pi, id); }, newGame: newGame, play: playHuman, drawExtra: drawExtra, cannot: cannot, knock: knock, chooseSuit: chooseSuit, doJump: doJump, doReact: doReact,
+    }, teamOf: function (i) { return teamOf(i); }, TEAMICON: TEAMICON, TEAMCOL: TEAMCOL, onlineTimeout: onlineTimeout, speedTimeout: speedTimeout, rotReact: rotReact, vote: vote, supporters: supporters, timeUp: timeUp, cardPrio: cardPrio, explosion: explosion, canExplode: canExplode, explosionCards: explosionCards, bingoPick: bingoPick, bingoPlay: bingoPlay, bingoCall: bingoCall, bCat: bCat, BCAT: BCAT, exposeGuess: exposeGuess, knownOf: knownOf, heatExpose: heatExpose, startChoice: startChoice, surrender: surrender, showCards: showCards, shownOf: shownOf, poortTake: function (pi, id) { return poortTake(pi, id); }, newGame: newGame, play: playHuman, drawExtra: drawExtra, cannot: cannot, knock: knock, chooseSuit: chooseSuit, doJump: doJump, doReact: doReact,
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
@@ -3067,8 +3068,8 @@ function render() {
   const seats = G.players.map((p, i) => {
     const d = (i - ME + N) % N, a = (90 + d * 360 / N) * Math.PI / 180, x = 50 + (N >= 16 ? 46 : N >= 11 ? 45 : N >= 8 ? 42 : 40) * Math.cos(a), y = 50 + (N >= 16 ? 47 : N >= 11 ? 46 : N >= 8 ? 43 : 41) * Math.sin(a), hidden = i !== ME && HX.invis(i), n = hidden ? '?' : p.hand.length, bd = badges(G, i);
     const rel = d === 0 ? 'jij' : d === 1 ? 'links van jou' : d === N - 1 ? 'rechts van jou' : 'overkant';
-    return '<div data-i="' + i + '" class="seat' + (G.cur === i ? ' now' : '') + (p.hand.length === 1 && G.winner == null ? ' last1' : '') + (d === 0 ? ' mine' : '') + (G.capt ? ' tm' + HX.teamOf(i) + (i !== ME && HX.teamOf(i) === HX.teamOf(ME) ? ' mate' : '') : '') + '" style="left:' + x + '%;top:' + y + '%"><span class="n">' + n + '</span><b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + (G.opts.alliance && ALL.d && ALL.d.team ? ' ' + (ALL.d.team[p.name] === -1 ? '🦎' : TEAMC[ALL.d.team[p.name]] || '') : '') + (G.capt ? ' ' + HX.TEAMICON[HX.teamOf(i)] + ((HX.teamOf(i) === HX.teamOf(ME) || G.winner != null) ? (G.capt[HX.teamOf(i)] === i ? '👑' : G.cocapt[HX.teamOf(i)] === i ? '⭐' : '') : '') : '') + (HX.shownOf(i).length ? '<div style="font:700 11px Barlow;color:#ffd76a;max-width:120px;white-space:normal">👁 ' + HX.shownOf(i).map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (HX.supporters(i) ? '<div style="font:700 11px Barlow;color:#ffd76a">📣 ' + HX.supporters(i) + ' supporter' + (HX.supporters(i) > 1 ? 's' : '') + '</div>' : '') + (i !== ME && HX.knownOf(i).length ? '<div style="font:700 11px Barlow;color:#9fe3ff">🃏 bekend: ' + HX.knownOf(i).map(esc).join(', ') + '</div>' : '') + (help && G.hot && G.hot[i] >= 2 ? ' <span title="Heet: offerde sterke kaarten op">🔥</span>' : '') + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? (i % 2 ? '🔷 ' : '🔶 ') : '') + '❤ ' + G.hp[i] + '</div>' : '') +
-      (d ? '<div class="backs">' + '<i></i>'.repeat(hidden ? 3 : Math.min(n, 9)) + '</div>' : '') +
+    return '<div data-i="' + i + '" class="seat' + (G.cur === i ? ' now' : '') + (p.hand.length === 1 && G.winner == null ? ' last1' : '') + (d === 0 ? ' mine' : '') + (G.capt ? ' tm' + (i !== ME && HX.teamOf(i) === HX.teamOf(ME) ? ' mate' : '') : '') + '" style="' + (G.capt ? '--tc:' + HX.TEAMCOL[HX.teamOf(i) % 12] + ';' : '') + 'left:' + x + '%;top:' + y + '%"><span class="n">' + n + '</span><b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + (G.opts.alliance && ALL.d && ALL.d.team ? ' ' + (ALL.d.team[p.name] === -1 ? '🦎' : TEAMC[ALL.d.team[p.name]] || '') : '') + (G.capt ? ' ' + HX.TEAMICON[HX.teamOf(i) % 12] + ((HX.teamOf(i) === HX.teamOf(ME) || G.winner != null) ? (G.capt[HX.teamOf(i)] === i ? '👑' : G.cocapt[HX.teamOf(i)] === i ? '⭐' : '') : '') : '') + (HX.shownOf(i).length ? '<div style="font:700 11px Barlow;color:#ffd76a;max-width:120px;white-space:normal">👁 ' + HX.shownOf(i).map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (HX.supporters(i) ? '<div style="font:700 11px Barlow;color:#ffd76a">📣 ' + HX.supporters(i) + ' supporter' + (HX.supporters(i) > 1 ? 's' : '') + '</div>' : '') + (i !== ME && HX.knownOf(i).length ? '<div style="font:700 11px Barlow;color:#9fe3ff">🃏 bekend: ' + HX.knownOf(i).map(esc).join(', ') + '</div>' : '') + (help && G.hot && G.hot[i] >= 2 ? ' <span title="Heet: offerde sterke kaarten op">🔥</span>' : '') + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? HX.TEAMICON[HX.teamOf(i) % 12] + ' ' : '') + '❤ ' + G.hp[i] + '</div>' : '') +
+      (G.capt ? '<span class="tnum">T' + (HX.teamOf(i) + 1) + '</span>' : '') + (d ? '<div class="backs">' + '<i></i>'.repeat(hidden ? 3 : Math.min(n, 9)) + '</div>' : '') +
       (bd.length ? '<small class="abs">' + esc(bd.join(' · ')) + '</small>' : '') + '<small>' + (n === 1 ? (p.knocked ? '🔔 Laatste kaart!' : '⚠ niet geklopt') : esc(p.last || '…')) + '</small><small class="pos">' + rel + ' · ' + p.score + ' pt</small>' + (G.cur === i && G.winner == null ? '<span class="tagb t">AAN DE BEURT</span>' : (i === nextOf && G.winner == null ? '<span class="tagb v">▶ volgende</span>' : '')) + '</div>';
   }).join('');
   const R = 18, decks = G.decks.map((d, i) => {
@@ -3085,7 +3086,7 @@ function render() {
   $('status').textContent = G.winner != null ? G.players[G.winner].name + ' wint!' : G.react ? 'Reactiemoment…' : G.jump ? 'Jump In-moment…' : myTurn ? 'Jouw beurt' : cur.name + ' is aan de beurt';
   $('sub').textContent = phaseText(G, myTurn);
   $('bar').className = 'bar' + (G.heat && G.winner == null ? ' hot' : myTurn ? ' my' : '');
-  $('rnd').textContent = (G.capt ? '👥 Jouw team ' + HX.TEAMICON[HX.teamOf(ME)] + ': ' + G.players.filter((p, i) => HX.teamOf(i) === HX.teamOf(ME)).map((p, i) => p.name).join(' + ') + ' · ' : '') + (G.opts.timeMin && G.winner == null ? (G.timeUp ? '⏰ TIJD OP · ' : '⏰ ' + (() => { const r = Math.max(0, G.opts.timeMin * 60 - Math.floor((Date.now() - G.t0) / 1000)); return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); })() + ' · ') : '') + 'Kaartenronde ' + G.round + ' · Spelersronde ' + (G.prRounds || 0) + (G.placed ? ' · 🥊 door: ' + Object.keys(G.placed).length : '');
+  $('rnd').textContent = (G.capt ? '👥 Jouw team ' + HX.TEAMICON[HX.teamOf(ME) % 12] + ' (team ' + (HX.teamOf(ME) + 1) + '): ' + G.players.filter((p, i) => HX.teamOf(i) === HX.teamOf(ME)).map((p, i) => p.name).join(' + ') + ' · ' : '') + (G.opts.timeMin && G.winner == null ? (G.timeUp ? '⏰ TIJD OP · ' : '⏰ ' + (() => { const r = Math.max(0, G.opts.timeMin * 60 - Math.floor((Date.now() - G.t0) / 1000)); return Math.floor(r / 60) + ':' + String(r % 60).padStart(2, '0'); })() + ' · ') : '') + 'Kaartenronde ' + G.round + ' · Spelersronde ' + (G.prRounds || 0) + (G.placed ? ' · 🥊 door: ' + Object.keys(G.placed).length : '');
   $('log').innerHTML = G.log.slice(0, 14).map(t => '<li>' + esc(t) + '</li>').join('');
   $('meName').textContent = me.name;
   if (HX.hasAb(ME, 'thiefeye')) {
@@ -3204,7 +3205,7 @@ function showEnd(G) {
   } catch (e) {}
   $('endTab').innerHTML = '<tr><th>Plaats</th><th>Speler</th><th class="n">' + (G.result.hp ? 'HP' : 'Kaarten over') + '</th><th class="n">Punten</th></tr>' +
     G.result.places.map(x => '<tr><td>' + x.place + 'e</td><td>' + esc(G.players[x.i].name) + (x.i === G.winner ? ' 🏆' : '') + (x.i === G.result.slip ? ' (slip)' : '') + '</td><td class="n">' + (G.result.hp ? G.hp[x.i] : G.players[x.i].hand.length) + '</td><td class="n">' + G.players[x.i].score + '</td></tr>').join('');
-  if (G.result.teamPts) $('endS').textContent += ' · 👥 Teampunten: ' + G.result.teamPts.map((v, t) => HX.TEAMICON[t] + ' team ' + (t + 1) + ' (' + G.players.filter((p, i) => HX.teamOf(i) === t).map(p => p.name).join(' + ') + ') ' + v).join(' — ');
+  if (G.result.teamPts) $('endS').textContent += ' · 👥 Teampunten: ' + G.result.teamPts.map((v, t) => HX.TEAMICON[t % 12] + ' team ' + (t + 1) + ' (' + G.players.filter((p, i) => HX.teamOf(i) === t).map(p => p.name).join(' + ') + ') ' + v).join(' — ');
   scRecord(G); tourEnd(G); try { olyEnd(G); } catch (e) {} try { hpmEnd(G); } catch (e) {} watchEnd(G); try { storyEnd(G); labEnd(G); } catch (e) {} try { xpEnd(G); } catch (e) {} try { allianceEnd(G); } catch (e) {}
   try { $('eRematch').hidden = !(NET.mode === 'local' && !TOUR.on && !WATCH.on && G.winner !== ME && !G.opts.rematch && !G.opts.hp); } catch (e) {}
   $('eNext').hidden = NET.mode === 'client'; if (NET.mode === 'client') $('endS').textContent += ' · Wacht tot de host een nieuw potje start.';
@@ -4296,7 +4297,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v25';
+const HXV = '5 dec v25b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
