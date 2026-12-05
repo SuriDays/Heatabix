@@ -243,7 +243,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>👀 Alleen kijken — ik ben ook een bot <input type="checkbox" id="sWatch"></label>
   <label>🔁 Doorlopend kijken (volgend potje start vanzelf) <input type="checkbox" id="sLoop"></label>
   <label>🏅 Heatabix Olympics: 7 dagen, 7 disciplines, punten + kroontjes (1 potje per dag) <input type="checkbox" id="sOly"></label>
-  <label>🏆 Out of Heat Tournament: na elk potje vallen de laatste 4 af, bij 4 over wint de winnaar van de finale <input type="checkbox" id="sTour"></label>
+  <label>🏆 Out of Heat Tournament: na elk potje vallen de laatste 4 af tot er 2 over zijn — wie de finale (1 tegen 1) wint, wint het toernooi <input type="checkbox" id="sTour"></label>
   <label>Testkaart in jouw hand <select id="sGive"><option value="">Geen</option></select></label>
   <label>Jump In aan <input type="checkbox" id="sJump" checked></label>
   <label>🃏 Living Deck Principle — Slide Mode: houd een kaart vast en laat los in het groen. Groen = Correct Placement · te hard = Incorrect Placement (bij een Jump In: 2 kaarten) · te zacht = Missed Placement (geen straf, telt niet) <input type="checkbox" id="sSlide" checked></label>
@@ -375,7 +375,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
-    <li>🏆 Toernooi: alleen de winnaar van een ronde krijgt punten. Wie slipt ligt er automatisch uit — <b>bovenop</b> de laatste 4.</li>
+    <li>🤖 <b>Bots hebben nu ook stats, XP en een HPS-rang</b> (Bronze → Legend) — tik een naam bij 📊 Punten. Bots tellen ook mee als je alleen kijkt.</li>
+    <li>🏆 Toernooi: na elk potje vallen de laatste 4 af tot er <b>2</b> over zijn — de finale is 1 tegen 1, wie wint heeft het toernooi. Alleen de winnaar van een ronde krijgt punten. Wie slipt ligt er automatisch uit — <b>bovenop</b> de laatste 4.</li>
     <li>🎬 <b>Replay</b> na elk potje (📺 Herhaling): stap voor stap terugkijken, afspelen, alle handen open, en de HNS-notatie kopiëren. 👀 <b>Meekijken</b> online (toeschouwer, ziet geen kaarten). 👤 <b>Spelersprofielen</b>: tik een naam bij 📊 Punten voor winrate, slips, streaks, favoriete winst en grootste Heat.</li>
   </ul></details>
   <details style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v14–v19</summary><ul style="padding-left:18px;font-size:14px">
@@ -3763,7 +3764,13 @@ function scRecord(G) {
     r.games++;
     if (i === G.winner) { r.wins++; if (!G.result.hp) r.pts += G.result.pts; }
     if (i === G.result.slip && !G.result.hp) r.pts -= G.result.pts;
-    try { const won = i === G.winner, sl = i === G.result.slip; if (sl) r.slips = (r.slips || 0) + 1; r.streak = won ? (r.streak || 0) + 1 : 0; r.best = Math.max(r.best || 0, r.streak); if (won) { r.kinds = r.kinds || {}; const kd = String(G.result.kind || '').split(' — ')[0].slice(0, 40); r.kinds[kd] = (r.kinds[kd] || 0) + 1; if (G.result.ms && (!r.fast || G.result.ms < r.fast)) r.fast = G.result.ms; } if (G.eatMax && G.eatMax[i] > (r.eat || 0)) r.eat = G.eatMax[i]; r.form = ((r.form || '') + (won ? 'W' : sl ? 'S' : '-')).slice(-10); } catch (e) {}
+    try { const won = i === G.winner, sl = i === G.result.slip; if (sl) r.slips = (r.slips || 0) + 1; r.streak = won ? (r.streak || 0) + 1 : 0; r.best = Math.max(r.best || 0, r.streak); if (won) { r.kinds = r.kinds || {}; const kd = String(G.result.kind || '').split(' — ')[0].slice(0, 40); r.kinds[kd] = (r.kinds[kd] || 0) + 1; if (G.result.ms && (!r.fast || G.result.ms < r.fast)) r.fast = G.result.ms; } if (G.eatMax && G.eatMax[i] > (r.eat || 0)) r.eat = G.eatMax[i]; r.form = ((r.form || '') + (won ? 'W' : sl ? 'S' : '-')).slice(-10);
+      // XP + BXP voor iedereen, ook bots (Ricky 05-12) — zelfde formule als jouw XP/HPS
+      r.bot = !!q.bot; r.xp = (r.xp || 0) + 5 + (won ? 20 + 5 * Math.max(0, G.result.pts || 0) : 0);
+      const kd2 = String(G.result.kind || ''); let bx = 0;
+      if (won) { bx += /EXODIA/.test(kd2) && !/Mini/i.test(kd2) ? 80 : /Mini Exodia/i.test(kd2) ? 60 : /O\.P-winst/.test(kd2) ? 50 : /Stop Heat|Royal Queen|Special Combo|Symbool/.test(kd2) ? 30 : /één kaart|1 Kaart/i.test(kd2) ? 20 : 10; if (r.streak === 3) bx += 15; if (r.streak === 5) bx += 30; if (G.opts.legend) bx = Math.round(bx * 1.5); }
+      if (sl) bx += q.hand.length <= 2 ? -15 : -5;
+      r.bxp = Math.max(0, (r.bxp || 0) + bx); } catch (e) {}
     // Round & Match Systeem: sessie + performance score
     SC.d.sess = SC.d.sess || { start: Date.now(), p: {}, n: 0 }; const s = SC.d.sess.p[n] = SC.d.sess.p[n] || { pts: 0, wins: 0, games: 0, earned: 0, given: 0 };
     s.games++; if (i === G.winner && !G.result.hp) { s.wins++; s.pts += G.result.pts; s.earned += G.result.pts; } else if (i === G.winner) s.wins++;
@@ -3805,7 +3812,7 @@ function scShow() {
   try { balShow(); } catch (e) { console.log('STERR ' + e.message); }
   const rows = Object.keys(SC.d.p).map(n => Object.assign({ n }, SC.d.p[n])).sort((a, b) => b.pts - a.pts || b.wins - a.wins);
   $('scTab').innerHTML = '<tr><th>#</th><th>Speler</th><th class="n">Punten</th><th class="n">Gewonnen</th><th class="n">Potjes</th></tr>' +
-    (rows.length ? rows.map((r, k) => '<tr data-n="' + esc(r.n) + '" style="cursor:pointer"><td>' + (k + 1) + '</td><td>👤 ' + esc(r.n) + '</td><td class="n">' + r.pts + '</td><td class="n">' + r.wins + '</td><td class="n">' + r.games + '</td></tr>').join('') : '<tr><td colspan="5">Nog geen potjes gespeeld.</td></tr>');
+    (rows.length ? rows.map((r, k) => '<tr data-n="' + esc(r.n) + '" style="cursor:pointer"><td>' + (k + 1) + '</td><td>' + (r.bot ? '🤖 ' : '👤 ') + esc(r.n) + ' <small style="color:' + tierOf(r.bxp || 0)[2] + '">' + tierOf(r.bxp || 0)[1].split(' ')[0] + ' Lv' + xpLevel(r.xp || 0) + '</small></td><td class="n">' + r.pts + '</td><td class="n">' + r.wins + '</td><td class="n">' + r.games + '</td></tr>').join('') : '<tr><td colspan="5">Nog geen potjes gespeeld.</td></tr>');
   const vv = SC.d.votes; $('scS').textContent = 'Alle potjes bij elkaar — blijft bewaard, ook als je de game verlaat.' + (vv && vv.total ? ' · 🗳 Jouw voorspellingen: ' + vv.ok + '/' + vv.total + ' goed.' : '');
   const T = SC.d.tour || {}, tn = Object.keys(T).sort((a, b) => T[b].pts - T[a].pts || T[b].titles - T[a].titles);
   $('scTour').innerHTML = tn.length ? '<tr><th>#</th><th>Speler</th><th class="n">Punten</th><th class="n">🏆</th><th class="n">Finales</th><th class="n">Rondes</th></tr>' + tn.map((n, k) => '<tr><td>' + (k + 1) + '</td><td>' + esc(n) + '</td><td class="n">' + T[n].pts + '</td><td class="n">' + T[n].titles + '</td><td class="n">' + T[n].finals + '</td><td class="n">' + T[n].wins + '</td></tr>').join('') : '<tr><td>Nog geen toernooi gespeeld.</td></tr>';
@@ -4396,13 +4403,14 @@ function profShow(n) {
   const r = (SC.d.p || {})[n]; if (!r) return; const wr = r.games ? Math.round(r.wins / r.games * 100) : 0, k = r.kinds || {}, fav = Object.keys(k).sort((a, b) => k[b] - k[a])[0];
   const T = ((SC.d.tour || {})[n]) || {};
   $('profBody').innerHTML = '<h2 style="margin:0 0 6px">👤 ' + esc(n) + '</h2><table>' + [
-    ['Punten', r.pts], ['Potjes', r.games], ['Gewonnen', r.wins + ' (' + wr + '%)'], ['Slips', r.slips || 0], ['Slip-rate', r.games ? Math.round((r.slips || 0) / r.games * 100) + '%' : '—'],
+    ['Type', r.bot ? '🤖 Bot' : '🙂 Speler'], ['Level (XP)', 'Lv ' + xpLevel(r.xp || 0) + ' · ' + (r.xp || 0) + ' XP'], ['HPS-rang', tierOf(r.bxp || 0)[1] + ' · ' + (r.bxp || 0) + ' BXP'], ['Punten', r.pts], ['Potjes', r.games], ['Gewonnen', r.wins + ' (' + wr + '%)'], ['Slips', r.slips || 0], ['Slip-rate', r.games ? Math.round((r.slips || 0) / r.games * 100) + '%' : '—'],
     ['Winstreak nu', r.streak || 0], ['Langste winstreak', r.best || 0], ['Favoriete winst', fav ? esc(fav) + ' (' + k[fav] + 'x)' : '—'], ['Grootste Heat gegeten', r.eat || 0], ['Snelste winst', r.fast ? Math.round(r.fast / 1000) + ' sec' : '—'],
     ['Laatste 10', (r.form || '').split('').map(x => x === 'W' ? '🟢' : x === 'S' ? '🔴' : '⚪').join('') || '—'], ['Toernooititels', T.titles || 0]
   ].map(x => '<tr><td>' + x[0] + '</td><td class="n"><b>' + x[1] + '</b></td></tr>').join('') + '</table><p class="hint">🟢 gewonnen · 🔴 slip · ⚪ verder. Tik een andere naam in het puntenoverzicht voor zijn profiel.</p>';
   $('profBox').classList.add('show');
 }
-// ---------- Toernooi: laatste 4 vallen af, finale met 4 ----------
+// ---------- Toernooi: laatste 4 vallen af tot er 2 over zijn — finale met 2 (Ricky 05-12) ----------
+const TFIN = 2;
 const TOUR = { on: false, round: 1, alive: [], out: [], pick: null, champ: null, base: null };
 // ---------- 🏅 HEATABIX OLYMPICS — 7 dagen ----------
 const OLY = { on: false, day: 1, st: {}, base: null, done: false };
@@ -4462,9 +4470,9 @@ function tourEnd(G) {
   const pl = G.result.places.slice().sort((a, b) => a.place - b.place || (G.result.hp ? b.n - a.n : a.n - b.n) || tb(a, b));
   const order = pl.map(x => G.players[x.i].name);
   TOUR.tbNote = '';
-  { const k0 = Math.min(4, TOUR.alive.length - 4), cut = pl.length - k0; if (k0 > 0 && cut > 0 && pl[cut] && pl[cut - 1].place === pl[cut].place && pl[cut - 1].n === pl[cut].n) { const A = st(G.players[pl[cut - 1].i].name), B = st(G.players[pl[cut].i].name); TOUR.tbNote = '⚖️ Tiebreaker: ' + G.players[pl[cut - 1].i].name + ' blijft, ' + G.players[pl[cut].i].name + ' valt af — beslist op ' + (A.slips !== B.slips ? 'minste slips' : A.given !== B.given ? 'minste punten weggegeven' : (A.wins / A.played) !== (B.wins / B.played) ? 'hoogste win rate' : 'Judge-beslissing') + '.'; if (A.slips === B.slips && A.given === B.given && (A.wins / A.played) === (B.wins / B.played)) { TOUR.tbMatch = { a: G.players[pl[cut - 1].i].name, b: G.players[pl[cut].i].name }; TOUR.tbNote = '⚖️ Tiebreaker: ' + TOUR.tbMatch.a + ' en ' + TOUR.tbMatch.b + ' staan precies gelijk (slips, punten, win rate) → stap 4: DIRECTE CONFRONTATIE, één potje 1-tegen-1.'; } } }
+  { const k0 = Math.min(4, TOUR.alive.length - TFIN), cut = pl.length - k0; if (k0 > 0 && cut > 0 && pl[cut] && pl[cut - 1].place === pl[cut].place && pl[cut - 1].n === pl[cut].n) { const A = st(G.players[pl[cut - 1].i].name), B = st(G.players[pl[cut].i].name); TOUR.tbNote = '⚖️ Tiebreaker: ' + G.players[pl[cut - 1].i].name + ' blijft, ' + G.players[pl[cut].i].name + ' valt af — beslist op ' + (A.slips !== B.slips ? 'minste slips' : A.given !== B.given ? 'minste punten weggegeven' : (A.wins / A.played) !== (B.wins / B.played) ? 'hoogste win rate' : 'Judge-beslissing') + '.'; if (A.slips === B.slips && A.given === B.given && (A.wins / A.played) === (B.wins / B.played)) { TOUR.tbMatch = { a: G.players[pl[cut - 1].i].name, b: G.players[pl[cut].i].name }; TOUR.tbNote = '⚖️ Tiebreaker: ' + TOUR.tbMatch.a + ' en ' + TOUR.tbMatch.b + ' staan precies gelijk (slips, punten, win rate) → stap 4: DIRECTE CONFRONTATIE, één potje 1-tegen-1.'; } } }
   // Out of Heat-punten: winnaar krijgt de punten van zijn winst + rondebonus (voorronde 0, dan +1, +2, +3, +4, finale +5)
-  const isFinal = TOUR.alive.length <= 4, bonus = isFinal ? 5 : Math.min(TOUR.round - 1, 4), wn = G.players[G.winner].name;
+  const isFinal = TOUR.alive.length <= TFIN, bonus = isFinal ? 5 : Math.min(TOUR.round - 1, 4), wn = G.players[G.winner].name;
   const T = SC.d.tour = SC.d.tour || {}, tr = n => (T[n] = T[n] || { pts: 0, titles: 0, finals: 0, wins: 0 });
   const got = (G.result.hp ? 0 : G.result.pts) + bonus; tr(wn).pts += got; tr(wn).wins++;
   TOUR.last = { name: wn, got, bonus, base: got - bonus };
@@ -4472,9 +4480,9 @@ function tourEnd(G) {
   scSave();
   if (isFinal) { const fsl = G.result.slip != null ? G.players[G.result.slip].name : null; TOUR.champ = wn; TOUR.final = fsl ? order.filter(n => n !== fsl).concat([fsl + ' (slip)']) : order; }
   else {
-    const k = Math.min(4, TOUR.alive.length - 4); let gone = order.slice(-k);
+    const k = Math.min(4, TOUR.alive.length - TFIN); let gone = order.slice(-k);
     const sl = G.result.slip != null ? G.players[G.result.slip].name : null; // wie slipt, ligt er altijd uit
-    if (sl && gone.indexOf(sl) < 0) { gone = gone.concat([sl]); if (TOUR.alive.length - gone.length < 4) gone = gone.slice(1); TOUR.slipOut = sl; } // Ricky 05-12: slip = automatisch eruit, BOVENOP de laatste 4 else TOUR.slipOut = sl && gone.indexOf(sl) >= 0 ? sl : null;
+    if (sl && gone.indexOf(sl) < 0) { gone = gone.concat([sl]); if (TOUR.alive.length - gone.length < TFIN) gone = gone.slice(1); TOUR.slipOut = sl; } // Ricky 05-12: slip = automatisch eruit, BOVENOP de laatste 4 else TOUR.slipOut = sl && gone.indexOf(sl) >= 0 ? sl : null;
     if (TOUR.tbMatch && gone.indexOf(TOUR.tbMatch.b) >= 0 && TOUR.tbMatch.b !== sl) gone = gone.filter(n => n !== TOUR.tbMatch.b); else TOUR.tbMatch = null;
     TOUR.out.push({ round: TOUR.round, names: gone });
     TOUR.alive = TOUR.alive.filter(n => gone.indexOf(n) < 0); TOUR.round++;
@@ -4491,8 +4499,8 @@ function tourInfo() {
     $('eNext').textContent = 'Nieuw Out of Heat Tournament';
     if (WATCH.on && TOUR.champ && TOUR.doneChamp !== TOUR.champ + TOUR.round) { TOUR.doneChamp = TOUR.champ + TOUR.round; fxConfetti(); }
   } else {
-    h += '<div>🔥 Out of Heat Tournament · ronde ' + (TOUR.round - 1) + (TOUR.round - 1 === 1 ? ' (voorronde)' : '') + ' klaar</div>' + (TOUR.last ? '<div>⭐ ' + esc(TOUR.last.name) + ' wint de ronde: +' + TOUR.last.base + ' + rondebonus ' + TOUR.last.bonus + ' = <b>+' + TOUR.last.got + '</b></div>' : '') + '<div>❌ Eruit: <b>' + last.names.map(esc).join(', ') + '</b></div><div>✅ Nog over (' + TOUR.alive.length + '): ' + TOUR.alive.map(esc).join(', ') + '</div>' + (TOUR.alive.length === 4 ? '<div><b>Volgende potje = FINALE — wie wint, wint het toernooi!</b></div>' : '');
-    $('eNext').textContent = TOUR.alive.length === 4 ? 'Naar de finale ▶' : 'Volgende ronde ▶';
+    h += '<div>🔥 Out of Heat Tournament · ronde ' + (TOUR.round - 1) + (TOUR.round - 1 === 1 ? ' (voorronde)' : '') + ' klaar</div>' + (TOUR.last ? '<div>⭐ ' + esc(TOUR.last.name) + ' wint de ronde: +' + TOUR.last.base + ' + rondebonus ' + TOUR.last.bonus + ' = <b>+' + TOUR.last.got + '</b></div>' : '') + '<div>❌ Eruit: <b>' + last.names.map(esc).join(', ') + '</b></div><div>✅ Nog over (' + TOUR.alive.length + '): ' + TOUR.alive.map(esc).join(', ') + '</div>' + (TOUR.alive.length === TFIN ? '<div><b>Volgende potje = FINALE (1 tegen 1) — wie wint, wint het toernooi!</b></div>' : '');
+    $('eNext').textContent = TOUR.alive.length === TFIN ? 'Naar de finale ▶' : 'Volgende ronde ▶';
   }
   $('tourInfo').innerHTML = h + (TOUR.champ ? '' : slipTxt) + tourBtn();
 }
@@ -4521,7 +4529,7 @@ function tourNext() {
   delete opts.starter; delete opts.give;
   WATCH.on = tourBot() || !meIn;
   WATCH.vote = null; start(false);
-  setTimeout(() => { if (WATCH.on && TOUR.alive.length === 4) vtShow(); }, 300);
+  setTimeout(() => { if (WATCH.on && TOUR.alive.length === TFIN) vtShow(); }, 300);
 }
 
 // ---------- Samen op één telefoon (doorgeven) ----------
@@ -4540,7 +4548,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v27d';
+const HXV = '5 dec v27f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4644,7 +4652,7 @@ const STORY = [
   { t: 'Abilities & Special Cards', skill: 'Blitz, Mirror, Jump In — eerste speciale mechanics', who: 'De Manipulator', intro: 'De Manipulator bluft en misleidt. Leer abilities activeren en lees wie HEET is.', o: { mode: 'classic', f1: '3', bots: '3', lvl: 'normal', speed: '1100' } },
   { t: 'Collapse', skill: 'Grote Heat, pressure, slips — wanneer alles instort', who: 'De Agressieve & De Manipulator', intro: 'Alle fases liggen op tafel. De Heat wordt groot. Overleef de Collapse — en laat een ander slippen.', o: { mode: 'classic', f1: '5', bots: '4', lvl: 'normal', speed: '1100' } },
   { t: 'Legends', skill: 'O.P, Exodia, Divine Stand — de hoogste niveaus', who: 'De Legend', intro: 'De Legend speelt alles en heeft geen zwakte. Jij krijgt O.P in je hand. Gebruik hem op het juiste moment — nooit als offer.', o: { mode: 'classic', f1: '5', bots: '4', lvl: 'legend', speed: '1100', give: 'op' } },
-  { t: 'Universal Heat Tournament', skill: 'Eindtoernooi — alle mechanics samen', who: 'Alle characters', intro: 'Het Out of Heat Tournament: na elk potje vallen de laatste 4 af. Win de finale en word Legend.', o: { mode: 'classic', f1: '5', bots: '7', lvl: 'legend', speed: '1100', tour: true } }
+  { t: 'Universal Heat Tournament', skill: 'Eindtoernooi — alle mechanics samen', who: 'Alle characters', intro: 'Het Out of Heat Tournament: na elk potje vallen de laatste 4 af tot er 2 over zijn. Win de finale en word Legend.', o: { mode: 'classic', f1: '5', bots: '7', lvl: 'legend', speed: '1100', tour: true } }
 ];
 const STY = { d: { done: [] }, cur: null };
 try { STY.d = JSON.parse(localStorage.getItem('hx-story') || 'null') || { done: [] }; } catch (e) {}
