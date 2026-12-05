@@ -160,6 +160,11 @@ body.dark.dheat .ring::before{box-shadow:0 0 60px rgba(255,0,0,.55);border-color
 #pbar{position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(320px,80vw);height:18px;border-radius:9px;z-index:60;pointer-events:none;background:linear-gradient(90deg,#d9b400 0 40%,#22c55e 40% 70%,#e01818 70% 100%);box-shadow:0 0 0 2px #000,0 6px 18px rgba(0,0,0,.6)}
 #pbar i{position:absolute;top:-6px;width:4px;height:30px;background:#fff;box-shadow:0 0 8px #fff;border-radius:2px}
 #pbar b{position:absolute;top:-26px;left:0;right:0;text-align:center;font:400 18px 'Bebas Neue',sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 1px 3px #000}
+#otBar{position:fixed;top:4px;right:6px;width:150px;height:20px;border-radius:10px;background:rgba(0,0,0,.55);overflow:hidden;z-index:41;border:1px solid rgba(255,255,255,.25)}
+#otBar i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--f,1) * 100%);transition:width .25s linear}
+#otBar.g i{background:#22c55e}#otBar.o i{background:#f59e0b}#otBar.r i{background:#e01818;animation:hvPulse .5s infinite}
+#otBar b{position:relative;display:block;text-align:center;font:700 11px/20px Barlow,system-ui;color:#fff;text-shadow:0 1px 2px #000}
+body.myturn .ring::before{box-shadow:0 0 0 4px #22c55e,0 0 40px #22c55e!important}
 /* FPVS — HeatVision */
 #hv{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .5s;box-shadow:inset 0 0 120px 30px rgba(255,70,20,.55)}
 body.hv #hv{opacity:1;animation:hvPulse 2.4s ease-in-out infinite}
@@ -215,6 +220,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 
 <div id="bgfx"><div class="a1"></div><div class="a2"></div></div>
 <div id="fx"></div>
+<div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
   <button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
@@ -235,6 +241,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Testkaart in jouw hand <select id="sGive"><option value="">Geen</option></select></label>
   <label>Jump In aan <input type="checkbox" id="sJump" checked></label>
   <label>🎯 Slide Mode: kaarten gooien met de Power Bar (houd vast, laat los in het groen) <input type="checkbox" id="sSlide"></label>
+  <label>⏱ Online tijdslimiet (20–45 sec per beurt, Heat 15 sec) <input type="checkbox" id="sOT" checked></label>
   <label>Eerste Reactieregel (buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
   <label>Hulp: speelbare kaarten oplichten <input type="checkbox" id="sHelp" checked></label>
@@ -356,7 +363,14 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>Modi: Shadow, Special, Legend, 🥊 Knockout (Clean Advance / Chain / Cascade), 🌱 Beginner, 🌑 Dark Mode. <b>Handicap Systeem</b> voor casual. Team Mode: 👯 <b>Heat Twinning</b>.</li>
     <li><b>HPS</b>: BXP en tiers Bronze → Legend · <b>HeatVision</b> (FPVS) · Toernooi met <b>Tiebreaker</b> (slips → weggegeven punten → win rate → Judge).</li>
   </ul></details>
-  <details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">📘 Heataskills — alle skills uit het Mini Tactiekboek</summary><div style="font-size:14px"><p style="margin:6px 0 2px"><b>Fundament</b></p><ol start="1" style="margin:0;padding-left:22px"><li>Time Awareness — weet wie vóór en na jou speelt, denk een beurt vooruit</li><li>Silent Weapon Principle — verberg Stop Heat en O.P; wie het weet, start geen Heat</li><li>Save The Table Law — staat iemand op 1 kaart: ingrijpen, ook als het je een sterke kaart kost</li><li>Flow Immunity — blijf logisch als de tafel emotioneel speelt</li><li>Deck Engineering — combo's links, Heat in het midden, specials rechts</li><li>Rotatie Controle — stuur acties naar de speler vóór jou, dan ben jij daarna</li><li>Hand Sorting — een gesorteerde hand = snellere, betere keuzes</li></ol><p style="margin:6px 0 2px"><b>Heat</b></p><ol start="8" style="margin:0;padding-left:22px"><li>Heat Ownership Illusion — laat lijken dat jij de Heat beheerst, met je uitweg al klaar</li><li>Psychological Heat Transfer — verplaats de Heat-focus met timing, zonder kaart</li><li>Heat Loop Awareness — herken een Heat Loop en doorbreek of verleng hem</li><li>Critical Zone Awareness — meerdere spelers op 1 kaart = gevaarlijkste fase</li><li>Slip Setup Play — Heat naar de speler vóór jou: hij slipt, jij wint direct</li><li>Dead End Awareness — geen uitweg? Beperk de schade</li><li>Jump-In Timing — niet de snelste, wel de meest waardevolle Jump In</li></ol><p style="margin:6px 0 2px"><b>Communicatie</b></p><ol start="15" style="margin:0;padding-left:22px"><li>Verbal Precision — spreek alleen als je 100% zeker bent</li><li>Verbal Heat Collapse — één zin kan een Heat laten instorten</li><li>Bixen Discipline — kalm en helder blijven in discussies</li><li>Silent Table Save — de tafel redden zonder woorden of erkenning</li><li>Dead End Awareness (communicatie) — wie vastzit, laat dat altijd merken</li></ol><p style="margin:6px 0 2px"><b>Endgame</b></p><ol start="20" style="margin:0;padding-left:22px"><li>Divine Stand — overleven met O.P of Stop Heat als laatste kaart</li><li>Blitz Precision — Blitz op het exacte winstmoment, niet op je buur</li><li>Jump Storm Mastery — meerdere Jump Ins in één beurt zonder fouten</li><li>Winning Without Looking Dangerous — verberg je winstpositie</li><li>Controlled Aggression — elke aanval heeft een reden</li><li>False Finish State — gebruik een False Finish om de tafel te lezen</li></ol><p style="margin:6px 0 2px"><b>Elite</b></p><ol start="26" style="margin:0;padding-left:22px"><li>Exodia Ritual Discipline — Human → Demon → Angel → Devil → God, één fout = alles weg</li><li>Mini Exodia Awareness — ken het blokkeermoment bij Human</li><li>O.P Mastery — O.P alleen op het moment van maximale waarde</li><li>Ability Meta Control — abilities zijn actieve wapens; verberg ze</li><li>Mirror Exploitation — tijdens Mirror telt alleen de kleur</li><li>Ladder Interruption Awareness — breek 7/K-combo's op het juiste moment</li></ol><p style="margin:6px 0 2px"><b>Creator Level</b></p><ol start="32" style="margin:0;padding-left:22px"><li>Energy Control — rust onder druk is zichtbare kracht</li><li>Sacrifice Principle — opoffering is investering: tafel boven jezelf</li><li>Collapse Reading — zie fouten en collapses vóórdat ze gebeuren</li></ol><p class="hint">Slip Setup, Save The Table en de Eerste Reactieregel zitten ook echt in het spel.</p></div></details>
+  <details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">📘 Heataskills — alle skills uit het Mini Tactiekboek</summary><div style="font-size:14px"><p style="margin:6px 0 2px"><b>Fundament</b></p><ol start="1" style="margin:0;padding-left:22px"><li>Time Awareness — weet wie vóór en na jou speelt, denk een beurt vooruit</li><li>Silent Weapon Principle — verberg Stop Heat en O.P; wie het weet, start geen Heat</li><li>Save The Table Law — staat iemand op 1 kaart: ingrijpen, ook als het je een sterke kaart kost</li><li>Flow Immunity — blijf logisch als de tafel emotioneel speelt</li><li>Deck Engineering — combo's links, Heat in het midden, specials rechts</li><li>Rotatie Controle — stuur acties naar de speler vóór jou, dan ben jij daarna</li><li>Hand Sorting — een gesorteerde hand = snellere, betere keuzes</li></ol><p style="margin:6px 0 2px"><b>Heat</b></p><ol start="8" style="margin:0;padding-left:22px"><li>Heat Ownership Illusion — laat lijken dat jij de Heat beheerst, met je uitweg al klaar</li><li>Psychological Heat Transfer — verplaats de Heat-focus met timing, zonder kaart</li><li>Heat Loop Awareness — herken een Heat Loop en doorbreek of verleng hem</li><li>Critical Zone Awareness — meerdere spelers op 1 kaart = gevaarlijkste fase</li><li>Slip Setup Play — Heat naar de speler vóór jou: hij slipt, jij wint direct</li><li>Dead End Awareness — geen uitweg? Beperk de schade</li><li>Jump-In Timing — niet de snelste, wel de meest waardevolle Jump In</li></ol><p style="margin:6px 0 2px"><b>Communicatie</b></p><ol start="15" style="margin:0;padding-left:22px"><li>Verbal Precision — spreek alleen als je 100% zeker bent</li><li>Verbal Heat Collapse — één zin kan een Heat laten instorten</li><li>Bixen Discipline — kalm en helder blijven in discussies</li><li>Silent Table Save — de tafel redden zonder woorden of erkenning</li><li>Dead End Awareness (communicatie) — wie vastzit, laat dat altijd merken</li></ol><p style="margin:6px 0 2px"><b>Endgame</b></p><ol start="20" style="margin:0;padding-left:22px"><li>Divine Stand — overleven met O.P of Stop Heat als laatste kaart</li><li>Blitz Precision — Blitz op het exacte winstmoment, niet op je buur</li><li>Jump Storm Mastery — meerdere Jump Ins in één beurt zonder fouten</li><li>Winning Without Looking Dangerous — verberg je winstpositie</li><li>Controlled Aggression — elke aanval heeft een reden</li><li>False Finish State — gebruik een False Finish om de tafel te lezen</li></ol><p style="margin:6px 0 2px"><b>Elite</b></p><ol start="26" style="margin:0;padding-left:22px"><li>Exodia Ritual Discipline — Human → Demon → Angel → Devil → God, één fout = alles weg</li><li>Mini Exodia Awareness — ken het blokkeermoment bij Human</li><li>O.P Mastery — O.P alleen op het moment van maximale waarde</li><li>Ability Meta Control — abilities zijn actieve wapens; verberg ze</li><li>Mirror Exploitation — tijdens Mirror telt alleen de kleur</li><li>Ladder Interruption Awareness — breek 7/K-combo's op het juiste moment</li></ol><p style="margin:6px 0 2px"><b>Creator Level</b></p><ol start="32" style="margin:0;padding-left:22px"><li>Energy Control — rust onder druk is zichtbare kracht</li><li>Sacrifice Principle — opoffering is investering: tafel boven jezelf</li><li>Collapse Reading — zie fouten en collapses vóórdat ze gebeuren</li></ol><p style="margin:8px 0 2px"><b>👥 Team Mode — Slip Assists (ontdekt door Ricky, meer volgen)</b></p><ol style="margin:0;padding-left:22px">
+<li><b>Heat Pass</b> — stuur je teamgenoot bewust een Joker Shift; hij speelt Stop Heat, klopt en wint met zijn laatste kaart.</li>
+<li><b>Shine + Blitz</b> — zet Shine (FSZ) terwijl je teamgenoot op 1 kaart staat met Blitz; hij roept BLITZ en wint.</li>
+<li><b>Combo Steal</b> — je teamgenoot steelt met Dief+ een kaart uit jouw combo (bv. ♦7), speelt hem en wint met zijn laatste kaart.</li>
+<li><b>Seating Theory — Team</b> — teamgenoten zitten nooit naast elkaar: aan de overkant of minstens 1 speler ertussen.</li></ol>
+<p class="hint">Een Slip Assist is geen slip: de teamgenoot die de winst gaf, verliest geen punten. Spreek het af met 🔐 Captain Codes.</p><p class="hint">Slip Setup, Save The Table en de Eerste Reactieregel zitten ook echt in het spel.</p></div></details>
+  <details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">🔤 Bixcode — de officiële afkortingstaal (148 codes)</summary><div style="font-size:13px"><p style="margin:8px 0 2px"><b>Fase 1 Kaarten</b></p><div><b>AB</b> Abyss · <b>JS</b> Joker Shift · <b>JA</b> JokerA's · <b>SY</b> Symboolkaart · <b>SH</b> Stop Heat · <b>RS</b> Reset · <b>1K</b> 1 Kaart · <b>JV</b> Joker Verzekering · <b>JSH</b> Joker Shield · <b>J10</b> Joker 10 · <b>CL</b> Cloon · <b>GD</b> God · <b>DV</b> Devil · <b>OP</b> O.P · <b>CN</b> Cancel · <b>CN+</b> Cancel+ · <b>DF</b> Dief · <b>DF+</b> Dief+ · <b>SNC</b> Snitch</div><p style="margin:8px 0 2px"><b>Fase 2 Kaarten</b></p><div><b>VTX</b> Vortex · <b>DK</b> Deck · <b>SW</b> Switch · <b>HCK</b> Hacker · <b>GRF</b> Graaf · <b>WK</b> Weerkaats · <b>10A</b> 10 A's · <b>J8A</b> Joker 8 A's · <b>10S</b> 10 Shift · <b>10V</b> 10 Verzekering · <b>10SH</b> 10 Shield · <b>MGN</b> Magneet · <b>AGL</b> Angel · <b>DMN</b> Demon · <b>HMN</b> Human · <b>LH</b> Lucky Hand · <b>LDR</b> Ladder · <b>ONZ</b> Onzichtbaar · <b>VUR</b> Verkeerde Uitspraak Regel</div><p style="margin:8px 0 2px"><b>Fase 3 Kaarten</b></p><div><b>TC</b> Trashcan · <b>LMS</b> Last Man Standing · <b>SR</b> Super Reset · <b>SS</b> Super Snitch · <b>BH</b> Black Hole · <b>BLT</b> Blitz · <b>LFE</b> Life · <b>NH</b> No Heat · <b>GHT</b> Ghost · <b>+1</b> +1 · <b>MUR</b> Muur · <b>NET</b> Net · <b>SKP</b> Skip · <b>OPAB</b> O.P Ability Card · <b>ADF</b> Ability Dief · <b>OR</b> Orde Regel</div><p style="margin:8px 0 2px"><b>Fase 4 Kaarten</b></p><div><b>OH</b> Overheat · <b>FR</b> Freeze · <b>CN+</b> Cancel+ · <b>DF+</b> Dief+ · <b>JIX</b> Jump In X · <b>AU2</b> Aura +2</div><p style="margin:8px 0 2px"><b>Fase 5 Kaarten</b></p><div><b>SC</b> Super Combo · <b>RV</b> Reverse · <b>HL</b> Healing · <b>ABS</b> Absorb · <b>J20</b> Joker 20 · <b>DZ</b> Deathzone · <b>LP</b> Loop · <b>BLD</b> Blood · <b>GLM</b> Golem · <b>MRR</b> Mirror · <b>DLT</b> Delete · <b>RSH</b> Reset Heat · <b>SHN</b> Shine</div><p style="margin:8px 0 2px"><b>Spelstaten & Situaties</b></p><div><b>FSZ</b> Free State Zone · <b>VHC</b> Verbal Heat Collapse · <b>HL</b> Heatloop · <b>CZ</b> Collapse Zone · <b>BS</b> Bond State · <b>DS</b> Divine Stand · <b>OPW</b> O.P Awakening · <b>HS</b> Heat State · <b>NS</b> Normal State · <b>EX</b> Exodia · <b>DHC</b> Dead Heat Collapse · <b>LKS</b> Lockdown State · <b>DTP</b> Double Turn Collapse</div><p style="margin:8px 0 2px"><b>Acties & Moves</b></p><div><b>KL</b> Kloppen · <b>LKT</b> Laatste Kaart · <b>JIN</b> Jump In · <b>SS</b> Slip Setup · <b>HHR</b> Heat Harvest Reset · <b>SBG</b> Shield Bait Gamble · <b>FF</b> False Finish · <b>EK</b> Extra Kaart · <b>LHND</b> Lucky Hand · <b>BD</b> Blind Draw · <b>M10</b> Miracle Ten · <b>SA</b> Slip Assist · <b>DA</b> Dead Man's Hand · <b>AV</b> A-Verzekering · <b>SW</b> Shield Win</div><p style="margin:8px 0 2px"><b>Regels & Systemen</b></p><div><b>VP</b> Verbal Precision · <b>GR</b> Gebaren Regel · <b>KR</b> Kloppen Regel · <b>HHL</b> Heat op Heat · <b>HLD</b> Heat Lockdown · <b>DTC</b> Double Turn Collapse · <b>VUR</b> Verkeerde Uitspraak Regel · <b>OPR</b> O.P Regel · <b>SFZ</b> Shuffle Regel · <b>ABA</b> Ability Activatie · <b>BR</b> Boer Regel · <b>GBR</b> Gebaren Regel · <b>FCL</b> First Card Law · <b>OPL</b> O.P Casino Law</div><p style="margin:8px 0 2px"><b>Punten & Scores</b></p><div><b>W</b> Win · <b>SL</b> Slip · <b>UHA</b> Universal Heat Award · <b>MVP</b> Most Valuable Player · <b>ERA</b> Heat Era · <b>RNK</b> Rank · <b>HP</b> HeatPoints · <b>HC</b> HeatCoins · <b>SR</b> Slip Rate · <b>WR</b> Win Rate · <b>HS</b> Heat Survival</div><p style="margin:8px 0 2px"><b>Rollen & Mensen</b></p><div><b>HJ</b> Heat Judge · <b>SHJ</b> Supreme Heat Judge · <b>HO</b> Heat Observer · <b>DLR</b> Dealer · <b>SPC</b> Spectator · <b>CMT</b> Commentator · <b>TC</b> Tactical Commentator · <b>HC</b> Hype Commentator · <b>TM</b> Table Moderator · <b>CRE</b> Creator</div><p style="margin:8px 0 2px"><b>Platforms & Game Modes</b></p><div><b>BM</b> Bixster Mode · <b>NM</b> Normal Mode · <b>HB</b> Hitta Bix · <b>HTV</b> Heatabix TV · <b>HL</b> HeatLive · <b>HAL</b> Heatalage · <b>SAS</b> Smart Arena System · <b>TLS</b> Turn Light System · <b>CP</b> Crossplay · <b>XP</b> Cross-Progression · <b>PE</b> Premium Edition · <b>FE</b> Founder Edition</div><p class="hint">Typ je VHC en begrijpt de ander het direct? Dan ben je een insider.</p></div></details>
+  <details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">🤫 Coaching Regel — de tafel speelt, de coach zwijgt</summary><div style="font-size:14px"><p>Tijdens een actief potje mag niemand van buiten de tafel coachen: geen kaartinfo, geen hints, geen knikken of wijzen, geen codes. Aanmoedigen mag. Tussen potjes, vooraf en achteraf mag alles.</p><p>Straf: de gecoachte speler pakt +2 en zijn beurt eindigt. Coach: 1e keer waarschuwing (Judge), 2e keer weg uit de coachzone, 3e keer diskwalificatie (speler verliest ook het potje).</p><p>Casual: minder streng, spelers handhaven zelf · Officieel/Ranked: Judge handhaaft · Team Mode: coachen tussen rondes mag · Training Grounds (📘 Uitleg + oefenpotje, Experience Mode): coachen altijd toegestaan.</p><p class="hint">Online: toeschouwers kunnen niet chatten tijdens een potje — alleen 📣 stemmen. Captain Codes zijn alleen voor spelers aan tafel.</p></div></details>
   <details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:700">📜 Lore — de geschiedenis van Heatabix</summary><div style="font-size:14px">
     <p><b>🏙 De Oorsprong — Amsterdam Zuidoost.</b> Heatabix komt uit de Bijlmer, waar Ricky Junior Kensenhuis opgroeide. Loyaliteit, respect, eerlijkheid, communicatie, gelijkheid en rust werden de ziel van het spel. Sinds augustus 2018 in ontwikkeling.</p>
     <p><b>🌟 De 4 Exodia Momenten.</b> #1 Vekk — de eerste Exodia ooit, na het 110 Heat-record (Boesko slipt). #2 Ricky — een echte natuurlijke Exodia na 92 Heat (Mopa slipt). #3 en #4 Mopa — via eindeloos graven in de Glitch Era (Yeto slipt 2x).</p>
@@ -577,7 +591,7 @@ var HX = (function () {
     if (opts.dim === 'reverse') G.dir = -1; // Reverse Universe: rotatie omgekeerd
     if (opts.teamMode && G.players.length >= 4) { // Team Mode: 2 teams om en om, per team een Captain en Co-Captain
       G.capt = [null, null]; G.cocapt = [null, null]; G.teamPts = [0, 0];
-      [0, 1].forEach(function (t) { var m = G.players.map(function (q, i) { return i; }).filter(function (i) { return i % 2 === t; }); m.sort(function () { return Math.random() - 0.5; }); G.capt[t] = m[0]; G.cocapt[t] = m.length > 1 ? m[1] : null; });
+      [0, 1].forEach(function (t) { var m = G.players.map(function (q, i) { return i; }).filter(function (i) { return i % 2 === t; }); m.sort(function () { return Math.random() - 0.5; }); var N0 = G.players.length, adj = function (a, b) { return (a + 1) % N0 === b || (b + 1) % N0 === a; }; if (m.length > 2 && adj(m[0], m[1])) { var sw = m.findIndex(function (x, k) { return k > 1 && !adj(m[0], x); }); if (sw > 1) { var tmp = m[1]; m[1] = m[sw]; m[sw] = tmp; } } G.capt[t] = m[0]; G.cocapt[t] = m.length > 1 ? m[1] : null; }) // Captain en Co-Captain zitten nooit naast elkaar;
     } G.maxF = maxF;
     say(players[G.cur].name + ' begint (Swashi). Er ligt nog geen kaart: alles mag.');
     G.votes = {}; players.forEach(function (p, i) { if (p.bot && Math.random() < 0.7) { var o = players.map(function (x, j) { return j; }).filter(function (j) { return j !== i; }); G.votes[i] = o[Math.floor(Math.random() * o.length)]; } }); // Crowd Vote: bots stemmen ook
@@ -1054,6 +1068,7 @@ var HX = (function () {
   function play(pi, cardId, ans) {
     if (G && (G.bingo || G.race)) return false;
     if (G && G.sentTo && pi !== G.sentTo.to) G.sentTo = null; // iemand anders kwam ertussen
+    if (G && G.assistBy && pi !== G.assistBy.to) G.assistBy = null;
     if (G && G.expl && G.expl.target != null && pi !== G.expl.by) { G.expl = null; say('💥 ' + P(pi).name + ' verdedigt — de Explosion is uitgewerkt.'); }
     if (G.winner != null || G.jump || G.react) return false;
     var p = P(pi), c = p.hand.find(function (x) { return x.id === cardId; });
@@ -1920,6 +1935,7 @@ var HX = (function () {
       if (eff.was === 'heat' && heatValue(eff.c)) say('Heat blijft op ' + G.heat + '.');
       r.hand.push(eff.c);
       say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt Devil als DIEF+') + ' en steelt ' + name(eff.c) + '.');
+      if (G.opts.teamMode && G.capt && eff.pi !== ri && teamOf(eff.pi) === teamOf(ri)) G.assistBy = { by: eff.pi, to: ri, how: (kind === 'dief' ? 'Dief' : 'Dief+') + ' op ' + name(eff.c) };
       if (against && kind === 'dief') { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
       G.free = G.heat === 0; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
     }
@@ -2024,6 +2040,7 @@ var HX = (function () {
   function blitz(pi, cardId, ans) {
     var c = blitzCards(pi).find(function (x) { return x.id === cardId; }); if (!c) return false;
     say('⚡ «BLITZ!» ' + P(pi).name + ' grijpt in vóór ' + P(G.cur).name + '.');
+    if (G.opts.teamMode && G.capt && G.shineBy != null && G.shineBy !== pi && teamOf(G.shineBy) === teamOf(pi)) G.assistBy = { by: G.shineBy, to: pi, how: 'Shine + Blitz' };
     G.blitzBy = pi;
     G.cur = pi; G.phase = 'normal'; G.drew = false; G.startHand = P(pi).hand.length; G.seq++;
     return play(pi, cardId, ans || (P(pi).bot ? botChoice(pi, c) : {}));
@@ -2249,6 +2266,15 @@ var HX = (function () {
     var p = P(pi); if (p.bot) return false;
     if (G.phase === 'heat') { say('⚡ SPEED HEAT — ' + p.name + ' was te laat in de Heat.'); return loseHeat(pi); }
     if (G.phase === 'normal' || G.phase === 'afterDraw') { say('⚡ SPEED HEAT — ' + p.name + ' was te laat: +1 kaart, de beurt gaat door.'); var c = drawOne(randomDeck()); if (c) p.hand.push(c); p.knocked = false; return passTurn(1); }
+    return false;
+  }
+  // Offline vs Online: online tijdslimiet. Te laat normaal = +2 en beurt voorbij; te laat in Heat = Heat pakken + 2 en beurt voorbij
+  function onlineTimeout(pi) {
+    if (!G || G.winner != null || pi !== G.cur || G.react || G.jump || G.race || G.bingo || P(pi).bot) return false;
+    if (G.scOpen) { startChoice(pi, 'keep'); G.turnT = Date.now(); return true; }
+    var p = P(pi);
+    if (G.phase === 'heat') { say('⏱ TIJD VERLOPEN in de Heat — ' + p.name + ' pakt de Heat + 2 extra, beurt voorbij.'); loseHeat(pi); if (G.winner != null) return true; give(pi, 2); if (G.cur === pi) { G.free = false; passTurn(1); } return true; }
+    if (G.phase === 'normal' || G.phase === 'afterDraw') { say('⏱ TIJD VERLOPEN — ' + p.name + ' pakt 2 kaarten, beurt voorbij.'); give(pi, 2); p.knocked = false; return passTurn(1); }
     return false;
   }
   function heatExpose(ci) {
@@ -2537,9 +2563,12 @@ var HX = (function () {
     var pts = base + (G.round - 1) + G.shufBonus + bonus;
     var slipIdx = G.prevActor != null && G.prevActor !== pi ? G.prevActor : null;
     if (slipIdx != null && G.lastCollapse === slipIdx) kind += ' · ☄️ HEAT SLIPPING (' + P(slipIdx).name + ' slipt door de Heat)';
-    p.score += pts; if (slipIdx != null && !(G.opts.teamMode && G.capt && G.sentTo && slipIdx === G.sentTo.by && G.sentTo.to === pi && teamOf(slipIdx) === teamOf(pi))) P(slipIdx).score -= pts + (hasAb(pi, 'plus1') ? 1 : 0); // een Slip Assist is geen echte slip
-    var slipAs = G.opts.teamMode && G.capt && G.sentTo && G.sentTo.to === pi && G.sentTo.by !== pi && teamOf(G.sentTo.by) === teamOf(pi) ? G.sentTo.by : null; // SLIP ASSIST (Ricky): teamgenoot stuurt je bewust Heat, jij stopt hem en wint
-    if (slipAs != null) { assist(slipAs, 'slip'); kind += ' · 🤝 SLIP ASSIST door ' + P(slipAs).name; say('🤝 SLIP ASSIST — ' + P(slipAs).name + ' stuurde de Heat bewust naar teamgenoot ' + p.name + ', die hem stopte en won. Winnen door je teamgenoot!'); }
+    p.score += pts; if (slipIdx != null && !(G.opts.teamMode && G.capt && teamOf(slipIdx) === teamOf(pi) && ((G.sentTo && slipIdx === G.sentTo.by && G.sentTo.to === pi) || (G.assistBy && slipIdx === G.assistBy.by && G.assistBy.to === pi)))) P(slipIdx).score -= pts + (hasAb(pi, 'plus1') ? 1 : 0); // een Slip Assist is geen echte slip
+    var slipAs = null, slipHow = '';
+    if (G.opts.teamMode && G.capt && G.sentTo && G.sentTo.to === pi && G.sentTo.by !== pi && teamOf(G.sentTo.by) === teamOf(pi)) { slipAs = G.sentTo.by; slipHow = 'Heat bewust naar teamgenoot gestuurd, gestopt en gewonnen'; } // Slip Assist #1 (Ricky)
+    else if (G.opts.teamMode && G.capt && G.assistBy && G.assistBy.to === pi && G.assistBy.by !== pi && teamOf(G.assistBy.by) === teamOf(pi)) { slipAs = G.assistBy.by; slipHow = G.assistBy.how; } // #2 Shine + Blitz, #3 Dief(+) op combo
+    if (slipAs != null) { G.sentTo = { by: slipAs, to: pi }; assist(slipAs, 'slip'); kind += ' · 🤝 SLIP ASSIST door ' + P(slipAs).name; say('🤝 SLIP ASSIST (' + slipHow + ') — ' + P(slipAs).name + ' gaf teamgenoot ' + p.name + ' de winst. Winnen door je teamgenoot!'); }
+    if (slipAs != null && slipAs === slipIdx) slipIdx = null; // een Slip Assist is geen slip
     if (G.opts.teamMode && G.capt && slipIdx != null && slipAs == null && teamOf(slipIdx) === teamOf(pi)) assist(slipIdx, 'combo');
     if (G.opts.teamMode && G.capt) { // Team Mode: het hele team scoort; alleen een Captain-winst beëindigt het potje
       var tm = teamOf(pi), isCap = G.capt[tm] === pi, isCo = G.cocapt[tm] === pi, tp = pts + (isCo ? 2 : 0);
@@ -2719,6 +2748,11 @@ var HX = (function () {
         if (hb) return play(pi, hb.id, isSp(hb) ? Object.assign(botChoice(pi, hb), { how: 'JK' }) : botChoice(pi, hb));
       }
     }
+    if (G.opts.teamMode && G.capt && lvl() !== 'easy' && G.phase === 'normal' && !G.heat) { // Slip Assist #2: Shine zetten voor een teamgenoot met Blitz op 1 kaart (niet naast elkaar!)
+      var tmB = G.players.findIndex(function (q, i) { return i !== pi && !isOut(i) && teamOf(i) === teamOf(pi) && q.hand.length === 1 && hasAb(i, 'blitz') && nextIdx(i) !== pi && nextIdx(pi) !== i; });
+      var shc = tmB >= 0 && p.hand.length >= 2 && cards.find(function (c) { return isSp(c) && c.k === 'shine'; });
+      if (shc && Math.random() < 0.85) { say('🔐 ' + P(tmB).name + ' geeft een teamcode aan ' + p.name + '…'); return play(pi, shc.id, botChoice(pi, shc)); }
+    }
     if (G.opts.teamMode && G.capt && lvl() !== 'easy' && (G.phase === 'normal' || G.phase === 'heat') && !G.lock) { // Slip Assist-tactiek: teamgenoot geeft via een code aan dat hij met Stop Heat kan winnen
       var tmA = G.players.findIndex(function (q, i) { return i !== pi && !isOut(i) && teamOf(i) === teamOf(pi) && q.hand.length === 2 && q.hand.some(function (c) { return isSp(c) && c.k === 'stopheat'; }); });
       var js = tmA >= 0 && cards.find(function (c) { return isSp(c) && c.k === 'jshift'; });
@@ -2784,7 +2818,7 @@ var HX = (function () {
       G.seq++; var p = P(G.cur);
       if (p && p.bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed);
       hooks.render(); return true;
-    }, speedTimeout: speedTimeout, rotReact: rotReact, vote: vote, supporters: supporters, timeUp: timeUp, cardPrio: cardPrio, explosion: explosion, canExplode: canExplode, explosionCards: explosionCards, bingoPick: bingoPick, bingoPlay: bingoPlay, bingoCall: bingoCall, bCat: bCat, BCAT: BCAT, exposeGuess: exposeGuess, knownOf: knownOf, heatExpose: heatExpose, startChoice: startChoice, surrender: surrender, showCards: showCards, shownOf: shownOf, poortTake: function (pi, id) { return poortTake(pi, id); }, newGame: newGame, play: playHuman, drawExtra: drawExtra, cannot: cannot, knock: knock, chooseSuit: chooseSuit, doJump: doJump, doReact: doReact,
+    }, onlineTimeout: onlineTimeout, speedTimeout: speedTimeout, rotReact: rotReact, vote: vote, supporters: supporters, timeUp: timeUp, cardPrio: cardPrio, explosion: explosion, canExplode: canExplode, explosionCards: explosionCards, bingoPick: bingoPick, bingoPlay: bingoPlay, bingoCall: bingoCall, bCat: bCat, BCAT: BCAT, exposeGuess: exposeGuess, knownOf: knownOf, heatExpose: heatExpose, startChoice: startChoice, surrender: surrender, showCards: showCards, shownOf: shownOf, poortTake: function (pi, id) { return poortTake(pi, id); }, newGame: newGame, play: playHuman, drawExtra: drawExtra, cannot: cannot, knock: knock, chooseSuit: chooseSuit, doJump: doJump, doReact: doReact,
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
@@ -3429,7 +3463,7 @@ async function netPush() {
   if (NET.pushing) { NET.again = true; return; }
   NET.pushing = true;
   await new Promise(r => setTimeout(r, 80));
-  try { await NET.db.doc('games/' + NET.code).set({ seats: NET.seats, lastN: NET.lastN, hostSeat: ME, st: JSON.parse(JSON.stringify(HX.state())), t: Date.now() }); }
+  try { const G0 = HX.state(); if (G0) G0.sentAt = Date.now(); await NET.db.doc('games/' + NET.code).set({ seats: NET.seats, lastN: NET.lastN, hostSeat: ME, st: JSON.parse(JSON.stringify(HX.state())), t: Date.now() }); }
   catch (e) { netMsg('Opslaan mislukt (' + (e.code || e) + ').'); }
   NET.pushing = false;
   if (NET.again) { NET.again = false; netPush(); }
@@ -3623,6 +3657,31 @@ setInterval(() => { // Speed Heat-timer (host/lokaal)
     const el = $('rnd'); if (el && cp && !cp.bot && G.turnT) el.textContent = '⚡ ' + Math.max(0, ((lim - (Date.now() - G.turnT)) / 1000)).toFixed(1) + 's · ' + el.textContent.replace(/^⚡ [0-9.]+s · /, '');
   } catch (e) {}
 }, 200);
+// ---------- ⏱ OFFLINE VS ONLINE: tijdslimiet, Pressure Timer en beurtmeldingen ----------
+const OT = { skew: 0, last: null, myTurn: false, heatOnMe: false, warn: false, jump: false };
+function otLimit(G) { const n = G.players[G.cur].hand.length; if (G.phase === 'heat') return 15000; return n <= 10 ? 20000 : n <= 20 ? 30000 : n <= 30 ? 35000 : 45000; }
+function otOn(G) { return (NET.mode === 'host' || NET.mode === 'client') && G && G.winner == null && !G.opts.speedHeat && !G.bingo && $('sOT').checked !== false && !(G.opts.noTimer); }
+function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+setInterval(() => {
+  try {
+    const G = HX.state(); if (!G || !G.turnT) return;
+    if (NET.mode === 'client' && G.sentAt && G.sentAt !== OT.last) { OT.last = G.sentAt; OT.skew = Date.now() - G.sentAt; }
+    const on = otOn(G), cp = G.players[G.cur], mine = G.cur === ME && G.winner == null && !WATCH.on;
+    // beurtmeldingen (online)
+    if ((NET.mode === 'host' || NET.mode === 'client') && !WATCH.on) {
+      if (mine && !OT.myTurn) { buzz(G.phase === 'heat' ? [200, 80, 200, 80, 200] : [80, 60, 80]); try { sfx(G.phase === 'heat' ? 'heat' : 'knock'); } catch (e) {} document.body.classList.add('myturn'); setTimeout(() => document.body.classList.remove('myturn'), 1400); }
+      const jm = !!myJump(G); if (jm && !OT.jump) buzz(40); OT.jump = jm;
+    }
+    OT.myTurn = mine;
+    if (!on || !cp || cp.bot) { $('otBar').hidden = true; return; }
+    const lim = otLimit(G), used = Date.now() - OT.skew - G.turnT, left = Math.max(0, lim - used), frac = left / lim;
+    const bar = $('otBar'); bar.hidden = false; bar.style.setProperty('--f', frac); bar.className = frac > 0.5 ? 'g' : frac > 0.25 ? 'o' : 'r';
+    bar.querySelector('b').textContent = (mine ? 'Jij' : cp.name) + ' · ' + Math.ceil(left / 1000) + 's' + (G.phase === 'heat' ? ' · HEAT' : '');
+    if (mine && left < 5000 && left > 0 && !OT.warn) { OT.warn = true; buzz([300, 100, 300]); }
+    if (left > 5000) OT.warn = false;
+    if (NET.mode === 'host' && used > lim && !$('askBox').classList.contains('show')) { if (HX.onlineTimeout(G.cur)) { render(); netPush(); } }
+  } catch (e) {}
+}, 250);
 // ---------- 🏙 HEAT CITY (Living World — lite) + 🏠 Mijn Huis ----------
 const HOUSE = { d: { av: '🔥', poster: 'Bijlmer' } }; try { HOUSE.d = Object.assign(HOUSE.d, JSON.parse(localStorage.getItem('hx-house') || '{}')); } catch (e) {}
 const AVS = ['🔥', '😎', '🦁', '🐺', '🐉', '👑', '🦅', '🃏', '💎', '🌙', '⚡', '🧠'];
@@ -4182,7 +4241,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v19';
+const HXV = '5 dec v20b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
