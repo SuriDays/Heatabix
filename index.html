@@ -357,7 +357,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li><b>Jump In door te tikken</b>: de kaart die mag, gloeit — tik erop. Heb je er meer? Tik nog een keer voor een Jump In op jezelf.</li>
     <li>🛡 <b>Save The Table Law</b> (Heataskill #3): staat iemand op 1 kaart, grijp dan in — bots doen dit ook, de log meldt het, en er is een Legend-badge.</li>
     <li><b>Startkeuze</b>: de Swashi-winnaar kiest vóór zijn eerste kaart: hand behouden, <b>Reset</b> (hand terug, 7 nieuwe) of <b>Switch</b> (hand ruilen). Volgend potje: winnaar begint, slipper speelt als laatste.</li>
-    <li><b>Heat Graven Verbod + Heat Expose</b>: vanaf <b>30+ kaarten</b> moet je Heat spelen als je het hebt (verdedigen of aanvallen) — Heat blijven eten om naar Exodia te graven is vals. Eet iemand met 30+ toch de Heat? Roep HEAT EXPOSE: had hij Heat, dan pakt hij +2; had hij niets, dan eet jij de Heat + 2. <b>Expose Regel</b>: valt er bij een Heat Collapse een kaart open, roep EXPOSE en raad hem — goed geraden = de tafel kent die kaart.</li>
+    <li><b>Heat Graven Verbod + Heat Expose</b>: Heat graven (de Heat eten) mag van 1 t/m 29 kaarten. Vanaf <b>30+ kaarten</b> moet je Heat of A's spelen als je het hebt (verdedigen of aanvallen) — Heat blijven eten om naar Exodia te graven is vals. Eet iemand met 30+ toch de Heat? Roep HEAT EXPOSE: had hij Heat, dan pakt hij +2; had hij niets, dan eet jij de Heat + 2. <b>Expose Regel</b>: valt er bij een Heat Collapse een kaart open, roep EXPOSE en raad hem — goed geraden = de tafel kent die kaart.</li>
     <li><b>Slip-termen</b>: 💥 Heat Collapse (Heat pakken zonder verdediging) en ☄️ Heat Slipping (slippen direct na je Heat Collapse).</li>
     <li><b>A's Rotation Lock</b>, <b>Vrijheidsregel</b>, <b>Spelersronde</b>-teller, ✋👆🤷🙅 de 4 officiële <b>gebaren</b> als emotes (online).</li>
     <li>Modi: Shadow, Special, Legend, 🥊 Knockout (Clean Advance / Chain / Cascade), 🌱 Beginner, 🌑 Dark Mode. <b>Handicap Systeem</b> voor casual. Team Mode: 👯 <b>Heat Twinning</b>.</li>
@@ -3123,7 +3123,7 @@ function phaseText(G, my) {
   if (G.winner != null) return G.result.kind + ' · +' + G.result.pts + ' pt';
   if (G.race) return (G.race.a === ME || G.race.b === ME) ? '⚡ EERSTE REACTIEREGEL — druk SNEL op «Ik reageer!»: wie eerst is, bepaalt de rotatie.' : 'Eerste Reactieregel: ' + G.players[G.race.a].name + ' en ' + G.players[G.race.b].name + ' racen om de rotatie…';
   if (G.bingo) { const B = G.bingo; if (B.call) return B.call.pi === ME ? '📣 Druk NU op HEATABIX!' : G.players[B.call.pi].name + ' moet HEATABIX roepen…'; if (B.start) return 'Startmoment: heb je O.P of een Multi Special? Tik hem nu om hem direct weg te leggen.'; if (B.open) return B.open.who[ME] ? 'Gelegd! Wacht op de volgende opening.' : 'Categorie ' + HX.BCAT[B.open.cat] + ' — heb je er een? TIK SNEL (1 kaart per opening).'; return G.cur === ME ? 'Jij kiest: tik een maindeck — de dealer opent de bovenste kaart.' : G.players[G.cur].name + ' kiest een maindeck…'; }
-  if (my && G.phase === 'heat' && G.players[ME].hand.length >= 30 && !G.opts.legend) return '⚠️ Je hebt 30+ kaarten: je MOET Heat spelen als je het hebt (verdedigen of aanvallen). Eet je de Heat terwijl je Heat hebt, dan kan iedereen HEAT EXPOSE roepen (+2).';
+  if (my && G.phase === 'heat' && G.players[ME].hand.length >= 30 && !G.opts.legend) return '⚠️ Je hebt 30+ kaarten: je MOET Heat of A\'s spelen als je het hebt (verdedigen of aanvallen). Eet je de Heat terwijl je Heat hebt, dan kan iedereen HEAT EXPOSE roepen (+2).';
   if (G.opts.legend) return my ? '⚜ Legend Mode — jij bent aan de beurt. Geen uitleg.' : '⚜ ' + G.players[G.cur].name + ' is aan de beurt.';
   if (HX.ladderCards(ME).length) return '🪜 Ladder: tik een oplichtende kaart om de combo te doorbreken!';
   if (HX.moonCards(ME).length && G.cur !== ME) return '🌙 Moon: tik de oplichtende kaart voor een Jump In (nog ' + ((HX.abCard(ME, 'moon') || {}).ch ?? 3) + 'x).';
@@ -4239,7 +4239,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v22';
+const HXV = '5 dec v22b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
