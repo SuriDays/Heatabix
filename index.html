@@ -2568,7 +2568,7 @@ function netPeers(peers) {
     peers.forEach(p => { const pr = p.presence || {}; if (pr.g !== NET.code || !pr.want || !pr.cid || pr.cid === NET.cid || seen.has(pr.cid)) return; seen.add(pr.cid); list.push({ cid: String(pr.cid).slice(0, 12), name: String(pr.name || 'Vriend').slice(0, 14) }); });
     NET.lobby = list.slice(0, 19);
     $('netL').innerHTML = '<li>' + esc(netName()) + ' (jij, host)</li>' + NET.lobby.map(x => '<li>📱 ' + esc(x.name) + '</li>').join('');
-    $('netS').textContent = NET.lobby.length ? NET.lobby.length + ' vriend' + (NET.lobby.length === 1 ? '' : 'en') + ' binnen. Wacht tot iedereen in de lijst staat en start dan. Lege plekken worden bots (aantal in het startmenu).' : 'Deel de code met je vrienden. Zij openen deze game (ingelogd, uitgenodigd via Delen), vullen hun naam en de code in en kiezen «Meedoen». Zodra ze binnen zijn, zie je ze hieronder.';
+    $('netS').textContent = NET.lobby.length ? NET.lobby.length + ' vriend' + (NET.lobby.length === 1 ? '' : 'en') + ' binnen. Wacht tot iedereen in de lijst staat en start dan. Lege plekken worden bots (aantal in het startmenu).' : 'Deel de code met je vrienden. Zij openen deze game via dezelfde link, vullen hun naam en de code in en kiezen «Meedoen». Zodra ze binnen zijn, zie je ze hieronder.';
     if (NET.lobby.length) { NET.armBots = false; $('netGo').textContent = 'Start het potje'; }
   }
   if (NET.mode === 'host') {
@@ -2939,7 +2939,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v4';
+const HXV = '5 dec v5';
 // ---------- Verbindingstest: elke server apart (verbinden, klein bericht, groot spelbericht) ----------
 const TEST_BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 function testBroker(url) {
@@ -2983,9 +2983,23 @@ setTimeout(() => { try { $('nTest').onclick = netTest; } catch (e) {} }, 0);
 setTimeout(() => { try { if (!document.getElementById('nMsg').textContent) netMsg('Versie ' + HXV); } catch (e) {} }, 0);
 // ---------- Verbinding via internet-server (MQTT over WebSocket) — werkt op elk netwerk ----------
 function makeRelay() {
-  const BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const ALLB = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  let onlyB = null; try { onlyB = new URLSearchParams(location.search).get('srv'); } catch (e) {}
+  const BROKERS = onlyB ? ALLB.filter(b => b.indexOf(onlyB) >= 0) : ALLB;
+  // Spelstand wordt ingepakt en in kleine stukjes (max ~900 tekens) verstuurd: alle servers laten kleine berichten door
+  const CH = 900;
+  async function pack(obj) {
+    const js = JSON.stringify(obj);
+    try { if (typeof CompressionStream !== 'undefined') { const cs = new Blob([js]).stream().pipeThrough(new CompressionStream('deflate-raw')); const buf = new Uint8Array(await new Response(cs).arrayBuffer()); let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode.apply(null, buf.subarray(i, i + 8192)); return { z: 1, t: btoa(s) }; } } catch (e) {}
+    return { z: 0, t: js };
+  }
+  async function unpack(z, t) {
+    if (!z) return JSON.parse(t);
+    const bin = atob(t), buf = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+    const ds = new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw')); return JSON.parse(await new Response(ds).text());
+  }
   const enc = new TextEncoder(), dec = new TextDecoder();
-  const S = { socks: [], code: null, me: {}, mev: 0, peers: {}, pv: {}, peerFns: [], errFns: [], snaps: {}, cache: {}, cs: {}, lastS: 0, id: 'r' + Math.random().toString(36).slice(2, 10), started: null, closed: false };
+  const S = { parts: {}, socks: [], code: null, me: {}, mev: 0, peers: {}, pv: {}, peerFns: [], errFns: [], snaps: {}, cache: {}, cs: {}, lastS: 0, id: 'r' + Math.random().toString(36).slice(2, 10), started: null, closed: false };
   const T = () => 'heatabix/v2/' + S.code;
   const list = () => [{ peer: 'me', isMe: true, sameTab: true, kind: 'viewer', guest: false, by: null, presence: Object.assign({}, S.me), updatedAt: Date.now() }]
     .concat(Object.keys(S.peers).map(k => ({ peer: k, isMe: false, sameTab: false, kind: 'viewer', guest: false, by: null, presence: S.peers[k], updatedAt: Date.now() })));
@@ -3051,7 +3065,7 @@ function makeRelay() {
   function repub(so) {
     if (!S.code) return;
     pubTo(so, T() + '/p/' + S.id, presMsg());
-    Object.keys(S.cache).forEach(path => { if (S.cs[path] && S.cs[path].mine) pubTo(so, T() + '/s', S.cs[path].msg); });
+    Object.keys(S.cache).forEach(path => { if (S.cs[path] && S.cs[path].mine && S.cs[path].msgs) S.cs[path].msgs.forEach(mm => pubTo(so, T() + '/s/' + mm.i, mm)); });
   }
   function onPub(topic, pl) {
     if (!S.code || topic.indexOf(T() + '/') !== 0) return;
@@ -3063,12 +3077,20 @@ function makeRelay() {
       if (!m || !m.p || m.t < Date.now() - 3 * 3600e3 || (S.pv[id] != null && m.v <= S.pv[id])) return;
       S.pv[id] = m.v; S.peers[id] = m.p; fire(); return;
     }
-    if (rest === 's' && pl.length) {
+    if (rest.indexOf('s/') === 0 && pl.length) {
       let m; try { m = JSON.parse(dec.decode(pl)); } catch (e) { return; }
-      if (!m || m.f === S.id || !m.path) return;
+      if (!m || m.f === S.id || !m.path || m.n == null) return;
       if (S.cs[m.path] && S.cs[m.path].s >= m.s) return;
-      S.cs[m.path] = { s: m.s, msg: m }; S.cache[m.path] = m.d;
-      (S.snaps[m.path] || []).forEach(f => f({ exists: true, data: () => m.d }));
+      const key = m.path + '|' + m.s, P0 = S.parts[key] = S.parts[key] || { n: m.n, got: {}, cnt: 0 };
+      if (P0.got[m.i] == null) { P0.got[m.i] = m.p; P0.cnt++; }
+      if (P0.cnt < P0.n || P0.done) return; P0.done = true;
+      let txt = ''; for (let i = 0; i < P0.n; i++) txt += P0.got[i];
+      Object.keys(S.parts).forEach(k => { if (k.indexOf(m.path + '|') === 0 && +k.split('|')[1] <= m.s) delete S.parts[k]; });
+      unpack(m.z, txt).then(d => {
+        if (S.cs[m.path] && S.cs[m.path].s >= m.s) return;
+        S.cs[m.path] = { s: m.s }; S.cache[m.path] = d;
+        (S.snaps[m.path] || []).forEach(f => f({ exists: true, data: () => d }));
+      }).catch(() => {});
     }
   }
   const room = {
@@ -3077,7 +3099,7 @@ function makeRelay() {
       Object.assign(S.me, patch); Object.keys(S.me).forEach(k => { if (S.me[k] === null) delete S.me[k]; });
       if (patch.g === null) {
         if (S.code) pub(T() + '/p/' + S.id, null);
-        S.code = null; S.peers = {}; S.pv = {}; S.cache = {}; S.cs = {}; S.closed = true;
+        S.code = null; S.peers = {}; S.pv = {}; S.cache = {}; S.cs = {}; S.parts = {}; S.closed = true;
         setTimeout(() => S.socks.forEach(so => { so.dead = true; try { so.ws.close(); } catch (e) {} }), 300);
         fire(); return;
       }
@@ -3096,9 +3118,12 @@ function makeRelay() {
   };
   const db = { doc: path => ({
     set: async d => {
-      const s = Math.max(Date.now(), S.lastS + 1); S.lastS = s;
-      const msg = { f: S.id, s, path, d }; S.cache[path] = d; S.cs[path] = { s, msg, mine: true };
-      if (S.code) pub(T() + '/s', msg);
+      const s = Math.max(Date.now(), S.lastS + 1); S.lastS = s; S.cache[path] = d;
+      const pk = await pack(d); if (S.lastS !== s) return; // er is al een nieuwere stand
+      const n = Math.max(1, Math.ceil(pk.t.length / CH)), msgs = [];
+      for (let i = 0; i < n; i++) msgs.push({ f: S.id, s, path, n, i, z: pk.z, p: pk.t.slice(i * CH, (i + 1) * CH) });
+      S.cs[path] = { s, msgs, mine: true };
+      if (S.code) msgs.forEach(mm => pub(T() + '/s/' + mm.i, mm));
     },
     onSnapshot: f => { (S.snaps[path] = S.snaps[path] || []).push(f); if (S.cache[path]) setTimeout(() => f({ exists: true, data: () => S.cache[path] }), 0); return () => { S.snaps[path] = (S.snaps[path] || []).filter(x => x !== f); }; }
   }) };
