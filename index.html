@@ -367,6 +367,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>👑 <b>O.P (v27)</b>: met speelvrijheid kan O.P <b>elke speciale kaart</b> worden — kies hem via de 🔎 zoekbalk. O.P kan ook elke <b>Functiekaart</b> worden (A, 2, 7, 8, Boer, Heer, Joker) en je kunt ermee <b>eindigen als normale kaart</b> zonder dat hij een normale kaart wordt: hij blijft O.P (niet te stelen, cancelen of klonen).</li>
     <li>🎯 <b>Bix Hunt Mode</b>: geen Heat — pak 1 kaart (maindeck of bovenste van de stapel), leg 1 weg. Eerste met 5 van dezelfde categorie wint (<b>Volledige Bix</b>, +4 — voorstel). Normale en Functiekaarten tellen per symbool, Speciale, Heat- en Abilitykaarten per fase (voorstel, zodat elke categorie ongeveer even groot is). <b>Halve Bix</b> = 3 van een categorie: aankondigen geeft de helft van de punten als een ander wint. 🪤 Trapkaart weggelegd = de volgende verliest 1 willekeurige kaart (voorstel).</li>
     <li>🗿 <b>Structure Mode</b>: 2 Golems, 8 startkaarten. Golem is <b>Dormant</b> tot er een maindeck leeg is, dan <b>Active</b>. Golem spelen = <b>Structural Reset</b>: Burn Zone + alle maindecks opnieuw gelijk verdeeld (voorstel).</li>
     <li>🛠 <b>Custom Mode</b>: zelf startkaarten (5–10), Heat-limiet, abilities/trapkaarten/Rare Cards/Speciale Heat uit, losse kaarten uitzetten en een eigen huisregel.</li>
@@ -971,9 +972,16 @@ var HX = (function () {
         OVER.forEach(function (k) { if (k === 'jk') return; specQuestions(pi, { r: 'SP', k: k, id: c.id }, heat).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
         break;
       case 'superreset': srQuestions(pi, q, null); break;
-      case 'op':
-        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)']].concat(G.sniper ? [] : [['as', "A's"]]) : [['win', 'Winkaart (past op alles)']].concat(G.lock ? [] : [['joker', 'Joker — Heat']], [['8', '8 — overslaan'], ['as', 'A — rotatie om'], ['7', '7 — combo']]) });
+      case 'op': { // O.P Regels (Ricky 05-12): elke Functiekaart, eindigen als normale kaart (blijft O.P), en met speelvrijheid elke speciale kaart
+        var opSp = G.free && !heat ? opSpecs(pi, c) : [];
+        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]]) : [['win', '👑 Eindigen / spelen als normale kaart (blijft O.P)']].concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze (speelvrijheid)…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']]) });
+        q.push({ k: 'suit', t: 'O.P als Boer — kies het nieuwe symbool', o: suitOpts(), w: function (a) { return a.f === 'J'; } });
+        if (opSp.length) {
+          q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n + (SPEC[k].heat ? ' (Heat ' + SPEC[k].heat + ')' : '')]; }), w: function (a) { return a.f === 'spec'; } });
+          opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.f === 'spec' && a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
+        }
         break;
+      }
     }
     return q;
   }
@@ -1698,6 +1706,8 @@ var HX = (function () {
       case 'op': {
         var f3 = a.f || (heat ? 'stopheat' : 'win');
         if (f3 === 'stopheat') { endHeat('O.P als STOP HEAT'); return extraTurn(pi, 'O.P'); }
+        if (f3 === 'spec' && a.into && SPEC[a.into] && opSpecs(pi, c).indexOf(a.into) >= 0) { say('👑 O.P verandert in ' + SPEC[a.into].n + ' (speelvrijheid). De kaart blijft O.P: niet te stelen, cancelen of klonen.'); return special({ pi: pi, c: c, k: a.into, ans: a, was: was }); }
+        if (f3 === 'spec') f3 = 'win';
         var r = f3 === 'joker' ? 'JK' : f3 === 'as' ? 'A' : f3 === 'win' ? 'Q' : f3;
         var vv = virtual(c, r, G.suit || SUITS[0]); if (f3 === 'win') { G.free = false; G.top = vv; say('O.P als winkaart.'); return afterPlay(pi, vv, 1); }
         G.top = vv; return basic(pi, vv, was, a);
@@ -2490,6 +2500,8 @@ var HX = (function () {
     say('🏁 ' + kind + ' · ' + G.players.map(function (p, i) { return p.name + ' ' + tot[i] + '/7 (+' + share[i] + (bg.casino ? ', 🎰 ' + pot[i] + '%' : '') + ')'; }).join(' · '));
     bg.open = null; bg.call = null; bg.seq++; hooks.render(); return true;
   }
+  var OP_NO = ['op', 'opab', 'opdestroy', 'royalq', 'omni', 'echo'];
+  function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
@@ -2810,7 +2822,7 @@ var HX = (function () {
       case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && P(nextIdx(pi)).hand.length <= 2) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
       case 'god': a.f = heat ? (Math.random() < 0.5 ? 'stopheat' : 'cancelplus') : (me.hand.length > 8 ? 'superreset' : 'symbool'); a.suit = botSuit(pi); a.srList = srBot(pi); break;
       case 'devil': a.f = heat ? 'verz10' : (me.hand.length > 6 || G.lock ? 'onekaart' : 'verz10'); a.target = me.hand.length > 6 ? pi : pickT(pi); break;
-      case 'op': a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : G.lock ? '8' : 'joker'); if (me.hand.length === 1 && !heat) a.f = 'win'; break;
+      case 'op': a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : G.lock ? '8' : 'joker'); if (me.hand.length === 1 && !heat) a.f = 'win'; else if (!heat && G.free && me.hand.length >= 3 && Math.random() < 0.4) { var ops = opSpecs(pi, c).filter(function (k) { return ['supercombo', 'shine', 'superreset', 'lms', 'jshift', 'j10', 'blackhole', 'poort', 'graaf', 'del'].indexOf(k) >= 0; }); if (ops.length) { var ik = ops[Math.floor(Math.random() * ops.length)]; a = Object.assign(botChoice(pi, { r: 'SP', k: ik, id: c.id, s: '★' }), { f: 'spec', into: ik }); delete a.how; } } break;
       case 'vortex': var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x); }).sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }); a.target = vo[0]; a.target2 = vo[1] != null ? vo[1] : vo[0]; break;
       case 'deck': var po = pileOpts(), sp = po.find(function (o) { var x = G.pile.find(function (y) { return y.id === o[0]; }); return x && isSp(x); }); a.pick = (sp || po[0])[0]; break;
       case 'hacker': a.cmd = ['nospec', 'noheat', 'onlynormal', 'onlysuit'][Math.floor(Math.random() * 4)]; a.hsuit = botSuit(pi); break;
@@ -3020,7 +3032,7 @@ var KU = {
   jshield: ['Heat +5 en 1 ronde bescherming.', 'Komt de Heat terug, dan gaat hij 1 keer over jou heen. Enige kaart die een 8 kan blokkeren.', "A's van beide kanten breken Shield sneller."],
   god: ['Stop Heat · Cancel+ · Symbool · Super Reset.', '#2 sterkste kaart. Kies 1 functie en zeg hem hardop. Cancel+ werkt van overal.', 'Cancel+, Dief+.'],
   devil: ['Dief+ · 10 Verzekering · Super Snitch · 1 Kaart.', '#4 sterkste kaart. Dief+ werkt van overal en steelt ook abilities.', 'Cancel+, Dief+.'],
-  op: ['The One Above All.', 'Verandert in elke kaart of functie, ook winkaart. Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
+  op: ['The One Above All.', 'Met speelvrijheid: elke speciale kaart (kies via de zoekbalk). Altijd: elke Functiekaart (A, 2, 7, 8, Boer, Heer, Joker). Eindigen als normale kaart mag, maar hij wordt geen normale kaart: hij blijft O.P. Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
   shuffle: ['Schudt alles door elkaar.', 'Alle abilities en trapkaarten verdwijnen; nieuwe Kaartenronde.', '—'],
@@ -3440,7 +3452,9 @@ function ask(qs, done) {
       $('askO').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.done) { ans[q.k] = [...sel].map(k => q.o[k][0]); i++; return step(); } const k = +b.dataset.k; if (sel.has(k)) sel.delete(k); else if (q.multi === 'any' || sel.size < q.multi) sel.add(k); draw(); };
       $('askBox').classList.add('show'); return;
     }
-    $('askO').innerHTML = q.o.map((o, k) => '<button data-k="' + k + '" class="' + (HX.SUITS.indexOf(o[1]) >= 0 ? 's' : '') + '">' + esc(o[1]) + '</button>').join('');
+    const srch = q.search || q.o.length > 14;
+    $('askO').innerHTML = (srch ? '<input type="search" id="askQ" placeholder="🔎 Zoek een kaart…" autocomplete="off" style="width:100%;font-size:17px;padding:8px;margin-bottom:8px">' : '') + q.o.map((o, k) => '<button data-k="' + k + '" class="' + (HX.SUITS.indexOf(o[1]) >= 0 ? 's' : '') + '">' + esc(o[1]) + '</button>').join('');
+    if (srch) { const inp = $('askQ'); inp.oninput = () => { const v = inp.value.trim().toLowerCase(); $('askO').querySelectorAll('button[data-k]').forEach(b => { b.hidden = !!v && b.textContent.toLowerCase().indexOf(v) < 0; }); }; setTimeout(() => { try { if (matchMedia('(pointer:fine)').matches) inp.focus(); } catch (e) {} }, 50); }
     $('askO').onclick = e => { const b = e.target.closest('button'); if (!b) return; ans[q.k] = q.o[+b.dataset.k][0]; i++; step(); };
     $('askBox').classList.add('show');
   };
@@ -4516,7 +4530,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v26a';
+const HXV = '5 dec v27';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
