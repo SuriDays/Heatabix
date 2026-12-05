@@ -165,6 +165,7 @@ body.dark.dheat .ring::before{box-shadow:0 0 60px rgba(255,0,0,.55);border-color
 #otBar.g i{background:#22c55e}#otBar.o i{background:#f59e0b}#otBar.r i{background:#e01818;animation:hvPulse .5s infinite}
 #otBar b{position:relative;display:block;text-align:center;font:700 11px/20px Barlow,system-ui;color:#fff;text-shadow:0 1px 2px #000}
 body.myturn .ring::before{box-shadow:0 0 0 4px #22c55e,0 0 40px #22c55e!important}
+body:has(#askBox.show) #labPanel,body:has(#endBox.show) #labPanel{visibility:hidden}
 /* FPVS — HeatVision */
 #hv{position:fixed;inset:0;pointer-events:none;z-index:40;opacity:0;transition:opacity .5s;box-shadow:inset 0 0 120px 30px rgba(255,70,20,.55)}
 body.hv #hv{opacity:1;animation:hvPulse 2.4s ease-in-out infinite}
@@ -963,6 +964,7 @@ var HX = (function () {
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
     if (G) G.turnT = Date.now();
+    if (G && G.expl && G.expl.target == null) explTarget();
     if (G && G.phase === 'heat' && G.lastHeat && G.lastHeat.by != null && G.lastHeat.by !== G.cur) G.sentTo = { by: G.lastHeat.by, to: G.cur };
     if (G && G.timeUp && G.winner == null && timeCheck()) return;
     if (G.okSetup != null && G.cur !== G.okSetup) G.okSetup = null;
@@ -2220,9 +2222,12 @@ var HX = (function () {
     say('💥 EXPLOSION — ' + p.name + ' gooit ' + (rest.length + 1) + ' Heat-kaarten tegelijk + Explosion (als Joker): +' + add + ' → ' + name(top) + ' bovenop (alleen die functie telt).');
     ex.by = pi; G.pile.push(ex); G.expl = { by: pi, id: ex.id };
     var ok = play(pi, top.id, ans || botChoice(pi, top, 'heat'));
-    if (G.expl && G.expl.by === pi && G.expl.target == null) G.expl.target = G.cur;
-    if (G.expl && G.expl.target != null) say('💥 De Heat (' + G.heat + ') staat op ' + P(G.expl.target).name + '. Pakt hij hem direct, dan is het speeldeck een Free State Zone voor ' + p.name + '.');
+    explTarget();
     return ok;
+  }
+  function explTarget() { // doelwit pas vastleggen als de Heat echt bij iemand anders ligt (na een eventueel Cancel/Dief-venster)
+    var e = G.expl; if (!e || e.target != null || G.react || G.cur === e.by || G.phase !== 'heat') return;
+    e.target = G.cur; say('💥 De Heat (' + G.heat + ') staat op ' + P(e.target).name + '. Pakt hij hem direct, dan is het speeldeck een Free State Zone voor ' + P(e.by).name + '.');
   }
   function explosionResolve(pi) { // na loseHeat van het doelwit: lukt de Explosion?
     var e = G.expl; G.expl = null; if (!e || e.target !== pi || G.winner != null) return false;
@@ -3088,10 +3093,10 @@ function render() {
   if (G.winner != null) showEnd(G);
 }
 const TOK = { seen: null };
-function tokShow(G) { // Knock Hand System: TOK TOK TOK bij «Laatste kaart»
+function tokShow(G) { // Knock Hand System: KLOP KLOP KLOP bij «Laatste kaart»
   const l = G.log && G.log[0]; if (!l || l === TOK.seen) return; TOK.seen = l; const m = /^(.*): \*klop klop klop\*/.exec(l); if (!m) return;
   let el = $('tok'); if (!el) { el = document.createElement('div'); el.id = 'tok'; document.body.appendChild(el); }
-  el.innerHTML = ''; ['TOK', 'TOK', 'TOK'].forEach((w, i) => setTimeout(() => { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); }, i * 170));
+  el.innerHTML = ''; ['KLOP', 'KLOP', 'KLOP'].forEach((w, i) => setTimeout(() => { const s = document.createElement('span'); s.textContent = w; el.appendChild(s); }, i * 170));
   setTimeout(() => { const s = document.createElement('small'); s.textContent = m[1] + ' · LAATSTE KAART'; el.appendChild(s); }, 520);
   clearTimeout(TOK.t); TOK.t = setTimeout(() => { el.innerHTML = ''; }, 1700);
 }
@@ -4239,7 +4244,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v22b';
+const HXV = '5 dec v23';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4370,6 +4375,7 @@ function storyEnd(G) {
 }
 // ---------- Experience Mode: Heat Laboratory (bron: Heatabix_ExperienceMode_Concept) ----------
 const LAB_SC = [
+  { id: 'explosion', t: '💥 Explosion (nieuw)', goal: 'Er komt 5 Heat op je af. Druk op 💥 EXPLOSION: al je Heat in één keer + Explosion. Leg Joker Shift BOVENOP en stuur alles naar de speler met de minste kaarten (die kan het minst verdedigen). Pakt hij de Heat: Free State Zone voor jou — speel je laatste kaarten en win.', hand: ['SP:explosion', 'JK', 'JK', '2♣', 'SP:jshift', '9♠', '4♥'], heat: 5 },
   { id: 'stopheat', t: 'Stop Heat verdediging', goal: 'Er komt 15 Heat op je af. Verdedig met Stop Heat — en speel daarna nog een keer.', hand: ['SP:stopheat', '5♥', '9♠', 'K♣', '3♦'], heat: 15 },
   { id: 'critical', t: 'Critical Heat Zone (30)', goal: '30 Heat op jou. Kies: verdedigen met A\'s of 2 — of de Heat pakken. Wat is slim?', hand: ['A♥', '2♠', '6♥', '9♣', 'Q♦'], heat: 30 },
   { id: 'sniper', t: 'Sniper-verdediging', goal: 'Een Sniper op jou. A\'s mag niet! Gebruik Joker Verzekering of Cancel.', hand: ['A♠', 'SP:jverz', 'SP:cancel', '4♥', '10♣'], heat: 5, sniper: true },
@@ -4394,6 +4400,7 @@ function labApply() {
   const G = HX.state(), sc = LAB.sc; if (!G) return; G.seq++; G.react = null; G.jump = null;
   if (sc) {
     G.players[ME].hand = sc.hand.map(labCard); G.players[ME].knocked = false;
+    if (sc.id === 'explosion') { const ex = G.players[ME].hand.shift(); G.players[ME].ab.push(ex); const w = (ME + 2) % G.players.length; G.players[w].hand = [labCard('3♦'), labCard('5♣')]; G.players[w].knocked = false; }
     if (sc.id === 'blitz') { const b = G.players[ME].hand.shift(); G.players[ME].ab.push(b); G.players[ME].hand = G.players[ME].hand.slice(0, 1); G.players[ME].knocked = true; }
     if (sc.top) { const t = labCard(sc.top); G.pile.push(t); G.top = t; G.suit = t.s; G.free = false; }
     if (sc.heat) { const prev = (ME - 1 + G.players.length) % G.players.length, j = { id: 870001, r: 'JK', s: '★', by: prev }; G.pile.push(j); G.top = j; G.heatCards = [j]; G.heat = sc.heat; G.phase = 'heat'; G.lastHeat = { c: j, v: 5, by: prev }; G.sniper = !!sc.sniper; G.mustHeat = null; G.lock = false; }
