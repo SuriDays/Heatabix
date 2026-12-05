@@ -2951,7 +2951,7 @@ const HXV = '5 dec v6';
 // ---------- Offline spelen: de game wordt op je telefoon bewaard (alleen op de GitHub-site) ----------
 try { if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 function offlineNote() { try { if (navigator.onLine === false) netMsg('📴 Geen internet — je kunt gewoon spelen tegen bots of met z\'n allen op één telefoon. Online met vrienden kan weer zodra je internet hebt. · versie ' + HXV); } catch (e) {} }
-window.addEventListener('offline', offlineNote); window.addEventListener('online', () => { try { netMsg('🌍 Weer internet — online spelen kan. · versie ' + HXV); } catch (e) {} });
+try { window.addEventListener('offline', offlineNote); window.addEventListener('online', () => { try { netMsg('🌍 Weer internet — online spelen kan. · versie ' + HXV); } catch (e) {} }); } catch (e) {}
 setTimeout(offlineNote, 50);
 // ---------- Verbindingstest: elke server apart (verbinden, klein bericht, groot spelbericht) ----------
 const TEST_BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
