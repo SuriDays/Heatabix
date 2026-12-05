@@ -388,7 +388,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>Heat verloren? Dan pak je de Heat en mag je nog een keer spelen — met Heat op Heat verbod: alles behalve een 2, Joker of andere Heat. Het verbod gaat door naar de volgende speler tot er een niet-Heat kaart ligt.</li>
     <li>Niet kunnen (of willen) spelen: eerst een Extra Kaart pakken (geheim). Daarna mag je nog steeds elke passende kaart uit je hand spelen; «Ik kan niet» zeg je alleen als je echt niet kunt of niet wilt. Direct «Ik kan niet» zonder te pakken = +2.</li>
     <li>Op 1 kaart: klop 3x en zeg «Laatste kaart» vóór iemand anders iets doet (Knock Pressure) — anders +2. Te laat kloppen tijdens Heat = de Heat pakken + 2 kaarten + beurt voorbij; wint de speler na jou, dan slip jij.</li>
-    <li>Winnen alleen met 3, 4, 5, 6, 9, 10 of Q. Een andere laatste kaart = False Finish: +2 en doorspelen.</li>
+    <li>Winnen alleen met 3, 4, 5, 6, 9, 10 of Q. Een andere laatste kaart = False Finish: +2 en doorspelen. Dat is <b>geen overtreding</b> maar een situatie of tactiek: je lijkt kwetsbaar terwijl je nog kunt verdedigen of aanvallen.</li>
     <li>Eindstand: de winnaar is 1e, daarna telt iedereen zijn kaarten — de minste kaarten is 2e, de meeste kaarten is laatste. Gelijk aantal = gedeelde plaats.</li>
     <li>Punten: winst met één kaart 2 · combo-winst 1 · +1 per nieuwe Kaartenronde. De speler vóór de winnaar slipt en verliest evenveel.</li>
     <li>Jump In (optie): exact dezelfde normale kaart buiten je beurt. Niet met je laatste kaart. <b>Ook op jezelf:</b> heb je meer dezelfde kaarten (bijv. 3x 5♥), dan mag je ze direct achter elkaar lozen. Maar is iemand anders sneller met dezelfde kaart, dan ben je onderschept en mag jij je Jump In niet meer doen.</li>
@@ -1149,7 +1149,7 @@ var HX = (function () {
       if (G.noWinFor === pi) { G.noWinFor = null; say('Na Delete mag je niet direct winnen.'); give(pi, 2); }
       else if (isWin(c) && was !== 'heat' && !(isSp(c) && ((eff.ans.f && eff.ans.f !== 'win') || (eff.ans.how && eff.ans.how !== 'func')))) return win(pi, was, c);
       else if (isSp(c) && (c.k === 'stopheat' || c.k === 'op')) { say('DIVINE STAND — ' + name(c) + ' als laatste kaart overleeft: ' + p.name + ' pakt maar 1 kaart.'); give(pi, 1); }
-      else { say('False Finish — ' + name(c) + ' is geen winkaart. ' + p.name + ' pakt 2 kaarten en speelt door.'); give(pi, 2); }
+      else { say('🎭 FALSE FINISH — ' + name(c) + ' is geen winkaart. ' + p.name + ' pakt 2 kaarten en speelt door. Geen overtreding: een situatie of tactiek — lijkt hij nu kwetsbaar, of kan hij nog verdedigen en aanvallen?'); G.ff = G.ff || {}; G.ff[pi] = (G.ff[pi] || 0) + 1; give(pi, 2); }
     }
     if (isSp(c) && eff.ans.how && eff.ans.how !== 'func') {
       var off = virtual(c, eff.ans.how, G.suit || SUITS[0]); G.top = off;
@@ -4033,7 +4033,7 @@ function refShow(t, x) { if (!REF.on) return; $('refT').textContent = t; $('refX
 function refScan(G) {
   if (!G || !G.log || !G.log.length) return; const top = G.log[0]; if (REF.seen === top) return;
   let i = G.log.indexOf(REF.seen); if (i < 0 || i > 8) i = 1; REF.seen = top; const news = G.log.slice(0, i);
-  const pen = news.find(t => / pakt \d+ kaart(en)? — /.test(t) || /mag niet|overtreding|Function Failure|False Finish/i.test(t));
+  const pen = news.find(t => (/ pakt \d+ kaart(en)? — /.test(t) || /mag niet|overtreding|Function Failure/i.test(t)) && !/FALSE FINISH/.test(t));
   if (pen) return refShow('🧑‍⚖️ Scheidsrechter', 'Overtreding! ' + pen);
   const st = news.find(t => /begint \(Swashi\)/.test(t)); if (st) return refShow('🃏 Dealer', 'Geschud en gedeeld: iedereen 7 kaarten. ' + st);
   const rv = news.find(t => /HEAT REACTIVATIE|SHIFT REVERSAL|HEAT LOOP/.test(t)); if (rv) return refShow('📺 Videoscheidsrechter', rv);
@@ -4241,7 +4241,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v21';
+const HXV = '5 dec v21b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4303,7 +4303,7 @@ const TUT = [
   ['🃏 De kaartsoorten', '<b>Normale kaarten</b>: hiermee win je.<br><b>Functiekaarten</b>: A (rotatie om), 2 (Heat +2), 7 en K (combo), 8 (overslaan), Boer (symbool kiezen), Joker (Heat +5).<br><b>Speciale kaarten ✦</b>: eigen krachten, zoals Stop Heat, Dief, Cancel en God. Houd een kaart ingedrukt voor de uitleg.'],
   ['▶ Jouw beurt', 'Speel een kaart met <b>hetzelfde symbool of hetzelfde cijfer</b> als de bovenste kaart. Kaarten die je mag spelen lichten op. Kun je niet? Pak een kaart.'],
   ['🔥 Heat', 'Een 2 of Joker start de <b>Heat</b>. De volgende speler moet verdedigen (2, Joker, A\'s, Stop Heat …) of <b>alle Heat-kaarten pakken</b>. Na een verloren Heat mag je geen Heat terug gooien (Heat op Heat verbod).'],
-  ['✊ Kloppen', 'Speel je je op-één-na-laatste kaart, dan moet je <b>kloppen</b> en «Laatste kaart» zeggen. Vergeten = +2 kaarten. Met een functiekaart of speciale kaart als laatste kaart kun je niet winnen: False Finish (+2).'],
+  ['✊ Kloppen', 'Speel je je op-één-na-laatste kaart, dan moet je <b>kloppen</b> en «Laatste kaart» zeggen. Vergeten = +2 kaarten. Met een functiekaart of speciale kaart als laatste kaart kun je niet winnen: False Finish (+2) — geen overtreding, soms zelfs een tactiek.'],
   ['⚡ Jump In', 'Ligt er een normale kaart en heb jij <b>exact dezelfde</b> (zelfde cijfer én symbool)? Dan mag je hem er direct tussen gooien, ook als je niet aan de beurt bent.'],
   ['✦ Speciale kaarten opofferen', 'Elke speciale kaart mag je ook <b>opofferen als Joker of A\'s</b>. Let op wie sterke kaarten opoffert: die speler is <b>HEET</b> (gevaarlijk).'],
   ['🏆 Punten', 'Normale winst 1 punt · winst met één kaart 2 · Symbool/–10/Shine 2 · Royal Queen 3 · O.P 5 · Exodia 8. Win je direct na iemand die op 1 kaart stond en niet verdedigde, dan <b>slipt</b> hij: hij verliest punten.'],
@@ -4325,7 +4325,7 @@ function coach(G, me, myTurn) {
   if (G.react && myReact(G).length) return coachTip('react', 'Je kunt nu <b>reageren</b> op de kaart van een ander (bijv. Cancel of Dief). Tik op de rode knop, of laat het gaan.');
   if (G.jump) return coachTip('jump', '⚡ Jump In-moment: heb je exact dezelfde kaart, gooi hem er dan nu tussen!');
   if (myTurn && me.hand.length === 2) return coachTip('knock', 'Je hebt nog 2 kaarten. Speel je er één, dan moet je <b>kloppen</b> (knop «Klop 3x · Laatste kaart»), anders +2!');
-  if (myTurn && me.hand.length === 1 && me.hand[0].r !== 'SP' && ['3', '4', '5', '6', '9', '10', 'Q'].indexOf(me.hand[0].r) < 0) return coachTip('ff', 'Let op: je laatste kaart is geen normale kaart. Daarmee kun je niet winnen (False Finish, +2).');
+  if (myTurn && me.hand.length === 1 && me.hand[0].r !== 'SP' && ['3', '4', '5', '6', '9', '10', 'Q'].indexOf(me.hand[0].r) < 0) return coachTip('ff', 'Let op: je laatste kaart is geen normale kaart. Daarmee kun je niet winnen (False Finish, +2). Geen overtreding — bewust gedaan kan het een tactiek zijn: je lijkt kwetsbaar.');
   if (myTurn && me.hand.some(c => c.r === 'SP')) return coachTip('sp', 'Je hebt een speciale kaart ✦. Houd hem ingedrukt voor de uitleg. Je mag hem ook opofferen als Joker of A\'s.');
   if (myTurn) return coachTip('turn', 'Jij bent aan de beurt: speel een kaart met hetzelfde <b>symbool of cijfer</b>. Lichtgevende kaarten mag je spelen. Kun je niet? Pak een kaart.');
 }
@@ -4376,7 +4376,7 @@ const LAB_SC = [
   { id: 'critical', t: 'Critical Heat Zone (30)', goal: '30 Heat op jou. Kies: verdedigen met A\'s of 2 — of de Heat pakken. Wat is slim?', hand: ['A♥', '2♠', '6♥', '9♣', 'Q♦'], heat: 30 },
   { id: 'sniper', t: 'Sniper-verdediging', goal: 'Een Sniper op jou. A\'s mag niet! Gebruik Joker Verzekering of Cancel.', hand: ['A♠', 'SP:jverz', 'SP:cancel', '4♥', '10♣'], heat: 5, sniper: true },
   { id: 'slipsetup', t: 'Slip Setup Play (1 Kaart Win)', goal: 'Speel 1 Kaart op de speler vóór jou. Klop daarna (je hebt nog 1 kaart). Jij bent direct weer aan de beurt — win met je 5♥ (2 punten).', hand: ['SP:onekaart', '5♥'], top: '5♠' },
-  { id: 'falsefinish', t: 'False Finish vermijden', goal: 'Je hebt een Boer en een normale kaart. Welke speel je eerst? Met een functiekaart als laatste kaart kun je niet winnen.', hand: ['J♥', '6♥'], top: '6♠' },
+  { id: 'falsefinish', t: 'False Finish — vermijden of bewust gebruiken', goal: 'Je hebt een Boer en een normale kaart. Welke speel je eerst? Met een functiekaart als laatste kaart kun je niet winnen.', hand: ['J♥', '6♥'], top: '6♠' },
   { id: 'jumpstorm', t: 'Jump Storm', goal: 'Je hebt drie keer dezelfde kaart. Speel er één en gooi de rest er direct achteraan (Jump In op jezelf).', hand: ['4♥', '4♥', '4♥', '9♠'], top: '4♣' },
   { id: 'oplast', t: 'O.P als laatste kaart (5 punten)', goal: 'O.P is je laatste kaart. Klop eerst («Laatste kaart»), en speel O.P dan als winkaart: 5 punten.', hand: ['SP:op'], top: '3♠' },
   { id: 'exodia', t: 'Exodia ritueel', goal: 'Je hebt alle 7 Exodia-kaarten. Tik op de EXODIA-knop: 8 punten.', hand: ['SP:stopheat', 'SP:human', 'SP:demon', 'SP:devil', 'SP:angel', 'SP:god', 'SP:op'] },
