@@ -505,6 +505,7 @@ var HX = (function () {
     var k = bk(c.k);
     if (heat) {
       if (k === 'cloon') return false; // Cloon mag niet tijdens actieve Heat
+      if (c.k === 'opdestroy') return true; // O.P Destroy schakelt de hele Heat uit
       if (c.k === 'echo') return !!G.lastHeat && !G.sniper; // Echo is geen verdediging tegen Sniper
       if (c.k === 'resetheat') return me.hand.some(function (x) { return x !== c && (isHeatBasic(x) || (isSp(x) && x.k !== 'resetheat' && (SPEC[x.k].heat || offerOpts(x).indexOf('JK') >= 0))); }); // daarna direct Heat spelen
       if (k === 'dief') return !!(G.lastHeat && G.lastHeat.by !== G.cur && !guarded(G.lastHeat.c));
@@ -999,6 +1000,15 @@ var HX = (function () {
   function fszPass(steps) { G.free = true; return passTurn(steps || 1); }
   function realTop() { return G.pile[G.pile.length - 1]; }
   // Net (ability): na een Heat mag je 1 Heatkaart uit die Heat van het speeldeck pakken — om de ene Heat
+  // O.P Destroy op de Heat: alle Heat-kaarten uit het spel (tot de ronde gewonnen is), Heat op 0, niemand pakt
+  function destroyHeat(who, extra) {
+    var hcs = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && !(isSp(x) && x.k === 'opdestroy'); });
+    hcs.forEach(function (x) { G.pile.splice(G.pile.indexOf(x), 1); if ((G.destroyed || []).indexOf(x) < 0) G.destroyed = (G.destroyed || []).concat([x]); });
+    G.heatCards = []; G.heatQ = [];
+    var h = G.heat; G.heat = 0; endHeat('O.P Destroy'); G.phase = 'normal';
+    var nn = hcs.length + (extra || 0); say('💥 De Heat' + (h ? ' (' + h + ')' : '') + ' is vernietigd: ' + nn + ' Heat-kaart' + (nn === 1 ? '' : 'en') + ' uit het spel, niemand pakt.');
+    if (G.pile.length) G.top = G.pile[G.pile.length - 1];
+  }
   function heatOver() {
     G.heatNo++;
     G.players.forEach(function (q, i) { var st = abCard(i, 'star'); if (st && (st.ch || 0) < 3) { st.ch = (st.ch || 0) + 1; if (st.ch === 3) say('⭐ Star van ' + q.name + ' is vol geladen (3/3): de volgende Heat die hij verliest keert terug.'); } });
@@ -1318,6 +1328,7 @@ var HX = (function () {
         return special({ pi: pi, c: c, k: into, ans: a, was: was });
       }
       // ---------- Fase 5 ----------
+      case 'opdestroy': if (heat) { destroyHeat(P(pi).name); say('💥 ' + P(pi).name + ' speelt O.P DESTROY in de Heat — Free State Zone: hij speelt nog een keer.'); return extraTurn(pi, 'O.P Destroy'); } return passTurn(1);
       case 'supercombo': G.multi = { pi: pi, n: 2 }; say('⚡ SUPER COMBO: ' + P(pi).name + ' speelt 3x achter elkaar.'); return extraTurn(pi, 'Super Combo (1/3)');
       case 'shine': G.shineBy = pi; return extraTurn(pi, '✨ SHINE — FSZ');
       case 'absorb': {
@@ -1510,7 +1521,7 @@ var HX = (function () {
   function afterPlay(pi, c, steps) { G.phase = 'normal'; if (G.opts.jumpIn && isNormal(c) && !c.virt) return offerJump(pi, c, steps); return passTurn(steps); }
 
   // ---------- reacties: Cancel, Dief, Cloon (buren) · God = Cancel+, Devil = Dief+ (overal) ----------
-  function reactable(c) { if (isSp(c) && c.k !== 'opdestroy' && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
+  function reactable(c) { if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
   function targetsMe(ri, c, ans) {
     if (!isSp(c) || !ans || (ans.how && ans.how !== 'func') || TARGETED.indexOf(c.k) < 0) return false;
     if (c.k === 'devil' && ['onekaart', 'supersnitch'].indexOf(ans.f) < 0) return false;
@@ -1520,9 +1531,11 @@ var HX = (function () {
   }
   function reactOptions(ri, from, c, ans) {
     var o = reactOptions0(ri, from, c, ans);
-    if (ri !== from && !isOut(ri) && isSp(c) && c.k !== 'opdestroy' && (ri === nextIdx(from, 1) || ri === nextIdx(from, -1))) {
+    var hc = !isSp(c) && (c.r === 'JK' || c.r === '2' || G.phase === 'heat');
+    if (ri !== from && !isOut(ri) && ((isSp(c) && c.k !== 'opdestroy') || hc) && (ri === nextIdx(from, 1) || ri === nextIdx(from, -1))) {
       var dd = P(ri).hand.find(function (x) { return isSp(x) && x.k === 'opdestroy'; });
-      if (dd) o = o.concat([['destroy', dd.id, 'O.P Destroy: vernietig ' + name(c)]]);
+      var heatHit = G.phase === 'heat' || hc || (isSp(c) && !!SPEC[c.k].heat);
+      if (dd) o = o.concat([['destroy', dd.id, heatHit ? 'O.P Destroy: vernietig ' + name(c) + ' en de hele Heat' : 'O.P Destroy: vernietig ' + name(c)]]);
     }
     return o;
   }
@@ -1591,8 +1604,11 @@ var HX = (function () {
     if (checkKnocks(ri)) { r.hand.push(card); return true; }
     if (kind === 'destroy') {
       var dix = G.pile.lastIndexOf(eff.c); if (dix >= 0) G.pile.splice(dix, 1); else { var dh = P(eff.pi).hand.indexOf(eff.c); if (dh >= 0) P(eff.pi).hand.splice(dh, 1); }
-      G.destroyed = (G.destroyed || []).concat([eff.c]); G.pile.push(card); G.top = card;
-      say('💥 ' + r.name + ' speelt O.P DESTROY: de functie van ' + name(eff.c) + ' (' + P(eff.pi).name + ') gaat weg — de kaart is uit het spel tot de ronde gewonnen is. Free State Zone voor ' + r.name + ': hij speelt nog een keer.');
+      G.destroyed = (G.destroyed || []).concat([eff.c]);
+      var heatHit2 = eff.was === 'heat' || G.phase === 'heat' || isHeatBasic(eff.c) || (isSp(eff.c) && !!SPEC[eff.c.k].heat);
+      if (heatHit2) destroyHeat(r.name, (isHeatBasic(eff.c) || (isSp(eff.c) && !!SPEC[eff.c.k].heat)) ? 1 : 0);
+      G.pile.push(card); G.top = card;
+      say('💥 ' + r.name + ' speelt O.P DESTROY: de functie van ' + name(eff.c) + ' (' + P(eff.pi).name + ') gaat weg' + (heatHit2 ? ' en de hele Heat is uitgeschakeld' : '') + ' — vernietigde kaarten zijn uit het spel tot de ronde gewonnen is. Free State Zone voor ' + r.name + ': hij speelt nog een keer.');
       G.free = true; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
     }
     if (kind === 'weerkaats') {
