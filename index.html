@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Heatabix Testgame</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heatabix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a080c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600;700&display=swap">
 <style>
@@ -2536,6 +2543,7 @@ async function netReady() {
   if (NET.room && NET.db && NET.via === via) return true;
   NET.room = null; NET.db = null; NET.via = via;
   if (via === 'relay') {
+    if (navigator.onLine === false) { offlineNote(); NET.via = null; return false; }
     if (typeof WebSocket === 'undefined') { netMsg('⚠ Deze browser kan niet online spelen. Open de game in Safari of Chrome.'); NET.via = null; return false; }
     const P = makeRelay(); NET.room = P.room; NET.db = P.db;
     NET.room.onPeers(ch => netPeers(ch.peers), e => { NET.lastErr = e.message; netMsg('⚠ ' + e.message); if ($('netBox').classList.contains('show')) $('netS').textContent = '⚠ ' + e.message; });
@@ -2939,7 +2947,12 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v5';
+const HXV = '5 dec v6';
+// ---------- Offline spelen: de game wordt op je telefoon bewaard (alleen op de GitHub-site) ----------
+try { if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
+function offlineNote() { try { if (navigator.onLine === false) netMsg('📴 Geen internet — je kunt gewoon spelen tegen bots of met z\'n allen op één telefoon. Online met vrienden kan weer zodra je internet hebt. · versie ' + HXV); } catch (e) {} }
+window.addEventListener('offline', offlineNote); window.addEventListener('online', () => { try { netMsg('🌍 Weer internet — online spelen kan. · versie ' + HXV); } catch (e) {} });
+setTimeout(offlineNote, 50);
 // ---------- Verbindingstest: elke server apart (verbinden, klein bericht, groot spelbericht) ----------
 const TEST_BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 function testBroker(url) {
