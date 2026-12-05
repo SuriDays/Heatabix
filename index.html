@@ -2575,6 +2575,7 @@ function animate(G, me, myTurn) {
 function render() {
   const G = HX.state(); if (!G) return;
   const me = G.players[ME], myTurn = G.cur === ME && G.winner == null && !G.jump && !G.react;
+  try { if (G.winner == null) wakeOn(); else wakeOff(); } catch (e) {}
   try { emoBar(); $('bTalk').hidden = !(NET.mode === 'host' || NET.mode === 'client'); } catch (e) {}
   try { sfxScan(G); } catch (e) {}
   try { refScan(G); } catch (e) {}
@@ -2867,6 +2868,14 @@ function netPeers(peers) {
     $('netS').textContent = NET.lobby.length ? NET.lobby.length + ' vriend' + (NET.lobby.length === 1 ? '' : 'en') + ' binnen. Wacht tot iedereen in de lijst staat en start dan. Lege plekken worden bots (aantal in het startmenu).' : 'Deel de code met je vrienden. Zij openen deze game via dezelfde link, vullen hun naam en de code in en kiezen «Meedoen». Zodra ze binnen zijn, zie je ze hieronder.';
     if (NET.lobby.length) { NET.armBots = false; $('netGo').textContent = 'Start het potje'; }
   }
+  if (NET.mode === 'host' && NET.via === 'relay') {
+    const now = Date.now();
+    // twee hosts? De nieuwste (die de tafel overnam) blijft host, de ander speelt verder als speler
+    const other = peers.find(p => !p.isMe && p.presence && p.presence.g === NET.code && p.presence.host && p.presence.cid !== NET.cid && now - p.updatedAt < 20000 && (p.presence.hostSince || 0) > (NET.hostSince || 0));
+    if (other) { netDemote(); return; }
+    // de oude host is terug als speler: zijn stoel wordt weer van hem
+    if (NET.botFromTake) peers.forEach(p => { const pr = p.presence || {}; const c = String(pr.cid || ''); if (!NET.botFromTake[c] || pr.g !== NET.code || pr.host || now - p.updatedAt > 20000) return; const s = HX.state(), seat = NET.seats[c]; if (!s || seat == null || !s.players[seat]) return; s.players[seat].bot = false; s.players[seat].name = s.players[seat].name.replace(/ \(bot\)$/, ''); if (s.opts.humans && s.opts.humans.indexOf(seat) < 0) s.opts.humans.push(seat); delete NET.botFromTake[c]; emoShow('Tafel', '📶 ' + s.players[seat].name + ' is terug en speelt weer zelf'); render(); netPush(); });
+  }
   if (NET.mode === 'host') {
     let did = false;
     peers.forEach(p => {
@@ -2894,9 +2903,9 @@ setInterval(() => {
     const G = HX.state(); if (!G || G.winner != null) return;
     const now = Date.now(), peers = NET.room.peers();
     const host = peers.find(p => p.presence && p.presence.g === NET.code && p.presence.host && !p.isMe);
-    const hostAlive = host && now - host.updatedAt < 25000;
+    const hostAlive = host && now - host.updatedAt < 45000;
     if (hostAlive) { if ($('takeMsg')) $('takeMsg').hidden = true; return; }
-    if (now - (NET.lastState || now) < 25000) return;
+    if (now - (NET.lastState || now) < 45000) return;
     // wie neemt over? de nog aanwezige vriend met het laagste stoelnummer
     const alive = peers.filter(p => p.presence && p.presence.g === NET.code && !p.presence.host && (p.isMe || now - p.updatedAt < 25000)).map(p => p.isMe ? NET.cid : p.presence.cid).filter(c => NET.seats[c] != null);
     const pick = alive.sort((a, b) => NET.seats[a] - NET.seats[b])[0];
@@ -2904,14 +2913,21 @@ setInterval(() => {
     takeOver();
   } catch (e) {}
 }, 5000);
+function netDemote() {
+  NET.mode = 'client'; NET.outbox = []; NET.n = Math.max(NET.n || 0, 1000); NET.hostSince = null;
+  NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: null, hostSince: null, want: true, mv: null }).catch(() => {});
+  netSubscribe(NET.code);
+  try { refShow('📶 Verbinding hersteld', 'Je telefoon was even weg en een andere speler had de tafel overgenomen. Je speelt gewoon verder als speler.'); } catch (e) {}
+}
 function takeOver() {
   const s = HX.state(), old = NET.hostSeat || 0;
+  NET.botFromTake = {}; Object.keys(NET.seats || {}).forEach(c => { if (NET.seats[c] === old) NET.botFromTake[c] = true; });
   if (NET.unsub) { NET.unsub(); NET.unsub = null; }
   NET.mode = 'host'; NET.again = false; NET.pushing = false;
   if (s.players[old]) { s.players[old].bot = true; s.players[old].name = s.players[old].name.replace(/ \(bot\)$/, '') + ' (bot)'; }
   if (s.opts && s.opts.humans) s.opts.humans = s.opts.humans.filter(x => x !== old);
   NET.hostSeat = ME;
-  NET.room.presence({ host: true, want: null, mv: null }).catch(() => {});
+  NET.hostSince = Date.now(); NET.room.presence({ host: true, hostSince: NET.hostSince, want: null, mv: null }).catch(() => {});
   emoShow('Tafel', '👑 Jij bent nu de host — het potje gaat door');
   if ($('takeMsg')) $('takeMsg').hidden = true;
   HX.resume(s); render(); netPush();
@@ -2942,7 +2958,7 @@ $('nHost').onclick = async () => {
   if (!(await netReady())) return;
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; NET.code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
   NET.mode = 'hostLobby'; NET.lobby = []; NET.lastN = {};
-  NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: true, want: null, mv: null }).catch(() => {});
+  NET.hostSince = Date.now(); NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: true, hostSince: NET.hostSince, want: null, mv: null }).catch(() => {});
   $('netT').textContent = 'Tafel ' + NET.code; $('netGo').hidden = false;
   netPeers(NET.room.peers());
   $('netBox').classList.add('show');
@@ -2975,7 +2991,10 @@ $('nJoin').onclick = async () => {
   $('netS').textContent = 'Verbinden met tafel ' + code + '… (even geduld)';
   setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Nog geen verbinding met tafel ' + code + '. Klopt de code, en heeft de host de tafel open op suridays.github.io (in Safari of Chrome, niet in de Claude-app)? Lukt het niet via mobiel internet, probeer dan wifi.' + (NET.via === 'p2p' || NET.via === 'relay' ? '' : ' Is de host de eigenaar van de game?'); }, NET.via === 'p2p' ? 20000 : NET.via === 'relay' ? 15000 : 3500);
   $('netBox').classList.add('show');
-  const t0 = Date.now();
+  netSubscribe(code);
+};
+function netSubscribe(code) {
+  const t0 = Date.now(); if (NET.unsub) { try { NET.unsub(); } catch (e) {} }
   NET.unsub = NET.db.doc('games/' + code).onSnapshot(snap => {
     if (!snap.exists) return; const d = snap.data(); if (!d || !d.st || !d.seats || d.t < t0 - 6 * 3600e3) return;
     const seat = d.seats[NET.cid]; if (seat == null) return;
@@ -2985,7 +3004,7 @@ $('nJoin').onclick = async () => {
     if (HX.state().winner == null) { $('endBox').classList.remove('show'); $('endBox').dataset.shown = ''; }
     render();
   }, e => netMsg('Tafel niet te lezen (' + e.code + ').'));
-};
+}
 $('netX').onclick = netLeave;
 $('netTalk').onclick = () => talkOpen();
 
@@ -3318,6 +3337,15 @@ function voiceSet(on) {
   r.onend = () => { if (VOICE.on) { try { r.start(); } catch (e) {} } };
   try { r.start(); refShow('🎙 Bixster Voice', 'Spraakbesturing aan. Zeg bijv. «speel vijf harten», «klop», «jump in», «stop heat» of «ik kan niet».'); } catch (e) {}
 }
+// ---------- Scherm aan houden tijdens een potje + verbinding herstellen na slaapstand ----------
+const WAKE = { lock: null, busy: false };
+async function wakeOn() { if (WAKE.lock || WAKE.busy) return; try { if (!('wakeLock' in navigator) || document.hidden) return; WAKE.busy = true; WAKE.lock = await navigator.wakeLock.request('screen'); WAKE.lock.addEventListener('release', () => { WAKE.lock = null; }); } catch (e) {} WAKE.busy = false; }
+function wakeOff() { try { WAKE.lock && WAKE.lock.release(); } catch (e) {} WAKE.lock = null; }
+try { document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  const G = HX.state(); if (G && G.winner == null) wakeOn();
+  try { if (NET.room && NET.room.wake && (NET.mode === 'host' || NET.mode === 'client')) { NET.room.wake(); NET.wokeAt = Date.now(); if (NET.mode === 'host') setTimeout(() => { try { netPush(); } catch (e) {} }, 1500); } } catch (e) {}
+}); } catch (e) {}
 // ---------- Voice-chat met de hele tafel (VDO.Ninja, gratis, geen account) ----------
 const TALK = { on: false, min: false, code: null };
 function talkRoom(code) { let h = 0; const s = 'heatabix-sinds4-' + code; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return 'heatabix' + code + h.toString(36); }
@@ -3487,7 +3515,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v12';
+const HXV = '5 dec v13';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -3847,6 +3875,7 @@ function makeRelay() {
     }
   }
   const room = {
+    wake: () => { if (S.closed || !S.code) return; S.socks.slice().forEach(so => { so.dead = true; if (so.ping) clearInterval(so.ping); try { so.ws.close(); } catch (e) {} }); S.socks = []; BROKERS.forEach(u => conn(u)); }, // telefoon weer aan: verse verbinding
     connected: () => S.socks.length > 0,
     presence: async patch => {
       Object.assign(S.me, patch); Object.keys(S.me).forEach(k => { if (S.me[k] === null) delete S.me[k]; });
