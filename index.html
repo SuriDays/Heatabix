@@ -246,7 +246,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>🏆 Out of Heat Tournament: na elk potje vallen de laatste 4 af, bij 4 over wint de winnaar van de finale <input type="checkbox" id="sTour"></label>
   <label>Testkaart in jouw hand <select id="sGive"><option value="">Geen</option></select></label>
   <label>Jump In aan <input type="checkbox" id="sJump" checked></label>
-  <label>🎯 Slide Mode: kaarten gooien met de Power Bar (houd vast, laat los in het groen) <input type="checkbox" id="sSlide"></label>
+  <label>🃏 Living Deck Principle — Slide Mode: houd een kaart vast en laat los in het groen. Groen = Correct Placement · te hard = Incorrect Placement (bij een Jump In: 2 kaarten) · te zacht = Missed Placement (geen straf, telt niet) <input type="checkbox" id="sSlide" checked></label>
   <label>⏱ Online tijdslimiet (20–45 sec per beurt, Heat 15 sec) <input type="checkbox" id="sOT" checked></label>
   <label>Eerste Reactieregel (buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
@@ -367,6 +367,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🃏 <b>Living Deck Principle (v27c)</b>: Slide Mode staat nu standaard aan. Groen = Correct Placement. Te hard = Incorrect Placement: de kaart telt, behalve bij een Jump In, dan pak je 2 kaarten. Te zacht = Missed Placement: geen straf, telt niet als gespeeld. Uitzetten kan in het startmenu.</li>
     <li>👑 <b>O.P (v27)</b>: met speelvrijheid kan O.P <b>elke speciale kaart</b> worden — kies hem via de 🔎 zoekbalk. O.P kan ook elke <b>Functiekaart</b> worden (A, 2, 7, 8, Boer, Heer, Joker) en je kunt ermee <b>eindigen als normale kaart</b> zonder dat hij een normale kaart wordt: hij blijft O.P (niet te stelen, cancelen of klonen).</li>
     <li>🎯 <b>Bix Hunt Mode</b>: geen Heat — pak 1 kaart (maindeck of bovenste van de stapel), leg 1 weg. Eerste met 5 van dezelfde categorie wint (<b>Volledige Bix</b>, +4 — voorstel). Normale en Functiekaarten tellen per symbool, Speciale, Heat- en Abilitykaarten per fase (voorstel, zodat elke categorie ongeveer even groot is). <b>Halve Bix</b> = 3 van een categorie: aankondigen geeft de helft van de punten als een ander wint. 🪤 Trapkaart weggelegd = de volgende verliest 1 willekeurige kaart (voorstel).</li>
     <li>🗿 <b>Structure Mode</b>: 2 Golems, 8 startkaarten. Golem is <b>Dormant</b> tot er een maindeck leeg is, dan <b>Active</b>. Golem spelen = <b>Structural Reset</b>: Burn Zone + alle maindecks opnieuw gelijk verdeeld (voorstel).</li>
@@ -2506,6 +2507,9 @@ var HX = (function () {
   }
   var OP_NO = ['op', 'opab', 'opdestroy', 'royalq', 'omni', 'echo'];
   function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
+  function placementFail(pi) { // Living Deck Principle: Incorrect Placement tijdens een Jump In — een ander was correct sneller: 2 kaarten
+    if (!G || G.winner != null || !P(pi) || !G.jump) return false; G.ldpN = G.ldpN || {}; var key = G.seq + ':' + pi; if (G.ldpN[key]) return false; G.ldpN[key] = 1;
+    give(pi, 2, 'Incorrect Placement'); say('🃏 LIVING DECK PRINCIPLE — ' + P(pi).name + ': Incorrect Placement (kaart lag niet goed) tijdens de Jump In: 2 kaarten, de kaart gaat terug in de hand.'); hooks.render(); return true; }
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
@@ -3006,7 +3010,7 @@ var HX = (function () {
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
-    lhUsed: function (pi) { return lhUsed(pi); },
+    lhUsed: function (pi) { return lhUsed(pi); }, placementFail: placementFail,
     state: function () { return G; }, hooks: hooks
   };
 })();
@@ -3538,7 +3542,7 @@ $('bJump').onclick = () => { const G = HX.state(), j = G && myJump(G); if (j) A.
 document.addEventListener('keydown', e => { if (e.key === 'k' || e.key === 'K') A.knock(ME); });
 
 // ---------- Online: host draait het spel, vrienden sturen zetten ----------
-const WL = new Set(['teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
+const WL = new Set(['placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
 function netMsg(t) { $('nMsg').textContent = t; }
 async function netReady() {
   const via = $('nVia').value;
@@ -3819,12 +3823,13 @@ function scShow() {
 $('bScore').onclick = scShow;
 
 // ---------- 🎯 SLIDE MODE — Physical Card Slide System (Power Bar) ----------
-const SLIDE = { on: false, pass: false, t0: 0, raf: 0, el: null }; try { SLIDE.on = localStorage.getItem('hx-slide') === '1'; $('sSlide').checked = SLIDE.on; } catch (e) {}
+const SLIDE = { on: false, pass: false, t0: 0, raf: 0, el: null }; try { SLIDE.on = localStorage.getItem('hx-slide') !== '0'; $('sSlide').checked = SLIDE.on; } catch (e) {}
 $('sSlide').onchange = e => { SLIDE.on = e.target.checked; try { localStorage.setItem('hx-slide', SLIDE.on ? '1' : '0'); } catch (x) {} };
 function pbarV() { const G = HX.state(), per = G && G.jump ? 700 : 1300, x = ((Date.now() - SLIDE.t0) % per) / per; return x < 0.5 ? x * 2 : 2 - x * 2; } // Jump In: sneller en riskanter
 function pbarDraw() { const v = pbarV(), bar = $('pbar'); if (!bar) return; bar.querySelector('i').style.left = 'calc(' + (v * 100) + '% - 2px)'; SLIDE.raf = requestAnimationFrame(pbarDraw); }
+function slideOn() { const G = HX.state(); return SLIDE.on && !(G && (G.bingo || G.bix || (G.opts && G.opts.beginner) || G.winner != null)) && NET.mode !== 'spec' && !WATCH.on; }
 $('hand').addEventListener('pointerdown', e => {
-  if (!SLIDE.on) return; const el = e.target.closest('.card'); if (!el || el.classList.contains('off')) return;
+  if (!slideOn()) return; const el = e.target.closest('.card'); if (!el || el.classList.contains('off')) return;
   SLIDE.el = el; SLIDE.t0 = Date.now(); let bar = $('pbar'); if (!bar) { bar = document.createElement('div'); bar.id = 'pbar'; bar.innerHTML = '<i></i><b>LOS IN HET GROEN</b>'; document.body.appendChild(bar); } bar.hidden = false; cancelAnimationFrame(SLIDE.raf); pbarDraw();
 });
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
@@ -3832,9 +3837,9 @@ $('hand').addEventListener('pointerdown', e => {
   if (ev === 'pointercancel') return;
   if (v >= 0.4 && v <= 0.7) { SLIDE.pass = true; el.click(); try { emoShow('🎯', 'PERFECT SLIDE'); } catch (x) {} }
   else if (v < 0.4) { el.animate([{ transform: 'translateY(-30px)' }, { transform: 'translateY(0)' }], { duration: 260 }); try { emoShow('🟡', 'Te zacht — Missed Placement'); } catch (x) {} }
-  else { el.animate([{ transform: 'translateY(-60px) rotate(8deg)' }, { transform: 'translateY(0)' }], { duration: 320 }); try { emoShow('🔴', 'Te hard — Incorrect Placement (kaart stuitert terug)'); } catch (x) {} }
+  else { const G = HX.state(); if (G && G.jump && myJump(G)) { el.animate([{ transform: 'translateY(-60px) rotate(8deg)' }, { transform: 'translateY(0)' }], { duration: 320 }); A.placementFail(ME); try { emoShow('🔴', 'Te hard — Incorrect Placement tijdens Jump In: 2 kaarten'); } catch (x) {} } else { SLIDE.pass = true; el.click(); try { emoShow('🟠', 'Incorrect Placement — de kaart raakt het deck en telt (niemand speelde vóór jou correct)'); } catch (x) {} } }
 }, true));
-$('hand').addEventListener('click', e => { if (!SLIDE.on) return; if (SLIDE.pass) { SLIDE.pass = false; return; } if (e.target.closest('.card')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+$('hand').addEventListener('click', e => { if (!slideOn()) return; if (SLIDE.pass) { SLIDE.pass = false; return; } if (e.target.closest('.card')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 // ---------- 💰 HP WALLET (HP Match / High Risk) ----------
 const WAL = { hp: 1000 }; try { const w = +localStorage.getItem('hx-wallet'); if (w || w === 0) WAL.hp = w || (localStorage.getItem('hx-wallet') === '0' ? 0 : 1000); } catch (e) {}
 function walSave() { try { localStorage.setItem('hx-wallet', String(WAL.hp)); } catch (e) {} }
@@ -4536,7 +4541,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v27b';
+const HXV = '5 dec v27c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4733,7 +4738,7 @@ function showKu(c) {
 }
 let kuT = null, kuFired = false;
 let kuXY = null;
-document.addEventListener('pointerdown', e => { if (SLIDE.on && e.target.closest && e.target.closest('#hand')) return; const el = e.target.closest && e.target.closest('.card[data-id]'); if (!el || el.classList.contains('kuc')) return; const id = el.dataset.id; kuFired = false; kuXY = [e.clientX, e.clientY]; clearTimeout(kuT); kuT = setTimeout(() => { const c = findCard(id); if (c) { kuFired = true; showKu(c); } }, 550); });
+document.addEventListener('pointerdown', e => { if (slideOn() && e.target.closest && e.target.closest('#hand')) return; const el = e.target.closest && e.target.closest('.card[data-id]'); if (!el || el.classList.contains('kuc')) return; const id = el.dataset.id; kuFired = false; kuXY = [e.clientX, e.clientY]; clearTimeout(kuT); kuT = setTimeout(() => { const c = findCard(id); if (c) { kuFired = true; showKu(c); } }, 550); });
 document.addEventListener('pointermove', e => { if (kuXY && Math.abs(e.clientX - kuXY[0]) + Math.abs(e.clientY - kuXY[1]) > 12) clearTimeout(kuT); }, true);
 ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(kuT); kuXY = null; }, true));
 document.addEventListener('click', e => { if (kuFired) { kuFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
