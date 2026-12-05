@@ -921,6 +921,7 @@ var HX = (function () {
     return activate(pi, c, ans || {});
   }
   function resolve(eff) {
+    if (eff.reChain) return finishCancel(eff.reChain, eff.pi);
     if (eff.exo) return exoFinish(eff.pi, eff.mini);
     if (eff.abil) return activate(eff.pi, eff.c, eff.ans);
     var pi = eff.pi, c = eff.c, p = P(pi), was = eff.was;
@@ -1521,7 +1522,10 @@ var HX = (function () {
   function afterPlay(pi, c, steps) { G.phase = 'normal'; if (G.opts.jumpIn && isNormal(c) && !c.virt) return offerJump(pi, c, steps); return passTurn(steps); }
 
   // ---------- reacties: Cancel, Dief, Cloon (buren) · God = Cancel+, Devil = Dief+ (overal) ----------
-  function reactable(c) { if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
+  // Heat Reactivatie Regel: een kaart die de Heat beëindigt (Stop Heat, Cancel, Cancel+, God) mag zelf nog gecanceld of gestolen worden
+  function isEnder(c) { return isSp(c) && ['stopheat', 'cancel', 'cancelp', 'god'].indexOf(c.k) >= 0; }
+  function reWindow(c) { return isEnder(c) && (G.reWin || G.phase === 'heat'); }
+  function reactable(c) { if (reWindow(c)) return true; if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
   function targetsMe(ri, c, ans) {
     if (!isSp(c) || !ans || (ans.how && ans.how !== 'func') || TARGETED.indexOf(c.k) < 0) return false;
     if (c.k === 'devil' && ['onekaart', 'supersnitch'].indexOf(ans.f) < 0) return false;
@@ -1531,6 +1535,7 @@ var HX = (function () {
   }
   function reactOptions(ri, from, c, ans) {
     var o = reactOptions0(ri, from, c, ans);
+    if (reWindow(c)) return o.filter(function (x) { return ['cancel', 'cancelplus', 'dief', 'diefplus'].indexOf(x[0]) >= 0; });
     var hc = !isSp(c) && (c.r === 'JK' || c.r === '2' || G.phase === 'heat');
     if (ri !== from && !isOut(ri) && ((isSp(c) && c.k !== 'opdestroy') || hc) && (ri === nextIdx(from, 1) || ri === nextIdx(from, -1))) {
       var dd = P(ri).hand.find(function (x) { return isSp(x) && x.k === 'opdestroy'; });
@@ -1592,6 +1597,24 @@ var HX = (function () {
     }, bot ? Math.min(wait || 700, 700 + Math.random() * 900) : wait);
     return true;
   }
+  function finishCancel(ch, ri) {
+    G.reWin = false;
+    endHeat(ch.kind === 'cancel' ? 'Cancel' : 'Cancel+');
+    if (ch.against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
+    if (ch.kind === 'cancelplus') return extraTurn(ri, 'Cancel+');
+    G.free = true; G.prevActor = ri; G.cur = nextIdx(ri); beginTurn(); return true;
+  }
+  // Heat Reactivatie: het beëindigen van de Heat wordt gecanceld of gestolen → de Heat is direct weer actief
+  function reactivate(eff, ri, kind, card) {
+    G.reWin = false; var r = P(ri), steal = kind === 'dief' || kind === 'diefplus';
+    G.pile.push(card); G.top = card;
+    if (steal) { var ix = G.pile.lastIndexOf(eff.c); if (ix >= 0) G.pile.splice(ix, 1); var hx = G.heatCards.indexOf(eff.c); if (hx >= 0) G.heatCards.splice(hx, 1); eff.c.by = ri; r.hand.push(eff.c); r.knocked = false; }
+    say('🔥 HEAT REACTIVATIE: ' + r.name + (steal ? ' steelt ' : ' cancelt ') + name(eff.c) + ' van ' + P(eff.pi).name + ' — de Heat is weer actief!');
+    if (eff.reChain) { var o = eff.reChain.orig; return resolve(o); } // de gecancelde Heat-kaart gaat alsnog door
+    G.phase = 'heat'; G.free = false; G.cur = eff.pi; G.mustHeat = null;
+    say('Heat staat op ' + G.heat + ' — ' + P(eff.pi).name + ' moet opnieuw verdedigen of de Heat pakken.');
+    beginTurn(); return true;
+  }
   function doReact(ri, kind, tgt) {
     if (!G.react) return false;
     var eff = G.react.eff, opt = (eff.exo ? exoReact(ri, eff.pi) : eff.abil ? abReact(ri, eff.pi) : reactOptions(ri, eff.pi, eff.c, eff.ans)).find(function (o) { return o[0] === kind && (kind !== 'weerkaats' || tgt == null || o[3] === +tgt); });
@@ -1635,11 +1658,20 @@ var HX = (function () {
       say('❄ ' + r.name + ' speelt FREEZE op ' + name(eff.c) + ' — de functie stopt, tijd terug: ' + P(fb).name + ' is aan de beurt (FSZ).');
       G.free = true; G.prevActor = eff.pi; G.cur = fb; beginTurn(); return true;
     }
+    if ((eff.reChain || (eff.was === 'heat' && isEnder(eff.c))) && ['cancel', 'cancelplus', 'dief', 'diefplus'].indexOf(kind) >= 0) return reactivate(eff, ri, kind, card);
     if (kind === 'cancelself') {
       G.pile.splice(G.pile.length - 1, 0, card);
       eff.exempt = (eff.exempt || []).concat([ri]);
       say('✋ ' + r.name + ' (overkant) speelt Cancel op ' + name(eff.c) + ' — alleen voor zichzelf.');
       return resolve(eff);
+    }
+    if ((kind === 'cancel' || kind === 'cancelplus') && !eff.reChain && (eff.was === 'heat' || isHeatBasic(eff.c) || (isSp(eff.c) && !!SPEC[eff.c.k].heat))) {
+      G.pile.push(card); G.top = card;
+      say('✋ ' + r.name + (kind === 'cancel' ? ' speelt CANCEL' : ' speelt CANCEL+') + ' op ' + name(eff.c) + ' — de Heat is gecanceld (nog niet officieel afgesloten).');
+      var ce = { pi: ri, c: card, ans: {}, was: 'heat', reChain: { orig: eff, kind: kind, against: against } };
+      G.reWin = true; var cr = canReact(ri, card, {}); G.reWin = false;
+      if (cr) { G.reWin = true; return openReact(ce); }
+      return finishCancel(ce.reChain, ri);
     }
     if (kind === 'cancel' || kind === 'cancelplus') {
       G.pile.push(card); G.top = card;
