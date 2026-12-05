@@ -443,7 +443,7 @@ var HX = (function () {
     weerkaats: { n: 'Weerkaats', tag: 'DOORSTUREN', c: 1, f2: 1 },
     j8as: { n: "Joker 8 A's", tag: 'HEAT +5 · MULTI', c: 1, f2: 1, heat: 5 },
     j10: { n: 'Joker 10', tag: 'HEAT +10', c: 1, heat: 10 },
-    s10shift: { n: '10 Shift', tag: 'HEAT +10 · VERDEEL', c: 1, f2: 1, heat: 10 },
+    s10shift: { n: '10 Shift', tag: 'HEAT +10 · KIES', c: 1, f2: 1, heat: 10 },
     s10verz: { n: '10 Verzekering', tag: 'HEAT +10 · IMMUUN', c: 1, f2: 1, heat: 10 },
     s10shield: { n: '10 Shield', tag: 'HEAT +10 · SCHILD', c: 1, f2: 1, heat: 10 },
     s10as: { n: "10 A's", tag: 'HEAT +10 + TIJD', c: 1, f2: 1, heat: 10 },
@@ -876,9 +876,7 @@ var HX = (function () {
       case 'weerkaats': q.push({ k: 'target', t: 'Weerkaats — naar wie stuur je de Heat (' + G.heat + ')?', o: others(pi, true) }); break;
       case 'j8as': q.push({ k: 'mode', t: "Joker 8 A's — kies de optie", o: G.lock && !heat ? [['as', "A's (tijd terug) — Heat-verbod"]] : [['as', "A's (tijd terug)"]].concat([['joker', 'Joker (+5)'], ['jas', "Joker A's (+5, tijd terug)"], ['j8', 'Joker + 8 (+5, slaat 1 speler over)'], ['full', "Volledig (+5, tijd terug, slaat 1 over)"]]) }); break;
       case 's10shift':
-        q.push({ k: 'split', t: '10 Shift — hoe verdeel je de 10?', o: [['10', 'Alle 10 naar 1 speler'], ['7', '7 + 3 over 2 spelers'], ['5', '5 + 5 over 2 spelers']] });
-        q.push({ k: 'target', t: '10 Shift — wie krijgt (het eerste deel van) de Heat?', o: others(pi, true) });
-        q.push({ k: 'target2', t: '10 Shift — wie krijgt de rest (daarna)?', o: others(pi, true), w: function (a) { return a.split && a.split !== '10'; } });
+        q.push({ k: 'target', t: '10 Shift — naar wie stuur je alle 10 Heat? (niet te verdelen)', o: others(pi, true) });
         break;
       case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
       case 's10as': q.push({ k: 'mode', t: "10 A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen A's (tijd terug)"]] }); break;
@@ -1485,7 +1483,7 @@ var HX = (function () {
       }
       case 'j10': addHeat(10); G.sniper = false; say('JOKER 10 — Collapse Zone Creator.'); return passTurn(1);
       case 's10shift': {
-        var sp = a.split || '10', first = +sp, rest = 10 - first, ts = a.target != null ? a.target : pickT(pi, true);
+        var first = 10, rest = 0, ts = a.target != null ? a.target : pickT(pi, true); // 10 Shift: altijd alle 10 naar 1 speler (Ricky 05-12)
         addHeat(first); G.sniper = false;
         if (rest > 0) { var ts2 = a.target2 != null ? a.target2 : pickT(pi, true); G.heatQ.push({ t: ts2, v: rest, c: c, by: pi }); say('10 Shift: ' + first + ' naar ' + P(ts).name + ', daarna ' + rest + ' naar ' + P(ts2).name + '.'); }
         else { say('10 Shift: de Heat gaat naar ' + P(ts).name + '.'); G.shiftRev = { from: pi, to: ts, n: 0 }; }
@@ -2710,7 +2708,7 @@ var HX = (function () {
       }
       case 'weerkaats': a.target = pickT(pi, true); break;
       case 'j8as': a.mode = G.lock && !heat ? 'as' : heat ? 'jas' : 'full'; break;
-      case 's10shift': a.split = '10'; a.target = pickT(pi, true); break;
+      case 's10shift': a.target = pickT(pi, true); break;
       case 's10verz': a.mode = 'joker'; break;
       case 's10as': a.mode = G.lock && !heat ? 'as' : 'both'; break;
       case 's10sniper': case 'magneet': a.target = pickT(pi, true); break;
@@ -2903,7 +2901,7 @@ var KU = {
   weerkaats: ['Stuur een effect of de Heat door naar een speler naar keuze.', 'Geen Heat-kaart, maakt geen nieuwe Heat.', '—'],
   j8as: ["Heat +5 met keuze: A's / Joker / Joker A's / Joker + 8 / volledig.", 'Kan een Heat Loop maken.', 'Stop Heat, Cancel.'],
   j10: ['Heat +10.', 'Opofferen alleen als A of 10, nooit als Joker.', 'Stop Heat, Cancel.'],
-  s10shift: ['10 Heat vrij verdelen over andere spelers.', 'Niet aan jezelf; de rotatie blijft gelijk.', 'Stop Heat, Cancel, Magneet.'],
+  s10shift: ['Alle 10 Heat naar 1 speler naar keuze — niet te verdelen.', 'Niet aan jezelf; de rotatie blijft gelijk. A\'s erop: Heatloop terug naar jou of terug in de tijd.', 'Stop Heat, Cancel, Magneet.'],
   s10verz: ["10 Heat of A's, en jij gaat uit de Heat.", "Tegen Sniper alleen als 10 Verzekering (geen A's).", '—'],
   s10shield: ['10 Heat + 1 ronde bescherming.', 'Nooit als laatste kaart. Sterkste defensieve Heat.', "A's van beide kanten."],
   s10as: ['10 Heat en/of tijd terug.', "Als 10: doelwit pakt 10 + tijd terug. Als A's: richting om. Of beide.", '—'],
@@ -4292,7 +4290,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v24b';
+const HXV = '5 dec v24c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
