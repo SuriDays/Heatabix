@@ -65,7 +65,7 @@ button.hot{background:#ff3b1f;color:#fff;border-color:transparent;animation:puls
 .me{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .hand{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 14px;scroll-snap-type:x proximity}
 .hand{padding:12px 2px 8px}.hand .card{cursor:pointer;width:58px;height:82px;scroll-snap-align:start;min-height:0;transition:transform .12s}
-.hand .card.ok{box-shadow:0 0 0 3px var(--gold),0 3px 0 rgba(0,0,0,.3);transform:translateY(-6px)}
+.hand .card.catgap{margin-left:14px}.hand .card.ok{box-shadow:0 0 0 3px var(--gold),0 3px 0 rgba(0,0,0,.3);transform:translateY(-6px)}
 .hand .card.off{filter:brightness(.82)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .hint{font-size:14px;opacity:.85;margin:6px 0 0}
@@ -2220,6 +2220,13 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let help = true, knockTimer = null;
 const TAG = {A:'⟲ ROTATIE','2':'HEAT +2','7':'COMBO','8':'⏭ SKIP',J:'SYMBOOL',K:'COMBO',JK:'HEAT +5'};
+// Handvolgorde per categorie: normaal (per symbool) · functie (per soort, Jokers samen) · Speciale Heat · speciaal · multi · ability · trap · O.P · Rare
+const NORM_R = ['3','4','5','6','9','10','Q'];
+function handCat(c) {
+  if (c.r !== 'SP') return NORM_R.indexOf(c.r) >= 0 ? 0 : 1;
+  const s = HX.SPEC[c.k] || {};
+  if (c.k === 'op') return 8; if (s.rare) return 9; if (s.trap) return 7; if (s.ab) return 6; if (s.multi || s.tag === 'MULTI') return 5; if (s.heat || c.k === 'stopheat' || c.k === 'resetheat') return 3; return 4;
+}
 function cardHtml(c, cls, xn) {
   if (!c) return '<div class="card" style="opacity:.35"><span class="r">—</span></div>';
   if (c.r === 'SP') { const S = HX.SPEC[c.k]; return '<div class="card sp ' + (c.k === 'op' ? 'op ' : (c.k === 'god' || c.k === 'devil' || S.multi) ? 'mul ' : S.ab ? 'ab ' : S.trap ? 'trap ' : '') + (cls || '') + '" data-id="' + c.id + '"><span class="r">' + esc(S.n) + '</span><span class="tag">' + esc(S.tag) + '</span><span class="s">✦</span>' + (xn > 1 ? '<span class="x">×' + xn + '</span>' : '') + '</div>'; }
@@ -2306,12 +2313,13 @@ function render() {
   } else if ($('meEye').innerHTML) $('meEye').innerHTML = '';
   $('meCount').textContent = me.hand.length + ' kaart' + (me.hand.length === 1 ? '' : 'en');
   $('meScore').textContent = '· ' + me.score + ' pt';
-  const order = {'♠':0,'♥':1,'♦':2,'♣':3,'★':4}, spk = Object.keys(HX.SPEC), rk = ['3','4','5','6','9','10','Q','7','K','8','A','J','2','JK'];
-  const hand = me.hand.slice().sort((a, b) => order[a.s] - order[b.s] || (a.r === 'SP') - (b.r === 'SP') || rk.indexOf(a.r) - rk.indexOf(b.r) || spk.indexOf(a.k) - spk.indexOf(b.k));
+  const order = {'♥':0,'♠':1,'♦':2,'♣':3,'★':4}, spk = Object.keys(HX.SPEC), rk = ['3','4','5','6','9','10','Q','A','2','7','8','J','K','JK'];
+  const hand = me.hand.slice().sort((a, b) => handCat(a) - handCat(b) || (a.r === 'SP' ? spk.indexOf(a.k) - spk.indexOf(b.k) : handCat(a) === 0 ? order[a.s] - order[b.s] || rk.indexOf(a.r) - rk.indexOf(b.r) : rk.indexOf(a.r) - rk.indexOf(b.r) || order[a.s] - order[b.s]));
   const outTurn = !myTurn && G.winner == null && !G.heat && !G.react && !G.jump;
   const lad = HX.ladderCards(ME).map(c => c.id).concat(HX.moonCards(ME).map(c => c.id), HX.blitzCards(ME).map(c => c.id), outTurn ? me.hand.filter(c => c.r === 'SP' && c.k === 'shine' && me.hand.length > 1).map(c => c.id) : [], !myTurn && G.winner == null && !G.heat && !G.react && !G.jump ? me.hand.filter(c => c.r === 'SP' && HX.SPEC[c.k].ab && HX.funcOk(c, ME)).map(c => c.id) : []), groups = [];
   hand.forEach(c => { const g = groups[groups.length - 1], key = c.r + c.s + (c.k || ''); if (g && g.key === key) g.n++; else groups.push({ key, c, n: 1 }); });
-  $('hand').innerHTML = groups.map(g => { const c = g.c, can = lad.indexOf(c.id) >= 0 || (myTurn && G.phase !== 'chooseSuit' && HX.legal(ME, c)); return cardHtml(c, ((myTurn && G.phase !== 'chooseSuit') || lad.length ? (help || lad.length ? (can ? 'ok' : 'off') : '') : 'off') + (g.n > 1 ? ' stack' : ''), g.n); }).join('');
+  let lastCat = null;
+  $('hand').innerHTML = groups.map(g => { const hc = handCat(g.c), gap = lastCat != null && hc !== lastCat; lastCat = hc; const c = g.c, can = lad.indexOf(c.id) >= 0 || (myTurn && G.phase !== 'chooseSuit' && HX.legal(ME, c)); return cardHtml(c, ((myTurn && G.phase !== 'chooseSuit') || lad.length ? (help || lad.length ? (can ? 'ok' : 'off') : '') : 'off') + (g.n > 1 ? ' stack' : '') + (gap ? ' catgap' : ''), g.n); }).join('');
   $('meAb').textContent = badges(G, ME).join(' · ');
   const kb = $('bKnock'); kb.disabled = G.winner != null || me.hand.length !== 1 || me.knocked;
   kb.className = !kb.disabled ? 'hot' : '';
