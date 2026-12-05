@@ -342,7 +342,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </div></div>
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
-  <details style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v14–v17</summary><ul style="padding-left:18px;font-size:14px">
+  <details style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v14–v19</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🤝 <b>Slip Assist</b> (Team Mode, tactiek van Ricky): stuur je teamgenoot bewust Heat (bv. Joker Shift), hij speelt Stop Heat, klopt en wint met zijn laatste kaart. Winnen door je teamgenoot — en het telt niet als slip voor jou. Gebruik 🔐 Captain Codes om het af te spreken.</li>
     <li>💥 <b>Explosion</b> (nieuwe ability, 1x): al je Heat in één keer + Explosion als Joker. Alleen de bovenste kaart gebruikt zijn functie. Pakt het doelwit de Heat direct: Free State Zone voor jou.</li>
     <li>🏙 <b>Heat City</b> + 🏠 <b>Mijn Huis</b> · 🏅 <b>Olympics</b> (7 dagen) · ⏰ <b>Time Mode</b> · 🌙 <b>Sessies + seizoen</b> met Performance Score · 📣 <b>Crowd Vote</b> · 🤝 <b>Captain-assists</b> + 🔐 <b>Captain Codes</b> · ⚡ <b>Eerste Reactieregel</b> · 🎯 <b>Slide Mode</b> (Power Bar) · ⚖️ Tiebreaker stap 4.</li>
     <li>🎱 <b>Bingo X Pisi Pisi</b> (+ Casino): om de beurt een maindeck kiezen, alleen de categorie telt, iedereen tikt tegelijk. Alle 7 weg? Druk HEATABIX! Werkt ook online.</li>
@@ -948,6 +949,7 @@ var HX = (function () {
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
     if (G) G.turnT = Date.now();
+    if (G && G.phase === 'heat' && G.lastHeat && G.lastHeat.by != null && G.lastHeat.by !== G.cur) G.sentTo = { by: G.lastHeat.by, to: G.cur };
     if (G && G.timeUp && G.winner == null && timeCheck()) return;
     if (G.okSetup != null && G.cur !== G.okSetup) G.okSetup = null;
     if (G.winner != null) return;
@@ -1051,6 +1053,7 @@ var HX = (function () {
   // ---------- kaart spelen ----------
   function play(pi, cardId, ans) {
     if (G && (G.bingo || G.race)) return false;
+    if (G && G.sentTo && pi !== G.sentTo.to) G.sentTo = null; // iemand anders kwam ertussen
     if (G && G.expl && G.expl.target != null && pi !== G.expl.by) { G.expl = null; say('💥 ' + P(pi).name + ' verdedigt — de Explosion is uitgewerkt.'); }
     if (G.winner != null || G.jump || G.react) return false;
     var p = P(pi), c = p.hand.find(function (x) { return x.id === cardId; });
@@ -2256,6 +2259,7 @@ var HX = (function () {
     hooks.render(); return true;
   }
   function loseHeat(pi) {
+    if (G.sentTo && G.sentTo.to === pi) G.sentTo = null;
     var dp = P(pi), dig = dp.hand.length >= 10 && hasDefense(pi), hn0 = G.heat;
     if (dig) {
       G.dig = G.dig || {}; G.dig[pi] = (G.dig[pi] || 0) + 1;
@@ -2533,8 +2537,10 @@ var HX = (function () {
     var pts = base + (G.round - 1) + G.shufBonus + bonus;
     var slipIdx = G.prevActor != null && G.prevActor !== pi ? G.prevActor : null;
     if (slipIdx != null && G.lastCollapse === slipIdx) kind += ' · ☄️ HEAT SLIPPING (' + P(slipIdx).name + ' slipt door de Heat)';
-    p.score += pts; if (slipIdx != null) P(slipIdx).score -= pts + (hasAb(pi, 'plus1') ? 1 : 0);
-    if (G.opts.teamMode && G.capt && slipIdx != null) { var cb = G.collapseBy && G.collapseBy[slipIdx]; if (cb != null && cb !== pi && teamOf(cb) === teamOf(pi) && teamOf(slipIdx) !== teamOf(pi)) assist(cb, 'slip'); if (teamOf(slipIdx) === teamOf(pi)) assist(slipIdx, 'combo'); }
+    p.score += pts; if (slipIdx != null && !(G.opts.teamMode && G.capt && G.sentTo && slipIdx === G.sentTo.by && G.sentTo.to === pi && teamOf(slipIdx) === teamOf(pi))) P(slipIdx).score -= pts + (hasAb(pi, 'plus1') ? 1 : 0); // een Slip Assist is geen echte slip
+    var slipAs = G.opts.teamMode && G.capt && G.sentTo && G.sentTo.to === pi && G.sentTo.by !== pi && teamOf(G.sentTo.by) === teamOf(pi) ? G.sentTo.by : null; // SLIP ASSIST (Ricky): teamgenoot stuurt je bewust Heat, jij stopt hem en wint
+    if (slipAs != null) { assist(slipAs, 'slip'); kind += ' · 🤝 SLIP ASSIST door ' + P(slipAs).name; say('🤝 SLIP ASSIST — ' + P(slipAs).name + ' stuurde de Heat bewust naar teamgenoot ' + p.name + ', die hem stopte en won. Winnen door je teamgenoot!'); }
+    if (G.opts.teamMode && G.capt && slipIdx != null && slipAs == null && teamOf(slipIdx) === teamOf(pi)) assist(slipIdx, 'combo');
     if (G.opts.teamMode && G.capt) { // Team Mode: het hele team scoort; alleen een Captain-winst beëindigt het potje
       var tm = teamOf(pi), isCap = G.capt[tm] === pi, isCo = G.cocapt[tm] === pi, tp = pts + (isCo ? 2 : 0);
       G.teamPts[tm] += tp; G.players.forEach(function (q, i) { if (teamOf(i) === tm && i !== pi) q.score += pts; });
@@ -2712,6 +2718,11 @@ var HX = (function () {
         var hb = cards.filter(isHeatBasic)[0] || cards.filter(function (c) { return isSp(c) && c.k !== 'op' && offerOpts(c).indexOf('JK') >= 0; })[0];
         if (hb) return play(pi, hb.id, isSp(hb) ? Object.assign(botChoice(pi, hb), { how: 'JK' }) : botChoice(pi, hb));
       }
+    }
+    if (G.opts.teamMode && G.capt && lvl() !== 'easy' && (G.phase === 'normal' || G.phase === 'heat') && !G.lock) { // Slip Assist-tactiek: teamgenoot geeft via een code aan dat hij met Stop Heat kan winnen
+      var tmA = G.players.findIndex(function (q, i) { return i !== pi && !isOut(i) && teamOf(i) === teamOf(pi) && q.hand.length === 2 && q.hand.some(function (c) { return isSp(c) && c.k === 'stopheat'; }); });
+      var js = tmA >= 0 && cards.find(function (c) { return isSp(c) && c.k === 'jshift'; });
+      if (js && Math.random() < 0.85) { say('🔐 ' + P(tmA).name + ' geeft een teamcode aan ' + p.name + '…'); return play(pi, js.id, Object.assign(botChoice(pi, js, G.phase), { how: 'func', target: tmA })); }
     }
     if (hasAb(pi, 'explosion') && canExplode(pi) && lvl() !== 'easy') { // bot-Explosion: in de Heat of als iemand dichtbij winnen is
       var xc = explosionCards(pi), low = G.players.some(function (q, i) { return i !== pi && !isOut(i) && q.hand.length <= 3; });
@@ -4171,7 +4182,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v18';
+const HXV = '5 dec v19';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
