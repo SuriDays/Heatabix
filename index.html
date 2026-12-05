@@ -3254,7 +3254,8 @@ function snitchShow(G) {
   const rv = G && G.reveal; if (!rv || rv.by !== ME || !rv.cards || rv.seq === SN.seen || WATCH.on) return; SN.seen = rv.seq;
   const multi = rv.who.length > 1;
   $('snT').textContent = (multi ? '👁 Super Snitch' : '👁 Snitch') + ' — ' + rv.who.map(i => G.players[i].name).join(' & ');
-  $('snBody').innerHTML = rv.who.map((i, k) => { const cs = rv.cards[k].slice().sort((a, b) => handCat(a) - handCat(b)); return '<h3 style="margin:6px 0 2px;font-size:20px">' + esc(G.players[i].name) + ' · ' + cs.length + ' kaart' + (cs.length === 1 ? '' : 'en') + '</h3><div class="snRow">' + (cs.length ? cs.map(c => cardHtml(c, 'kuc')).join('') : '<span class="hint">geen kaarten</span>') + '</div>'; }).join('');
+  $('snBody').innerHTML = rv.who.map((i, k) => { const all = rv.cards[k], cs = all.filter(c => c.r === 'SP').sort((a, b) => handCat(a) - handCat(b)), rest = all.length - cs.length; // alleen kaarten met een speciale functie groot; normale en functiekaarten staan in de log
+    return '<h3 style="margin:6px 0 2px;font-size:20px">' + esc(G.players[i].name) + ' · ' + all.length + ' kaart' + (all.length === 1 ? '' : 'en') + ' · ✦ ' + cs.length + ' speciaal</h3><div class="snRow">' + (cs.length ? cs.map(c => cardHtml(c, 'kuc')).join('') : '<span class="hint">Geen speciale kaarten 😮‍💨</span>') + '</div>' + (rest ? '<p class="hint" style="margin:-8px 0 12px">+ ' + rest + ' normale/functiekaart' + (rest === 1 ? '' : 'en') + ' — staan in het spelverloop (log).</p>' : ''); }).join('');
   $('snitchBox').classList.add('show');
 }
 setTimeout(() => { try { $('snOk').onclick = () => $('snitchBox').classList.remove('show'); } catch (e) {} }, 0);
