@@ -801,7 +801,7 @@ var HX = (function () {
   }
   function suitOpts() { return SUITS.map(function (s) { return [s, s]; }); }
   function questions(pi, c) {
-    if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "A's op een Shift — waar stuur je de Heat heen?", o: [['sender', '↩ Terug naar de afzender (' + P(G.shiftRev.from).name + ') — Shift Reversal'], ['time', '⟲ Terug in de tijd (rotatie om)']] }];
+    if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "A's op een 2 Shift / Joker Shift / 10 Shift — 2 opties: waar stuur je de Heat heen?", o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + ')'], ['time', '⟲ Terug in de tijd — naar ' + P(nextIdx(pi, 1, -G.dir)).name + ' (rotatie om)']] }];
     if (!isSp(c)) return c.r === 'J' ? [{ k: 'suit', t: 'Boer — kies het nieuwe symbool', o: suitOpts() }] : [];
     var heat = G.phase === 'heat', q = [], fo = funcOk(c), oo = offerOpts(c);
     var how = [];
@@ -1193,7 +1193,7 @@ var HX = (function () {
         var sr = G.srPrev; G.srPrev = null;
         if (sr && sr.to === pi && sr.from !== pi && !isOut(sr.from) && (!ans || ans.rev !== 'time') && !revBlock(pi)) { // Shift Reversal: terug naar de afzender
           var ln = (sr.n || 0) + 1; G.shiftRev = { from: pi, to: sr.from, n: ln };
-          say("↩ SHIFT REVERSAL — " + P(pi).name + " stuurt de Heat (" + G.heat + ') met A\'s terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' ♾️ HEAT LOOP (' + ln + 'x) — wie houdt het het langst vol?' : ''));
+          say("♾️ HEATLOOP — " + P(pi).name + " stuurt de Heat (" + G.heat + ') met A\'s terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' HEATLOOP ' + ln + 'x — wie houdt het het langst vol?' : ''));
           G.prevActor = pi; G.cur = sr.from; beginTurn(); return true;
         }
         if (!revBlock(pi)) { G.dir *= -1; say((sr ? "🔒 A's ROTATION LOCK — " : '') + "A's — tijd terug, de Heat (" + G.heat + ') gaat de andere kant op' + (sr ? ', nooit mee met de Shift.' : '.')); } return passTurn(1);
@@ -4241,7 +4241,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v20b';
+const HXV = '5 dec v21';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
