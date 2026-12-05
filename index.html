@@ -444,7 +444,7 @@ var HX = (function () {
     shuffle(rest);
     G.pile = keep ? [keep] : [];
     rest.forEach(function (c, i) { G.decks[i % 7].push(c); });
-    G.round++;
+    G.round++; G.hot = {};
     say('Alle maindecks zijn op — speeldeck geschud: Kaartenronde ' + G.round + ' (+' + (G.round - 1) + ' bonuspunt).' + (hadAb ? ' Alle abilities zijn verdwenen.' : ''));
   }
   function randomDeck() { var ok = []; G.decks.forEach(function (d, i) { if (d.length) ok.push(i); }); return ok.length ? ok[Math.floor(Math.random() * ok.length)] : 0; }
@@ -775,6 +775,7 @@ var HX = (function () {
   }
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
+    if (G.okSetup != null && G.cur !== G.okSetup) G.okSetup = null;
     if (G.winner != null) return;
     phoenixCheck();
     if (G.hp && hpCheck()) return;
@@ -935,6 +936,7 @@ var HX = (function () {
     if (isSp(c) && eff.ans.how && eff.ans.how !== 'func') {
       var off = virtual(c, eff.ans.how, G.suit || SUITS[0]); G.top = off;
       say(p.name + ' offert ' + name(c) + ' op als ' + (eff.ans.how === 'JK' ? 'Joker' : "A's") + '.');
+      var hw = hotWeight(c); if (hw) { G.hot = G.hot || {}; G.hot[pi] = (G.hot[pi] || 0) + hw; if (hw >= 2) say('🔥 ' + p.name + ' offert een sterke kaart op — of hij heeft geen keus, of hij heeft nog sterkere kaarten. ' + p.name + ' is HEET.'); }
       return basic(pi, off, was, {});
     }
     if (isSp(c)) return special(eff);
@@ -1108,7 +1110,9 @@ var HX = (function () {
         var bp4 = bloodPartner(t4); if (bp4 != null && !invis(bp4)) { toBottom(bp4); var ob = drawOne(randomDeck()); if (ob) P(bp4).hand.push(ob); botKnock(bp4); say('🩸 Blood: ' + P(bp4).name + ' gaat ook naar 1 kaart.'); }
         say('1 Kaart: ' + P(t4).name + ' gaat naar 1 kaart — kloppen verplicht! Geen extra beurt: ' + P(nextIdx(t4)).name + ' is aan de beurt.');
         botKnock(t4);
-        G.free = true; G.prevActor = t4; G.cur = nextIdx(t4); beginTurn(); return true;
+        G.free = true; G.prevActor = t4; G.cur = nextIdx(t4); G.okSetup = (G.cur === pi && t4 !== pi) ? pi : null;
+        if (G.okSetup != null) say('⚡ SLIP SETUP: ' + P(pi).name + ' is direct weer aan de beurt — wint hij nu, dan slipt ' + P(t4).name + ' (1 Kaart Win).');
+        beginTurn(); return true;
       }
       case 'dief': {
         if (!heat && eff.steal) {
@@ -1446,7 +1450,12 @@ var HX = (function () {
     return fszPass(1);
   }
   function srBot(pi) { var o = G.players.map(function (x, i) { return i; }).filter(function (i) { return i !== pi && !invis(i) && P(i).hand.length <= 3; }); if (P(pi).hand.length >= 10) o.push(pi); return o.length ? o : G.players.map(function (x, i) { return i; }).filter(function (i) { return i !== pi; }); }
-  function pickT(pi, heatT) { var o = others(pi, heatT).map(function (x) { return x[0]; }); var ov = o.filter(function (x) { return !invis(x); }); if (ov.length) o = ov; o.sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }); return o[0]; }
+  // Heet lezen: wie sterke kaarten opoffert als Joker of A's is gevaarlijk (heet), los van zijn aantal kaarten
+  var HOT3 = ['op', 'god', 'devil', 'angel', 'demon', 'human', 'overheat', 'royalq', 'omni', 'echo'];
+  var HOT2 = ['stopheat', 'symbool', 'min10', 'superreset', 'lms', 'blackhole', 'j10', 'joker20', 'cancelp', 'diefp', 'cloonp', 'onekaart', 'reset', 'supercombo', 'shine', 'absorb', 'resetheat', 'freeze', 'opdestroy'];
+  function hotWeight(c) { return !isSp(c) ? 0 : HOT3.indexOf(c.k) >= 0 ? 3 : HOT2.indexOf(c.k) >= 0 ? 2 : 1; }
+  function hotOf(i) { return (G.hot && G.hot[i]) || 0; }
+  function pickT(pi, heatT) { var o = others(pi, heatT).map(function (x) { return x[0]; }); var ov = o.filter(function (x) { return !invis(x); }); if (ov.length) o = ov; o.sort(function (x, y) { return (P(x).hand.length - 2 * Math.min(hotOf(x), 6)) - (P(y).hand.length - 2 * Math.min(hotOf(y), 6)); }); return o[0]; }
   function addHeatTo(pi, c, v) { G.lastHeat = { c: c, v: v, by: pi }; var was = G.heat > 0; G.heat = (was ? G.heat : 0) + v; G.lock = false; G.phase = 'heat'; say((was ? 'Heat staat op ' : 'HEAT! ') + G.heat + (was ? '.' : ' kaarten op het spel.')); }
   function doSniper10(pi, c, t, heat) {
     if (!heat) G.heat = 0;
@@ -2046,6 +2055,7 @@ var HX = (function () {
     else if (was === 'min10') { kind = '–10-winst'; base = 2; }
     else if (was === 'symbool') { kind = 'Symbool-winst'; base = 2; }
     else if (G.shineBy === pi) { kind = 'Shine Win'; base = 2; }
+    else if (G.okSetup === pi) { kind = '⚡ 1 Kaart Win — Slip Setup'; base = 2; }
     else if (G.startHand === 1 && was !== 'combo') { kind = 'Winst met één kaart'; base = 2; }
     else { kind = 'Normale combo-winst'; base = 1; }
     if (G.setBy === pi && G.setSp >= 2 && base < 3) { kind = '✨ Special Combo Winst (' + G.setSp + ' speciale kaarten — Mopa)'; base = 3; }
@@ -2096,7 +2106,7 @@ var HX = (function () {
       case 'reset': a.target = me.hand.length > 9 ? pi : t; break;
       case 'snitch': a.target = t; a.after = P(t).hand.length <= 2 && !G.lock ? 'joker' : 'niks'; break;
       case 'jverz': a.mode = 'joker'; break;
-      case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && P(nextIdx(pi)).hand.length <= 2) a.target = t; break;
+      case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && P(nextIdx(pi)).hand.length <= 2) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
       case 'god': a.f = heat ? (Math.random() < 0.5 ? 'stopheat' : 'cancelplus') : (me.hand.length > 8 ? 'superreset' : 'symbool'); a.suit = botSuit(pi); a.srList = srBot(pi); break;
       case 'devil': a.f = heat ? 'verz10' : (me.hand.length > 6 || G.lock ? 'onekaart' : 'verz10'); a.target = me.hand.length > 6 ? pi : pickT(pi); break;
       case 'op': a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : G.lock ? '8' : 'joker'); if (me.hand.length === 1 && !heat) a.f = 'win'; break;
@@ -2318,7 +2328,7 @@ function render() {
   const seats = G.players.map((p, i) => {
     const d = (i - ME + N) % N, a = (90 + d * 360 / N) * Math.PI / 180, x = 50 + (N >= 16 ? 46 : N >= 11 ? 45 : N >= 8 ? 42 : 40) * Math.cos(a), y = 50 + (N >= 16 ? 47 : N >= 11 ? 46 : N >= 8 ? 43 : 41) * Math.sin(a), hidden = i !== ME && HX.invis(i), n = hidden ? '?' : p.hand.length, bd = badges(G, i);
     const rel = d === 0 ? 'jij' : d === 1 ? 'links van jou' : d === N - 1 ? 'rechts van jou' : 'overkant';
-    return '<div data-i="' + i + '" class="seat' + (G.cur === i ? ' now' : '') + (d === 0 ? ' mine' : '') + '" style="left:' + x + '%;top:' + y + '%"><span class="n">' + n + '</span><b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? (i % 2 ? '🔷 ' : '🔶 ') : '') + '❤ ' + G.hp[i] + '</div>' : '') +
+    return '<div data-i="' + i + '" class="seat' + (G.cur === i ? ' now' : '') + (d === 0 ? ' mine' : '') + '" style="left:' + x + '%;top:' + y + '%"><span class="n">' + n + '</span><b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + (help && G.hot && G.hot[i] >= 2 ? ' <span title="Heet: offerde sterke kaarten op">🔥</span>' : '') + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? (i % 2 ? '🔷 ' : '🔶 ') : '') + '❤ ' + G.hp[i] + '</div>' : '') +
       (d ? '<div class="backs">' + '<i></i>'.repeat(hidden ? 3 : Math.min(n, 9)) + '</div>' : '') +
       (bd.length ? '<small class="abs">' + esc(bd.join(' · ')) + '</small>' : '') + '<small>' + (n === 1 ? (p.knocked ? '🔔 Laatste kaart!' : '⚠ niet geklopt') : esc(p.last || '…')) + '</small><small class="pos">' + rel + ' · ' + p.score + ' pt</small>' + (G.cur === i && G.winner == null ? '<span class="tagb t">AAN DE BEURT</span>' : (i === nextOf && G.winner == null ? '<span class="tagb v">▶ volgende</span>' : '')) + '</div>';
   }).join('');
