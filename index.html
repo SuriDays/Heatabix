@@ -793,7 +793,7 @@ var HX = (function () {
   function absorbOk(x) { return !(isSp(x) && ['op', 'overheat', 'opab'].indexOf(x.k) >= 0); }
   // Super Reset: kies 1, meerdere of alle spelers
   function srQuestions(pi, q, cond) {
-    q.push({ k: 'srList', multi: 'any', t: 'Super Reset — wie gaan er terug naar 7 kaarten? Kies 1, meerdere of iedereen (ook jezelf). De laatst gekozen speler is daarna aan de beurt; kies je jezelf, dan speel jij nog een keer.', o: G.players.map(function (x, i) { return [i, x.name + (i === pi ? ' (jij)' : '') + ' · ' + (invis(i) && i !== pi ? '? kaarten, Onzichtbaar — immuun' : x.hand.length + ' kaarten')]; }), w: function (a) { srAns = a; return !cond || cond(a); } });
+    q.push({ k: 'srList', multi: 'any', t: 'Super Reset — wie gaan er terug naar 7 kaarten? Kies 1, meerdere of iedereen (ook jezelf). De laatst gekozen speler is daarna aan de beurt; kies je jezelf, dan speel jij nog een keer.', o: [['all', '🌍 IEDEREEN TEGELIJK (ook jij — behalve Onzichtbare spelers)']].concat(G.players.map(function (x, i) { return [i, x.name + (i === pi ? ' (jij)' : '') + ' · ' + (invis(i) && i !== pi ? '? kaarten, Onzichtbaar — immuun' : x.hand.length + ' kaarten')]; })), w: function (a) { srAns = a; return !cond || cond(a); } });
   }
   function pileOpts() {
     var r = [], seen = 0;
@@ -1492,9 +1492,12 @@ var HX = (function () {
   function bloodPartner(i) { if (!G.blood || G.blood.indexOf(i) < 0) return null; return G.blood[0] === i ? G.blood[1] : G.blood[0]; }
   function superReset(pi, a, exempt) {
     a = a || {}; var list = [];
-    if (Array.isArray(a.srList) && a.srList.length) { a.srAll = 'pick'; a.srList.forEach(function (v) { v = +v; if (v >= 0 && v < G.players.length && list.indexOf(v) < 0) list.push(v); }); }
+    if (Array.isArray(a.srList) && a.srList.indexOf('all') >= 0) { a.srList = null; a.srAll = 'all'; for (var sa = 1; sa <= G.players.length; sa++) list.push(nextIdx(pi, sa)); } // knop «Iedereen tegelijk»
+    else if (Array.isArray(a.srList) && a.srList.length) { a.srAll = 'pick'; a.srList.forEach(function (v) { v = +v; if (v >= 0 && v < G.players.length && list.indexOf(v) < 0) list.push(v); }); }
     else if (a.srAll === 'pick') { for (var j = 0; j < G.players.length; j++) { var v = a['sr' + j]; if (v == null || v === 'klaar') break; if (list.indexOf(v) < 0) list.push(v); } }
     if (!list.length) { for (var s = 1; s <= G.players.length; s++) list.push(nextIdx(pi, s)); }
+    var skipInv = list.filter(function (i) { return invis(i) && i !== pi; });
+    if (skipInv.length) say('👻 ' + skipInv.map(function (i) { return P(i).name; }).join(', ') + ' is Onzichtbaar — immuun voor Super Reset.');
     list = list.filter(function (i) { return !(invis(i) && i !== pi) && !(exempt && exempt.indexOf(i) >= 0); });
     list.forEach(function (i) { var q = P(i), ko = awaken(i); toBottom(i); for (var y = 0; y < 7; y++) { var z = drawOne(randomDeck()); if (z) q.hand.push(z); } if (ko) q.hand.push(ko); });
     say('Super Reset: ' + (list.length >= G.players.length - 1 && a.srAll !== 'pick' ? 'iedereen' : list.map(function (i) { return P(i).name; }).join(', ')) + ' terug naar 7 kaarten (Onzichtbaar immuun, Orde Regel).');
