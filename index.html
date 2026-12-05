@@ -2958,7 +2958,7 @@ var KU = {
   deathzone: ['Alle abilities uit, iedereen naar 1 kaart; na 3 rondes Breaking Point.', 'Alleen met een Boer in je hand. Winnen tijdens Deathzone = +1; Breaking Point-winst = 3 punten.', '—'],
   golem: ['History Eraser: kaarten onder Golem naar de Burn Zone.', 'Minstens 1 Main Deck moet eerst leeg zijn. Select Mode.', '—'],
   x2: ['Verdubbelt (Select Mode).', 'Select Mode-testkaart.', '—'],
-  glass: ['Glass (Select Mode).', 'Select Mode-testkaart.', '—'],
+  glass: ['Situatie bevroren: de volgende speler speelt alsof Glass er niet ligt.', 'Select Mode. Na Glass blijft alles zoals het was: dezelfde bovenste kaart, hetzelfde symbool en een eventuele Free State Zone. Je geeft je beurt door zonder de situatie op tafel te veranderen (ligt er ♠7, dan moet de volgende nog steeds op ♠7).', '—'],
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode-testkaart (voorstel).', '—'],
   loop: ['Trapkaart: 3 rondes geen abilities en geen Heat starten.', 'Soft Jump In: wel Jump In, rotatie verandert niet. Winnen tijdens Loop = +1, Breaking Point = 3 punten.', '—'],
   poison: ['2 rondes lang eerst 2 kaarten pakken, dan pas spelen.', 'Niet op een Onzichtbare speler.', 'Onzichtbaar is immuun.'],
@@ -4297,7 +4297,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v25c';
+const HXV = '5 dec v25d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
