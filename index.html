@@ -1014,6 +1014,7 @@ var HX = (function () {
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
     if (G) G.turnT = Date.now();
+    if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
     if (G && G.turnSpBy !== G.cur) { G.turnSp = []; G.turnSpBy = G.cur; if (G.divine !== G.cur) G.divine = null; if (G.lhOP !== G.cur) G.lhOP = null; }
     if (G && G.expl && G.expl.target == null) explTarget();
     if (G && G.phase === 'heat' && G.lastHeat && G.lastHeat.by != null && G.lastHeat.by !== G.cur) G.sentTo = { by: G.lastHeat.by, to: G.cur };
@@ -2218,14 +2219,17 @@ var HX = (function () {
       say(p.name + ' graaft (' + G.graaf + '/5).'); hooks.render(); return;
     }
     if (G.drew || G.phase !== 'normal') return;
+    if (lhUsed(pi)) { if (!p.bot) say('Je hebt deze beurt al Lucky Hand gepakt — 1x Lucky Hand óf 1x Extra Kaart per beurt.'); return; }
     checkKnocks(pi);
     var c = drawOne(deckIdx); if (!c) return;
     p.hand.push(c); p.knocked = false; G.drew = true; G.drawn = c; G.phase = 'afterDraw';
     say(p.name + ' pakt een Extra Kaart van maindeck ' + (deckIdx + 1) + (G.hack && hackHits(pi) ? ' en toont hem (Hacker): ' + name(c) : '') + '.');
     hooks.render();
   }
+  function lhUsed(pi) { return !!(G && G.lhBy && G.lhBy.pi === pi); } // 1x Lucky Hand óf 1x Extra Kaart per beurt (Ricky 05-12)
   function luckyHand(pi, deckIdx) {
     var p = P(pi); if (checkKnocks(pi)) return;
+    G.lhBy = { pi: pi, t: G.turns };
     if (G.lhHidden > 0 && !hasAb(pi, 'lucky')) return loseHeat(pi); // max 3 Lucky Hands: daarna verdedigen of de Heat pakken
     var c = drawOne(deckIdx); if (!c) return;
     var la = abCard(pi, 'lucky');
@@ -2627,7 +2631,7 @@ var HX = (function () {
       return true;
     }
     if (G.phase === 'symbool') { say(p.name + ' stopt met Symbool.'); G.free = true; return passTurn(1); }
-    if (!G.drew) { say(p.name + ': «Ik kan niet» — zonder eerst te pakken (Actieregel).'); penalty(pi, 2, 'Actieregel overtreden'); return passTurn(1); }
+    if (!G.drew && !lhUsed(pi)) { say(p.name + ': «Ik kan niet» — zonder eerst te pakken (Actieregel).'); penalty(pi, 2, 'Actieregel overtreden'); return passTurn(1); }
     say(p.name + ': «Ik kan niet.»'); p.last = 'ik kan niet';
     return passTurn(1);
   }
@@ -2966,6 +2970,7 @@ var HX = (function () {
       cards.sort(function (x, y) { return score(pi, y) - score(pi, x); });
       if (score(pi, cards[0]) > -10) return play(pi, cards[0].id, botChoice(pi, cards[0]));
     }
+    if (lhUsed(pi)) return cannot(pi); // al Lucky Hand gepakt deze beurt: geen Extra Kaart meer
     var ed = (G.eye && G.eye[pi]) || 0, et = eyeTop(pi);
     drawExtra(pi, et && legal(pi, et) ? ed : Math.floor(Math.random() * 7));
     G.seq++; var s3 = G.seq;
@@ -3001,6 +3006,7 @@ var HX = (function () {
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
+    lhUsed: function (pi) { return lhUsed(pi); },
     state: function () { return G; }, hooks: hooks
   };
 })();
@@ -3300,7 +3306,7 @@ let DBT = null; function darkBeat(on) { // hartslag bij 40+ Heat in Dark Mode
   if (!on && DBT) { clearInterval(DBT); DBT = null; }
 }
 let HVOFF = false; try { HVOFF = localStorage.getItem('hx-hv') === 'off'; } catch (e) {}
-function canDraw(G) { return G.phase === 'heat' || G.phase === 'combo' || (G.phase === 'normal' && !G.drew); }
+function canDraw(G) { return G.phase === 'heat' || G.phase === 'combo' || (G.phase === 'normal' && !G.drew && !HX.lhUsed(G.cur)); }
 function phaseText(G, my) {
   if (G.winner != null) return G.result.kind + ' · +' + G.result.pts + ' pt';
   if (G.race) return (G.race.a === ME || G.race.b === ME) ? '⚡ EERSTE REACTIEREGEL — druk SNEL op «Ik reageer!»: wie eerst is, bepaalt de rotatie.' : 'Eerste Reactieregel: ' + G.players[G.race.a].name + ' en ' + G.players[G.race.b].name + ' racen om de rotatie…';
@@ -4530,7 +4536,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v27';
+const HXV = '5 dec v27a';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
