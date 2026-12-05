@@ -3087,7 +3087,7 @@ var KU = {
   loop: ['Trapkaart: 3 rondes geen abilities en geen Heat starten.', 'Soft Jump In: wel Jump In, rotatie verandert niet. Winnen tijdens Loop = +1, Breaking Point = 3 punten.', '—'],
   poison: ['2 rondes lang eerst 2 kaarten pakken, dan pas spelen.', 'Niet op een Onzichtbare speler.', 'Onzichtbaar is immuun.'],
   star: ['Bounce Back: na 3 ladingen keert je verloren Heat terug.', 'De Heat gaat naar wie de laatste Heatkaart speelde.', '—'],
-  shift2: ['2 Shift (= 2 Sturen): Heat +2 naar een speler naar keuze.', 'All-in Mode.', 'Stop Heat, Cancel.'],
+  shift2: ['2 Shift (= 2 Sturen): Heat +2 naar een speler naar keuze — ook je teamgenoot (Slip Assist).', 'Alleen All-in en Select Mode.', 'Stop Heat, Cancel.'],
   opdestroy: ['Vernietigt een speciale kaart én schakelt de Heat uit.', 'Alleen door de directe buur (of op je eigen beurt in de Heat). Vernietigde kaarten zijn uit het spel tot de ronde gewonnen is. Daarna FSZ voor jou. All-in Mode.', '—'],
   phoenix: ['Op 15+ kaarten wordt je hand 5 kaarten (1x).', 'Select Mode (idee van Claude).', '—'],
   thiefeye: ['Zie altijd de bovenste kaart van één maindeck.', 'Select Mode (idee van Claude).', '—'],
@@ -4516,7 +4516,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '5 dec v26';
+const HXV = '5 dec v26a';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
