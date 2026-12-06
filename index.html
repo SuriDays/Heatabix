@@ -394,6 +394,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>🛡 <b>Joker Shield / 10 Shield als A's</b>: speel je het Shield als A's, dan gaat de tijd terug zonder Heat erbij — het Shield is altijd automatisch actief.</li>
     <li>🛡 <b>Shield Break Escape</b>: sla je over door een 8, dan mag je met Joker Shield of 10 Shield de 8 onderbreken (knop «SHIELD!») en direct spelen. Win je daarna met een normale kaart = Shield Win 2 punten, via combo = 1 punt.</li>
     <li>🃏 <b>0 kaarten zonder winst</b>: heb je geen kaarten meer maar heb je niet gewonnen (bijv. je laatste kaart is gestolen of via Poort gepakt), dan pak je altijd 2 kaarten.</li>
     <li>🐾 <b>Nieuwe multifunctionele kaart Animal</b> (Select Mode): kies Joker 20 (+20 Heat, ook in de Heat) of Shine (FSZ + direct nog één kaart, niet in de Heat).</li>
@@ -952,6 +953,7 @@ var HX = (function () {
       case 'hacker': q.push({ k: 'cmd', t: 'Hacker — welk commando voor iedereen behalve jou (2 volledige rondes)?', o: HACK }); q.push({ k: 'hsuit', t: 'Hacker — welk symbool?', o: suitOpts(), w: function (a) { return a.cmd === 'onlysuit'; } }); break;
       case 'sniper': q.push({ k: 'target', t: 'Sniper — naar wie stuur je de Heat (+5)?', o: others(pi, true) }); break;
       case 'joker20': break;
+      case 'jshield': case 's10shield': q.push({ k: 'smode', t: SPEC[c.k].n + ' — speel je hem als ' + (c.k === 'jshield' ? 'Joker' : '10') + ' of als A\'s? (Shield is altijd automatisch actief)', o: [['heat', (c.k === 'jshield' ? 'Joker (+5)' : '10 (+10)') + ' + Shield'], ['as', 'A\'s (tijd terug, geen Heat erbij) + Shield']] }); break;
       case 'omni':
         q.push({ k: 'osuit', t: 'Omni — welk symbool noem je?', o: suitOpts() });
         q.push({ k: 'orank', t: 'Omni — welk cijfer noem je?', o: ['3', '4', '5', '6', '9', '10', 'Q'].map(function (r) { return [r, r]; }) });
@@ -1509,7 +1511,7 @@ var HX = (function () {
         say('🎯 Sniper op ' + P(tsn).name + ': alleen Stop Heat, Cancel, Dief, Cloon, Verzekering, Shield, God of O.P mogen verdedigen. De rotatie blijft gelijk.');
         G.prevActor = pi; G.cur = tsn; beginTurn(); return true;
       }
-      case 'jshield': addHeat(5); G.sniper = false; G.shield[pi] = 1; say(P(pi).name + ' heeft een Shield: komt de Heat terug, dan gaat hij 1 keer over hem heen.'); return passTurn(1);
+      case 'jshield': if (a.smode === 'as') return shieldAs(pi, heat); addHeat(5); G.sniper = false; G.shield[pi] = 1; say(P(pi).name + ' heeft een Shield: komt de Heat terug, dan gaat hij 1 keer over hem heen.'); return passTurn(1);
       case 'cancel':
         if (heat) { endHeat('CANCEL'); return fszPass(1); }
         if (a.cx || cancelOpts(pi).length) {
@@ -1613,7 +1615,7 @@ var HX = (function () {
       case 's10verz':
         if (a.mode === 'as' && heat) { G.dir *= -1; say("A's Verzekering — tijd terug."); } else addHeat(10);
         G.insured[pi] = true; say(P(pi).name + ' is verzekerd: doet niet meer mee in deze Heat.'); G.sniper = false; return passTurn(1);
-      case 's10shield': addHeat(10); G.sniper = false; G.shield[pi] = 1; say(P(pi).name + ' heeft een 10 Shield: komt de Heat terug, dan gaat hij 1 keer over hem heen.'); return passTurn(1);
+      case 's10shield': if (a.smode === 'as') return shieldAs(pi, heat); addHeat(10); G.sniper = false; G.shield[pi] = 1; say(P(pi).name + ' heeft een 10 Shield: komt de Heat terug, dan gaat hij 1 keer over hem heen.'); return passTurn(1);
       case 's10as': {
         var ma = a.mode || 'both';
         if (ma !== 'as') addHeat(10);
@@ -2230,6 +2232,11 @@ var HX = (function () {
   }
   // ---------- Freeze: bevries de speler die aan de beurt is vóór zijn zet — tijd terug, FSZ voor de speler vóór hem ----------
   // Shield Break Escape (Heataskills Joker Shield / 10 Shield): word je overgeslagen door een 8, dan mag je met Joker Shield of 10 Shield de 8 onderbreken en direct spelen
+  function shieldAs(pi, heat) { // Heataskills: Joker Shield / 10 Shield als A's — tijd terug, Shield automatisch actief
+    G.dir *= -1; G.shield[pi] = 1; G.sniper = false;
+    say('🛡 ' + P(pi).name + ' speelt het Shield als A\'s — tijd terug' + (heat ? ', er komt geen Heat bij' : '') + '. Shield is automatisch actief.');
+    return heat ? passTurn(1) : fszPass(1);
+  }
   function shieldCard(pi) { return P(pi).hand.find(function (x) { return isSp(x) && (x.k === 'jshield' || x.k === 's10shield'); }); }
   function canShieldEscape(pi) { var k = G && G.skip8; return !!k && k.victim === pi && G.cur === k.cur && G.turns === k.turns && G.winner == null && !G.react && !G.jump && !G.drew && G.phase === 'normal' && !G.heat && !G.heaven && !isOut(pi) && !!shieldCard(pi); }
   function shieldEscape(pi) {
@@ -4747,7 +4754,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28j';
+const HXV = '6 dec v28k';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
