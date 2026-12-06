@@ -3459,7 +3459,7 @@ function phaseText(G, my) {
   if (G.phase === 'symbool') return my ? 'Symbool ' + G.symSuit + ': speel al je normale ' + G.symSuit + '-kaarten (klop vóór de laatste), of stop.' : 'Symbool bezig…';
   if (G.phase === 'heat' && my && G.lh) return 'Lucky Hand raak — speel ' + HX.name(G.lh) + ' nu.';
   if (G.phase === 'heat' && my && G.sniper) return 'SNIPER — alleen Stop Heat, Cancel, Dief, Cloon, Verzekering, Shield, God of O.P. Anders Lucky Hand.';
-  if (G.phase === 'combo') return my ? 'Combo! Nog een 7/K (cijfer of symbool moet passen), sluit af met een passende kaart, graaf (' + G.graaf + '/5) of stop — daarna mag je nog één kaart.' : 'Combo bezig…';
+  if (G.phase === 'combo') return my ? 'Combo! Volgende kaart moet passen op ' + (G.top && !G.top.virt && G.top.r !== 'SP' ? G.top.r + G.suit + ' (symbool ' + G.suit + ' óf cijfer ' + G.top.r + ')' : 'het symbool ' + G.suit) + '. Nog een 7/K, sluit af met een passende kaart, graaf (' + G.graaf + '/5) of stop — daarna mag je nog één kaart.' : 'Combo bezig…';
   if (G.phase === 'afterDraw') return my ? 'Je mag nog één passende kaart spelen — of «Ik kan niet» als je niet kunt of niet wilt.' : '';
   if (G.phase === 'chooseSuit') return 'Kies het symbool.';
   if (G.phase === 'poort') return G.poort && G.poort.by === ME ? 'Poort: kies 1 kaart uit de hand (geen O.P).' : G.players[G.poort.by].name + ' kijkt met Poort in een hand…';
@@ -4697,7 +4697,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28d';
+const HXV = '6 dec v28e';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
