@@ -249,7 +249,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>🌑 Soft Jump In (rotatie verandert niet — werkt in alle modes) <input type="checkbox" id="sSoft"></label>
   <label>🃏 Living Deck Principle — Slide Mode: houd een kaart vast en laat los in het groen. Groen = Correct Placement · te hard = Incorrect Placement (bij een Jump In: 2 kaarten) · te zacht = Missed Placement (geen straf, telt niet) <input type="checkbox" id="sSlide" checked></label>
   <label>⏱ Online tijdslimiet (20–45 sec per beurt, Heat 15 sec) <input type="checkbox" id="sOT" checked></label>
-  <label>Eerste Reactieregel (buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
+  <label>Eerste Reactieregel (alleen na de eerste zet van het potje: de buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
   <label>Hulp: speelbare kaarten oplichten <input type="checkbox" id="sHelp" checked></label>
   <label>🪑 Stoel kiezen (3-2-1) + Swashi-start <input type="checkbox" id="sRitual" checked></label>
@@ -376,6 +376,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>⚡ <b>Eerste Reactieregel</b> geldt alleen direct nadat de eerste speler zijn eerste zet heeft gedaan — niet meer later in het potje (ook niet als die eerste zet een Heat of een 8 was).</li>
     <li>🌑 <b>Soft Jump In</b> is nu een vinkje in het startmenu en werkt in alle modes: je doet een Jump In, maar de rotatie verandert niet. 🌀 <b>Vortex</b>: wie erin zit is echt tijdelijk uit de game — geen Heat ontvangen, geen Knock Pressure, niet mee in Black Hole/Flow/LMS/Super Reset, geen Net, Blood of Expose.</li>
     <li>🤖 <b>Bots hebben nu ook stats, XP en een HPS-rang</b> (Bronze → Legend) — tik een naam bij 📊 Punten. Bots tellen ook mee als je alleen kijkt.</li>
     <li>🏆 Toernooi: na elk potje vallen de laatste 4 af tot er <b>2</b> over zijn — de finale is 1 tegen 1, wie wint heeft het toernooi. Alleen de winnaar van een ronde krijgt punten. Wie slipt ligt er automatisch uit — <b>bovenop</b> de laatste 4.</li>
@@ -1018,6 +1019,7 @@ var HX = (function () {
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
     if (G) G.turnT = Date.now();
+    if (G && G.firstCur == null && G.phase !== 'start') G.firstCur = G.cur; // eerste speler die moest spelen
     if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
     if (G && G.turnSpBy !== G.cur) { G.turnSp = []; G.turnSpBy = G.cur; if (G.divine !== G.cur) G.divine = null; if (G.lhOP !== G.cur) G.lhOP = null; }
     if (G && G.expl && G.expl.target == null) explTarget();
@@ -2652,8 +2654,9 @@ var HX = (function () {
     if (G.multi && G.multi.pi === G.cur && G.multi.n > 0 && G.heat === 0) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — ' + P(mp).name + ' speelt nog een keer.'); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
     G.multi = null;
     G.prevActor = G.cur;
-    if (G.opts.firstReact && !G.rotSet && G.heat === 0 && (steps || 1) === 1 && G.phase === 'normal' && G.players.length >= 3) { // Eerste Reactieregel (Pre-Game Psychology)
-      G.rotSet = true; var fr = G.cur, na = nextIdx(fr, 1, 1), nb = nextIdx(fr, 1, -1), rs = (G.raceSeq = (G.raceSeq || 0) + 1);
+    var frNow = G.opts.firstReact && !G.rotSet; if (frNow) G.rotSet = true; // Ricky 06-12: alleen ná de eerste zet van de eerste speler — daarna nooit meer in dit potje
+    if (frNow && G.cur === G.firstCur && G.heat === 0 && (steps || 1) === 1 && G.phase === 'normal' && G.players.length >= 3) { // Eerste Reactieregel (Pre-Game Psychology)
+      var fr = G.cur, na = nextIdx(fr, 1, 1), nb = nextIdx(fr, 1, -1), rs = (G.raceSeq = (G.raceSeq || 0) + 1);
       G.race = { from: fr, a: na, b: nb, until: Date.now() + 2500, seq: rs }; G.phase = 'race';
       say('⚡ EERSTE REACTIEREGEL — ' + P(na).name + ' en ' + P(nb).name + ': wie het eerst reageert, bepaalt de rotatie!');
       [na, nb].forEach(function (x) { if (P(x).bot) hooks.later(function () { if (G.race && G.race.seq === rs) rotReact(x); }, 300 + Math.random() * 1700); });
@@ -4550,7 +4553,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v27g';
+const HXV = '6 dec v27h';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
