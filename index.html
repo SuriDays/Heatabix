@@ -53,6 +53,9 @@ button.hot{background:#ff3b1f;color:#fff;border-color:transparent;animation:puls
 .deck{position:absolute;width:clamp(28px,7%,44px);aspect-ratio:5/7;height:auto;z-index:1;border-radius:8px;background:repeating-linear-gradient(45deg,#8e1820 0 6px,#6c1016 6px 12px);border:2px solid var(--gold);color:var(--ink);font:400 clamp(14px,3vw,19px) 'Bebas Neue';display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;min-height:0;box-shadow:0 6px 0 rgba(0,0,0,.35)}
 .deck:hover:not(:disabled){transform:translate(-50%,-56%)}
 .deck::after{content:'#' attr(data-n);position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:2px;font:700 10px/1 Barlow,system-ui;color:#ffd76a;text-shadow:0 1px 2px #000;white-space:nowrap;pointer-events:none}
+.rotb{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;font:700 12px/16px Barlow,system-ui;letter-spacing:.5px;white-space:nowrap}.rotb.fl{background:#5a3300;color:#ffd76a;border:1px solid #ffb000}.rotb.bk{background:#0b2f4a;color:#9fe3ff;border:1px solid #4fc3ff}
+#rotFlash{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);z-index:58;pointer-events:none;font:400 clamp(30px,8vw,54px)/1 'Bebas Neue',sans-serif;letter-spacing:3px;padding:10px 22px;border-radius:16px;opacity:0}
+#rotFlash.go{animation:rotF 1.6s ease-out both}@keyframes rotF{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
 .deck.lh{border-color:#ff3b1f;box-shadow:0 0 18px #ff3b1f}
 .pile{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center}
 .card{width:64px;height:92px;border-radius:9px;background:var(--card);color:var(--blk);display:inline-flex;flex-direction:column;justify-content:space-between;padding:5px 6px;font-weight:700;border:1px solid #0003;box-shadow:0 3px 0 rgba(0,0,0,.3);position:relative;flex:none}
@@ -307,6 +310,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="suitBox"><div class="box"><h2 style="font-size:30px;margin:0">Boer — kies het nieuwe symbool</h2><div class="suits" id="suits"></div></div></div>
 <div class="over" id="askBox"><div class="box"><h2 id="askT" style="font-size:28px;margin:0 0 6px"></h2><div class="opts" id="askO"></div><div class="acts" style="margin-top:12px"><button id="askX">Annuleren</button></div></div></div>
 
+<div id="rotFlash"></div>
 <div class="over" id="sigBox" style="z-index:95"><div class="box"><h2 style="margin:0">🤝 Teamsignaal</h2><p class="hint">Na de start mag je alleen via emoji's laten weten wat je hebt — max 5 per signaal. Alleen je teamgenoten zien het. Misleidend signaal = overtreding (Gebaren Regel).</p><div id="sigCur" style="font-size:26px;min-height:36px"></div><div id="sigPal" class="acts" style="flex-wrap:wrap;gap:4px"></div><div class="acts" style="margin-top:10px"><button id="sigBack">⌫</button><button class="go" id="sigSend">Verstuur</button><button id="sigX">Sluiten</button></div></div></div>
 <div class="over" id="rplBox" style="z-index:95"><div class="box"><h2 style="margin:0">🎬 Replay</h2><div class="hint" id="rplPos"></div><input type="range" id="rplR" min="0" value="0" style="width:100%"><div class="acts"><button id="rplFirst">⏮</button><button id="rplPrev">◀</button><button class="go" id="rplPlay">▶ Afspelen</button><button id="rplNext">▶</button><button id="rplLast">⏭</button><select id="rplSp"><option value="1500">Rustig</option><option value="900" selected>Normaal</option><option value="400">Snel</option></select></div><div id="rplTop" style="margin:8px 0;font-size:17px"></div><ul id="rplLog" style="font-size:14px"></ul><div id="rplHands" style="font-size:13px;max-height:200px;overflow:auto"></div><div class="acts" style="margin-top:8px"><button id="rplHns">📋 Kopieer HNS</button><button id="rplHl">📺 Highlights</button><button id="rplX">Sluiten</button></div></div></div>
 <div class="over" id="profBox" style="z-index:96"><div class="box"><div id="profBody"></div><div class="acts"><button id="profX">Sluiten</button></div></div></div>
@@ -377,6 +381,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>↻ <b>Rotatie altijd zichtbaar</b>: ook tijdens de Heat en het Heat-verbod staat Heatflow ↻ (goud) of HeatBack ↺ (blauw) onder de stapel, en bij elke wissel flitst het groot over het scherm.</li>
     <li>🦘 <b>Jump In alleen op normale kaarten</b> (3, 4, 5, 6, 9, 10, Q) — ook met de Moon-ability. Moon-bots sprongen eerder met elke kaart in, vaak net als jij aan de beurt was.</li>
     <li>🔢 Onder elk maindeck staat nu het nummer (#1 t/m #7). Met Thief Eye zie je ook 👁 bij het deck dat je bekijkt.</li>
     <li>⚡ <b>Eerste Reactieregel</b> geldt alleen direct nadat de eerste speler zijn eerste zet heeft gedaan — niet meer later in het potje (ook niet als die eerste zet een Heat of een 8 was).</li>
@@ -3234,7 +3239,7 @@ function render() {
   }).join('');
   const nx = G.players[((G.cur + G.dir) % N + N) % N].name, dirTxt = G.dir === 1 ? 'Heatflow ↻' : 'HeatBack ↺';
   $('ring').classList.toggle('many', N >= 8); $('ring').classList.toggle('huge', N >= 11); $('ring').classList.toggle('giant', N >= 16);
-  $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>') + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
+  $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>' + (G.heat || G.lock ? '<div class="rotb ' + (G.dir === 1 ? 'fl' : 'bk') + '">' + dirTxt + '</div>' : '')) + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
     '<div class="hint" style="font-size:12px">' + (G.top && G.top.r === 'J' ? 'Symbool: <b>' + esc(G.suit) + '</b> · ' : '') + '</div></div>';
   try { const dk = !!G.opts.dark; document.body.classList.toggle('dark', dk); document.body.classList.toggle('dheat', dk && G.heat >= 20); darkBeat(dk && G.heat >= 40 && G.winner == null); } catch (e) {}
   try { $('ring').classList.toggle('hot', !!G.heat); $('ring').style.setProperty('--hh', Math.min(60, (G.heat || 0) * 2)); heatVision(G, myTurn); tokShow(G); } catch (e) {}
@@ -4351,6 +4356,8 @@ function v26(G) {
   $('bSig').hidden = !(G.capt && G.opts.teamMode && live);
   // nieuwe teamsignalen van teamgenoten
   if (G.tsig && G.tsig.length) { const nw = G.tsig.filter(x => x.n > SIG.seen); SIG.seen = Math.max(SIG.seen, ...G.tsig.map(x => x.n)); if (!spec && (G.capt)) nw.filter(x => x.pi !== ME && (x.t === HX.teamOf(ME) || WATCH.on)).slice(-2).forEach(x => { try { emoShow(G.players[x.pi].name, '🤝 ' + x.e + ' — ' + Array.from(x.e.matchAll(/(\p{Extended_Pictographic}️?|\d️?⃣)/gu)).map(m => HX.TSIG_T[m[0]] || '').filter(Boolean).join(', ')); } catch (e) {} }); }
+  // rotatie altijd duidelijk: flits bij elke wissel Heatflow <-> HeatBack
+  try { if (RPL.dirT0 !== G.t0) { RPL.dirT0 = G.t0; RPL.dir = G.dir; } else if (RPL.dir !== G.dir && G.winner == null) { RPL.dir = G.dir; const f = $('rotFlash'); f.textContent = G.dir === 1 ? '↻ HEATFLOW' : '↺ HEATBACK'; f.style.cssText = G.dir === 1 ? 'background:#5a3300ee;color:#ffd76a;border:2px solid #ffb000' : 'background:#0b2f4aee;color:#9fe3ff;border:2px solid #4fc3ff'; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } } catch (e) { console.log('V26ROT ' + e.message); }
   // replay opnemen
   if (RPL.t0 !== G.t0) { RPL.t0 = G.t0; RPL.f = []; RPL.last = null; }
   if (G.log && G.log[0] !== RPL.last) {
@@ -4558,7 +4565,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v27l';
+const HXV = '6 dec v27m';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
