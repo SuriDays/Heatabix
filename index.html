@@ -320,6 +320,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="askBox"><div class="box"><h2 id="askT" style="font-size:28px;margin:0 0 6px"></h2><div class="opts" id="askO"></div><div class="acts" style="margin-top:12px"><button id="askX">Annuleren</button></div></div></div>
 
 <div id="rotFlash"></div>
+<div class="over" id="g25Box" style="z-index:97"><div class="box"><h2 style="margin:0">🎲 25% — raad het symbool</h2><p class="hint" id="g25T"></p><div class="acts" id="g25O"><button data-s="♠" class="s">♠</button><button data-s="♣" class="s">♣</button><button data-s="♥" class="s">♥</button><button data-s="♦" class="s">♦</button></div></div></div>
 <div class="over" id="sigBox" style="z-index:95"><div class="box"><h2 style="margin:0">🤝 Teamsignaal</h2><p class="hint">Na de start mag je alleen via emoji's laten weten wat je hebt — max 5 per signaal. Alleen je teamgenoten zien het. Misleidend signaal = overtreding (Gebaren Regel).</p><div id="sigCur" style="font-size:26px;min-height:36px"></div><div id="sigPal" class="acts" style="flex-wrap:wrap;gap:4px"></div><div class="acts" style="margin-top:10px"><button id="sigBack">⌫</button><button class="go" id="sigSend">Verstuur</button><button id="sigX">Sluiten</button></div></div></div>
 <div class="over" id="rplBox" style="z-index:95"><div class="box"><h2 style="margin:0">🎬 Replay</h2><div class="hint" id="rplPos"></div><input type="range" id="rplR" min="0" value="0" style="width:100%"><div class="acts"><button id="rplFirst">⏮</button><button id="rplPrev">◀</button><button class="go" id="rplPlay">▶ Afspelen</button><button id="rplNext">▶</button><button id="rplLast">⏭</button><select id="rplSp"><option value="1500">Rustig</option><option value="900" selected>Normaal</option><option value="400">Snel</option></select></div><div id="rplTop" style="margin:8px 0;font-size:17px"></div><ul id="rplLog" style="font-size:14px"></ul><div id="rplHands" style="font-size:13px;max-height:200px;overflow:auto"></div><div class="acts" style="margin-top:8px"><button id="rplHns">📋 Kopieer HNS</button><button id="rplHl">📺 Highlights</button><button id="rplX">Sluiten</button></div></div></div>
 <div class="over" id="profBox" style="z-index:96"><div class="box"><div id="profBody"></div><div class="acts"><button id="profX">Sluiten</button></div></div></div>
@@ -390,6 +391,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>🎲 <b>Nieuwe kaart 25%</b> (Select Mode): leg een normale kaart face-down, kies wie het symbool raadt — goed = jij wint met 2 punten, fout = hij pakt 5 kaarten en jij speelt door. ✖ <b>2X</b> (was X2) is een Speciale Heatkaart: snapshot-verdubbeling, niet twee keer in dezelfde Heat. 👸 <b>Royal Queen</b>: geen bescherming meer, wel Jump In op een Vrouw.</li>
     <li>📚 <b>Heataskills-documenten verwerkt</b>: Mirror mag nu ook <b>Jump In op kleur</b> (♣9 op ♠9). Overheat wordt alleen Speciale Heatkaarten (geen Joker/2). Heatmode: <b>Casual 50 / Competitive 75 / Tournament 100 HP</b>, Last Card Heal <b>+25 HP</b>, O.P mag in Heatmode <b>+40 HP</b> kiezen (beurt eindigt), Revival alleen als je teamgenoot 30+ HP heeft. Bots doen geen Jump In meer als de speler na hen op 1 kaart staat.</li>
     <li>☁ <b>Heaven Realm</b> (nieuwe trapkaart, idee Ricky): 2 spelersrondes <b>Heaven State</b> — alle kaarten mogen behalve Heat (2, Joker, Speciale Heatkaarten, Magneet), niet opofferen, Jump In = Soft Jump In. Winnen in de Heaven State = <b>3 punten</b>.</li>
     <li>🤵 <b>Boer zonder symbool</b>: een Boer past op alles (behalve in de Heat en bij Hacker), dus de kaart toont geen symbool meer. 🎨 Elke speciale kaart heeft nu een <b>eigen emoji-logo</b> (voorstel).</li>
@@ -553,7 +555,8 @@ var HX = (function () {
     deathzone: { n: 'Deathzone', tag: 'TRAPKAART', c: 1, f: 5, trap: 1 },
     // Select Mode + Rare Cards (alleen met de optie «Select Mode-kaarten»)
     golem: { n: 'Golem', tag: 'HISTORY ERASER', c: 1, f: 5, sel: 1 },
-    x2: { n: 'X2', tag: 'HEAT ×2', c: 1, f: 5, sel: 1 },
+    x2: { n: '2X', tag: 'HEAT ×2 · SNAPSHOT', c: 1, f: 5, sel: 1 },
+    p25: { n: '25%', tag: 'GOK-WIN · 2 PUNTEN', c: 1, f: 5, sel: 1 }, // nieuwe kaart Ricky (document 2X & 25%)
     glass: { n: 'Glass', tag: 'SITUATIE BEVROREN', c: 1, f: 5, sel: 1 },
     superboer: { n: 'Super Boer', tag: 'SYMBOOL + NOG EEN KEER', c: 1, f: 5, sel: 1 },
     loop: { n: 'Loop', tag: 'TRAPKAART', c: 1, f: 5, sel: 1, trap: 1 },
@@ -589,7 +592,7 @@ var HX = (function () {
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function isSp(c) { return c.r === 'SP'; }
   // O.P Absolute Law (en Overheat / Rare Cards): niet te stelen, cancelen, klonen, freezen of pakken
-  function guarded(c) { return !!c && isSp(c) && (c.k === 'op' || c.k === 'overheat' || ['royalq', 'omni'].indexOf(c.k) >= 0); }
+  function guarded(c) { return !!c && isSp(c) && (c.k === 'op' || c.k === 'overheat' || c.k === 'omni'); } // Royal Queen heeft geen speciale bescherming (Royal Queen-document)
   function isNormal(c) { return WIN_RANKS.indexOf(c.r) >= 0; }
   function isWin(c) { return isNormal(c) || (isSp(c) && (c.k === 'op' || c.k === 'royalq' || c.k === 'omni')); }
   function isHeatBasic(c) { return c.r === '2' || c.r === 'JK'; }
@@ -767,6 +770,7 @@ var HX = (function () {
       if (c.k === 'echo') return !!G.lastHeat && !G.sniper; // Echo is geen verdediging tegen Sniper
       if (c.k === 'resetheat') return me.hand.some(function (x) { return x !== c && (isHeatBasic(x) || (isSp(x) && x.k !== 'resetheat' && (SPEC[x.k].heat || offerOpts(x).indexOf('JK') >= 0))); }); // daarna direct Heat spelen
       if (k === 'dief') return !!(G.lastHeat && G.lastHeat.by !== G.cur && !guarded(G.lastHeat.c));
+      if (c.k === 'x2' && (G.x2done || !G.heat)) return false; // 2X: niet twee keer in dezelfde Heat, niet op 0 Heat
       if (G.sniper) return SNIPER_OK.indexOf(c.k) >= 0;
       return HEAT_F.indexOf(c.k) >= 0;
     }
@@ -777,6 +781,7 @@ var HX = (function () {
     if (c.k === 'golem') return G.decks.some(function (d) { return !d.length; }) && G.pile.length > 0;
     if (c.k === 'deathzone') return !G.dz && !G.loop && !G.blood && !G.heaven && me.hand.some(function (x) { return x.r === 'J'; });
     if (c.k === 'loop') return !G.dz && !G.loop && !G.blood && !G.heaven;
+    if (c.k === 'p25') return me.hand.some(function (x) { return isNormal(x); }) && others(pi).length > 0;
     if (c.k === 'heaven') return !G.dz && !G.loop && !G.blood && !G.heaven;
     if (c.k === 'magneet') return !G.lock;
     if (k === 'cloon') return !G.blood && !G.dz && !G.loop && !!cloneSrc();
@@ -926,6 +931,10 @@ var HX = (function () {
         q.push({ k: 'target', t: 'Eerste speler die toont', o: others(pi), w: function (a) { return a.f === 'supersnitch'; } });
         q.push({ k: 'target2', t: 'Tweede speler die toont', o: others(pi), w: function (a) { return a.f === 'supersnitch'; } });
         break;
+      case 'p25':
+        q.push({ k: 'pick', t: '25% — welke normale kaart leg je face-down?', o: P(pi).hand.filter(function (x) { return isNormal(x); }).map(function (x) { return [x.id, name(x)]; }) });
+        q.push({ k: 'target', t: '25% — wie moet het symbool raden?', o: others(pi) });
+        break;
       case 'vortex':
         q.push({ k: 'target', t: 'Vortex — eerste speler die 2 rondes overslaat', o: others(pi) });
         q.push({ k: 'target2', t: 'Vortex — tweede speler', o: others(pi) });
@@ -1049,6 +1058,7 @@ var HX = (function () {
   }
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
+    if (!G.heat && G.phase !== 'heat') G.x2done = false; // nieuwe Heat = 2X weer toegestaan
     if (G) G.turnT = Date.now();
     if (G && G.firstCur == null && G.phase !== 'start') G.firstCur = G.cur; // eerste speler die moest spelen
     if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
@@ -1161,7 +1171,7 @@ var HX = (function () {
 
   // ---------- kaart spelen ----------
   function play(pi, cardId, ans) {
-    if (G && (G.bingo || G.race || G.bix)) return false;
+    if (G && (G.bingo || G.race || G.bix || G.guess25)) return false;
     if (G && ans && ans.hk === 'off' && G.hack && G.hack.by !== pi && pi === G.cur && G.winner == null) { // Hacker Counter Protocol
       var hp0 = P(pi), hc0 = hp0.hand.find(function (x) { return x.id === cardId && isSp(x) && ['hacker', 'human', 'op'].indexOf(x.k) >= 0; });
       if (hc0) { hp0.hand.splice(hp0.hand.indexOf(hc0), 1); hc0.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, hc0); var hb0 = G.hack.by; G.hack = null;
@@ -1343,6 +1353,7 @@ var HX = (function () {
     if (G.pile.length) G.top = G.pile[G.pile.length - 1];
   }
   function heatOver() {
+    G.x2done = false;
     G.heatNo++;
     G.players.forEach(function (q, i) { var st = abCard(i, 'star'); if (st && (st.ch || 0) < 3) { st.ch = (st.ch || 0) + 1; if (st.ch === 3) say('⭐ Star van ' + q.name + ' is vol geladen (3/3): de volgende Heat die hij verliest keert terug.'); } });
     var pool = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && (x.r === '2' || x.r === 'JK' || (isSp(x) && SPEC[x.k].heat && ['overheat', 'stopheat', 'resetheat'].indexOf(x.k) < 0)); });
@@ -1689,7 +1700,7 @@ var HX = (function () {
         say('🗑 DELETE: ' + me2.name + ' houdt ' + keepC.length + ' kaart' + (keepC.length === 1 ? '' : 'en') + ', ' + gone.length + ' gaan onder het maindeck. Niet direct winnen.');
         G.noWinFor = pi; return extraTurn(pi, 'Delete (FSZ, niet direct winnen)');
       }
-      case 'x2': G.heat *= 2; G.lastHeat = { c: c, v: G.heat / 2, by: pi }; G.lock = false; say('✖2 X2 — de Heat verdubbelt naar ' + G.heat + '.'); return passTurn(1);
+      case 'x2': G.x2done = true; G.heat *= 2; G.lastHeat = { c: c, v: G.heat / 2, by: pi }; G.lock = false; say('✖2 2X — snapshot: de Heat verdubbelt naar ' + G.heat + '. Een tweede 2X in deze Heat mag niet.'); return passTurn(1);
       case 'echo': { var ev = G.lastHeat ? G.lastHeat.v * 2 : 0; say('⚡ ECHO STRIKE — kopieert de laatste Heat (' + (G.lastHeat ? G.lastHeat.v : 0) + ') en verdubbelt: +' + ev + '.'); addHeat(ev); G.sniper = false; return passTurn(1); }
       case 'glass': { var gp = G.glassPrev || {}; G.top = gp.top || null; G.free = !!gp.free; G.suit = gp.suit != null ? gp.suit : G.suit; say('🪟 GLASS — de situatie blijft bevroren: ' + P(nextIdx(pi)).name + ' speelt alsof Glass er niet ligt.'); return passTurn(1); }
       case 'superboer': { var sb = a.suit || botSuit(pi); G.suit = sb; G.top = { r: 'J', s: sb, id: c.id, virt: true }; say('👑 SUPER BOER — nieuw symbool ' + sb + ' en ' + P(pi).name + ' speelt direct nog een kaart.'); return extraTurn(pi, 'Super Boer'); }
@@ -1705,6 +1716,17 @@ var HX = (function () {
         var fits = !gp2.top || gp2.free || os === gp2.suit || or === gp2.top.r;
         if (!fits) { say('🔮 OMNI — «' + or + os + '» past niet: functie mislukt.'); give(pi, 2, 'Omni-fout'); return fszPass(1); }
         var om = { r: or, s: os, id: c.id, virt: true }; G.top = om; G.suit = os; say('🔮 OMNI wordt ' + or + os + '.'); return basic(pi, om, eff.was, {});
+      }
+      case 'p25': {
+        var pc = P(pi).hand.find(function (x) { return x.id === a.pick && isNormal(x); }) || P(pi).hand.find(function (x) { return isNormal(x); });
+        var gt = a.target != null ? a.target : others(pi)[0][0];
+        if (!pc || gt == null) { say('🎲 25% — geen normale kaart: de functie vervalt (FSZ).'); return fszPass(1); }
+        G.guess25 = { by: pi, to: gt, cardId: pc.id, until: Date.now() + 12000, seq: (G.seq || 0) + 1 };
+        say('🎲 25% — ' + P(pi).name + ' legt een normale kaart face-down. ' + P(gt).name + ' moet het symbool raden (♠ ♣ ♥ ♦). Goed = ' + P(pi).name + ' wint met 2 punten · fout = ' + P(gt).name + ' pakt 5 kaarten.');
+        var gs = G.guess25.seq;
+        if (P(gt).bot) hooks.later(function () { if (G.guess25 && G.guess25.seq === gs) guess25(gt, SUITS[Math.floor(Math.random() * 4)]); }, Math.max(500, (G.opts.speed || 900)));
+        else hooks.later(function () { if (G.guess25 && G.guess25.seq === gs) { say('⏱ ' + P(gt).name + ' raadt niet op tijd — er wordt willekeurig geraden.'); guess25(gt, SUITS[Math.floor(Math.random() * 4)]); } }, 12000);
+        hooks.render(); return true;
       }
       case 'heaven': {
         G.pile.splice(G.pile.indexOf(c), 1); G.heaven = { by: pi, card: c, turns: 0 }; G.top = G.pile[G.pile.length - 1] || null; G.free = true;
@@ -2078,7 +2100,7 @@ var HX = (function () {
   // Jump In: exact dezelfde kaart buiten je beurt — ook op jezelf (meerdere gelijke kaarten lozen). Wie het snelst is, wint.
   function offerJump(pi, c, steps, blocked) {
     var cands = [];
-    G.players.forEach(function (p, i) { if (p.hand.length < 2 || isOut(i) || i === blocked) return; var m = p.hand.find(function (x) { return x.r === c.r && x.s === c.s; }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
+    G.players.forEach(function (p, i) { if (p.hand.length < 2 || isOut(i) || i === blocked) return; var m = p.hand.find(function (x) { return x.r === c.r && x.s === c.s; }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null) || (c.r === 'Q' && !isSp(c) ? p.hand.find(function (x) { return isSp(x) && x.k === 'royalq'; }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
     if (!cands.length) return passTurn(steps);
     var human = cands.find(function (x) { return x.i === 0 && !P(0).bot; }), fast = null, jh = {}, anyJ = false;
     if (G.opts.hotseat) human = null;
@@ -2093,14 +2115,15 @@ var HX = (function () {
   function doJump(pi, cardId) {
     if (!G.jump) return false;
     var p = P(pi), c = p.hand.find(function (x) { return x.id === cardId; });
-    if (!c || c.r !== G.jump.card.r || (c.s !== G.jump.card.s && !(hasAb(pi, 'mirror') && color(c.s) && color(c.s) === color(G.jump.card.s))) || p.hand.length < 2) { if (!p.bot) { give(pi, 2, 'verkeerde Jump In'); hooks.render(); } return false; }
+    var rqJ = !!(c && isSp(c) && c.k === 'royalq' && G.jump.card.r === 'Q' && !isSp(G.jump.card)), jcs = G.jump.card.s; // Royal Queen: Jump In op een Vrouw (Q)
+    if (!c || (!rqJ && c.r !== G.jump.card.r) || (!rqJ && c.s !== G.jump.card.s && !(hasAb(pi, 'mirror') && color(c.s) && color(c.s) === color(G.jump.card.s))) || p.hand.length < 2) { if (!p.bot) { give(pi, 2, 'verkeerde Jump In'); hooks.render(); } return false; }
     G.jump_from = G.jump.from; var jSteps = G.jump.steps; if (checkKnocks(pi)) return true; G.jump = null;
     if (G.loop || G.heaven || ((G.opts.shadow || G.opts.softJump) && !G.heat && G.phase !== 'heat')) {
-      p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = c; G.suit = c.s; p.last = 'Soft Jump In ' + name(c); botKnock(pi);
+      p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = rqJ ? { r: 'Q', s: jcs, id: c.id, virt: true } : c; G.suit = rqJ ? jcs : c.s; p.last = 'Soft Jump In ' + name(c); botKnock(pi);
       say((G.loop ? '🔁 SOFT JUMP IN (Loop): ' : G.heaven ? '☁ SOFT JUMP IN (Heaven Realm): ' : G.opts.shadow ? '🌑 SOFT JUMP IN (Shadow Mode): ' : '🌑 SOFT JUMP IN: ') + p.name + ' legt ook ' + name(c) + ' — de rotatie verandert niet.');
       G.cur = G.jump_from; G.free = false; G.phase = 'normal'; return passTurn(jSteps || 1);
     }
-    p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = c; G.suit = c.s; G.lock = false; p.last = 'Jump In ' + name(c);
+    p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = rqJ ? { r: 'Q', s: jcs, id: c.id, virt: true } : c; G.suit = rqJ ? jcs : c.s; G.lock = false; p.last = 'Jump In ' + name(c);
     botKnock(pi);
     var selfJ = pi === G.jump_from;
     say('JUMP IN! ' + p.name + ' speelt ook ' + name(c) + (selfJ ? ' — op zichzelf.' : ' — de rotatie gaat verder vanaf ' + p.name + '.'));
@@ -2263,7 +2286,7 @@ var HX = (function () {
 
   // ---------- pakken ----------
   function drawExtra(pi, deckIdx) {
-    if (G && (G.bingo || G.race || G.bix)) return false;
+    if (G && (G.bingo || G.race || G.bix || G.guess25)) return false;
     if (pi !== G.cur || G.winner != null || G.jump || G.react) return;
     var p = P(pi);
     if (G.phase === 'heat') { if (G.lh) return; return luckyHand(pi, deckIdx); }
@@ -2479,7 +2502,7 @@ var HX = (function () {
   var BNORM = ['3', '4', '5', '6', '9', '10', 'Q'];
   function bCat(c) {
     if (!c) return 0; if (c.r !== 'SP') return BNORM.indexOf(c.r) >= 0 ? 1 : 2;
-    var s = SPEC[c.k] || {}; if (c.k === 'op') return 8; if (s.trap) return 6; if (s.multi || s.tag === 'MULTI') return 7; if (s.ab) return 5; if (s.heat || c.k === 'stopheat' || c.k === 'resetheat') return 3; return 4;
+    var s = SPEC[c.k] || {}; if (c.k === 'op') return 8; if (s.trap) return 6; if (s.multi || s.tag === 'MULTI') return 7; if (s.ab) return 5; if (s.heat || ['stopheat', 'resetheat', 'x2', 'magneet', 'overheat'].indexOf(c.k) >= 0) return 3; return 4; // Speciale Heatkaarten (Kaartuitleg): ook 2X, Magneet en Overheat
   }
   var BWIN = 4000, BCALL = 3500, BMAX = 28; // VOORSTEL: reactievenster 4 sec, 3,5 sec om HEATABIX te roepen, max 28 openingen
   function bingoStart() {
@@ -2565,6 +2588,15 @@ var HX = (function () {
     give(pi, 2, 'Incorrect Placement'); say('🃏 LIVING DECK PRINCIPLE — ' + P(pi).name + ': Incorrect Placement (kaart lag niet goed) tijdens de Jump In: 2 kaarten, de kaart gaat terug in de hand.'); hooks.render(); return true; }
   function heavenHeat(k) { return k === 'magneet' || k === 'verz10' || k === 'explosion' || k === 'joker' || k === '2' || (SPEC[k] && bCat({ r: 'SP', k: k }) === 3); }
   function heavenOk(c) { if (!isSp(c)) return !isHeatBasic(c); if (heavenHeat(c.k)) return false; if (['god', 'devil', 'angel', 'demon', 'human'].indexOf(c.k) >= 0) { var fq = questions0(G.cur, c).find(function (x) { return x.k === 'f'; }); return !fq || fq.o.some(function (o) { return !heavenHeat(o[0]); }); } return true; } // Ricky 06-12: alles mag, behalve Heat (2, Joker, Speciale Heatkaarten, Magneet)
+  function guess25(gi, suit) { // 25%: de gekozen speler raadt het symbool (hij moet raden)
+    var g = G && G.guess25; if (!g || gi !== g.to || SUITS.indexOf(suit) < 0 || G.winner != null) return false;
+    G.guess25 = null; var p = P(g.by), c = p.hand.find(function (x) { return x.id === g.cardId; });
+    if (!c) { say('🎲 25% vervalt.'); return fszPass(1); }
+    say('🎲 ' + P(gi).name + ' raadt ' + suit + ' — de kaart is ' + name(c) + '.');
+    if (c.s === suit) { p.hand.splice(p.hand.indexOf(c), 1); c.by = g.by; G.pile.push(c); G.top = c; G.suit = c.s; G.p25win = g.by; say('✅ GOED GERADEN — ' + p.name + ' legt ' + name(c) + ' op het speeldeck en wint met 25% (2 punten)!'); return win(g.by, 'p25', c); }
+    give(gi, 5, '25% fout geraden'); say('❌ FOUT GERADEN — ' + P(gi).name + ' pakt 5 kaarten. ' + p.name + ' wint niet; zijn beurt gaat door.');
+    G.cur = g.by; return extraTurn(g.by, '25%');
+  }
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
@@ -2764,6 +2796,7 @@ var HX = (function () {
     else if (isSp(c) && c.k === 'op') { kind = 'O.P-winst'; base = 5; }
     else if (G.dzBP === pi) { kind = '💀 Breaking Point Win (Deathzone)'; base = 3; }
     else if (G.loopBP === pi) { kind = '💀 Breaking Point Win (Loop)'; base = 3; }
+    else if (was === 'p25') { kind = '🎲 25% Win (symbool goed geraden)'; base = 2; }
     else if (G.heaven) { kind = '☁ Heaven Win (in de Heaven State)'; base = 3; } // Ricky 06-12: winnen in de Heaven State = 3 punten
     else if (isSp(c) && c.k === 'royalq') { kind = 'Royal Queen-winst'; base = 3; }
     else if (isSp(c) && c.k === 'omni') { kind = 'Omni-winst'; base = 2; }
@@ -2888,6 +2921,7 @@ var HX = (function () {
       case 'god': a.f = heat ? (Math.random() < 0.5 ? 'stopheat' : 'cancelplus') : (me.hand.length > 8 ? 'superreset' : 'symbool'); a.suit = botSuit(pi); a.srList = srBot(pi); break;
       case 'devil': a.f = heat ? 'verz10' : (me.hand.length > 6 || G.lock ? 'onekaart' : 'verz10'); a.target = me.hand.length > 6 ? pi : pickT(pi); break;
       case 'op': if (G.heaven) { a.f = 'win'; break; } if (G.hp && !heat && me.hand.length > 1 && G.hp[pi] < 35 && Math.random() < 0.6) { a.f = 'hp40'; break; } a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : G.lock ? '8' : 'joker'); if (me.hand.length === 1 && !heat) a.f = 'win'; else if (!heat && G.free && me.hand.length >= 3 && Math.random() < 0.4) { var ops = opSpecs(pi, c).filter(function (k) { return ['supercombo', 'shine', 'superreset', 'lms', 'jshift', 'j10', 'blackhole', 'poort', 'graaf', 'del'].indexOf(k) >= 0; }); if (ops.length) { var ik = ops[Math.floor(Math.random() * ops.length)]; a = Object.assign(botChoice(pi, { r: 'SP', k: ik, id: c.id, s: '★' }), { f: 'spec', into: ik }); delete a.how; } } break;
+      case 'p25': { var nh = me.hand.filter(function (x) { return isNormal(x); }); a.pick = nh.length ? nh[Math.floor(Math.random() * nh.length)].id : null; var big = others(pi).map(function (x) { return x[0]; }).sort(function (x, y) { return P(y).hand.length - P(x).hand.length; }); a.target = big[0]; break; } // Kies iemand met veel kaarten: fout geraden = +5
       case 'vortex': var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x); }).sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }); a.target = vo[0]; a.target2 = vo[1] != null ? vo[1] : vo[0]; break;
       case 'deck': var po = pileOpts(), sp = po.find(function (o) { var x = G.pile.find(function (y) { return y.id === o[0]; }); return x && isSp(x); }); a.pick = (sp || po[0])[0]; break;
       case 'hacker': a.cmd = ['nospec', 'noheat', 'onlynormal', 'onlysuit'][Math.floor(Math.random() * 4)]; a.hsuit = botSuit(pi); break;
@@ -2969,7 +3003,7 @@ var HX = (function () {
     return s + Math.random() * 6;
   }
   function botAct(seq) {
-    if (!G || seq !== G.seq || G.winner != null || G.jump || G.react || G.bingo || G.race || G.bix) return;
+    if (!G || seq !== G.seq || G.winner != null || G.jump || G.react || G.bingo || G.race || G.bix || G.guess25) return;
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
     if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
@@ -3068,7 +3102,7 @@ var HX = (function () {
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
-    lhUsed: function (pi) { return lhUsed(pi); }, placementFail: placementFail,
+    lhUsed: function (pi) { return lhUsed(pi); }, placementFail: placementFail, guess25: guess25,
     state: function () { return G; }, hooks: hooks
   };
 })();
@@ -3161,9 +3195,10 @@ var KU = {
   blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle.', 'Ability Dief, Cancel.'],
   deathzone: ['Alle abilities uit, iedereen naar 1 kaart; na 3 rondes Breaking Point.', 'Alleen met een Boer in je hand. Winnen tijdens Deathzone = +1; Breaking Point-winst = 3 punten.', '—'],
   golem: ['History Eraser: kaarten onder Golem naar de Burn Zone.', 'Minstens 1 Main Deck moet eerst leeg zijn. Select Mode.', '—'],
-  x2: ['Verdubbelt (Select Mode).', 'Select Mode-testkaart.', '—'],
+  x2: ['Speciale Heatkaart: verdubbelt de actieve Heat (snapshot).', 'Alles vóór 2X wordt verdubbeld, wat erna komt telt gewoon op (35 → 70, + Joker Shift = 75). Niet op 0 Heat, niet twee keer in dezelfde Heat. Cancel/Cancel+ laat de verdubbeling vervallen.', 'Cancel, Cancel+'],
   glass: ['Situatie bevroren: de volgende speler speelt alsof Glass er niet ligt.', 'Select Mode. Na Glass blijft alles zoals het was: dezelfde bovenste kaart, hetzelfde symbool en een eventuele Free State Zone. Je geeft je beurt door zonder de situatie op tafel te veranderen (ligt er ♠7, dan moet de volgende nog steeds op ♠7).', '—'],
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode-testkaart (voorstel).', '—'],
+  p25: ['Leg 1 normale kaart face-down en kies een speler: die raadt het symbool.', 'Goed geraden: jij legt de kaart op het speeldeck en wint met 2 punten. Fout geraden: die speler pakt 5 kaarten en jouw beurt gaat door. De gekozen speler moet raden. Cancel/Cancel+ laat 25% vervallen.', 'Cancel, Cancel+'],
   heaven: ['Trapkaart: 2 spelersrondes Heaven State. Alle kaarten mogen, behalve Heat.', 'Geen 2, Joker, Speciale Heatkaarten of Magneet; niet opofferen; Jump In wordt Soft Jump In. Winnen in de Heaven State = 3 punten. Niet te spelen tijdens de Heat of samen met een andere trapkaart.', '—'],
   loop: ['Trapkaart: 3 rondes geen abilities en geen Heat starten.', 'Soft Jump In: wel Jump In, rotatie verandert niet. Winnen tijdens Loop = +1, Breaking Point = 3 punten.', '—'],
   poison: ['2 rondes lang eerst 2 kaarten pakken, dan pas spelen.', 'Niet op een Onzichtbare speler.', 'Onzichtbaar is immuun.'],
@@ -3175,7 +3210,7 @@ var KU = {
   doubleedge: ['Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', 'Select Mode.', '—'],
   sun: ['Verlies je de Heat, dan verdwijnt hij volledig (1x).', 'Select Mode.', '—'],
   moon: ['3x extra Jump In: op elk moment dat de bovenste kaart een normale kaart is die jij ook hebt (zelfde cijfer + symbool), ook buiten het Jump In-moment.', 'Select Mode. Jump In kan alleen op normale kaarten (3, 4, 5, 6, 9, 10, Q).', '—'],
-  royalq: ['Speelt op alles behalve Heat.', 'Winst als laatste kaart = 3 punten. Volledig beschermd tegen Dief, Cloon, Cancel en Freeze. Niet als offer.', '—'],
+  royalq: ['Rare Endgame Card: speelt op alles behalve Heat en telt als Vrouw (Q).', 'Winst als laatste kaart = 3 punten. Jump In op een Vrouw mag. Geen speciale bescherming (Dief, Cloon, Cancel en Freeze werken wel). Niet als offer.', '—'],
   omni: ['Verandert in elke passende normale kaart.', 'Niet te stelen, klonen of cancelen.', 'Freeze alleen vóór de aankondiging.'],
 };
 function kuOf(c) { if (c.r === 'SP') return KU[c.k]; if (['3', '4', '5', '6', '9', '10', 'Q'].indexOf(c.r) >= 0) return KU.N; return KU[c.r]; }
@@ -3604,7 +3639,7 @@ $('bJump').onclick = () => { const G = HX.state(), j = G && myJump(G); if (j) A.
 document.addEventListener('keydown', e => { if (e.key === 'k' || e.key === 'K') A.knock(ME); });
 
 // ---------- Online: host draait het spel, vrienden sturen zetten ----------
-const WL = new Set(['placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
+const WL = new Set(['guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
 function netMsg(t) { $('nMsg').textContent = t; }
 async function netReady() {
   const via = $('nVia').value;
@@ -4416,6 +4451,8 @@ function v26(G) {
     if (G.heaven) st.push(['st-t', '🪤 Trap: Heaven Realm']);
     const h = G.bingo || G.bix ? '' : st.map(x => '<span class="' + x[0] + '">' + x[1] + '</span>').join('');
     if ($('stateBar').innerHTML !== h) $('stateBar').innerHTML = h; } catch (e) {}
+  // 25%: de gekozen speler raadt het symbool
+  try { const g = G.guess25, show = !!(g && g.to === ME && !WATCH.on && NET.mode !== 'spec'); if (show) $('g25T').textContent = G.players[g.by].name + ' legde een normale kaart face-down. Raad het symbool: goed = hij wint (2 punten), fout = jij pakt 5 kaarten.'; $('g25Box').classList.toggle('show', show); } catch (e) {}
   // rotatie altijd duidelijk: flits bij elke wissel Heatflow <-> HeatBack
   try { if (RPL.dirT0 !== G.t0) { RPL.dirT0 = G.t0; RPL.dir = G.dir; } else if (RPL.dir !== G.dir && G.winner == null) { RPL.dir = G.dir; const f = $('rotFlash'); f.textContent = G.dir === 1 ? 'HEATFLOW ↺' : 'HEATBACK ↻'; f.style.cssText = G.dir === 1 ? 'background:#5a3300ee;color:#ffd76a;border:2px solid #ffb000' : 'background:#0b2f4aee;color:#9fe3ff;border:2px solid #4fc3ff'; f.classList.remove('go'); void f.offsetWidth; f.classList.add('go'); } } catch (e) { console.log('V26ROT ' + e.message); }
   // replay opnemen
@@ -4440,6 +4477,7 @@ setTimeout(() => { try {
   $('sigX').onclick = () => $('sigBox').classList.remove('show');
   $('sigSend').onclick = () => { if (!SIG.pick.length) return; A.teamSignal(ME, SIG.pick.join('')); $('sigBox').classList.remove('show'); try { emoShow('Jij → team', '🤝 ' + SIG.pick.join('')); } catch (e) {} };
   $('bHalf').onclick = () => A.bixHalf(ME);
+  $('g25O').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { A.guess25(ME, b.dataset.s); $('g25Box').classList.remove('show'); } };
   $('eVar').onclick = rplOpen;
   $('rplX').onclick = () => { clearInterval(RPL.play); RPL.play = null; $('rplBox').classList.remove('show'); };
   $('rplR').oninput = () => { RPL.i = +$('rplR').value; rplDraw(); };
@@ -4625,7 +4663,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28a';
+const HXV = '6 dec v28b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
