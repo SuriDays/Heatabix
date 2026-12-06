@@ -391,6 +391,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
     <li>🎲 <b>Nieuwe kaart 25%</b> (Select Mode): leg een normale kaart face-down, kies wie het symbool raadt — goed = jij wint met 2 punten, fout = hij pakt 5 kaarten en jij speelt door. ✖ <b>2X</b> (was X2) is een Speciale Heatkaart: snapshot-verdubbeling, niet twee keer in dezelfde Heat. 👸 <b>Royal Queen</b>: geen bescherming meer, wel Jump In op een Vrouw.</li>
     <li>📚 <b>Heataskills-documenten verwerkt</b>: Mirror mag nu ook <b>Jump In op kleur</b> (♣9 op ♠9). Overheat wordt alleen Speciale Heatkaarten (geen Joker/2). Heatmode: <b>Casual 50 / Competitive 75 / Tournament 100 HP</b>, Last Card Heal <b>+25 HP</b>, O.P mag in Heatmode <b>+40 HP</b> kiezen (beurt eindigt), Revival alleen als je teamgenoot 30+ HP heeft. Bots doen geen Jump In meer als de speler na hen op 1 kaart staat.</li>
     <li>☁ <b>Heaven Realm</b> (nieuwe trapkaart, idee Ricky): 2 spelersrondes <b>Heaven State</b> — alle kaarten mogen behalve Heat (2, Joker, Speciale Heatkaarten, Magneet), niet opofferen, Jump In = Soft Jump In. Winnen in de Heaven State = <b>3 punten</b>.</li>
@@ -735,6 +736,7 @@ var HX = (function () {
     hooks.render(); return true;
   }
   function give(pi, n, why) {
+    if (why && G && /verkeerd|te laat|false finish|fout|incorrect|overtreding|vergeten|placement|actieregel|snitch|expose/i.test(why) && !/25%/.test(why)) rtAdd(pi, 'pen');
     var p = P(pi); if (why && n === 2 && G.opts.legend) { n = 3; why += ' — Legend Mode: +3'; }
     if (why && n === 2 && G.opts.beginner && !p.bot) { n = 1; why += ' — Beginner Mode: +1'; }
     if (why && G.fix && G.fix[pi] > 0) { G.fix[pi]--; say('🩹 FOUTHERSTEL (handicap) — ' + p.name + ' herstelt zijn fout (' + why + ') zonder straf.'); return; }
@@ -2125,7 +2127,7 @@ var HX = (function () {
     }
     p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = rqJ ? { r: 'Q', s: jcs, id: c.id, virt: true } : c; G.suit = rqJ ? jcs : c.s; G.lock = false; p.last = 'Jump In ' + name(c);
     botKnock(pi);
-    var selfJ = pi === G.jump_from;
+    var selfJ = pi === G.jump_from; rtAdd(pi, 'jump');
     say('JUMP IN! ' + p.name + ' speelt ook ' + name(c) + (selfJ ? ' — op zichzelf.' : ' — de rotatie gaat verder vanaf ' + p.name + '.'));
     if (!selfJ) say(P(G.jump_from).name + ' is onderschept en mag zijn Jump In niet meer doen.');
     G.cur = pi; G.free = false; G.phase = 'normal';
@@ -2438,7 +2440,7 @@ var HX = (function () {
     if (G.sentTo && G.sentTo.to === pi) G.sentTo = null;
     // Heat Graven Verbod (Ricky 05-12): vanaf 30+ kaarten MOET je Heat spelen als je het hebt (verdedigen of aanvallen). Handhaving = HEAT EXPOSE door de tafel.
     var dp = P(pi), dig = dp.hand.length >= 30 && hasDefense(pi), hn0 = G.heat;
-    G.eatMax = G.eatMax || {}; if (hn0 > (G.eatMax[pi] || 0)) G.eatMax[pi] = hn0;
+    G.eatMax = G.eatMax || {}; if (hn0 > (G.eatMax[pi] || 0)) G.eatMax[pi] = hn0; rtAdd(pi, 'heat');
     if (dig) { G.dig = G.dig || {}; G.dig[pi] = (G.dig[pi] || 0) + 1; }
     if (dp.hand.length >= 30) { // Heat Expose-moment voor de tafel
       var defc = dp.hand.filter(function (c) { return (c.r === 'JK' || c.r === '2' || c.r === 'A' || (isSp(c) && SPEC[c.k].heat)) && heatLegal(c); });
@@ -2887,11 +2889,40 @@ var HX = (function () {
     var rest = G.players.map(function (q, i) { return { i: i, n: q.hand.length }; }).filter(function (x) { return x.i !== pi; }).sort(function (a, b) { return a.n - b.n; });
     var places = [{ i: pi, n: 0, place: 1 }];
     rest.forEach(function (x, k) { x.place = k > 0 && rest[k - 1].n === x.n ? rest[k - 1].place : k + 2; places.push(x); });
-    G.result = { pts: pts, kind: kind, slip: slipIdx, round: G.round, places: places, ms: Date.now() - G.t0, turns: G.turns, teamPts: G.teamPts ? G.teamPts.slice() : null };
+    G.rating = rating(pi, kind, slipIdx, slipAs);
+    G.result = { pts: pts, kind: kind, slip: slipIdx, rating: G.rating, round: G.round, places: places, ms: Date.now() - G.t0, turns: G.turns, teamPts: G.teamPts ? G.teamPts.slice() : null };
     if (bonus) kind += ' + ' + bonus + ' ability-bonus';
     say('🏆 ' + p.name + ' WINT — ' + kind + ': +' + pts + (slipIdx != null ? ' · slip: ' + P(slipIdx).name + ' −' + pts : '') + '.');
     hooks.render();
     return true;
+  }
+
+  // ---------- Player Rating System (document Ricky 06-12): 1.0–10.0, start 5.0 ----------
+  function rtAdd(pi, k) { if (!G || pi == null) return; G.rt = G.rt || {}; var r = G.rt[pi] = G.rt[pi] || {}; r[k] = (r[k] || 0) + 1; }
+  function rating(wi, kind, slip, slipAs) {
+    var out = G.players.map(function (q, i) {
+      var r = (G.rt && G.rt[i]) || {}, v = 5, why = [];
+      function add(x, t) { v += x; why.push((x > 0 ? '+' : '') + x.toFixed(1) + ' ' + t); }
+      if (i === wi) {
+        if (/EXODIA/.test(kind)) add(3.5, 'Exodia-winst');
+        else if (/DIVINE STAND/.test(kind)) add(3, 'Divine Stand');
+        else if (/één kaart|1 Kaart|Symbool|StopHeat|combo|Combo/.test(kind)) add(2.5, 'winst (1 kaart / Stop Heat / Symbool / Combo)');
+        else add(2, 'winst');
+        var nab = (q.ab || []).length; if (nab) add(0.3 * nab, nab + ' actieve ability');
+        if (G.round > 1) add(0.5 * (G.round - 1), (G.round - 1) + 'e extra ronde');
+      }
+      if (slipAs === i) add(1.5, 'Slip Assist');
+      if (slip === i) add(-1.5, 'slip');
+      if (!r.pen) add(3, 'hele game geen fouten'); else add(-0.3 * r.pen, r.pen + 'x fout/straf');
+      if (r.heat) add(-0.2 * r.heat, r.heat + 'x Heat verloren');
+      if (r.jump) add(Math.min(1.5, 0.5 * r.jump), r.jump + 'x Jump In');
+      if (G.eatMax && G.eatMax[i] >= 80) add(2, 'overleefde 80+ Heat'); else if (G.eatMax && G.eatMax[i] >= 60) add(1.5, 'overleefde 60+ Heat'); else if (G.eatMax && G.eatMax[i] >= 40) add(1, 'overleefde 40+ Heat');
+      v = Math.max(1, Math.min(10, Math.round(v * 10) / 10));
+      return { i: i, v: v, why: why, pen: r.pen || 0 };
+    });
+    var mvp = out.slice().sort(function (a, b) { return b.v - a.v || (b.i === wi) - (a.i === wi) || a.pen - b.pen; })[0];
+    say('⭐ PLAYER RATING — MVP: ' + P(mvp.i).name + ' (' + mvp.v.toFixed(1) + ') · ' + out.map(function (x) { return P(x.i).name + ' ' + x.v.toFixed(1); }).join(' · '));
+    return { list: out, mvp: mvp.i };
   }
 
   // ---------- bots ----------
@@ -3447,8 +3478,8 @@ function showEnd(G) {
     if (mx > 0) $('endS').textContent += ' · 📣 Most Supported: ' + G.players.filter((p, i) => sup[i] === mx).map(p => p.name).join(' & ') + ' (' + mx + ')' + (G.votes && G.votes[ME] != null ? (G.votes[ME] === G.winner ? ' · jouw stem was GOED ✅' : ' · jouw stem: ' + G.players[G.votes[ME]].name) : '');
     if (G.assists) $('endS').textContent += ' · 🤝 Assists: ' + Object.keys(G.assists).map(i => { const a = G.assists[i], t = []; if (a.slip) t.push(a.slip + ' slip'); if (a.heat) t.push(a.heat + ' heat'); if (a.save) t.push(a.save + ' save'); if (a.combo) t.push(a.combo + ' combo'); return G.players[i].name + ' ' + t.join('/'); }).join(' · ');
   } catch (e) {}
-  $('endTab').innerHTML = '<tr><th>Plaats</th><th>Speler</th><th class="n">' + (G.result.hp ? 'HP' : 'Kaarten over') + '</th><th class="n">Punten</th></tr>' +
-    G.result.places.map(x => '<tr><td>' + x.place + 'e</td><td>' + esc(G.players[x.i].name) + (x.i === G.winner ? ' 🏆' : '') + (x.i === G.result.slip ? ' (slip)' : '') + '</td><td class="n">' + (G.result.hp ? G.hp[x.i] : G.players[x.i].hand.length) + '</td><td class="n">' + G.players[x.i].score + '</td></tr>').join('');
+  $('endTab').innerHTML = '<tr><th>Plaats</th><th>Speler</th><th class="n">' + (G.result.hp ? 'HP' : 'Kaarten over') + '</th><th class="n">Punten</th><th class="n">⭐ Rating</th></tr>' +
+    G.result.places.map(x => '<tr><td>' + x.place + 'e</td><td>' + esc(G.players[x.i].name) + (x.i === G.winner ? ' 🏆' : '') + (x.i === G.result.slip ? ' (slip)' : '') + '</td><td class="n">' + (G.result.hp ? G.hp[x.i] : G.players[x.i].hand.length) + '</td><td class="n">' + G.players[x.i].score + '</td><td class="n" title="' + esc(((G.result.rating && G.result.rating.list[x.i]) || { why: [] }).why.join(' · ')) + '">' + (G.result.rating ? G.result.rating.list[x.i].v.toFixed(1) + (G.result.rating.mvp === x.i ? ' 🏅MVP' : '') : '—') + '</td></tr>').join('');
   if (G.result.teamPts) $('endS').textContent += ' · 👥 Teampunten: ' + G.result.teamPts.map((v, t) => HX.TEAMICON[t % 12] + ' team ' + (t + 1) + ' (' + G.players.filter((p, i) => HX.teamOf(i) === t).map(p => p.name).join(' + ') + ') ' + v).join(' — ');
   scRecord(G); tourEnd(G); try { olyEnd(G); } catch (e) {} try { hpmEnd(G); } catch (e) {} watchEnd(G); try { storyEnd(G); labEnd(G); } catch (e) {} try { xpEnd(G); } catch (e) {} try { allianceEnd(G); } catch (e) {}
   try { $('eRematch').hidden = !(NET.mode === 'local' && !TOUR.on && !WATCH.on && G.winner !== ME && !G.opts.rematch && !G.opts.hp); } catch (e) {}
@@ -3861,6 +3892,7 @@ function scRecord(G) {
     r.games++;
     if (i === G.winner) { r.wins++; if (!G.result.hp) r.pts += G.result.pts; }
     if (i === G.result.slip && !G.result.hp) r.pts -= G.result.pts;
+    try { if (G.result.rating && G.result.rating.list[i]) { r.rts = (r.rts || 0) + G.result.rating.list[i].v; r.rtn = (r.rtn || 0) + 1; if (G.result.rating.mvp === i) r.mvp = (r.mvp || 0) + 1; } } catch (e) {}
     try { const won = i === G.winner, sl = i === G.result.slip; if (sl) r.slips = (r.slips || 0) + 1; r.streak = won ? (r.streak || 0) + 1 : 0; r.best = Math.max(r.best || 0, r.streak); if (won) { r.kinds = r.kinds || {}; const kd = String(G.result.kind || '').split(' — ')[0].slice(0, 40); r.kinds[kd] = (r.kinds[kd] || 0) + 1; if (G.result.ms && (!r.fast || G.result.ms < r.fast)) r.fast = G.result.ms; } if (G.eatMax && G.eatMax[i] > (r.eat || 0)) r.eat = G.eatMax[i]; r.form = ((r.form || '') + (won ? 'W' : sl ? 'S' : '-')).slice(-10);
       // XP + BXP voor iedereen, ook bots (Ricky 05-12) — zelfde formule als jouw XP/HPS
       r.bot = !!q.bot; r.xp = (r.xp || 0) + 5 + (won ? 20 + 5 * Math.max(0, G.result.pts || 0) : 0);
@@ -4519,6 +4551,7 @@ function profShow(n) {
   $('profBody').innerHTML = '<h2 style="margin:0 0 6px">👤 ' + esc(n) + '</h2><table>' + [
     ['Type', r.bot ? '🤖 Bot' : '🙂 Speler'], ['Level (XP)', 'Lv ' + xpLevel(r.xp || 0) + ' · ' + (r.xp || 0) + ' XP'], ['HPS-rang', tierOf(r.bxp || 0)[1] + ' · ' + (r.bxp || 0) + ' BXP'], ['Punten', r.pts], ['Potjes', r.games], ['Gewonnen', r.wins + ' (' + wr + '%)'], ['Slips', r.slips || 0], ['Slip-rate', r.games ? Math.round((r.slips || 0) / r.games * 100) + '%' : '—'],
     ['Winstreak nu', r.streak || 0], ['Langste winstreak', r.best || 0], ['Favoriete winst', fav ? esc(fav) + ' (' + k[fav] + 'x)' : '—'], ['Grootste Heat gegeten', r.eat || 0], ['Snelste winst', r.fast ? Math.round(r.fast / 1000) + ' sec' : '—'],
+    ['⭐ Seizoensrating', r.rtn ? (r.rts / r.rtn).toFixed(1) + ' (' + r.rtn + ' games · ' + (r.mvp || 0) + 'x MVP) — ' + (r.rts / r.rtn >= 9 ? 'Heat Legend' : r.rts / r.rtn >= 8 ? 'Elite' : r.rts / r.rtn >= 7 ? 'Pro' : r.rts / r.rtn >= 5 ? 'Standard' : r.rts / r.rtn >= 3 ? 'Development' : 'Rebuild') : '—'],
     ['Laatste 10', (r.form || '').split('').map(x => x === 'W' ? '🟢' : x === 'S' ? '🔴' : '⚪').join('') || '—'], ['Toernooititels', T.titles || 0]
   ].map(x => '<tr><td>' + x[0] + '</td><td class="n"><b>' + x[1] + '</b></td></tr>').join('') + '</table><p class="hint">🟢 gewonnen · 🔴 slip · ⚪ verder. Tik een andere naam in het puntenoverzicht voor zijn profiel.</p>';
   $('profBox').classList.add('show');
@@ -4663,7 +4696,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28b';
+const HXV = '6 dec v28c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
