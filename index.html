@@ -377,11 +377,12 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>🦘 <b>Jump In alleen op normale kaarten</b> (3, 4, 5, 6, 9, 10, Q) — ook met de Moon-ability. Moon-bots sprongen eerder met elke kaart in, vaak net als jij aan de beurt was.</li>
     <li>🔢 Onder elk maindeck staat nu het nummer (#1 t/m #7). Met Thief Eye zie je ook 👁 bij het deck dat je bekijkt.</li>
     <li>⚡ <b>Eerste Reactieregel</b> geldt alleen direct nadat de eerste speler zijn eerste zet heeft gedaan — niet meer later in het potje (ook niet als die eerste zet een Heat of een 8 was).</li>
     <li>🌑 <b>Soft Jump In</b> is nu een vinkje in het startmenu en werkt in alle modes: je doet een Jump In, maar de rotatie verandert niet. 🌀 <b>Vortex</b>: wie erin zit is echt tijdelijk uit de game — geen Heat ontvangen, geen Knock Pressure, niet mee in Black Hole/Flow/LMS/Super Reset, geen Net, Blood of Expose.</li>
     <li>🤖 <b>Bots hebben nu ook stats, XP en een HPS-rang</b> (Bronze → Legend) — tik een naam bij 📊 Punten. Bots tellen ook mee als je alleen kijkt.</li>
-    <li>🏆 Toernooi: na elk potje vallen de laatste 4 af tot er <b>2</b> over zijn — de finale is 1 tegen 1, wie wint heeft het toernooi. Alleen de winnaar van een ronde krijgt punten. Wie slipt ligt er automatisch uit — <b>bovenop</b> de laatste 4.</li>
+    <li>🏆 Toernooi: na elk potje vallen de laatste 4 af tot er <b>2</b> over zijn — de finale is 1 tegen 1, wie wint heeft het toernooi. De winnaar van een ronde krijgt zijn winstpunten + rondebonus; iedereen die doorgaat maar niet wint krijgt altijd <b>1 punt</b>. Wie slipt ligt er automatisch uit — <b>bovenop</b> de laatste 4.</li>
     <li>🎬 <b>Replay</b> na elk potje (📺 Herhaling): stap voor stap terugkijken, afspelen, alle handen open, en de HNS-notatie kopiëren. 👀 <b>Meekijken</b> online (toeschouwer, ziet geen kaarten). 👤 <b>Spelersprofielen</b>: tik een naam bij 📊 Punten voor winrate, slips, streaks, favoriete winst en grootste Heat.</li>
   </ul></details>
   <details style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v14–v19</summary><ul style="padding-left:18px;font-size:14px">
@@ -1187,7 +1188,7 @@ var HX = (function () {
   }
 
   // Ability activeren («Ik activeer»): kaart gaat voor je op tafel, je beurt gaat gewoon door
-   var AB_TXT = { explosion: 'In de Heat (of als je Heat start) gooi je al je Heat in één keer + Explosion (telt als Joker). Pakt het doelwit de Heat direct, dan is het speeldeck een Free State Zone voor jóu (1x).', phoenix: 'Zit je op 15 kaarten of meer, dan wordt je hand automatisch 5 nieuwe kaarten (1x).', thiefeye: 'Je ziet altijd de bovenste kaart van één maindeck naar keuze.', doubleedge: 'Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', sun: 'Verlies je de Heat, dan verdwijnt hij volledig en speel je nog een keer (1x).', moon: '3x Jump In met elke kaart (ook functie- en speciale kaarten), van waar je wilt, wanneer je wilt.', poison: 'Kies een speler: hij moet 2 beurten lang eerst 2 kaarten pakken.', star: 'Laadt op bij elk Heat-moment; na 3 ladingen keert de volgende verloren Heat terug naar de afzender.', lucky: 'In de Heat 3 verborgen Lucky Hands (max 3, daarna uitgewerkt).', ladder: 'Mag de combo of het Symbool van een buurman doorbreken.', onzicht: 'Niet meer te targeten, kaartaantal verborgen, hoeft niet te kloppen.', blitz: 'Mag 1x buiten de beurt ingrijpen (niet bij de speler direct na hem).', plus1: '+1 punt bij winst.', ghost: 'Niemand kan van hem stelen, cancelen of klonen.', skip: 'Mag om de beurt zijn eigen beurt overslaan, ook in de Heat.', noheat: 'Immuun voor Heat van anderen.', life: 'Na zijn winst speelt hij door met 7 nieuwe kaarten.', net: 'Pakt bij een verloren Heat maar de helft (elke 2e Heatkaart weg).', muur: 'Beschermd tot 20 Heat.', jumpinx: 'Na een Jump In mag hij nog een kaart spelen.', aura2: '+2 punten bij winst.', healing: 'Na een verloren Heat van 25+ hand terug naar 7 (max 2x).', reverse: "A's van anderen draaien de rotatie niet meer om.", mirror: 'Symbool-match wordt kleur-match (rood ♥♦, zwart ♠♣).', excuse: '3 charges: elke charge vangt een persoonlijke fout op.' };
+   var AB_TXT = { explosion: 'In de Heat (of als je Heat start) gooi je al je Heat in één keer + Explosion (telt als Joker). Pakt het doelwit de Heat direct, dan is het speeldeck een Free State Zone voor jóu (1x).', phoenix: 'Zit je op 15 kaarten of meer, dan wordt je hand automatisch 5 nieuwe kaarten (1x).', thiefeye: 'Je ziet altijd de bovenste kaart van één maindeck naar keuze.', doubleedge: 'Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', sun: 'Verlies je de Heat, dan verdwijnt hij volledig en speel je nog een keer (1x).', moon: '3x extra Jump In op een normale kaart (zelfde cijfer + symbool), ook buiten het gewone Jump In-moment. Jump In kan alleen op normale kaarten.', poison: 'Kies een speler: hij moet 2 beurten lang eerst 2 kaarten pakken.', star: 'Laadt op bij elk Heat-moment; na 3 ladingen keert de volgende verloren Heat terug naar de afzender.', lucky: 'In de Heat 3 verborgen Lucky Hands (max 3, daarna uitgewerkt).', ladder: 'Mag de combo of het Symbool van een buurman doorbreken.', onzicht: 'Niet meer te targeten, kaartaantal verborgen, hoeft niet te kloppen.', blitz: 'Mag 1x buiten de beurt ingrijpen (niet bij de speler direct na hem).', plus1: '+1 punt bij winst.', ghost: 'Niemand kan van hem stelen, cancelen of klonen.', skip: 'Mag om de beurt zijn eigen beurt overslaan, ook in de Heat.', noheat: 'Immuun voor Heat van anderen.', life: 'Na zijn winst speelt hij door met 7 nieuwe kaarten.', net: 'Pakt bij een verloren Heat maar de helft (elke 2e Heatkaart weg).', muur: 'Beschermd tot 20 Heat.', jumpinx: 'Na een Jump In mag hij nog een kaart spelen.', aura2: '+2 punten bij winst.', healing: 'Na een verloren Heat van 25+ hand terug naar 7 (max 2x).', reverse: "A's van anderen draaien de rotatie niet meer om.", mirror: 'Symbool-match wordt kleur-match (rood ♥♦, zwart ♠♣).', excuse: '3 charges: elke charge vangt een persoonlijke fout op.' };
   function activate(pi, c, ans) {
     var p = P(pi);
     if (c.k === 'opab') { var opts = Object.keys(SPEC).filter(function (x) { return SPEC[x].ab && x !== 'opab' && fase(x) <= G.maxF; }); c.as = ans && ans.as && opts.indexOf(ans.as) >= 0 ? ans.as : opts[Math.floor(Math.random() * opts.length)]; say('O.P Ability verandert in ' + SPEC[c.as].n + '.'); }
@@ -2070,7 +2071,8 @@ var HX = (function () {
     if (!G || G.winner != null || G.react || G.jump || G.phase === 'poort' || G.phase === 'chooseSuit' || isOut(pi) || !hasAb(pi, 'moon')) return [];
     var t = G.pile[G.pile.length - 1]; if (!t || t.virt || t.by == null || t.by === pi && G.cur === pi || G.moonTop === t.id) return [];
     var h = P(pi).hand; if (h.length < 2) return [];
-    return h.filter(function (x) { return isSp(t) ? isSp(x) && x.k === t.k && x.k !== 'op' && !SPEC[x.k].ab : !isSp(x) && x.r === t.r && x.s === t.s; });
+    if (isSp(t) || !isNormal(t)) return []; // Ricky 06-12: Jump In kan alleen op normale kaarten (ook met Moon)
+    return h.filter(function (x) { return !isSp(x) && x.r === t.r && x.s === t.s; });
   }
   function moonJump(pi, cardId, ans) {
     var c = moonCards(pi).find(function (x) { return x.id === cardId; }); if (!c) return false;
@@ -3123,7 +3125,7 @@ var KU = {
   thiefeye: ['Zie altijd de bovenste kaart van één maindeck.', 'Select Mode (idee van Claude).', '—'],
   doubleedge: ['Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', 'Select Mode.', '—'],
   sun: ['Verlies je de Heat, dan verdwijnt hij volledig (1x).', 'Select Mode.', '—'],
-  moon: ['3x Jump In met elke kaart, ook in de Heat.', 'Select Mode.', '—'],
+  moon: ['3x extra Jump In: op elk moment dat de bovenste kaart een normale kaart is die jij ook hebt (zelfde cijfer + symbool), ook buiten het Jump In-moment.', 'Select Mode. Jump In kan alleen op normale kaarten (3, 4, 5, 6, 9, 10, Q).', '—'],
   royalq: ['Speelt op alles behalve Heat.', 'Winst als laatste kaart = 3 punten. Volledig beschermd tegen Dief, Cloon, Cancel en Freeze. Niet als offer.', '—'],
   omni: ['Verandert in elke passende normale kaart.', 'Niet te stelen, klonen of cancelen.', 'Freeze alleen vóór de aankondiging.'],
 };
@@ -4493,12 +4495,13 @@ function tourEnd(G) {
     if (TOUR.tbMatch && gone.indexOf(TOUR.tbMatch.b) >= 0 && TOUR.tbMatch.b !== sl) gone = gone.filter(n => n !== TOUR.tbMatch.b); else TOUR.tbMatch = null;
     TOUR.out.push({ round: TOUR.round, names: gone });
     TOUR.alive = TOUR.alive.filter(n => gone.indexOf(n) < 0); TOUR.round++;
+    TOUR.alive.forEach(n => { if (n !== wn) tr(n).pts += 1; }); TOUR.adv = TOUR.alive.length - (TOUR.alive.indexOf(wn) >= 0 ? 1 : 0); scSave(); // Ricky 06-12: wie doorgaat maar niet wint = altijd 1 punt
   }
   tourInfo();
 }
 function tourInfo() {
   const last = TOUR.out[TOUR.out.length - 1];
-  const slipTxt = TOUR.slipOut && last && last.names.indexOf(TOUR.slipOut) >= 0 ? '<div>😤 ' + esc(TOUR.slipOut) + ' slipte — in het Out of Heat Tournament lig je er dan altijd uit (extra, bovenop de laatste 4). Alleen de winnaar van een ronde krijgt punten.</div>' : '';
+  const slipTxt = TOUR.slipOut && last && last.names.indexOf(TOUR.slipOut) >= 0 ? '<div>😤 ' + esc(TOUR.slipOut) + ' slipte — in het Out of Heat Tournament lig je er dan altijd uit (extra, bovenop de laatste 4).</div>' : '';
   let h = TOUR.tbNote ? '<div>' + esc(TOUR.tbNote) + '</div>' : '';
   if (TOUR.champ) {
     h += '<div style="font-size:22px">🏆 <b>' + esc(TOUR.champ) + '</b> wint de Out of Heat Tournament!</div><div>⭐ Finale: +' + TOUR.last.base + ' + finalebonus 5 = <b>+' + TOUR.last.got + '</b></div>' + (TOUR.pick ? '<div>Jouw gok bij de start: ' + esc(TOUR.pick) + (TOUR.pick === TOUR.champ ? ' — GOED! ✅' : ' ❌') + '</div>' : '') +
@@ -4506,7 +4509,7 @@ function tourInfo() {
     $('eNext').textContent = 'Nieuw Out of Heat Tournament';
     if (WATCH.on && TOUR.champ && TOUR.doneChamp !== TOUR.champ + TOUR.round) { TOUR.doneChamp = TOUR.champ + TOUR.round; fxConfetti(); }
   } else {
-    h += '<div>🔥 Out of Heat Tournament · ronde ' + (TOUR.round - 1) + (TOUR.round - 1 === 1 ? ' (voorronde)' : '') + ' klaar</div>' + (TOUR.last ? '<div>⭐ ' + esc(TOUR.last.name) + ' wint de ronde: +' + TOUR.last.base + ' + rondebonus ' + TOUR.last.bonus + ' = <b>+' + TOUR.last.got + '</b></div>' : '') + '<div>❌ Eruit: <b>' + last.names.map(esc).join(', ') + '</b></div><div>✅ Nog over (' + TOUR.alive.length + '): ' + TOUR.alive.map(esc).join(', ') + '</div>' + (TOUR.alive.length === TFIN ? '<div><b>Volgende potje = FINALE (1 tegen 1) — wie wint, wint het toernooi!</b></div>' : '');
+    h += '<div>🔥 Out of Heat Tournament · ronde ' + (TOUR.round - 1) + (TOUR.round - 1 === 1 ? ' (voorronde)' : '') + ' klaar</div>' + (TOUR.last ? '<div>⭐ ' + esc(TOUR.last.name) + ' wint de ronde: +' + TOUR.last.base + ' + rondebonus ' + TOUR.last.bonus + ' = <b>+' + TOUR.last.got + '</b></div>' + (TOUR.adv ? '<div>✅ Doorgaan zonder te winnen: <b>+1 punt</b> (' + TOUR.adv + ' spelers)</div>' : '') + '' : '') + '<div>❌ Eruit: <b>' + last.names.map(esc).join(', ') + '</b></div><div>✅ Nog over (' + TOUR.alive.length + '): ' + TOUR.alive.map(esc).join(', ') + '</div>' + (TOUR.alive.length === TFIN ? '<div><b>Volgende potje = FINALE (1 tegen 1) — wie wint, wint het toernooi!</b></div>' : '');
     $('eNext').textContent = TOUR.alive.length === TFIN ? 'Naar de finale ▶' : 'Volgende ronde ▶';
   }
   $('tourInfo').innerHTML = h + (TOUR.champ ? '' : slipTxt) + tourBtn();
@@ -4555,7 +4558,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v27i';
+const HXV = '6 dec v27k';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
