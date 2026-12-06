@@ -393,6 +393,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>🃏 <b>0 kaarten zonder winst</b>: heb je geen kaarten meer maar heb je niet gewonnen (bijv. je laatste kaart is gestolen of via Poort gepakt), dan pak je altijd 2 kaarten.</li>
     <li>🐾 <b>Nieuwe multifunctionele kaart Animal</b> (Select Mode): kies Joker 20 (+20 Heat, ook in de Heat) of Shine (FSZ + direct nog één kaart, niet in de Heat).</li>
     <li>🎲 <b>25% (nieuwe regel)</b>: kies stil 1 van de 4 symbolen en wijs een speler aan die moet raden. Goed geraden = jij legt je hand onder het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt; win je dan, dan is hij geslipt. Fout = jij pakt 2 kaarten en hij is aan de beurt. ✖ <b>2X</b> (was X2) is een Speciale Heatkaart: snapshot-verdubbeling, niet twee keer in dezelfde Heat. 👸 <b>Royal Queen</b>: geen bescherming meer, wel Jump In op een Vrouw.</li>
     <li>📚 <b>Heataskills-documenten verwerkt</b>: Mirror mag nu ook <b>Jump In op kleur</b> (♣9 op ♠9). Overheat wordt alleen Speciale Heatkaarten (geen Joker/2). Heatmode: <b>Casual 50 / Competitive 75 / Tournament 100 HP</b>, Last Card Heal <b>+25 HP</b>, O.P mag in Heatmode <b>+40 HP</b> kiezen (beurt eindigt), Revival alleen als je teamgenoot 30+ HP heeft. Bots doen geen Jump In meer als de speler na hen op 1 kaart staat.</li>
@@ -1067,7 +1068,8 @@ var HX = (function () {
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
     if (!G.heat && G.phase !== 'heat') G.x2done = false;
-    if (G.p25slip && G.cur !== G.p25slip.by) G.p25slip = null; // 25%: de slip geldt alleen voor de beurt direct na het goed raden // nieuwe Heat = 2X weer toegestaan
+    if (G.p25slip && G.cur !== G.p25slip.by) G.p25slip = null;
+    zeroCheck(); // 25%: de slip geldt alleen voor de beurt direct na het goed raden // nieuwe Heat = 2X weer toegestaan
     if (G) G.turnT = Date.now();
     if (G && G.firstCur == null && G.phase !== 'start') G.firstCur = G.cur; // eerste speler die moest spelen
     if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
@@ -2618,6 +2620,14 @@ var HX = (function () {
     }
     give(g.by, 2, '25% fout geraden'); say('❌ FOUT GERADEN — ' + p.name + ' pakt 2 kaarten. ' + P(gi).name + ' is aan de beurt.');
     G.free = true; G.cur = gi; G.prevActor = g.by; beginTurn(); return true;
+  }
+  function zeroCheck() { // Ricky 06-12: je kunt geen 0 kaarten hebben zonder te winnen — dan pak je altijd 2 kaarten
+    if (!G || G.winner != null || G.bix || G.bingo || G.race) return;
+    G.players.forEach(function (q, i) {
+      if (q.hand.length || (G.placed && G.placed[i] != null)) return;
+      for (var k = 0; k < 2; k++) { var d = drawOne(randomDeck()); if (d) q.hand.push(d); }
+      q.knocked = false; say('🃏 0 KAARTEN — ' + q.name + ' heeft geen kaarten meer maar heeft niet gewonnen: hij pakt 2 kaarten.');
+    });
   }
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
@@ -4717,7 +4727,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28h';
+const HXV = '6 dec v28i';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
