@@ -390,6 +390,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>👥 <b>Team Mode</b>: bij de start (vóór de eerste kaart) zie je de kaarten van je teamgenoten. Daarna alleen via <b>🤝 Teamsignaal</b>: max 5 emoji's, alleen je team ziet het. Teams zijn altijd even — anders zet de game een bot bij, of zet «Oneven teams toestaan» aan (Underdog: kleiner team 1 kaart minder — voorstel).</li>
     <li>🎯 2 Shift, Joker Shift en 10 Shift: jij kiest naar wie — ook naar je <b>teamgenoot</b> (staat in de lijst als 🤝 teamgenoot). Zo geef je een Slip Assist.</li>
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
+    <li>♻ <b>Opofferen als Joker of A's</b> mag met Ability-, Trap-, Speciale en Multifunctionele kaarten (God, Devil, Angel, Demon, Human). Speciale Heatkaarten (2 Shift, Joker Shift, 10 Shift, Stop Heat, Reset Heat …) hebben hun eigen regels, want die zijn al Heat.</li>
+    <li>🪞 <b>Cloon en Cloon+ op functiekaarten</b> (A, 7, 8, Boer, Heer): ook op 7 en Heer (combo) mag het nu. De cloner krijgt de functie vanaf zijn eigen plek.</li>
     <li>🧠 <b>Bots spelen Heat slimmer</b> (Ricky's Heataskills): ze sturen Heat vaker naar wie bijna uit is, laten soms de grootste hand de Heat verhogen en gooien geen Joker alleen. ❄ <b>Freeze</b> draait de tijd alleen terug als hij tegen de tijd in wordt gespeeld.</li>
     <li>🏷 <b>State-balk bovenin</b>: je ziet altijd in welke state het spel is — ♠ Normal State, 🔥 Heat State, ✦ Special State, 🟢 Free State Zone, 🩸 Bond State, 🪤 Trap State (STA-001). Ook: de maindecks zijn weer altijd aan te tikken (de stapel lag er tijdens de Heat over).</li>
     <li>⬜ <b>Wie aan de beurt is</b> heeft nu een witte stoel met zwarte tekst en een witte gloed — valt meer op dan geel tussen alle kleuren.</li>
@@ -794,9 +796,10 @@ var HX = (function () {
     G.players.forEach(function (q, i) { if (i === pi || hasAb(i, 'ghost')) return; q.ab.forEach(function (a) { if (a.k !== 'opab') o.push([a.id, SPEC[a.k].n + ' van ' + q.name]); }); });
     return o;
   }
-  // Opoffering: elke speciale kaart mag als Joker of A's (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
+  // Opoffering: Ability-, Trap- en Speciale kaarten mogen als Joker of A's (Speciale Heatkaarten niet) (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
   function offerOpts(c) {
     if (c.k === 's10as' || RARE.indexOf(c.k) >= 0) return []; // 10 A's en Rare Cards: niet opofferen
+    if (bCat(c) === 3) return []; // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
     if (G.loop && G.phase !== 'heat') return ['A']; // Loop: geen Heat starten
     var base = SPEC[c.k].heat >= 10 ? ['A'] : ['JK', 'A']; // kaarten met 10: alleen als 10 of A's
     if (G.phase === 'heat') return G.sniper ? [] : base;
@@ -1898,7 +1901,7 @@ var HX = (function () {
     if (G.opts.opMode && isSp(c) && c.k === 'op') { var myOp = has('op'); return myOp ? [['cancelplus', myOp.id, 'Jouw O.P als Cancel+ (O.P Mode)'], ['diefplus', myOp.id, 'Jouw O.P als Dief+ — steel de O.P (O.P Mode)']] : []; } // O.P kan alleen door een andere O.P gestopt worden
     if (guarded(c)) return []; // O.P, Overheat en Rare Cards: niet te stelen, cancelen, klonen of freezen
     var heatNow = G.heat > 0 && G.phase === 'heat';
-    var clonable = !heatNow && !isHeatBasic(c) && !(isSp(c) && (['god', 'devil', 'lms', 'blackhole', 'flow', 'overheat', 'blood'].indexOf(c.k) >= 0 || SPEC[c.k].multi)) && !(func && ['7', 'K'].indexOf(c.r) >= 0);
+    var clonable = !heatNow && !isHeatBasic(c) && !(isSp(c) && (['god', 'devil', 'lms', 'blackhole', 'flow', 'overheat', 'blood'].indexOf(c.k) >= 0 || SPEC[c.k].multi)); // Ricky 06-12: Cloon en Cloon+ mogen ook op functiekaarten (A, 7, 8, J, K)
     if (nb && has('cancel') && !fnc) out.push(['cancel', has('cancel').id, 'Cancel']);
     if (!nb && has('cancel') && big && c.k !== 'superreset') out.push(['cancelself', has('cancel').id, 'Cancel (alleen voor jezelf)']);
     if (nb && has('dief')) out.push(['dief', has('dief').id, 'Dief']);
@@ -2043,7 +2046,7 @@ var HX = (function () {
       say('🪞 ' + r.name + (kind === 'cloon' ? ' speelt CLOON' : ' speelt Angel als CLOON+') + ' op ' + name(eff.c) + ' — ' + P(eff.pi).name + ' verliest zijn beurt, ' + r.name + ' krijgt de functie' + (kind === 'cloonplus' ? ' + een extra beurt' : '') + '.');
       if (kind === 'cloonplus') G.extraFor = ri;
       if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
-      G.top = eff.c;
+      G.top = eff.c; G.cur = ri; G.prevActor = eff.pi; // de cloner krijgt de functie vanaf zijn eigen plek (ook bij 7/K-combo, 8, A, J)
       var ans = r.bot ? botChoice(ri, eff.c, eff.was) : (eff.ans || {});
       if (ans.target === ri) ans.target = invis(eff.pi) ? pickT(ri) : eff.pi;
       if (ans.target != null && ans.target === ri) ans.target = nextIdx(ri);
@@ -3067,7 +3070,7 @@ var KU = {
   onekaart: ['Jezelf of een ander naar 1 kaart.', 'Hand onder het maindeck, 1 kaart pakken, kloppen verplicht. Niemand speelt daarna nog een keer. Slip Setup: speel hem op de speler vóór jou — jij bent direct aan de beurt; win je dan = 1 Kaart Win (2 punten).', 'Onzichtbaar is immuun.'],
   dief: ['Steel de speciale kaart of functiekaart die net gespeeld is.', 'Buiten je beurt alleen als buurman; op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Nooit O.P.', 'Ghost beschermt; Dief+ werkt van overal.'],
   cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman. Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten cancelen.', 'Ghost beschermt.'],
-  cloon: ['Neem de functie van de net gespeelde kaart over.', 'Buiten je beurt alleen direct links of rechts. Niet: O.P, abilities, normale kaarten, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
+  cloon: ['Neem de functie van de net gespeelde kaart over.', 'Buiten je beurt alleen direct links of rechts. Mag ook op functiekaarten (A, 7, 8, Boer, Heer). Niet: O.P, abilities, normale kaarten, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
   stopheat: ['Stopt de Heat direct en jij speelt nog één keer.', 'Na Stop Heat mag je weer Heat starten. Als laatste kaart: Divine Stand (maar 1 kaart pakken). Wordt hij gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie).', 'Cancel, Cancel+, Dief; via O.P onstopbaar.'],
   jshift: ['Heat +5 naar een speler naar keuze.', 'De tijd (rotatie) blijft hetzelfde. Kan een Onzichtbare speler niet raken.', 'Stop Heat, Cancel, Dief.'],
   jas: ["Heat +5 en tijd terug.", "Kies: Joker + tijd terug, alleen Joker of alleen A's. Na een verloren Heat alleen als A's.", 'Zwak tegen Sniper.'],
@@ -4594,7 +4597,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v27r';
+const HXV = '6 dec v27t';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
