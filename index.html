@@ -398,7 +398,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
     <li>💪 <b>Potent</b> (nieuw, Select Mode): iedereen behalve jij legt al zijn Heat (2, Joker, Speciale Heatkaarten) onderaan het maindeck — alleen jij houdt Heat.</li>
-    <li>💡 <b>Light</b> en 🌑 <b>Dark</b> (nieuw, Select Mode): Light = iedereen (ook jij) toont 5 seconden zijn hand, met de rotatie mee. Dark = alle speciale kaarten uit ieders hand worden geschud en eerlijk verdeeld met de rotatie mee — wie achteraan zit krijgt soms niets. 👥 Team Heatmode toont nu ook de teamkleuren.</li>
+    <li>💡 <b>Light</b> en 🌑 <b>Dark</b> (nieuw, Select Mode): Light = iedereen (ook jij) toont 3 seconden zijn hand, met de rotatie mee. Dark = alle speciale kaarten uit ieders hand worden geschud en eerlijk verdeeld met de rotatie mee — wie achteraan zit krijgt soms niets. 👥 Team Heatmode toont nu ook de teamkleuren.</li>
     <li>🛡 <b>Joker Shield / 10 Shield als A's</b>: speel je het Shield als A's, dan gaat de tijd terug zonder Heat erbij — het Shield is altijd automatisch actief.</li>
     <li>🛡 <b>Shield Break Escape</b>: sla je over door een 8, dan mag je met Joker Shield of 10 Shield de 8 onderbreken (knop «SHIELD!») en direct spelen. Win je daarna met een normale kaart = Shield Win 2 punten, via combo = 1 punt.</li>
     <li>🃏 <b>0 kaarten zonder winst</b>: heb je geen kaarten meer maar heb je niet gewonnen (bijv. je laatste kaart is gestolen of via Poort gepakt), dan pak je altijd 2 kaarten.</li>
@@ -1650,14 +1650,14 @@ var HX = (function () {
         var td = a.target != null ? a.target : pickT(pi, true); addHeat(10); G.sniper = false; say('De Heat gaat naar ' + P(td).name + '.');
         G.prevActor = pi; G.cur = td; beginTurn(); return true;
       }
-      case 'light': { // iedereen (ook jij) toont 5 seconden zijn hand, achter elkaar met de rotatie mee
+      case 'light': { // iedereen (ook jij) toont 3 seconden (Ricky 06-12) zijn hand, achter elkaar met de rotatie mee
         var lo = []; for (var ls = 0; ls < G.players.length; ls++) { var li = nextIdx(pi, ls); if (lo.indexOf(li) < 0 && !isOut(li) && !(li !== pi && invis(li))) lo.push(li); }
         G.lightSeq = (G.lightSeq || 0) + 1;
-        G.light = { by: pi, order: lo, start: Date.now(), dur: 5000, seq: G.lightSeq, cards: lo.map(function (i) { return P(i).hand.map(function (x) { return { id: x.id, r: x.r, s: x.s, k: x.k }; }); }) };
-        say('💡 LIGHT — iedereen toont zijn kaarten, 5 seconden per speler, met de rotatie mee: ' + lo.map(function (i) { return P(i).name; }).join(' → ') + '.');
+        G.light = { by: pi, order: lo, start: Date.now(), dur: 3000, seq: G.lightSeq, cards: lo.map(function (i) { return P(i).hand.map(function (x) { return { id: x.id, r: x.r, s: x.s, k: x.k }; }); }) };
+        say('💡 LIGHT — iedereen toont zijn kaarten, 3 seconden per speler, met de rotatie mee: ' + lo.map(function (i) { return P(i).name; }).join(' → ') + '.');
         lo.forEach(function (i) { say('💡 ' + P(i).name + ' toont: ' + (P(i).hand.map(name).join(', ') || 'niets') + '.'); });
         var lsq = G.lightSeq; hooks.render();
-        hooks.later(function () { if (G && G.light && G.light.seq === lsq) { G.light = null; fszPass(1); hooks.render(); } }, lo.length * 5000 + 300);
+        hooks.later(function () { if (G && G.light && G.light.seq === lsq) { G.light = null; fszPass(1); hooks.render(); } }, lo.length * 3000 + 300);
         return true;
       }
       case 'potent': { // iedereen behalve jij legt al zijn Heat (2, Joker, Speciale Heatkaarten) onderaan het maindeck
@@ -3323,7 +3323,7 @@ var KU = {
   glass: ['Situatie bevroren: de volgende speler speelt alsof Glass er niet ligt.', 'Select Mode. Na Glass blijft alles zoals het was: dezelfde bovenste kaart, hetzelfde symbool en een eventuele Free State Zone. Je geeft je beurt door zonder de situatie op tafel te veranderen (ligt er ♠7, dan moet de volgende nog steeds op ♠7).', '—'],
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode-testkaart (voorstel).', '—'],
   potent: ['Iedereen behalve jij legt al zijn Heat onderaan het maindeck. Alleen jij houdt Heat.', 'Heat = 2, Joker en alle Speciale Heatkaarten (Overheat blijft beschermd). Niet tijdens de Heat. Wie zo op 0 kaarten komt pakt 2 kaarten. Daarna FSZ. Select Mode.', 'Cancel, Cancel+, Dief, Freeze'],
-  light: ['Super Super Snitch: iedereen (ook jij) toont 5 seconden zijn hand, achter elkaar met de rotatie mee.', 'Je ziet waar iedereen staat. No Snitch Rule: wat je ziet mag je niet delen. Daarna FSZ. Onzichtbaar hoeft niet te tonen (voorstel).', 'Cancel, Cancel+, Dief, Freeze'],
+  light: ['Super Super Snitch: iedereen (ook jij) toont 3 seconden zijn hand, achter elkaar met de rotatie mee.', 'Je ziet waar iedereen staat. No Snitch Rule: wat je ziet mag je niet delen. Daarna FSZ. Onzichtbaar hoeft niet te tonen (voorstel).', 'Cancel, Cancel+, Dief, Freeze'],
   dark: ['Alle speciale kaarten uit ieders hand worden gepakt, geschud en eerlijk verdeeld met de rotatie mee.', 'De speler na jou krijgt de eerste kaart, jij als laatste. Zijn er niet genoeg, dan krijgen de laatsten in de rotatie niets. Sterk als iedereen veel kaarten en veel speciale kaarten heeft. Niet: O.P en Overheat (beschermd). Onzichtbaar en Ghost doen niet mee (voorstel). Daarna FSZ.', 'Cancel, Cancel+, Dief, Freeze'],
   animal: ['Multifunctioneel: Joker 20 · Shine. Kies 1 functie en zeg hem hardop.', 'Joker 20: start of verhoogt de Heat met 20 (ook in de Heat). Shine: FSZ + direct nog één kaart, niet tijdens Heat. Select Mode. Winnen na de Shine-functie = Shine Win (2 punten).', 'Cancel+, Dief+, Stop Heat (op de Joker 20)'],
   p25: ['Kies stil 1 van de 4 symbolen (♣ ♠ ♦ ♥) en wijs een speler aan: die moet jouw symbool raden.', 'Goed geraden: jij legt al je kaarten onderaan het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt — win je dan, dan is de rader geslipt. Fout geraden: jij pakt 2 extra kaarten en de rader is aan de beurt. Eerst kies jij, daarna raadt hij.', 'Cancel, Cancel+'],
@@ -4811,7 +4811,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28o';
+const HXV = '6 dec v28p';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
