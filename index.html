@@ -1972,7 +1972,7 @@ var HX = (function () {
       if (kind === 'dief' || kind === 'diefplus') {
         r.hand.push(eff.c); card.by = ri; G.pile.push(card); G.top = card;
         say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt Devil als DIEF+') + ' en steelt de ability ' + SPEC[eff.c.k].n + ' bij de activatie.');
-        if (against && kind === 'dief') { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
+        if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
         G.free = true; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
       }
       G.pile.push(eff.c);
@@ -2012,7 +2012,7 @@ var HX = (function () {
       r.hand.push(eff.c);
       say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt Devil als DIEF+') + ' en steelt ' + name(eff.c) + '.');
       if (G.opts.teamMode && G.capt && eff.pi !== ri && teamOf(eff.pi) === teamOf(ri)) G.assistBy = { by: eff.pi, to: ri, how: (kind === 'dief' ? 'Dief' : 'Dief+') + ' op ' + name(eff.c) };
-      if (against && kind === 'dief') { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
+      if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
       G.free = G.heat === 0; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
     }
     if (kind === 'cloon' || kind === 'cloonplus') {
@@ -4558,7 +4558,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v27k';
+const HXV = '6 dec v27l';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
