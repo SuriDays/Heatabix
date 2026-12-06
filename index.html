@@ -1011,8 +1011,7 @@ var HX = (function () {
         for (var di = 0; di < 7; di++) (function (n) { q.push({ k: 'keep' + n, t: 'Delete — welke kaart houd je? (' + (n + 1) + ', minimaal 1)', w: function (a) { delAns = a; for (var j = 0; j < n; j++) if (a['keep' + j] === 'klaar') return false; return true; }, get o() { var chosen = []; for (var j = 0; j < n; j++) chosen.push(delAns['keep' + j]); var r = P(pi).hand.filter(function (x) { return x !== c && chosen.indexOf(x.id) < 0; }).map(function (x) { return [x.id, name(x)]; }); return (n > 0 ? [['klaar', '✓ Klaar — de rest gaat weg']] : []).concat(r); } }); })(di);
         break;
       case 'blood':
-        q.push({ k: 'target', t: 'Blood — eerste speler in de Bond State', o: everyone(pi) });
-        q.push({ k: 'target2', t: 'Blood — tweede speler', o: everyone(pi) });
+        q.push({ k: 'pair', t: 'Blood — kies 2 verschillende spelers die je verbindt (Bond State)', o: everyone(pi).filter(function (x) { return !invis(x[0]) && !isOut(x[0]); }), multi: 2 }); // Ricky 06-12: je verbindt altijd 2 verschillende spelers
         break;
       case 'overheat':
         q.push({ k: 'into', t: 'Overheat — in welke Speciale Heatkaart verander je?', o: OVER.filter(function (k) { if (heat && G.sniper) return SNIPER_INTO.indexOf(k) >= 0; return heat ? HEAT_F.indexOf(k) >= 0 || k === 'jk' : ['stopheat', 'resetheat'].indexOf(k) < 0; }).map(function (k) { return [k, k === 'jk' ? 'Joker (+5)' : SPEC[k].n]; }) });
@@ -1769,7 +1768,9 @@ var HX = (function () {
         return extraTurn(pi, 'Flow');
       }
       case 'blood': {
-        var b1 = a.target != null ? a.target : pi, b2 = a.target2 != null && a.target2 !== b1 ? a.target2 : pickT(pi);
+        if (a.pair && a.pair.length === 2 && a.pair[0] !== a.pair[1]) { a.target = a.pair[0]; a.target2 = a.pair[1]; }
+        var b1 = a.target != null ? a.target : pi, b2 = a.target2 != null && a.target2 !== b1 ? a.target2 : G.players.map(function (q, i) { return i; }).filter(function (i) { return i !== b1 && !invis(i) && !isOut(i); })[0];
+        if (b2 == null || b2 === b1) { say('🩸 Blood heeft 2 verschillende spelers nodig — de functie vervalt.'); return fszPass(1); }
         G.blood = [b1, b2];
         say('🩸 BLOOD: ' + P(b1).name + ' en ' + P(b2).name + ' zijn verbonden (Bond State): alle Heat en effecten van speciale kaarten gelden voor beiden. Persoonlijke fouten niet. Tot het einde van de Kaartenronde of Shuffle.');
         return fszPass(1);
@@ -3224,7 +3225,7 @@ var KU = {
   reverse: ["Om de beurt het effect van een A's.", '2x achter elkaar = Reverse kwijt + 2 kaarten.', '—'],
   mirror: ['Symbool-match wordt kleur-match.', 'Rood ♥↔♦, zwart ♠↔♣.', '—'],
   excuse: ['3 charges: elke charge vangt een persoonlijke fout op.', 'Strafkaarten vervallen. Niet tijdens actieve Heat.', '—'],
-  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle.', 'Ability Dief, Cancel.'],
+  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Je verbindt altijd 2 verschillende spelers (jezelf mag een van de twee zijn), nooit 2x dezelfde. Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle.', 'Ability Dief, Cancel.'],
   deathzone: ['Alle abilities uit, iedereen naar 1 kaart; na 3 rondes Breaking Point.', 'Alleen met een Boer in je hand. Winnen tijdens Deathzone = +1; Breaking Point-winst = 3 punten.', '—'],
   golem: ['History Eraser: kaarten onder Golem naar de Burn Zone.', 'Minstens 1 Main Deck moet eerst leeg zijn. Select Mode.', '—'],
   x2: ['Speciale Heatkaart: verdubbelt de actieve Heat (snapshot).', 'Alles vóór 2X wordt verdubbeld, wat erna komt telt gewoon op (35 → 70, + Joker Shift = 75). Niet op 0 Heat, niet twee keer in dezelfde Heat. Cancel/Cancel+ laat de verdubbeling vervallen.', 'Cancel, Cancel+'],
@@ -4697,7 +4698,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28e';
+const HXV = '6 dec v28f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
