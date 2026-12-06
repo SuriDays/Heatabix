@@ -228,6 +228,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
       <button id="bSkip" hidden>⏭ Skip (ability)</button>
       <button id="bRev" hidden>🔄 Reverse (A's)</button>
       <button id="bFreeze" class="hot" hidden>❄ FREEZE!</button>
+      <button id="bShEsc" class="hot" hidden>🛡 SHIELD! (8 onderbreken)</button>
       <button id="bExo" class="go" hidden>🌟 EXODIA!</button>
       <button id="bMini" class="go" hidden>🌟 MINI EXODIA!</button>
       <label id="awakeBox" hidden style="font-size:13px">O.P Awakening, ik raad: <select id="sAwake"><option value="normaal">Normale kaart</option><option value="functie">Functiekaart</option><option value="spheat">Speciale Heatkaart</option><option value="speciaal">Speciale kaart</option></select></label>
@@ -393,6 +394,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>🛡 <b>Shield Break Escape</b>: sla je over door een 8, dan mag je met Joker Shield of 10 Shield de 8 onderbreken (knop «SHIELD!») en direct spelen. Win je daarna met een normale kaart = Shield Win 2 punten, via combo = 1 punt.</li>
     <li>🃏 <b>0 kaarten zonder winst</b>: heb je geen kaarten meer maar heb je niet gewonnen (bijv. je laatste kaart is gestolen of via Poort gepakt), dan pak je altijd 2 kaarten.</li>
     <li>🐾 <b>Nieuwe multifunctionele kaart Animal</b> (Select Mode): kies Joker 20 (+20 Heat, ook in de Heat) of Shine (FSZ + direct nog één kaart, niet in de Heat).</li>
     <li>🎲 <b>25% (nieuwe regel)</b>: kies stil 1 van de 4 symbolen en wijs een speler aan die moet raden. Goed geraden = jij legt je hand onder het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt; win je dan, dan is hij geslipt. Fout = jij pakt 2 kaarten en hij is aan de beurt. ✖ <b>2X</b> (was X2) is een Speciale Heatkaart: snapshot-verdubbeling, niet twee keer in dezelfde Heat. 👸 <b>Royal Queen</b>: geen bescherming meer, wel Jump In op een Vrouw.</li>
@@ -1325,7 +1327,12 @@ var HX = (function () {
     }
     if (c.r === 'JK' || c.r === '2') { G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
     if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.'); return afterPlay(pi, c, 1); }
-    if (c.r === '8') { say(P(nextIdx(pi)).name + ' slaat een beurt over.'); return afterPlay(pi, c, 2); }
+    if (c.r === '8') {
+      var v8 = nextIdx(pi); say(P(v8).name + ' slaat een beurt over.'); var r8 = afterPlay(pi, c, 2);
+      if (G.winner == null && !G.jump && G.cur !== v8) { G.skip8 = { victim: v8, by: pi, cur: G.cur, turns: G.turns, seq: G.seq }; var s8 = G.seq;
+        if (P(v8).bot && canShieldEscape(v8) && (P(v8).hand.length <= 3 || Math.random() < 0.25)) hooks.later(function () { if (G && G.seq === s8) shieldEscape(v8); }, (G.opts.speed || 900) * 0.4); }
+      return r8;
+    }
     if (c.r === 'J') {
       var s = ans && ans.suit ? ans.suit : p.bot ? botSuit(pi) : null;
       if (s) { G.suit = s; say('Nieuw symbool: ' + s + '.'); return afterPlay(pi, c, 1); }
@@ -2222,6 +2229,17 @@ var HX = (function () {
     return passTurn(1);
   }
   // ---------- Freeze: bevries de speler die aan de beurt is vóór zijn zet — tijd terug, FSZ voor de speler vóór hem ----------
+  // Shield Break Escape (Heataskills Joker Shield / 10 Shield): word je overgeslagen door een 8, dan mag je met Joker Shield of 10 Shield de 8 onderbreken en direct spelen
+  function shieldCard(pi) { return P(pi).hand.find(function (x) { return isSp(x) && (x.k === 'jshield' || x.k === 's10shield'); }); }
+  function canShieldEscape(pi) { var k = G && G.skip8; return !!k && k.victim === pi && G.cur === k.cur && G.turns === k.turns && G.winner == null && !G.react && !G.jump && !G.drew && G.phase === 'normal' && !G.heat && !G.heaven && !isOut(pi) && !!shieldCard(pi); }
+  function shieldEscape(pi) {
+    if (!canShieldEscape(pi)) return false;
+    var p = P(pi), c = shieldCard(pi), by = G.skip8.by; G.skip8 = null;
+    p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, c); // de 8 blijft bovenop: jij speelt gewoon verder op de 8
+    say('🛡 SHIELD BREAK ESCAPE — ' + p.name + ' onderbreekt de 8 met ' + SPEC[c.k].n + ' en speelt direct.');
+    G.turnSp = ['jshield']; G.turnSpBy = pi; G.seq++;
+    G.free = false; G.phase = 'normal'; G.cur = pi; G.prevActor = by; beginTurn(); G.turnSp = ['jshield']; G.turnSpBy = pi; return true;
+  }
   function canFreeze(pi) { return !!G && G.winner == null && !G.react && !G.jump && pi !== G.cur && !G.drew && !isOut(pi) && P(pi).hand.some(function (x) { return isSp(x) && x.k === 'freeze'; }); }
   function freezeOut(pi) {
     if (!canFreeze(pi)) return false;
@@ -2842,7 +2860,7 @@ var HX = (function () {
     var ts = G.turnSpBy === pi ? (G.turnSp || []) : [], has = function (k) { return ts.indexOf(k) >= 0; }, wsTag = null, wsPts = null;
     if (G.divine === pi && G.lhOP === pi) { wsTag = '🌟 O.P LAST MIRACLE (Mythic)'; wsPts = 2; }
     else if (G.divine === pi) { wsTag = '🌟 DIVINE STAND (Mythic)'; wsPts = 2; }
-    else if (has('jshield')) { wsTag = '💀 Shield Win (Legendary)'; wsPts = 2; }
+    else if (has('jshield')) { wsTag = '💀 Shield Win (Legendary)'; wsPts = was === 'combo' || /combo/i.test(kind) ? 1 : 2; } // Heataskills: na een Shield Interrupt winnen met een normale kaart = 2, via combo = 1
     else if (has('lms')) { wsTag = '🔥 LMS Win (Epic)'; wsPts = 2; }
     else if (G.blitzBy === pi) wsTag = '🔥 Blitz Win (Epic)';
     else if (has('hacker') || (G.hack && G.hack.by === pi)) wsTag = '🔥 Hacker Win (Epic)';
@@ -3163,7 +3181,7 @@ var HX = (function () {
     moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
-    lhUsed: function (pi) { return lhUsed(pi); }, placementFail: placementFail, guess25: guess25,
+    lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, placementFail: placementFail, guess25: guess25,
     state: function () { return G; }, hooks: hooks
   };
 })();
@@ -3421,6 +3439,7 @@ function render() {
   $('bSkip').hidden = !HX.canSkip(ME);
   $('bRev').hidden = !HX.canReverse(ME);
   $('bFreeze').hidden = !HX.canFreeze(ME);
+  try { $('bShEsc').hidden = !HX.canShieldEscape(ME); } catch (e) {}
   $('bExo').hidden = !HX.canExodia(ME, false);
   $('bMini').hidden = !HX.canExodia(ME, true);
   $('awakeBox').hidden = !(me.hand.some(c => c.r === 'SP' && c.k === 'op') && !(G.awoken && G.awoken[ME]));
@@ -3658,6 +3677,7 @@ $('bCannot').onclick = () => A.cannot(ME);
 $('bSkip').onclick = () => A.skipTurn(ME);
 $('bRev').onclick = () => A.reverseTurn(ME);
 $('bFreeze').onclick = () => A.freezeOut(ME);
+$('bShEsc').onclick = () => A.shieldEscape(ME);
 $('bExo').onclick = () => A.exodia(ME, false);
 $('bMini').onclick = () => A.exodia(ME, true);
 $('sAwake').onchange = () => A.setAwake(ME, $('sAwake').value);
@@ -3701,7 +3721,7 @@ $('bJump').onclick = () => { const G = HX.state(), j = G && myJump(G); if (j) A.
 document.addEventListener('keydown', e => { if (e.key === 'k' || e.key === 'K') A.knock(ME); });
 
 // ---------- Online: host draait het spel, vrienden sturen zetten ----------
-const WL = new Set(['guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
+const WL = new Set(['shieldEscape','guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
 function netMsg(t) { $('nMsg').textContent = t; }
 async function netReady() {
   const via = $('nVia').value;
@@ -4727,7 +4747,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '6 dec v28i';
+const HXV = '6 dec v28j';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
