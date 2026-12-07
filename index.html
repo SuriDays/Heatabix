@@ -38,6 +38,7 @@ button.hot{background:#ff3b1f;color:#fff;border-color:transparent;animation:puls
 .seat{position:absolute;transform:translate(-50%,-50%);width:clamp(84px,24%,132px);border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:5px 8px;background:#2a0507;z-index:2;text-align:left}
 .ring.giant .seat .supl,.ring.huge .seat .supl{display:none!important}.ring.giant .seat.mate::before{content:'🤝';top:-11px;font-size:11px;padding:1px 3px}.ring.huge .seat.mate::before{content:'🤝 TEAM';font-size:8px}.ring.giant .seat{max-width:74px}.ring.giant .seat div{font-size:10px!important;line-height:1.1}
 body.kb #hand .card .kk{position:absolute;left:3px;bottom:3px;min-width:18px;height:18px;border-radius:6px;background:#111;color:#ffd76a;font:800 12px/18px Barlow,system-ui;text-align:center;z-index:3;pointer-events:none;box-shadow:0 0 0 1px #ffd76a}body.kb #hand .card.kcur{outline:3px solid #ffd76a;outline-offset:2px;transform:translateY(-10px)}.ktab td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}.ktab td:first-child{white-space:nowrap;color:#ffd76a}
+body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{display:none}body.tv.tvm .top{display:flex}body.tv .top h1{font-size:20px;margin:0}body.tv .top p{display:none}#tvMenu{position:fixed;left:8px;top:8px;z-index:60;width:40px;height:40px;border-radius:10px;border:1px solid var(--gold);background:#2a1400;color:#ffd76a;font-size:20px;opacity:.75}body.tv #tvMenu{display:block}
 .seat .tagb{display:inline-block;font:700 11px Barlow;border-radius:6px;padding:1px 6px;margin-top:2px}
 .seat .tagb.t{background:var(--gold);color:#2a1400}.seat .tagb.v{background:#fff3;color:#fff}
 .ring.many .seat{width:clamp(66px,17%,104px);padding:3px 5px}.ring.huge .seat{width:clamp(54px,13.5%,88px);padding:2px 4px;border-radius:9px}.ring.huge .seat b{font-size:10.5px;padding-right:16px}.ring.huge .seat .n{font-size:16px}.ring.huge .seat small,.ring.huge .seat .badges{display:none}.ring.huge .seat div{font-size:11px!important}.ring.giant .seat{width:clamp(46px,11.5%,76px);text-align:center;padding:2px 3px}.ring.giant .seat b{font-size:10px;padding-right:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}.ring.giant .seat .n{position:static;display:block;font-size:13px}.ring.huge .seat .tagb{display:none}.ring.many .seat b{font-size:12px;padding-right:20px}.ring.many .seat .n{font-size:20px}.ring.many .seat small{font-size:10px}.ring.many .backs{display:none}.seat.now{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(224,169,27,.6)}
@@ -198,10 +199,11 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </style>
 </head>
 <body>
+<button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -262,6 +264,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>🏆 Out of Heat Tournament: na elk potje vallen de laatste 4 af tot er 2 over zijn — wie de finale (1 tegen 1) wint, wint het toernooi <input type="checkbox" id="sTour"></label>
   <label>Testkaart in jouw hand <select id="sGive"><option value="">Geen</option></select></label>
   <label>Jump In aan <input type="checkbox" id="sJump" checked></label>
+  <label>📺 Groot scherm / TV-modus (alles past op één scherm, groter) <input type="checkbox" id="sTV"></label>
   <label>⌨️ Sneltoetsen (laptop / groot scherm) — druk <b>?</b> voor de lijst <input type="checkbox" id="sKeys" checked></label>
   <label>🌑 Soft Jump In (rotatie verandert niet — werkt in alle modes) <input type="checkbox" id="sSoft"></label>
   <label>🃏 Living Deck Principle — Slide Mode: houd een kaart vast en laat los in het groen. Groen = Correct Placement · te hard = Incorrect Placement (bij een Jump In: 2 kaarten) · te zacht = Missed Placement (geen straf, telt niet) <input type="checkbox" id="sSlide" checked></label>
@@ -331,6 +334,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <tr><td><b>1 – 9</b> in een keuzescherm</td><td>kies optie 1 t/m 9 (25%: 1 ♠ · 2 ♣ · 3 ♥ · 4 ♦ · Onzichtbaar: 1 mee · 2 niet · Net: 0 = niets)</td></tr>
 <tr><td><b>Esc</b></td><td>scherm sluiten / bekijk tafel</td></tr>
 <tr><td><b>P</b> · <b>I</b> · <b>M</b> · <b>G</b></td><td>Punten · HeatVision · Muziek · Geluid</td></tr>
+<tr><td><b>Shift + T</b></td><td>📺 TV-modus aan/uit: alles groot en op één scherm (☰ linksboven = menu)</td></tr>
 <tr><td><b>Shift + F</b></td><td>volledig scherm aan/uit (ook F11)</td></tr>
 <tr><td><b>Ctrl + / Ctrl −</b></td><td>alles groter/kleiner op het grote scherm</td></tr>
 <tr><td><b>?</b></td><td>deze lijst</td></tr></table>
@@ -421,6 +425,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>🎯 <b>Living Deck</b>: abilities activeer je gewoon met een tik (geen slide nodig). Alleen als je een ability opoffert (als Joker of A's) moet je sliden.</li>
+    <li>📺 <b>TV-modus</b> (Shift+T of 📺): op een laptop of groot scherm schaalt alles mee tot het precies op één scherm past — tafel, spelverloop én je kaarten. ☰ linksboven opent het menu.</li>
     <li>⌨️ <b>Sneltoetsen</b> voor laptop / groot scherm: 1–0 kaarten spelen, Q–U maindecks, Spatie = oplichtende knop, J Jump In, K kloppen, N ik kan niet, Enter verder. Druk <b>?</b> of de knop ⌨️ voor de hele lijst.</li>
     <li>👻 <b>Onzichtbaar kiest zelf</b> bij LMS, Black Hole en Flow: meedoen of niet (schermpje met 2 knoppen, 12 sec).</li>
     <li>🦘 <b>Nooit Heat bij een Jump In</b>: ook de extra kaart van Jump In X mag geen 2, Joker of Speciale Heatkaart zijn (en geen Explosion).</li>
@@ -3792,7 +3798,8 @@ $('hand').onclick = e => {
   const c = G.players[ME].hand.find(x => x.id === +el.dataset.id); if (!c) return;
   if (blz && !HX.legal(ME, c)) return;
   if (help && G.phase !== 'chooseSuit' && !HX.legal(ME, c)) return;
-  const qs = HX.legal(ME, c) && G.phase !== 'symbool' ? HX.questions(ME, c) : [];
+  let qs = HX.legal(ME, c) && G.phase !== 'symbool' ? HX.questions(ME, c) : [];
+  if (SLIDE.abTap && c.r === 'SP' && HX.SPEC[c.k] && HX.SPEC[c.k].ab) { SLIDE.abTap = false; qs = qs.map(q => q.k === 'how' ? Object.assign({}, q, { o: q.o.filter(o => o[0] === 'func') }) : q).filter(q => q.k !== 'how' || q.o.length > 1); const hq = HX.questions(ME, c).find(q => q.k === 'how'); if (hq && !hq.o.some(o => o[0] === 'func')) { try { emoShow('🎯', 'Opofferen = sliden (Living Deck)'); } catch (x) {} return; } if (hq) { const go = ans => A.play(ME, c.id, Object.assign({ how: 'func' }, ans)); if (qs.length) ask(qs, go); else go({}); return; } }
   if (qs.length) ask(qs, ans => A.play(ME, c.id, ans)); else A.play(ME, c.id);
 };
 $('react').onclick = e => { const b = e.target.closest('button'); if (b) A.doReact(ME, b.dataset.r, b.dataset.t != null ? +b.dataset.t : null); };
@@ -3842,6 +3849,12 @@ $('bGiveUp').onclick = () => {
   if (n + 1 >= 3) setTimeout(() => { try { refShow('🧑‍⚖️ Scheidsrechter', 'Officiële waarschuwing: al 3x opgegeven. Heatabix beloont doorzetten.'); } catch (e) {} }, 900);
 };
 $('bJump').onclick = () => { const G = HX.state(), j = G && myJump(G); if (j) A.doJump(ME, j.id); };
+// ---------- 📺 Groot scherm / TV-modus: alles schaalt mee tot het precies op één scherm past ----------
+const TV = { on: false, raf: 0 }; try { const s = localStorage.getItem('hx-tv'); TV.on = s ? s === '1' : (matchMedia('(pointer:fine)').matches && innerWidth >= 1280); } catch (e) {}
+function tvFit() { try { cancelAnimationFrame(TV.raf); } catch (e) {} TV.raf = (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : setTimeout)(() => { let w = null; try { w = document.querySelector('.wrap'); } catch (e) {} if (!w) return; if (!TV.on) { w.style.zoom = ''; return; } w.style.zoom = 1; const h = w.scrollHeight, z = Math.max(0.6, Math.min(innerWidth / 1100, (innerHeight - 6) / h, 2.4)); w.style.zoom = z.toFixed(3); }); }
+function tvSet(on) { TV.on = on; document.body.classList.toggle('tv', on); document.body.classList.remove('tvm'); $('tvMenu').hidden = !on; try { $('sTV').checked = on; localStorage.setItem('hx-tv', on ? '1' : '0'); } catch (e) {} tvFit(); }
+$('sTV').onchange = e => tvSet(e.target.checked); $('bTV').onclick = () => tvSet(!TV.on); $('tvMenu').onclick = () => { document.body.classList.toggle('tvm'); tvFit(); };
+try { window.addEventListener('resize', tvFit); } catch (e) {} setInterval(() => { if (TV.on) tvFit(); }, 1500); try { tvSet(TV.on); } catch (e) {}
 // ---------- ⌨️ Sneltoetsen (Ricky 07-12: spelen op een groot scherm met laptop) ----------
 const KB = { on: true, cur: -1 }; try { KB.on = localStorage.getItem('hx-keys') !== '0'; $('sKeys').checked = KB.on; } catch (e) {}
 document.body.classList.toggle('kb', KB.on);
@@ -3860,6 +3873,7 @@ document.addEventListener('keydown', e => {
   if (k === '?' ) { $('keysBox').classList.toggle('show'); e.preventDefault(); return; }
   if ((kl === 'k') && !KB.on) { A.knock(ME); return; }
   if (!KB.on) return;
+  if (k === 'T' && e.shiftKey) { tvSet(!TV.on); e.preventDefault(); return; }
   if (k === 'F' && e.shiftKey) { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} e.preventDefault(); return; }
   const top = kbTop(), num = /^Digit[0-9]$/.test(e.code) ? +e.code.slice(5) : null;
   if (top) {
@@ -4188,7 +4202,9 @@ $('hand').addEventListener('pointerdown', e => {
   else if (v < 0.4) { el.animate([{ transform: 'translateY(-30px)' }, { transform: 'translateY(0)' }], { duration: 260 }); try { emoShow('🟡', 'Te zacht — Missed Placement'); } catch (x) {} }
   else { const G = HX.state(); if (G && G.jump && myJump(G)) { el.animate([{ transform: 'translateY(-60px) rotate(8deg)' }, { transform: 'translateY(0)' }], { duration: 320 }); A.placementFail(ME); try { emoShow('🔴', 'Te hard — Incorrect Placement tijdens Jump In: 2 kaarten'); } catch (x) {} } else { SLIDE.pass = true; el.click(); try { emoShow('🟠', 'Incorrect Placement — de kaart raakt het deck en telt (niemand speelde vóór jou correct)'); } catch (x) {} } }
 }, true));
-$('hand').addEventListener('click', e => { if (!slideOn()) return; if (SLIDE.pass) { SLIDE.pass = false; return; } if (e.target.closest('.card')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+$('hand').addEventListener('click', e => { SLIDE.abTap = false; if (!slideOn()) return; if (SLIDE.pass) { SLIDE.pass = false; return; } const ce = e.target.closest('.card'); if (ce) {
+  const G = HX.state(), hc = G && G.players[ME].hand.find(x => x.id === +ce.dataset.id); if (hc && hc.r === 'SP' && HX.SPEC[hc.k] && HX.SPEC[hc.k].ab) { SLIDE.abTap = true; return; } // Ricky 07-12: abilities activeren zonder Living Deck — alleen opofferen moet je sliden
+  e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 // ---------- 💰 HP WALLET (HP Match / High Risk) ----------
 const WAL = { hp: 1000 }; try { const w = +localStorage.getItem('hx-wallet'); if (w || w === 0) WAL.hp = w || (localStorage.getItem('hx-wallet') === '0' ? 0 : 1000); } catch (e) {}
 function walSave() { try { localStorage.setItem('hx-wallet', String(WAL.hp)); } catch (e) {} }
@@ -4922,7 +4938,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29';
+const HXV = '7 dec v29b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
