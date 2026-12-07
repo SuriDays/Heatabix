@@ -251,7 +251,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
   <label>Jouw naam <input type="text" id="sName" value="Ricky" maxlength="14"></label>
   <p class="hint" id="xpLine" style="margin:2px 0 6px"></p>
-  <label style="display:block">Namen van de andere spelers <small class="hint" style="display:block">gescheiden door komma's, in volgorde links → rechts</small><input type="text" id="sOthers" style="max-width:100%;width:100%;margin-top:6px" value="Vekk, Boesko, Mopa, Yeto, WP, RK, J-R, Speler 9, Speler 10"></label>
+  <label style="display:block">Namen van de andere spelers <small class="hint" style="display:block">gescheiden door komma's, in volgorde links → rechts</small><input type="text" id="sOthers" style="max-width:100%;width:100%;margin-top:6px" value="Surez, Mopa, Yeto, WP, RK, Jerra, Gado, Dibrie, Sheva, Nevi, Raylo, Odje, ShadowMe, Shy, Bayram, Achraf, Johan, Rancy, Rika"></label>
   <label>Aantal andere spelers (online max 20 · fysiek aan tafel max 10) <select id="sBots"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label>
   <label>Speciale kaarten <select id="sF1"><option value="0">Uit (First Edition)</option><option value="1">Fase 1</option><option value="2">Fase 1 t/m 2</option><option value="3">Fase 1 t/m 3</option><option value="4">Fase 1 t/m 4</option><option value="5" selected>Alle fases (1 t/m 5)</option></select></label>
   <label>Hoeveel speciale kaarten <select id="sMany"><option value="1" selected>Officieel aantal</option><option value="2">Extra veel (test)</option></select></label>
@@ -3683,8 +3683,9 @@ function showEnd(G) {
 }
 HX.hooks.render = () => { render(); if (NET.mode === 'host') netPush(); rsSave(); };
 HX.hooks.later = (f, ms) => setTimeout(f, ms);
-const BOTS = ['Vekk', 'Boesko', 'Mopa', 'Yeto', 'WP', 'RK', 'J-R', 'Speler 9', 'Speler 10', 'sheva', 'nevi', 'Raylo', 'Odje', 'Ollie', 'Shy', 'Bayram', 'Achraf', 'Johan', 'Rancy'];
+const BOTS = ['Surez', 'Mopa', 'Yeto', 'WP', 'RK', 'Jerra', 'Gado', 'Dibrie', 'Sheva', 'Nevi', 'Raylo', 'Odje', 'ShadowMe', 'Shy', 'Bayram', 'Achraf', 'Johan', 'Rancy', 'Rika']; // Ricky 07-12: de 20 vaste namen (Ricky + 19)
 // «Speler 11» e.d. in de namenlijst = nog geen eigen naam: dan geldt de vaste naam hierboven
+try { if (!localStorage.getItem('hx-names2')) { localStorage.setItem('hx-names2', '1'); const s0 = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (s0) { if (!s0.nm || /^speler/i.test(s0.nm)) s0.nm = 'Ricky'; s0.o = BOTS.join(', '); localStorage.setItem('hx-test', JSON.stringify(s0)); } } } catch (e) {}
 const ownNames = () => ($('sOthers').value || '').split(',').map(x => x.trim().slice(0, 14)).map((x, i) => (/^Speler \d+$/i.test(x) && BOTS[i] && !/^Speler \d+$/.test(BOTS[i])) ? '' : x);
 let opts = null;
 function modeOpts(o) {
@@ -3756,7 +3757,7 @@ $('sGo').onclick = () => {
   if (!rit) return start(false);
   seatPick(opts.names, order => { opts.names = order; if (HX.state()) HX.state().players = []; start(false); swashi(); });
 };
-try { const s = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (s) { $('sName').value = s.nm; $('sBots').value = s.n; if (s.o) $('sOthers').value = s.o; if (s.w) $('sWatch').checked = true; if (s.sj) $('sSoft').checked = true; if (s.l) $('sLoop').checked = true; if (s.tr) $('sTour').checked = true; if (s.hs) $('sHot').value = String(s.hs); $('sJump').checked = s.j; $('sHelp').checked = s.h; $('sSpeed').value = s.s; if (s.f3 != null) $('sF1').value = s.f3; if (s.m != null) $('sMany').value = s.m; } } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (s) { $('sName').value = s.nm; $('sBots').value = s.n; if (s.o && localStorage.getItem('hx-names2')) $('sOthers').value = s.o; if (s.w) $('sWatch').checked = true; if (s.sj) $('sSoft').checked = true; if (s.l) $('sLoop').checked = true; if (s.tr) $('sTour').checked = true; if (s.hs) $('sHot').value = String(s.hs); $('sJump').checked = s.j; $('sHelp').checked = s.h; $('sSpeed').value = s.s; if (s.f3 != null) $('sF1').value = s.f3; if (s.m != null) $('sMany').value = s.m; } } catch (e) {}
 $('bNew').onclick = () => { rsSave(); setTimeout(rsOffer, 450); $('setup').classList.add('show'); };
 $('sGive').innerHTML = '<option value="">Geen</option>' + Object.keys(HX.SPEC).map(k => '<option value="' + k + '">' + esc(HX.SPEC[k].n) + (HX.SPEC[k].sel ? ' (Select Mode)' : '') + '</option>').join('');
 $('eRematch').onclick = () => { // Rematch (casual): alleen de verliezer, direct na het potje, 1x, telt niet mee
@@ -4971,7 +4972,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29d';
+const HXV = '7 dec v29e';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
