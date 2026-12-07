@@ -439,6 +439,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>⚔ <b>1 tegen 1</b> (tiebreak, finale-duel of als er nog 2 spelers over zijn): met A of 8 mag je nog een keer spelen.</li>
     <li>🏙 De lobby waar spelers wachten voordat ze in een potje komen heet <b>The HeataStreets</b>.</li>
     <li>⚡ <b>Super Combo</b>: 3x achter elkaar, speciale kaarten mogen, geen Heat tenzij 3x achter elkaar Heat, geen Jump In voor anderen, Freeze pas als er al een kaart op ligt. ❄ <b>Freeze</b> werkt op beide momenten: vóór de activatie én midden in de actie — sterker dan Cancel, Dief en Cloon. Freeze steelt je beurt niet, maar blokkeert hem.</li>
     <li>📈 <b>Winmeter</b> (zoals bij poker): per speler een winkans in %, live bij elke zet — rechtsonder en als bolletje bij elke stoel. Getraind op 1500 bot-potjes. Van tegenstanders gebruikt hij alleen wat je kunt zien (aantal kaarten, abilities, beurt, Heat). Aan/uit: 📈 of Shift+W.</li>
@@ -1399,9 +1400,11 @@ var HX = (function () {
       G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + '.'); G.sniper = false; return passTurn(1);
     }
     if (c.r === 'JK' || c.r === '2') { G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
-    if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.'); return afterPlay(pi, c, 1); }
+    if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.');
+      if (duo()) { say('1 tegen 1 — A\'s: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
+      return afterPlay(pi, c, 1); }
     if (c.r === '8') {
-      var v8 = nextIdx(pi); say(P(v8).name + ' slaat een beurt over.'); var r8 = afterPlay(pi, c, 2);
+      var v8 = nextIdx(pi); say(P(v8).name + ' slaat een beurt over.' + (duo() ? ' 1 tegen 1 — ' + P(pi).name + ' mag nog een keer spelen.' : '')); var r8 = afterPlay(pi, c, 2);
       if (G.winner == null && !G.jump && G.cur !== v8) { G.skip8 = { victim: v8, by: pi, cur: G.cur, turns: G.turns, seq: G.seq }; var s8 = G.seq;
         if (P(v8).bot && canShieldEscape(v8) && (P(v8).hand.length <= 3 || Math.random() < 0.25)) hooks.later(function () { if (G && G.seq === s8) shieldEscape(v8); }, (G.opts.speed || 900) * 0.4); }
       return r8;
@@ -2372,6 +2375,7 @@ var HX = (function () {
     say('🛡 ' + P(pi).name + ' speelt het Shield als A\'s — tijd terug' + (heat ? ', er komt geen Heat bij' : '') + '. Shield is automatisch actief.');
     return heat ? passTurn(1) : fszPass(1);
   }
+  function duo() { return G.players.filter(function (q, i) { return !isOut(i) && !(G.placed && G.placed[i] != null) && !(G.hp && G.hp[i] <= 0); }).length === 2; }
   function shieldCard(pi) { return P(pi).hand.find(function (x) { return isSp(x) && (x.k === 'jshield' || x.k === 's10shield'); }); }
   function canShieldEscape(pi) { var k = G && G.skip8; return !!k && k.victim === pi && G.cur === k.cur && G.turns === k.turns && G.winner == null && !G.react && !G.jump && !G.drew && G.phase === 'normal' && !G.heat && !G.heaven && !isOut(pi) && !!shieldCard(pi); }
   function shieldEscape(pi) {
@@ -5016,7 +5020,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29l';
+const HXV = '7 dec v29m';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
