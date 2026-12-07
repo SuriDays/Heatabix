@@ -40,6 +40,7 @@ button.hot{background:#ff3b1f;color:#fff;border-color:transparent;animation:puls
 body.kb #hand .card .kk{position:absolute;left:3px;bottom:3px;min-width:18px;height:18px;border-radius:6px;background:#111;color:#ffd76a;font:800 12px/18px Barlow,system-ui;text-align:center;z-index:3;pointer-events:none;box-shadow:0 0 0 1px #ffd76a}body.kb #hand .card.kcur{outline:3px solid #ffd76a;outline-offset:2px;transform:translateY(-10px)}.ktab td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}.ktab td:first-child{white-space:nowrap;color:#ffd76a}
 body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{display:none}body.tv.tvm .top{display:flex}body.tv .top h1{font-size:20px;margin:0}body.tv .top p{display:none}#tvMenu{position:fixed;left:8px;top:8px;z-index:60;width:40px;height:40px;border-radius:10px;border:1px solid var(--gold);background:#2a1400;color:#ffd76a;font-size:20px;opacity:.75}body.tv #tvMenu{display:block}
 .card .em img.myl{width:1.6em;height:1.6em;object-fit:cover;border-radius:6px;vertical-align:middle}#lgList .lgc{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#1d0a0c;cursor:pointer;font-size:13px;color:inherit;text-align:left}#lgList .lgc .i{font-size:22px;width:30px;height:30px;display:flex;align-items:center;justify-content:center}#lgList .lgc img{width:30px;height:30px;object-fit:cover;border-radius:6px}#lgList .lgc.mine{border-color:var(--gold)}
+#wmBox{position:fixed;right:8px;bottom:8px;z-index:55;min-width:190px;max-width:240px;background:rgba(20,6,8,.88);border:1px solid var(--gold);border-radius:12px;padding:6px 8px;font:600 12px Barlow,system-ui;color:#f3e6d8;max-height:46vh;overflow:auto}#wmBox b{display:block;color:#ffd76a;margin-bottom:3px}#wmBox .wmr{display:grid;grid-template-columns:70px 1fr 34px;align-items:center;gap:5px;margin:2px 0}#wmBox .wmr span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#wmBox .wmr i{display:block;height:8px;border-radius:4px;background:linear-gradient(90deg,#ff9a3c,#ffd76a)}#wmBox .wmr.me span{color:#ffd76a}#wmBox .wmr em{font-style:normal;text-align:right}#wmBox small{opacity:.6}.seat .wmb{position:absolute;top:-9px;right:-6px;background:#ffd76a;color:#1a0a00;font:800 10px/14px Barlow,system-ui;padding:0 4px;border-radius:7px;pointer-events:none}@media (max-width:700px){#wmBox{bottom:auto;top:44px;right:4px;min-width:140px;font-size:11px;max-height:30vh}#wmBox .wmr{grid-template-columns:52px 1fr 30px}}
 .seat .tagb{display:inline-block;font:700 11px Barlow;border-radius:6px;padding:1px 6px;margin-top:2px}
 .seat .tagb.t{background:var(--gold);color:#2a1400}.seat .tagb.v{background:#fff3;color:#fff}
 .ring.many .seat{width:clamp(66px,17%,104px);padding:3px 5px}.ring.huge .seat{width:clamp(54px,13.5%,88px);padding:2px 4px;border-radius:9px}.ring.huge .seat b{font-size:10.5px;padding-right:16px}.ring.huge .seat .n{font-size:16px}.ring.huge .seat small,.ring.huge .seat .badges{display:none}.ring.huge .seat div{font-size:11px!important}.ring.giant .seat{width:clamp(46px,11.5%,76px);text-align:center;padding:2px 3px}.ring.giant .seat b{font-size:10px;padding-right:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}.ring.giant .seat .n{position:static;display:block;font-size:13px}.ring.huge .seat .tagb{display:none}.ring.many .seat b{font-size:12px;padding-right:20px}.ring.many .seat .n{font-size:20px}.ring.many .seat small{font-size:10px}.ring.many .backs{display:none}.seat.now{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(224,169,27,.6)}
@@ -200,11 +201,12 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </style>
 </head>
 <body>
+<div id="wmBox" hidden></div>
 <button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -344,6 +346,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <tr><td><b>1 – 9</b> in een keuzescherm</td><td>kies optie 1 t/m 9 (25%: 1 ♠ · 2 ♣ · 3 ♥ · 4 ♦ · Onzichtbaar: 1 mee · 2 niet · Net: 0 = niets)</td></tr>
 <tr><td><b>Esc</b></td><td>scherm sluiten / bekijk tafel</td></tr>
 <tr><td><b>P</b> · <b>I</b> · <b>M</b> · <b>G</b></td><td>Punten · HeatVision · Muziek · Geluid</td></tr>
+<tr><td><b>Shift + W</b></td><td>📈 Winmeter aan/uit</td></tr>
 <tr><td><b>Shift + T</b></td><td>📺 TV-modus aan/uit: alles groot en op één scherm (☰ linksboven = menu)</td></tr>
 <tr><td><b>Shift + F</b></td><td>volledig scherm aan/uit (ook F11)</td></tr>
 <tr><td><b>Ctrl + / Ctrl −</b></td><td>alles groter/kleiner op het grote scherm</td></tr>
@@ -435,6 +438,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>📈 <b>Winmeter</b> (zoals bij poker): per speler een winkans in %, live bij elke zet — rechtsonder en als bolletje bij elke stoel. Getraind op 1500 bot-potjes. Van tegenstanders gebruikt hij alleen wat je kunt zien (aantal kaarten, abilities, beurt, Heat). Aan/uit: 📈 of Shift+W.</li>
     <li>✨ <b>Shine buiten je beurt</b>: ook Animal (als Shine) mag je buiten je beurt gooien, nooit tijdens de Heat. Bots doen het nu ook als ze daarmee kunnen winnen.</li>
     <li>🎨 <b>Eigen logo&#39;s</b> (knop 🎨): geef elke speciale kaart je eigen emoji of een eigen foto/tekening — bijv. een boef voor Dief. Bewaard op dit apparaat.</li>
     <li>🎯 <b>Living Deck</b>: abilities activeer je gewoon met een tik (geen slide nodig). Alleen als je een ability opoffert (als Joker of A's) moet je sliden.</li>
@@ -3526,6 +3530,7 @@ function render() {
   try { snitchShow(G); } catch (e) {}
   try { lightShow(G); } catch (e) {}
   try { resumeBtn(); } catch (e) {}
+  try { wmDraw(G); setTimeout(() => { try { wmDraw(HX.state()); } catch (x) {} }, 0); } catch (e) {}
   try { const iq = G.invisQ, sh = !!(iq && iq.pend.indexOf(ME) >= 0 && NET.mode !== 'spec' && !WATCH.on); if (sh) { $('invT').textContent = '👻 Onzichtbaar — meedoen met ' + iq.nm + '?'; $('invS').textContent = iq.nm === 'LMS' ? 'Meedoen = je hand weg en 2 nieuwe kaarten, net als iedereen.' : iq.nm === 'Black Hole' ? 'Meedoen = je hand gaat de pot in en je krijgt een eerlijk deel terug.' : 'Meedoen = je geeft je hand door en krijgt de hand van je buur.'; } $('invBox').classList.toggle('show', sh); } catch (e) {}
   try { const nc = (NET.mode !== 'spec' && !WATCH.on && G.winner == null) ? HX.netCards(ME) : null; if (nc && nc.length) { $('netO').innerHTML = nc.map(c => '<span data-nid="' + c.id + '" style="cursor:pointer">' + cardHtml(c, 'kuc') + '</span>').join(''); $('netPickBox').classList.add('show'); } else { $('netPickBox').classList.remove('show'); if (nc && !nc.length) A.netPick(ME, null); } } catch (e) {}
   try { modeNote(G); } catch (e) {}
@@ -3768,6 +3773,7 @@ $('eRematch').onclick = () => { // Rematch (casual): alleen de verliezer, direct
 };
 $('eNext').onclick = () => { if (NET.mode === 'client') return; delete opts.rematch; if (opts.preScores) { try { HX.state().players.forEach((p, i) => { if (opts.preScores[i] != null) p.score = opts.preScores[i]; }); } catch (e) {} delete opts.preScores; } if (TOUR.on) return tourNext(); if (OLY.on) return olyNext(); const G = HX.state(); opts.starter = G.winner; delete opts.startDir; if (G.result && G.result.slip != null) { const N = G.players.length; [1, -1].forEach(d => { if (((G.winner - d) % N + N) % N === G.result.slip) opts.startDir = d; }); } start(true); delete opts.starter; delete opts.startDir; if (NET.mode === 'host') netPush(); };
 $('eClose').onclick = () => { $('endBox').classList.remove('show'); resumeBtn(); };
+$('bWM').onclick = () => { WM.on = !WM.on; try { localStorage.setItem('hx-wm', WM.on ? '1' : '0'); } catch (e) {} try { wmDraw(HX.state()); } catch (e) {} };
 function resumeBtn() { try { const g = HX.state(), on = !!(g && g.winner != null && !$('endBox').classList.contains('show')); $('bResume').hidden = !on; if (on) $('bResume').textContent = '▶ Verder — ' + ($('eNext').hidden ? 'uitslag' : $('eNext').textContent.replace(/^▶\s*/, '').replace(/\s*▶$/, '')); } catch (e) {} }
 $('netO').onclick = e => { const s = e.target.closest('[data-nid]'); if (s) { A.netPick(ME, +s.dataset.nid); $('netPickBox').classList.remove('show'); } };
 $('invY').onclick = () => { A.invisAnswer(ME, true); $('invBox').classList.remove('show'); };
@@ -3883,6 +3889,30 @@ $('lgEOk').onclick = () => { const v = ($('lgE').value || '').trim(); if (!LGK |
 $('lgReset').onclick = () => { if (!LGK) return; delete MYLOGO[LGK]; myLogoSave(); lgDraw(); lgOpen(LGK); };
 $('lgF').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f || !LGK) return; const k = LGK, rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const s = Math.min(im.width, im.height), cx = cv.getContext('2d'); cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, S, S); MYLOGO[k] = { img: cv.toDataURL('image/jpeg', 0.82) }; myLogoSave(); lgDraw(); lgOpen(k); }; im.src = rd.result; }; rd.readAsDataURL(f); e.target.value = ''; };
 $('lgCopy').onclick = () => { const t = Object.keys(MYLOGO).map(k => HX.SPEC[k].n + '\t' + (MYLOGO[k].e || '(eigen foto)')).join('\n'); try { navigator.clipboard.writeText(t || 'Nog geen eigen logo-s'); emoShow('📋', 'Gekopieerd'); } catch (x) {} };
+// ---------- 📈 Winmeter (zoals bij poker): winkans per speler, getraind op 1500 bot-potjes ----------
+const WM = { on: true, W: [0.373, -0.183, -0.228, 0.188, -0.062, -0.184, -0.162, -0.24, 0.4], MU: [0.29, 1.576, 0.088, 0.11, 0.57, 0.717, 0.411, 0.029, 0.497] };
+try { WM.on = localStorage.getItem('hx-wm') !== '0'; } catch (e) {}
+function wmOdds(G) {
+  if (!G || G.winner != null || !G.players || G.bix || G.bingo) return null;
+  const n = G.players.length, see = i => i === ME || WATCH.on || NET.mode === 'spec'; // tegenstanders: alleen wat je kunt zien
+  const sc = G.players.map((p, i) => {
+    if ((G.placed && G.placed[i] != null) || (G.hp && G.hp[i] <= 0)) return null;
+    const h = Math.max(1, p.hand.length), heat = p.hand.filter(c => c.r === '2' || c.r === 'JK' || (c.r === 'SP' && HX.bCat(c) === 3)).length, sp = p.hand.filter(c => c.r === 'SP' && HX.bCat(c) !== 3).length, nrm = p.hand.filter(c => ['3', '4', '5', '6', '9', '10', 'Q'].indexOf(c.r) >= 0).length;
+    let d = 0; for (let s = 0; s < n; s++) if (((G.cur + G.dir * s) % n + n) % n === i) { d = s; break; }
+    const hid = !see(i), f = [1 / h, Math.log(h), h === 1 ? 1 : 0, hid ? WM.MU[3] : heat / h, hid ? WM.MU[4] : sp, (p.ab || []).length, d / n, (G.heat > 0 && G.cur === i) ? G.heat / 10 : 0, hid ? WM.MU[8] : nrm / h];
+    return f.reduce((a, v, j) => a + v * WM.W[j], 0) * 2.2; // ×2.2 = duidelijker verschil op het scherm (voorstel)
+  });
+  const ok = sc.filter(v => v != null); if (!ok.length) return null; const m = Math.max(...ok), e = sc.map(v => v == null ? 0 : Math.exp(v - m)), z = e.reduce((a, b) => a + b, 0);
+  return e.map(v => Math.round(v / z * 100));
+}
+function wmDraw(G) {
+  const box = $('wmBox'); if (!box) return; const od = WM.on ? wmOdds(G) : null; box.hidden = !od;
+  document.querySelectorAll('.seat .wmb').forEach(x => x.remove());
+  if (!od) return;
+  const order = G.players.map((p, i) => i).filter(i => od[i] > 0).sort((a, b) => od[b] - od[a]), mx = Math.max(1, ...od);
+  box.innerHTML = '<b>📈 Winmeter</b>' + order.map(i => '<div class="wmr' + (i === ME ? ' me' : '') + '"><span>' + esc(G.players[i].name) + '</span><i style="width:' + Math.max(4, Math.round(od[i] / mx * 100)) + '%"></i><em>' + od[i] + '%</em></div>').join('') + '<small>schatting · Shift+W</small>';
+  document.querySelectorAll('.seat[data-i]').forEach(el => { const i = +el.dataset.i; if (od[i] == null) return; const t = document.createElement('div'); t.className = 'wmb'; t.textContent = od[i] + '%'; el.appendChild(t); });
+}
 // ---------- 📺 Groot scherm / TV-modus: alles schaalt mee tot het precies op één scherm past ----------
 const TV = { on: false, raf: 0 }; try { const s = localStorage.getItem('hx-tv'); TV.on = s ? s === '1' : (matchMedia('(pointer:fine)').matches && innerWidth >= 1280); } catch (e) {}
 function tvFit() { try { cancelAnimationFrame(TV.raf); } catch (e) {} TV.raf = (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : setTimeout)(() => { let w = null; try { w = document.querySelector('.wrap'); } catch (e) {} if (!w) return; if (!TV.on) { w.style.zoom = ''; return; } w.style.zoom = 1; const h = w.scrollHeight, z = Math.max(0.6, Math.min(innerWidth / 1100, (innerHeight - 6) / h, 2.4)); w.style.zoom = z.toFixed(3); }); }
@@ -3907,6 +3937,7 @@ document.addEventListener('keydown', e => {
   if (k === '?' ) { $('keysBox').classList.toggle('show'); e.preventDefault(); return; }
   if ((kl === 'k') && !KB.on) { A.knock(ME); return; }
   if (!KB.on) return;
+  if (k === 'W' && e.shiftKey) { $('bWM').click(); e.preventDefault(); return; }
   if (k === 'T' && e.shiftKey) { tvSet(!TV.on); e.preventDefault(); return; }
   if (k === 'F' && e.shiftKey) { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (x) {} e.preventDefault(); return; }
   const top = kbTop(), num = /^Digit[0-9]$/.test(e.code) ? +e.code.slice(5) : null;
@@ -4972,7 +5003,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29e';
+const HXV = '7 dec v29f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
