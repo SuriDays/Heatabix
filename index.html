@@ -306,6 +306,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   </div>
 </div></div>
 <div class="over" id="netBox"><div class="box"><div class="acts" style="justify-content:flex-end;margin:0"><button id="netTalk">🔊 Voice-chat aan</button></div>
+  <div style="font:800 13px Barlow,system-ui;letter-spacing:.18em;color:#ffd76a;text-transform:uppercase">🏙 The HeataStreets</div>
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
   <p class="hint" id="netS"></p>
   <ul id="netL" style="padding-left:18px;font-size:17px"></ul>
@@ -438,6 +439,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>🏙 De lobby waar spelers wachten voordat ze in een potje komen heet <b>The HeataStreets</b>.</li>
     <li>⚡ <b>Super Combo</b>: 3x achter elkaar, speciale kaarten mogen, geen Heat tenzij 3x achter elkaar Heat, geen Jump In voor anderen, Freeze pas als er al een kaart op ligt. ❄ <b>Freeze</b> werkt op beide momenten: vóór de activatie én midden in de actie — sterker dan Cancel, Dief en Cloon. Freeze steelt je beurt niet, maar blokkeert hem.</li>
     <li>📈 <b>Winmeter</b> (zoals bij poker): per speler een winkans in %, live bij elke zet — rechtsonder en als bolletje bij elke stoel. Getraind op 1500 bot-potjes. Van tegenstanders gebruikt hij alleen wat je kunt zien (aantal kaarten, abilities, beurt, Heat). Aan/uit: 📈 of Shift+W.</li>
     <li>✨ <b>Shine buiten je beurt</b>: ook Animal (als Shine) mag je buiten je beurt gooien, nooit tijdens de Heat. Bots doen het nu ook als ze daarmee kunnen winnen.</li>
@@ -4006,7 +4008,7 @@ function netName() { return ($('sName').value || 'Speler').trim().slice(0, 14); 
 function netPeers(peers) {
   // snelle emoji's van andere spelers
   peers.forEach(p => { const pr = p.presence || {}; if (!pr.emo || pr.g !== NET.code || pr.cid === NET.cid) return; NET.emoSeen = NET.emoSeen || {}; if ((NET.emoSeen[pr.cid] || 0) >= pr.emo.n) return; const first = NET.emoSeen[pr.cid] == null; NET.emoSeen[pr.cid] = pr.emo.n; if (!first || Date.now() - pr.emo.t < 15000) emoShow(String(pr.name || 'Vriend').slice(0, 14), String(pr.emo.x).slice(0, 40)); });
-  if (NET.mode === 'clientLobby' && peers.some(p => p.presence && p.presence.g === NET.code && p.presence.host)) $('netS').textContent = '✅ Je bent binnen bij tafel ' + NET.code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)';
+  if (NET.mode === 'clientLobby' && peers.some(p => p.presence && p.presence.g === NET.code && p.presence.host)) $('netS').textContent = '✅ Je bent binnen in The HeataStreets, bij tafel ' + NET.code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)';
   if (NET.mode === 'hostLobby') {
     const seen = new Set(), list = [];
     peers.forEach(p => { const pr = p.presence || {}; if (pr.g !== NET.code || !pr.want || !pr.cid || pr.cid === NET.cid || seen.has(pr.cid)) return; seen.add(pr.cid); list.push({ cid: String(pr.cid).slice(0, 12), name: String(pr.name || 'Vriend').slice(0, 14) }); });
@@ -4108,7 +4110,7 @@ $('nHost').onclick = async () => {
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; NET.code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
   NET.mode = 'hostLobby'; NET.lobby = []; NET.lastN = {};
   NET.hostSince = Date.now(); NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: true, hostSince: NET.hostSince, want: null, mv: null }).catch(() => {});
-  $('netT').textContent = 'Tafel ' + NET.code; $('netGo').hidden = false;
+  $('netT').textContent = 'Tafel ' + NET.code + ' · The HeataStreets'; $('netGo').hidden = false;
   netPeers(NET.room.peers());
   $('netBox').classList.add('show');
 };
@@ -4135,7 +4137,7 @@ $('nJoin').onclick = async () => {
   if (!(await netReady())) return;
   NET.code = code; NET.mode = 'clientLobby'; NET.outbox = []; NET.n = 0;
   NET.room.presence({ g: code, cid: NET.cid, name: netName(), want: true, host: null, mv: null }).catch(() => {});
-  $('netT').textContent = 'Tafel ' + code; $('netS').textContent = 'Zoeken naar de tafel…'; $('netL').innerHTML = ''; $('netGo').hidden = true;
+  $('netT').textContent = 'Tafel ' + code + ' · The HeataStreets'; $('netS').textContent = 'Op weg naar The HeataStreets — zoeken naar de tafel…'; $('netL').innerHTML = ''; $('netGo').hidden = true;
   NET.lastErr = null;
   $('netS').textContent = 'Verbinden met tafel ' + code + '… (even geduld)';
   setTimeout(() => { if (NET.mode !== 'clientLobby' || NET.code !== code) return; if (NET.lastErr) { $('netS').textContent = '⚠ ' + NET.lastErr; return; } const host = NET.room.peers().some(p => p.presence && p.presence.g === code && p.presence.host); $('netS').textContent = host ? '✅ Je bent binnen bij tafel ' + code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)' : '⚠ Nog geen verbinding met tafel ' + code + '. Klopt de code, en heeft de host de tafel open op suridays.github.io (in Safari of Chrome, niet in de Claude-app)? Lukt het niet via mobiel internet, probeer dan wifi.' + (NET.via === 'p2p' || NET.via === 'relay' ? '' : ' Is de host de eigenaar van de game?'); }, NET.via === 'p2p' ? 20000 : NET.via === 'relay' ? 15000 : 3500);
@@ -5010,7 +5012,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29i';
+const HXV = '7 dec v29j';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
