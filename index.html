@@ -39,6 +39,7 @@ button.hot{background:#ff3b1f;color:#fff;border-color:transparent;animation:puls
 .ring.giant .seat .supl,.ring.huge .seat .supl{display:none!important}.ring.giant .seat.mate::before{content:'🤝';top:-11px;font-size:11px;padding:1px 3px}.ring.huge .seat.mate::before{content:'🤝 TEAM';font-size:8px}.ring.giant .seat{max-width:74px}.ring.giant .seat div{font-size:10px!important;line-height:1.1}
 body.kb #hand .card .kk{position:absolute;left:3px;bottom:3px;min-width:18px;height:18px;border-radius:6px;background:#111;color:#ffd76a;font:800 12px/18px Barlow,system-ui;text-align:center;z-index:3;pointer-events:none;box-shadow:0 0 0 1px #ffd76a}body.kb #hand .card.kcur{outline:3px solid #ffd76a;outline-offset:2px;transform:translateY(-10px)}.ktab td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}.ktab td:first-child{white-space:nowrap;color:#ffd76a}
 body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{display:none}body.tv.tvm .top{display:flex}body.tv .top h1{font-size:20px;margin:0}body.tv .top p{display:none}#tvMenu{position:fixed;left:8px;top:8px;z-index:60;width:40px;height:40px;border-radius:10px;border:1px solid var(--gold);background:#2a1400;color:#ffd76a;font-size:20px;opacity:.75}body.tv #tvMenu{display:block}
+.card .em img.myl{width:1.6em;height:1.6em;object-fit:cover;border-radius:6px;vertical-align:middle}#lgList .lgc{display:flex;align-items:center;gap:6px;padding:6px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:#1d0a0c;cursor:pointer;font-size:13px;color:inherit;text-align:left}#lgList .lgc .i{font-size:22px;width:30px;height:30px;display:flex;align-items:center;justify-content:center}#lgList .lgc img{width:30px;height:30px;object-fit:cover;border-radius:6px}#lgList .lgc.mine{border-color:var(--gold)}
 .seat .tagb{display:inline-block;font:700 11px Barlow;border-radius:6px;padding:1px 6px;margin-top:2px}
 .seat .tagb.t{background:var(--gold);color:#2a1400}.seat .tagb.v{background:#fff3;color:#fff}
 .ring.many .seat{width:clamp(66px,17%,104px);padding:3px 5px}.ring.huge .seat{width:clamp(54px,13.5%,88px);padding:2px 4px;border-radius:9px}.ring.huge .seat b{font-size:10.5px;padding-right:16px}.ring.huge .seat .n{font-size:16px}.ring.huge .seat small,.ring.huge .seat .badges{display:none}.ring.huge .seat div{font-size:11px!important}.ring.giant .seat{width:clamp(46px,11.5%,76px);text-align:center;padding:2px 3px}.ring.giant .seat b{font-size:10px;padding-right:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:clip;letter-spacing:-.2px}.ring.giant .seat .n{position:static;display:block;font-size:13px}.ring.huge .seat .tagb{display:none}.ring.many .seat b{font-size:12px;padding-right:20px}.ring.many .seat .n{font-size:20px}.ring.many .seat small{font-size:10px}.ring.many .backs{display:none}.seat.now{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px rgba(224,169,27,.6)}
@@ -203,7 +204,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -318,6 +319,15 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div id="refBox" style="display:none;position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:58;max-width:92vw;width:420px;background:#0d1b24;border:2px solid #7fd3ff;border-radius:14px;padding:8px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:14px"><b id="refT"></b> <span id="refX"></span></div>
 <div class="over" id="varBox"><div class="box" style="max-width:460px"><h2 style="margin:0;font-size:28px">📺 Videoscheidsrechter — HeatVision</h2><p class="hint" style="margin:4px 0 8px">Herhaling van de laatste momenten, stap voor stap.</p><ol id="varList" style="padding-left:20px;font-size:15px;line-height:1.4;min-height:120px"></ol><div class="acts"><button id="varAgain">↺ Nog een keer</button><button id="varX" class="go">Sluiten</button></div></div></div>
 <button id="bResume" hidden style="position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;padding:12px 22px;border-radius:14px;border:2px solid var(--gold);background:#2a1400;color:#ffd76a;font:800 16px Barlow,system-ui;box-shadow:0 6px 24px rgba(0,0,0,.6)">▶ Verder</button>
+<div class="over" id="logoBox" style="z-index:98"><div class="box" style="max-width:640px;max-height:92vh;overflow:auto"><h2 style="margin:0 0 4px">🎨 Eigen logo&#39;s</h2><p class="hint" style="margin:0 0 8px">Tik op een kaart en kies een emoji of een eigen foto/tekening (bijv. een boef voor Dief). Bewaard op dit apparaat.</p>
+<input type="text" id="lgQ" placeholder="🔎 Zoek een kaart…" autocomplete="off" style="width:100%;margin-bottom:8px">
+<div id="lgList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px"></div>
+<div id="lgEdit" hidden style="margin-top:10px;padding:10px;border:1px solid var(--gold);border-radius:12px"><h3 id="lgEt" style="margin:0 0 6px"></h3>
+<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div id="lgPrev" style="font-size:42px;width:64px;height:64px;display:flex;align-items:center;justify-content:center;background:#1d0a0c;border-radius:10px"></div>
+<label>Emoji <input type="text" id="lgE" maxlength="16" style="width:90px;font-size:24px;text-align:center" placeholder="🦹"></label>
+<button id="lgEOk" class="go">Gebruik emoji</button><label style="cursor:pointer;padding:8px 12px;border:1px solid var(--gold);border-radius:10px">📷 Foto / tekening<input type="file" id="lgF" accept="image/*" hidden></label><button id="lgReset">↺ Standaard</button></div>
+<p class="hint" style="margin:6px 0 0">Snelle boef-ideeën: 🦹 🥷 🕵️ 💰 🧤 🦝 🎭 👺 — of maak een foto van je eigen tekening.</p></div>
+<div class="acts"><button id="lgCopy">📋 Kopieer lijst</button><button class="go" id="lgClose">Klaar</button></div></div></div>
 <div class="over" id="keysBox" style="z-index:99"><div class="box" style="max-width:640px;max-height:90vh;overflow:auto"><h2 style="margin:0 0 6px">⌨️ Sneltoetsen</h2>
 <table class="ktab" style="width:100%;border-collapse:collapse;font-size:15px;line-height:1.6">
 <tr><td><b>1 – 9, 0</b></td><td>speel kaart 1 t/m 10 uit je hand (Shift + 1–9 = kaart 11 t/m 19)</td></tr>
@@ -425,6 +435,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>✨ <b>Shine buiten je beurt</b>: ook Animal (als Shine) mag je buiten je beurt gooien, nooit tijdens de Heat. Bots doen het nu ook als ze daarmee kunnen winnen.</li>
+    <li>🎨 <b>Eigen logo&#39;s</b> (knop 🎨): geef elke speciale kaart je eigen emoji of een eigen foto/tekening — bijv. een boef voor Dief. Bewaard op dit apparaat.</li>
     <li>🎯 <b>Living Deck</b>: abilities activeer je gewoon met een tik (geen slide nodig). Alleen als je een ability opoffert (als Joker of A's) moet je sliden.</li>
     <li>📺 <b>TV-modus</b> (Shift+T of 📺): op een laptop of groot scherm schaalt alles mee tot het precies op één scherm past — tafel, spelverloop én je kaarten. ☰ linksboven opent het menu.</li>
     <li>⌨️ <b>Sneltoetsen</b> voor laptop / groot scherm: 1–0 kaarten spelen, Q–U maindecks, Spatie = oplichtende knop, J Jump In, K kloppen, N ik kan niet, Enter verder. Druk <b>?</b> of de knop ⌨️ voor de hele lijst.</li>
@@ -1119,6 +1131,9 @@ var HX = (function () {
     if (!G.heat && G.phase !== 'heat') G.x2done = false;
     if (G.p25slip && G.cur !== G.p25slip.by) G.p25slip = null;
     zeroCheck(); // 25%: de slip geldt alleen voor de beurt direct na het goed raden // nieuwe Heat = 2X weer toegestaan
+    if (!G.heat && G.phase !== 'heat' && G.winner == null) G.players.forEach(function (q, i) { // bots: Shine (of Animal als Shine) buiten de beurt om te winnen
+      if (!q.bot || i === G.cur || isOut(i) || q.hand.length !== 2) return; var sc = q.hand.find(function (x) { return isSp(x) && (x.k === 'shine' || x.k === 'animal'); }), rest = q.hand.find(function (x) { return x !== sc; });
+      if (sc && rest && isNormal(rest) && Math.random() < 0.6) { var cu0 = G.cur, tu0 = G.turns; hooks.later(function () { if (G && G.cur === cu0 && G.cur !== i && (G.phase === 'normal' || G.phase === 'afterDraw')) shineOut(i, sc.id); }, (G.opts.speed || 900) * 0.3); } });
     if (G) G.turnT = Date.now();
     if (G && G.firstCur == null && G.phase !== 'start') G.firstCur = G.cur; // eerste speler die moest spelen
     if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
@@ -2432,9 +2447,10 @@ var HX = (function () {
   // ---------- Shine buiten de beurt ----------
   function shineOut(pi, cardId) {
     if (!G || G.winner != null || G.react || G.jump || G.heat > 0 || pi === G.cur || isOut(pi)) return false;
-    var c = P(pi).hand.find(function (x) { return x.id === cardId && isSp(x) && x.k === 'shine'; }); if (!c || P(pi).hand.length < 2) return false;
+    if (G.phase === 'heat') return false;
+    var c = P(pi).hand.find(function (x) { return x.id === cardId && isSp(x) && (x.k === 'shine' || x.k === 'animal'); }); if (!c || P(pi).hand.length < 2) return false;
     P(pi).hand.splice(P(pi).hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = c;
-    say('✨ «SHINE!» ' + P(pi).name + ' speelt Shine buiten zijn beurt.');
+    say('✨ «SHINE!» ' + P(pi).name + ' speelt ' + (c.k === 'animal' ? 'Animal als Shine' : 'Shine') + ' buiten zijn beurt.');
     G.shineBy = pi; G.seq++; return extraTurn(pi, 'SHINE — FSZ');
   }
 
@@ -3449,6 +3465,11 @@ const AB_ICON = { explosion: '💥', phoenix: '🔥', thiefeye: '👁', moon: '�
 // Logo's (emoji) per speciale kaart — idee Ricky 06-12: simpel houden, één eigen Heatabix-logo + emoji per kaart (voorstel: elke kaart een eigen emoji)
 const LOGO = {"abyss": "🕳️", "jshift": "🎯", "jas": "🔄", "symbool": "🔣", "stopheat": "🛑", "reset": "♻️", "snitch": "👀", "jverz": "📜", "onekaart": "☝️", "sniper": "🔭", "jshield": "🛡️", "dief": "🖐️", "cloon": "🧬", "cancel": "✋", "god": "☀️", "devil": "😈", "op": "👑", "vortex": "🌀", "deck": "🗂️", "shuffle": "🔀", "hacker": "💻", "graaf": "⛏️", "poort": "🚪", "switch": "🔁", "min10": "➖", "weerkaats": "↩️", "j8as": "🎱", "j10": "🔟", "s10shift": "⏩", "s10verz": "📋", "s10shield": "🔰", "s10as": "🔃", "s10sniper": "💣", "magneet": "🧲", "angel": "😇", "demon": "👹", "human": "🧍", "lucky": "🍀", "explosion": "💥", "ladder": "🪜", "onzicht": "👻", "trashcan": "🗑️", "lms": "⚔️", "superreset": "🔂", "supersnitch": "🕵️", "blackhole": "⚫", "abdief": "🦹", "blitz": "⚡", "plus1": "➕", "ghost": "🫥", "skip": "⏭️", "noheat": "🧊", "life": "❤️", "net": "🕸️", "muur": "🧱", "opab": "💎", "freeze": "❄️", "cancelp": "🙅", "diefp": "🥷", "overheat": "🌋", "jumpinx": "🦘", "aura2": "✨", "supercombo": "🌟", "shine": "🌞", "absorb": "🧽", "del": "❌", "joker20": "🔥", "resetheat": "🌡️", "cloonp": "👥", "flow": "🌊", "healing": "💊", "reverse": "⏪", "mirror": "🪞", "excuse": "🙋", "blood": "🩸", "deathzone": "☠️", "golem": "🗿", "x2": "✖️", "glass": "🥛", "superboer": "🤴", "loop": "➰", "heaven": "☁️", "animal": "🐾", "light": "💡", "dark": "🌑", "potent": "💪", "p25": "🎲", "poison": "🧪", "star": "⭐", "shift2": "2️⃣", "opdestroy": "⚒️", "phoenix": "🐦‍🔥", "thiefeye": "👁️", "doubleedge": "🗡️", "sun": "🌅", "moon": "🌙", "royalq": "👸", "omni": "🔮"};
 Object.keys(LOGO).forEach(k => { EMB[k] = LOGO[k]; AB_ICON[k] = LOGO[k]; });
+// 🎨 Eigen logo's (Ricky 07-12): per kaart zelf een emoji of een eigen foto/tekening kiezen — bewaard op dit apparaat
+let MYLOGO = {}; try { MYLOGO = JSON.parse(localStorage.getItem('hx-mylogo') || '{}') || {}; } catch (e) {}
+function myLogoApply() { Object.keys(HX.SPEC).forEach(k => { const m = MYLOGO[k]; if (m && m.img) { EMB[k] = '<img class="myl" src="' + m.img + '" alt="">'; AB_ICON[k] = LOGO[k] || '✨'; } else if (m && m.e) { EMB[k] = esc(m.e); AB_ICON[k] = m.e; } else if (LOGO[k]) { EMB[k] = LOGO[k]; AB_ICON[k] = LOGO[k]; } }); }
+function myLogoSave() { try { localStorage.setItem('hx-mylogo', JSON.stringify(MYLOGO)); } catch (e) { alert('Opslaan lukt niet (geheugen vol?) — probeer een kleinere foto.'); } myLogoApply(); try { render(); } catch (e) {} }
+try { myLogoApply(); } catch (e) {}
 function badges(G, i) {
   const p = G.players[i], b = p.ab.map(c => (AB_ICON[c.as || c.k] || '✨') + ' ' + HX.SPEC[c.k].n + (c.as ? ' (' + HX.SPEC[c.as].n + ')' : '') + (c.ch != null ? ' ×' + c.ch : ''));
   if (G.blood && G.blood.indexOf(i) >= 0) b.push('🩸 Blood');
@@ -3789,7 +3810,7 @@ $('hand').onclick = e => {
     const ac = G.players[ME].hand.find(x => x.id === +el.dataset.id); if (!ac) return;
     if (HX.moonCards(ME).some(x => x.id === ac.id)) { const mq = HX.questions(ME, ac); return mq.length ? ask(mq, ans => A.moonJump(ME, ac.id, ans)) : A.moonJump(ME, ac.id, {}); }
     if (HX.blitzCards(ME).some(x => x.id === ac.id)) { if (ac.r === 'J') return ask(HX.questions(ME, ac), ans => A.blitz(ME, ac.id, ans)); return A.blitz(ME, ac.id, {}); }
-    if (ac.r === 'SP' && ac.k === 'shine') return A.shineOut(ME, ac.id);
+    if (ac.r === 'SP' && (ac.k === 'shine' || ac.k === 'animal')) return A.shineOut(ME, ac.id); // Ricky 07-12: Shine (ook Animal als Shine) buiten je beurt, niet tijdens Heat
     if (ac.r === 'SP' && HX.SPEC[ac.k].ab) { if (ac.k === 'opab') return ask(HX.questions(ME, ac).filter(q => q.k === 'as'), ans => A.activateOut(ME, ac.id, ans)); A.activateOut(ME, ac.id); return; }
   }
   if (HX.ladderCards(ME).some(x => x.id === +el.dataset.id)) { const lc = G.players[ME].hand.find(x => x.id === +el.dataset.id); if (lc.r === 'J') return ask(HX.questions(ME, lc), ans => A.ladder(ME, lc.id, ans)); return A.ladder(ME, lc.id, {}); }
@@ -3849,6 +3870,18 @@ $('bGiveUp').onclick = () => {
   if (n + 1 >= 3) setTimeout(() => { try { refShow('🧑‍⚖️ Scheidsrechter', 'Officiële waarschuwing: al 3x opgegeven. Heatabix beloont doorzetten.'); } catch (e) {} }, 900);
 };
 $('bJump').onclick = () => { const G = HX.state(), j = G && myJump(G); if (j) A.doJump(ME, j.id); };
+// ---------- 🎨 Eigen logo's-scherm ----------
+let LGK = null;
+function lgIcon(k) { const m = MYLOGO[k]; return m && m.img ? '<img src="' + m.img + '" alt="">' : esc((m && m.e) || LOGO[k] || '✦'); }
+function lgDraw() { const q = ($('lgQ').value || '').toLowerCase(); $('lgList').innerHTML = Object.keys(HX.SPEC).filter(k => !q || HX.SPEC[k].n.toLowerCase().includes(q)).sort((a, b) => HX.SPEC[a].n.localeCompare(HX.SPEC[b].n)).map(k => '<button class="lgc' + (MYLOGO[k] ? ' mine' : '') + '" data-k="' + k + '"><span class="i">' + lgIcon(k) + '</span>' + esc(HX.SPEC[k].n) + '</button>').join(''); }
+function lgOpen(k) { LGK = k; $('lgEdit').hidden = false; $('lgEt').textContent = HX.SPEC[k].n; $('lgPrev').innerHTML = lgIcon(k).replace('<img ', '<img style="width:64px;height:64px;object-fit:cover;border-radius:10px" '); $('lgE').value = (MYLOGO[k] && MYLOGO[k].e) || ''; try { $('lgEdit').scrollIntoView({ block: 'nearest' }); } catch (x) {} }
+$('bLogo').onclick = () => { $('logoBox').classList.add('show'); $('lgEdit').hidden = true; lgDraw(); };
+$('lgClose').onclick = () => $('logoBox').classList.remove('show'); $('lgQ').oninput = lgDraw;
+$('lgList').onclick = e => { const b = e.target.closest('[data-k]'); if (b) lgOpen(b.dataset.k); };
+$('lgEOk').onclick = () => { const v = ($('lgE').value || '').trim(); if (!LGK || !v) return; MYLOGO[LGK] = { e: v }; myLogoSave(); lgDraw(); lgOpen(LGK); };
+$('lgReset').onclick = () => { if (!LGK) return; delete MYLOGO[LGK]; myLogoSave(); lgDraw(); lgOpen(LGK); };
+$('lgF').onchange = e => { const f = e.target.files && e.target.files[0]; if (!f || !LGK) return; const k = LGK, rd = new FileReader(); rd.onload = () => { const im = new Image(); im.onload = () => { const S = 128, cv = document.createElement('canvas'); cv.width = cv.height = S; const s = Math.min(im.width, im.height), cx = cv.getContext('2d'); cx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, S, S); MYLOGO[k] = { img: cv.toDataURL('image/jpeg', 0.82) }; myLogoSave(); lgDraw(); lgOpen(k); }; im.src = rd.result; }; rd.readAsDataURL(f); e.target.value = ''; };
+$('lgCopy').onclick = () => { const t = Object.keys(MYLOGO).map(k => HX.SPEC[k].n + '\t' + (MYLOGO[k].e || '(eigen foto)')).join('\n'); try { navigator.clipboard.writeText(t || 'Nog geen eigen logo-s'); emoShow('📋', 'Gekopieerd'); } catch (x) {} };
 // ---------- 📺 Groot scherm / TV-modus: alles schaalt mee tot het precies op één scherm past ----------
 const TV = { on: false, raf: 0 }; try { const s = localStorage.getItem('hx-tv'); TV.on = s ? s === '1' : (matchMedia('(pointer:fine)').matches && innerWidth >= 1280); } catch (e) {}
 function tvFit() { try { cancelAnimationFrame(TV.raf); } catch (e) {} TV.raf = (typeof requestAnimationFrame !== 'undefined' ? requestAnimationFrame : setTimeout)(() => { let w = null; try { w = document.querySelector('.wrap'); } catch (e) {} if (!w) return; if (!TV.on) { w.style.zoom = ''; return; } w.style.zoom = 1; const h = w.scrollHeight, z = Math.max(0.6, Math.min(innerWidth / 1100, (innerHeight - 6) / h, 2.4)); w.style.zoom = z.toFixed(3); }); }
@@ -4938,7 +4971,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29b';
+const HXV = '7 dec v29d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
