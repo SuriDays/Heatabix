@@ -2384,9 +2384,9 @@ var HX = (function () {
     if (!canShieldEscape(pi)) return false;
     var p = P(pi), c = shieldCard(pi), by = G.skip8.by; G.skip8 = null;
     p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, c); // de 8 blijft bovenop: jij speelt gewoon verder op de 8
-    say('🛡 SHIELD BREAK ESCAPE — ' + p.name + ' onderbreekt de 8 met ' + SPEC[c.k].n + ' en speelt direct.');
+    say('🛡 «SHIELD!» — ' + p.name + ' onderbreekt de 8 met ' + SPEC[c.k].n + ' en speelt direct nog een keer (vrij spelen). Winnen nu = Shield Win.');
     G.turnSp = ['jshield']; G.turnSpBy = pi; G.seq++;
-    G.free = false; G.phase = 'normal'; G.cur = pi; G.prevActor = by; beginTurn(); G.turnSp = ['jshield']; G.turnSpBy = pi; return true;
+    G.free = true; G.phase = 'normal'; G.cur = pi; G.prevActor = by; beginTurn(); G.free = true; G.turnSp = ['jshield']; G.turnSpBy = pi; return true; // Ricky 07-12: na «Shield» mag je vrij spelen (♦8 → ♣9 mag)
   }
   function canFreeze(pi) { return !!G && G.winner == null && !G.react && !G.jump && pi !== G.cur && !(G.sc === G.cur && !G.scPlays) && !G.drew && !isOut(pi) && P(pi).hand.some(function (x) { return isSp(x) && x.k === 'freeze'; }); }
   function freezeOut(pi) {
@@ -5023,7 +5023,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29n';
+const HXV = '7 dec v29o';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
