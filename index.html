@@ -882,7 +882,7 @@ var HX = (function () {
   // Opoffering: Ability-, Trap- en Speciale kaarten mogen als Joker of A's (Speciale Heatkaarten niet) (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
   function offerOpts(c) {
     if (c.k === 's10as' || RARE.indexOf(c.k) >= 0) return []; // 10 A's en Rare Cards: niet opofferen
-    if (bCat(c) === 3 || G.heaven) return []; // Heaven State: opofferen mag niet // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
+    if ((bCat(c) === 3 && c.k !== 'resetheat') || G.heaven) return []; // Ricky 07-12: Reset Heat mag wél opgeofferd worden als Joker of A's // Heaven State: opofferen mag niet // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
     if (G.loop && G.phase !== 'heat') return ['A']; // Loop: geen Heat starten
     var base = SPEC[c.k].heat >= 10 ? ['A'] : ['JK', 'A']; // kaarten met 10: alleen als 10 of A's
     if (G.phase === 'heat') return G.sniper ? [] : base;
@@ -3410,7 +3410,7 @@ var KU = {
   absorb: ['Bekijk een heel maindeck, pak 1 kaart en speel nog een keer.', 'Niet O.P, Overheat of O.P Ability.', '—'],
   del: ['Kies welke kaarten je houdt.', 'De rest gaat onder het maindeck, minimaal 1 kaart over. Niet direct winnen na Delete.', '—'],
   joker20: ['Heat +20.', 'Nooit als laatste kaart. Opofferen alleen als 20 of A\'s.', 'Stop Heat, Cancel.'],
-  resetheat: ['Heat terug naar 0 — jij start direct een nieuwe Heat.', 'Alleen als je daarna direct Heat kunt spelen. Mag ook tegen Sniper en 10 Sniper.', '—'],
+  resetheat: ['Heat terug naar 0 — jij start direct een nieuwe Heat.', 'Alleen als je daarna direct Heat kunt spelen. Mag ook tegen Sniper en 10 Sniper. Opofferen als Joker of A\'s mag (uitzondering op de Speciale Heatkaarten).', '—'],
   cloonp: ['Cloon van overal aan tafel.', 'Zelfde als Cloon, maar Cross Table.', 'Ghost.'],
   flow: ['Iedereen schuift zijn hand door met de rotatie mee.', 'Daarna speelt de Flow-speler nog een keer. Cloon verboden.', 'Cancel(+), Dief(+); Onzichtbaar immuun.'],
   healing: ['Na een verloren Heat van 25+ hand terug naar 7 kaarten (2x).', 'Te vroeg = +2, beurt voorbij, Healing kwijt.', '—'],
@@ -5016,7 +5016,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29k';
+const HXV = '7 dec v29l';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
