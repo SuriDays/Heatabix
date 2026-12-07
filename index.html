@@ -2386,7 +2386,7 @@ var HX = (function () {
     var c = P(pi).hand.find(function (x) { return isSp(x) && x.k === 'freeze'; }), t = G.cur;
     P(pi).hand.splice(P(pi).hand.indexOf(c), 1); c.by = pi; G.pile.push(c);
     var back = nextIdx(pi); if (back === t && G.players.length > 2) back = nextIdx(back); // als een 8 van overal: de beurt gaat door ná de Freezer, de bevroren speler slaat over
-    say('❄ «FREEZE!» ' + P(pi).name + ' bevriest ' + P(t).name + ' vóór zijn zet — de beurt gaat door vanaf ' + P(pi).name + ': ' + P(back).name + ' is aan de beurt (FSZ).');
+    say('❄ «FREEZE!» ' + P(pi).name + ' bevriest ' + P(t).name + (['symbool', 'combo', 'afterDraw'].indexOf(G.phase) >= 0 || G.sc != null || G.min10 ? ' midden in zijn actie' : ' vóór zijn zet') + ' — de beurt gaat door vanaf ' + P(pi).name + ': ' + P(back).name + ' is aan de beurt (FSZ).');
     if (G.heat === 0) G.free = true;
     if (G.sc != null) { say('❄ De Super Combo van ' + P(G.sc).name + ' is midden in de actie gestopt.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; }
     G.prevActor = pi; G.cur = back; beginTurn(); return true;
@@ -5010,7 +5010,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29h';
+const HXV = '7 dec v29i';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
