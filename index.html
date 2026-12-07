@@ -438,7 +438,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
-    <li>⚡ <b>Super Combo</b>: 3x achter elkaar, speciale kaarten mogen, geen Heat tenzij 3x achter elkaar Heat, geen Jump In voor anderen, Freeze pas als er al een kaart op ligt. ❄ <b>Freeze</b> stopt een kaart midden in de actie — niet meer vóór de activatie (dat is Cancel).</li>
+    <li>⚡ <b>Super Combo</b>: 3x achter elkaar, speciale kaarten mogen, geen Heat tenzij 3x achter elkaar Heat, geen Jump In voor anderen, Freeze pas als er al een kaart op ligt. ❄ <b>Freeze</b> werkt op beide momenten: vóór de activatie én midden in de actie — sterker dan Cancel, Dief en Cloon. Freeze steelt je beurt niet, maar blokkeert hem.</li>
     <li>📈 <b>Winmeter</b> (zoals bij poker): per speler een winkans in %, live bij elke zet — rechtsonder en als bolletje bij elke stoel. Getraind op 1500 bot-potjes. Van tegenstanders gebruikt hij alleen wat je kunt zien (aantal kaarten, abilities, beurt, Heat). Aan/uit: 📈 of Shift+W.</li>
     <li>✨ <b>Shine buiten je beurt</b>: ook Animal (als Shine) mag je buiten je beurt gooien, nooit tijdens de Heat. Bots doen het nu ook als ze daarmee kunnen winnen.</li>
     <li>🎨 <b>Eigen logo&#39;s</b> (knop 🎨): geef elke speciale kaart je eigen emoji of een eigen foto/tekening — bijv. een boef voor Dief. Bewaard op dit apparaat.</li>
@@ -2081,7 +2081,7 @@ var HX = (function () {
     if (has('cancelp') && !fnc) out.push(['cancelplus', has('cancelp').id, 'Cancel+']);
     if (has('devil')) out.push(['diefplus', has('devil').id, 'Devil: Dief+']);
     if (has('diefp')) out.push(['diefplus', has('diefp').id, 'Dief+']);
-    // Ricky 07-12: Freeze niet meer vóór de activatie (dat is Cancel) — Freeze stopt een kaart midden in de actie (knop «FREEZE!» zodra er al een kaart op ligt)
+    if (has('freeze') && isSp(c) && c.k !== 'supercombo') out.push(['freeze', has('freeze').id, 'Freeze']); // Ricky 07-12: Freeze op beide momenten (vóór én midden in de actie); bij Super Combo pas als er al een kaart op ligt
     if (has('cloonp') && clonable) out.push(['cloonplus', has('cloonp').id, 'Cloon+']);
     if (has('angel') && clonable) out.push(['cloonplus', has('angel').id, 'Angel: Cloon+']);
     if (has('weerkaats') && targetsMe(ri, c, ans)) {
@@ -3397,7 +3397,7 @@ var KU = {
   net: ['Na een Heat 1 Heatkaart uit die Heat pakken — om de ene Heat.', 'Niet: A\'s, O.P, Overheat, Stop Heat, Reset Heat.', '—'],
   muur: ['Bij Heat tot 20 pak je maar 1 Lucky Hand.', 'Heat 21+: volledige Heat pakken, Muur breekt.', '—'],
   opab: ['Verandert in elke andere ability.', 'Niet te stelen door Ability Dief; alleen Shuffle deactiveert hem.', 'Shuffle.'],
-  freeze: ['Stop een speciale kaart of functiekaart midden in de actie — als een 8 die je van overal mag gooien.', 'Niet vóór de activatie (daarvoor is Cancel), maar zodra er al een kaart op de speciale kaart ligt (bijv. midden in Super Combo, –10, Symbool of een 7/K-combo). De enige kaart die dan nog mag. De beurt gaat door ná de Freezer; de Freezer speelt zelf niet nog een keer. Tegen de tijd in: rotatie om. Daarna FSZ. Niet op jezelf, niet tijdens O.P.', '—'],
+  freeze: ['Blokkeer een speciale kaart of functiekaart — vóór de activatie én midden in de actie.', 'Op beide momenten, daarom sterker dan Cancel, Dief en Cloon. Freeze steelt je beurt niet, maar blokkeert hem: de beurt gaat door ná de Freezer, de Freezer speelt zelf niet nog een keer. Midden in de actie is Freeze de enige kaart die nog op een speciale kaart mag (bijv. Super Combo: pas als er al een kaart op ligt). Tegen de tijd in: rotatie om. Daarna FSZ. Niet op jezelf, niet tijdens O.P.', '—'],
   cancelp: ['Cancel van overal aan tafel + extra beurt.', 'Stopt alles wat Cancel stopt, ook LMS, Black Hole en Super Reset. Niet O.P.', 'Ghost.'],
   diefp: ['Dief van overal aan tafel + extra beurt.', 'Steelt ook abilities.', 'Ghost.'],
   overheat: ['Wordt elke Speciale Heatkaart.', 'Niet te stelen, cancelen, klonen of freezen. Tegen Sniper alleen als Stop Heat, Reset Heat, Shield of Verzekering.', '—'],
@@ -5010,7 +5010,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29g';
+const HXV = '7 dec v29h';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
