@@ -438,6 +438,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>2 Shift zit alleen in All-in en Select Mode. Online max 20 spelers, fysiek max 10.</li>
     <li>❄ <b>Freeze</b> werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt nooit zelf nog een keer. 🤚🖐️ <b>6 officiële gebaren</b>: twijfel, nee/op, wacht, mag ik spelen, ik denk na (1x tik), geef me tijd (2x tik). ✦ <b>Special State</b> = er ligt een speciale kaart bovenop (kan langer duren).</li>
     <li>⭐ <b>Player Rating System</b> (document Ricky): na elk potje krijgt iedereen een rating 1.0–10.0 (start 5.0) met MVP. Winst +2 (1 kaart/Stop Heat/Symbool/Combo +2.5, Divine Stand +3, Exodia +3.5), geen fouten +3, slip −1,5, Heat verloren −0,2, fout −0,3, Jump In +0,5, Slip Assist +1,5, overleven 40/60/80+ Heat. Tik op de rating voor de uitleg. Seizoensgemiddelde + label in je profiel.</li>
+    <li>⚡ <b>Super Combo</b>: 3x achter elkaar, speciale kaarten mogen, geen Heat tenzij 3x achter elkaar Heat, geen Jump In voor anderen, Freeze pas als er al een kaart op ligt. ❄ <b>Freeze</b> stopt een kaart midden in de actie — niet meer vóór de activatie (dat is Cancel).</li>
     <li>📈 <b>Winmeter</b> (zoals bij poker): per speler een winkans in %, live bij elke zet — rechtsonder en als bolletje bij elke stoel. Getraind op 1500 bot-potjes. Van tegenstanders gebruikt hij alleen wat je kunt zien (aantal kaarten, abilities, beurt, Heat). Aan/uit: 📈 of Shift+W.</li>
     <li>✨ <b>Shine buiten je beurt</b>: ook Animal (als Shine) mag je buiten je beurt gooien, nooit tijdens de Heat. Bots doen het nu ook als ze daarmee kunnen winnen.</li>
     <li>🎨 <b>Eigen logo&#39;s</b> (knop 🎨): geef elke speciale kaart je eigen emoji of een eigen foto/tekening — bijv. een boef voor Dief. Bewaard op dit apparaat.</li>
@@ -912,7 +913,10 @@ var HX = (function () {
   function noHeatRules() { return !!(G && G.opts && (G.opts.blitz || G.opts.dim === 'noheat')); }
   function legal(pi, c) {
     if (G.winner != null || G.react || G.jump || G.phase === 'poort') return false;
-    if (G.jumpX === pi && (isHeatBasic(c) || (isSp(c) && bCat(c) === 3))) return false; // Ricky 06-12: nooit Heat bij een Jump In (ook niet de extra kaart van Jump In X)
+    if (G.jumpX === pi && (isHeatBasic(c) || (isSp(c) && bCat(c) === 3))) return false;
+    if (G.sc === pi) { var hc0 = isHeatBasic(c) || (isSp(c) && bCat(c) === 3); // Super Combo: geen Heat, tenzij je 3x achter elkaar Heat gooit
+      if (!G.scPlays && hc0 && P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && bCat(x) === 3); }).length < 3) return false;
+      if (G.scPlays && G.scHeat === false && hc0) return false; if (G.scPlays && G.scHeat === true && !hc0) return false; } // Ricky 06-12: nooit Heat bij een Jump In (ook niet de extra kaart van Jump In X)
     if (G.phase === 'normal' && !isSp(c) && G.chaos && G.chaos.r === 'any' && G.chaos.pi === pi) return true; // Chaos: deze beurt op alles
     if (noHeatRules() && G.phase === 'normal' && G.top && G.top.r === 'JK' && !isSp(c)) return true; // op een Joker mag alles (geen Heat)
     if (hacked(pi, c)) return false;
@@ -1134,6 +1138,7 @@ var HX = (function () {
   function beginTurn() {
     if (!G.heat && G.phase !== 'heat') G.x2done = false;
     if (G.p25slip && G.cur !== G.p25slip.by) G.p25slip = null;
+    if (G.sc != null && G.cur !== G.sc) { G.sc = null; G.scPlays = 0; G.scHeat = null; if (G.multi) G.multi = null; } // Super Combo voorbij zodra iemand anders aan de beurt is
     zeroCheck(); // 25%: de slip geldt alleen voor de beurt direct na het goed raden // nieuwe Heat = 2X weer toegestaan
     if (!G.heat && G.phase !== 'heat' && G.winner == null) G.players.forEach(function (q, i) { // bots: Shine (of Animal als Shine) buiten de beurt om te winnen
       if (!q.bot || i === G.cur || isOut(i) || q.hand.length !== 2) return; var sc = q.hand.find(function (x) { return isSp(x) && (x.k === 'shine' || x.k === 'animal'); }), rest = q.hand.find(function (x) { return x !== sc; });
@@ -1801,7 +1806,7 @@ var HX = (function () {
       }
       // ---------- Fase 5 ----------
       case 'opdestroy': if (heat) { destroyHeat(P(pi).name); say('💥 ' + P(pi).name + ' speelt O.P DESTROY in de Heat — Free State Zone: hij speelt nog een keer.'); return extraTurn(pi, 'O.P Destroy'); } return passTurn(1);
-      case 'supercombo': G.multi = { pi: pi, n: 2 }; say('⚡ SUPER COMBO: ' + P(pi).name + ' speelt 3x achter elkaar.'); return extraTurn(pi, 'Super Combo (1/3)');
+      case 'supercombo': G.multi = { pi: pi, n: 2 }; G.sc = pi; G.scPlays = 0; G.scHeat = null; say('⚡ SUPER COMBO: ' + P(pi).name + ' speelt 3x achter elkaar.'); return extraTurn(pi, 'Super Combo (1/3)');
       case 'shine': G.shineBy = pi; return extraTurn(pi, '✨ SHINE — FSZ');
       case 'absorb': {
         var da = a.deckI != null && G.decks[a.deckI] && G.decks[a.deckI].length ? +a.deckI : randomDeck(), dk = G.decks[da];
@@ -2032,7 +2037,7 @@ var HX = (function () {
   function chooseSuit(pi, s) { if (G.phase !== 'chooseSuit' || pi !== G.cur) return;
     if (G.dzPick === pi && G.dz) { G.dzPick = null; G.suit = s; G.phase = 'normal'; say(P(pi).name + ' kiest ' + s + '.'); G.prevActor = pi; G.cur = G.dz.by; beginTurn(); return; } G.suit = s; G.phase = 'normal'; say('Nieuw symbool: ' + s + '.'); afterPlay(pi, G.top, 1); }
 
-  function afterPlay(pi, c, steps) { G.phase = 'normal'; if (G.opts.jumpIn && isNormal(c) && !c.virt) return offerJump(pi, c, steps); return passTurn(steps); }
+  function afterPlay(pi, c, steps) { G.phase = 'normal'; if (G.sc != null && G.sc !== pi) { G.sc = null; G.scPlays = 0; G.scHeat = null; } if (G.opts.jumpIn && isNormal(c) && !c.virt && G.sc !== pi) return offerJump(pi, c, steps); return passTurn(steps); } // Ricky 07-12: geen Jump In tijdens Super Combo
 
   // ---------- reacties: Cancel, Dief, Cloon (buren) · God = Cancel+, Devil = Dief+ (overal) ----------
   // Heat Reactivatie Regel: een kaart die de Heat beëindigt (Stop Heat, Cancel, Cancel+, God) mag zelf nog gecanceld of gestolen worden
@@ -2076,7 +2081,7 @@ var HX = (function () {
     if (has('cancelp') && !fnc) out.push(['cancelplus', has('cancelp').id, 'Cancel+']);
     if (has('devil')) out.push(['diefplus', has('devil').id, 'Devil: Dief+']);
     if (has('diefp')) out.push(['diefplus', has('diefp').id, 'Dief+']);
-    if (has('freeze') && isSp(c)) out.push(['freeze', has('freeze').id, 'Freeze']);
+    // Ricky 07-12: Freeze niet meer vóór de activatie (dat is Cancel) — Freeze stopt een kaart midden in de actie (knop «FREEZE!» zodra er al een kaart op ligt)
     if (has('cloonp') && clonable) out.push(['cloonplus', has('cloonp').id, 'Cloon+']);
     if (has('angel') && clonable) out.push(['cloonplus', has('angel').id, 'Angel: Cloon+']);
     if (has('weerkaats') && targetsMe(ri, c, ans)) {
@@ -2260,7 +2265,7 @@ var HX = (function () {
   }
 
   // ---------- Moon (Select Mode-ability): 3x Jump In met elke kaart, van waar je wilt, wanneer je wilt ----------
-  function moonCards(pi) {
+  function moonCards(pi) { if (G && G.sc != null) return []; // geen Jump In tijdens Super Combo
     if (!G || G.winner != null || G.react || G.jump || G.phase === 'poort' || G.phase === 'chooseSuit' || isOut(pi) || !hasAb(pi, 'moon')) return [];
     var t = G.pile[G.pile.length - 1]; if (!t || t.virt || t.by == null || t.by === pi && G.cur === pi || G.moonTop === t.id) return [];
     var h = P(pi).hand; if (h.length < 2) return [];
@@ -2375,7 +2380,7 @@ var HX = (function () {
     G.turnSp = ['jshield']; G.turnSpBy = pi; G.seq++;
     G.free = false; G.phase = 'normal'; G.cur = pi; G.prevActor = by; beginTurn(); G.turnSp = ['jshield']; G.turnSpBy = pi; return true;
   }
-  function canFreeze(pi) { return !!G && G.winner == null && !G.react && !G.jump && pi !== G.cur && !G.drew && !isOut(pi) && P(pi).hand.some(function (x) { return isSp(x) && x.k === 'freeze'; }); }
+  function canFreeze(pi) { return !!G && G.winner == null && !G.react && !G.jump && pi !== G.cur && !(G.sc === G.cur && !G.scPlays) && !G.drew && !isOut(pi) && P(pi).hand.some(function (x) { return isSp(x) && x.k === 'freeze'; }); }
   function freezeOut(pi) {
     if (!canFreeze(pi)) return false;
     var c = P(pi).hand.find(function (x) { return isSp(x) && x.k === 'freeze'; }), t = G.cur;
@@ -2383,6 +2388,7 @@ var HX = (function () {
     var back = nextIdx(pi); if (back === t && G.players.length > 2) back = nextIdx(back); // als een 8 van overal: de beurt gaat door ná de Freezer, de bevroren speler slaat over
     say('❄ «FREEZE!» ' + P(pi).name + ' bevriest ' + P(t).name + ' vóór zijn zet — de beurt gaat door vanaf ' + P(pi).name + ': ' + P(back).name + ' is aan de beurt (FSZ).');
     if (G.heat === 0) G.free = true;
+    if (G.sc != null) { say('❄ De Super Combo van ' + P(G.sc).name + ' is midden in de actie gestopt.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; }
     G.prevActor = pi; G.cur = back; beginTurn(); return true;
   }
   function botFreeze(s) {
@@ -2920,8 +2926,9 @@ var HX = (function () {
     if (G.chaos && G.chaos.r === 'double' && G.chaos.pi === G.cur && G.chaos.played && !G.chaos.used && G.heat === 0) { G.chaos.used = true; var cdp = G.cur, keepC = G.chaos; G.noChaosOnce = true; var rr = extraTurn(cdp, '🎲 Chaos: 2e kaart'); if (G.cur === cdp) G.chaos = keepC; return rr; }
     if (G.extraFor != null && G.heat === 0) { var ef = G.extraFor; G.extraFor = null; return extraTurn(ef, 'Extra beurt'); }
     if (G.blitzBy != null) { var bz = abCard(G.blitzBy, 'blitz'); if (bz) { P(G.blitzBy).ab.splice(P(G.blitzBy).ab.indexOf(bz), 1); G.pile.splice(Math.max(0, G.pile.length - 1), 0, bz); } say('Blitz zonder winst: de Blitz-ability gaat op het speeldeck (FSZ voor de volgende speler).'); G.blitzBy = null; if (G.heat === 0) G.free = true; }
-    if (G.multi && G.multi.pi === G.cur && G.multi.n > 0 && G.heat === 0) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — ' + P(mp).name + ' speelt nog een keer.'); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
-    G.multi = null;
+    if (G.sc != null && G.sc === G.cur) { if (!G.scPlays) G.scHeat = G.heat > 0; G.scPlays = (G.scPlays || 0) + 1; } // Super Combo: tel de zetten, eerste zet bepaalt Heat-reeks
+    if (G.multi && G.multi.pi === G.cur && G.multi.n > 0 && (G.heat === 0 || G.scHeat === true)) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — ' + P(mp).name + ' speelt nog een keer.'); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
+    G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null;
     G.prevActor = G.cur;
     var frNow = G.opts.firstReact && !G.rotSet; if (frNow) G.rotSet = true; // Ricky 06-12: alleen ná de eerste zet van de eerste speler — daarna nooit meer in dit potje
     if (frNow && G.cur === G.firstCur && G.heat === 0 && (steps || 1) === 1 && G.phase === 'normal' && G.players.length >= 3) { // Eerste Reactieregel (Pre-Game Psychology)
@@ -3390,13 +3397,13 @@ var KU = {
   net: ['Na een Heat 1 Heatkaart uit die Heat pakken — om de ene Heat.', 'Niet: A\'s, O.P, Overheat, Stop Heat, Reset Heat.', '—'],
   muur: ['Bij Heat tot 20 pak je maar 1 Lucky Hand.', 'Heat 21+: volledige Heat pakken, Muur breekt.', '—'],
   opab: ['Verandert in elke andere ability.', 'Niet te stelen door Ability Dief; alleen Shuffle deactiveert hem.', 'Shuffle.'],
-  freeze: ['Bevries een speler vóór zijn zet of midden in een functie.', 'Werkt als een 8 die je van overal mag gooien: de beurt gaat door ná de Freezer, de Freezer speelt zelf niet nog een keer. Tegen de tijd in gespeeld: de rotatie draait om. Daarna FSZ. Niet op jezelf, niet op O.P.', '—'],
+  freeze: ['Stop een speciale kaart of functiekaart midden in de actie — als een 8 die je van overal mag gooien.', 'Niet vóór de activatie (daarvoor is Cancel), maar zodra er al een kaart op de speciale kaart ligt (bijv. midden in Super Combo, –10, Symbool of een 7/K-combo). De enige kaart die dan nog mag. De beurt gaat door ná de Freezer; de Freezer speelt zelf niet nog een keer. Tegen de tijd in: rotatie om. Daarna FSZ. Niet op jezelf, niet tijdens O.P.', '—'],
   cancelp: ['Cancel van overal aan tafel + extra beurt.', 'Stopt alles wat Cancel stopt, ook LMS, Black Hole en Super Reset. Niet O.P.', 'Ghost.'],
   diefp: ['Dief van overal aan tafel + extra beurt.', 'Steelt ook abilities.', 'Ghost.'],
   overheat: ['Wordt elke Speciale Heatkaart.', 'Niet te stelen, cancelen, klonen of freezen. Tegen Sniper alleen als Stop Heat, Reset Heat, Shield of Verzekering.', '—'],
   jumpinx: ['Jump In + nog een kaart op symbool.', 'Mag op jezelf en op je directe buur.', '—'],
   aura2: ['+2 punten bij winst.', 'Sterk met O.P en combo\'s.', '—'],
-  supercombo: ['Speel 3x achter elkaar.', '#10 sterkste kaart.', 'Ladder kan hem stoppen.'],
+  supercombo: ['Speel 3x achter elkaar.', 'Speciale kaarten mogen in de Super Combo. Geen Heat — tenzij je 3x achter elkaar Heat gooit (dan moet je er minstens 3 hebben). Niemand mag een Jump In doen tijdens de Super Combo. Freeze mag alleen als er al een kaart op de Super Combo ligt.', 'Freeze (na de 1e kaart), Ladder'],
   shine: ['FSZ + direct nog één kaart spelen.', 'Mag buiten je beurt en op jezelf, nooit tijdens Heat. Shine Win = 2 punten.', 'Dief, Cancel, Cloon.'],
   absorb: ['Bekijk een heel maindeck, pak 1 kaart en speel nog een keer.', 'Niet O.P, Overheat of O.P Ability.', '—'],
   del: ['Kies welke kaarten je houdt.', 'De rest gaat onder het maindeck, minimaal 1 kaart over. Niet direct winnen na Delete.', '—'],
@@ -5003,7 +5010,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '7 dec v29f';
+const HXV = '7 dec v29g';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
