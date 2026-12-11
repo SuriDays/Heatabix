@@ -436,6 +436,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>♣ <b>Symbol Dominance Win (v30c)</b>: winnen met Symbool heet nu zo. Geen limiet op het aantal normale kaarten van hetzelfde symbool — grootste vijand: Freeze (kan midden in je reeks ingrijpen).</li>
     <li>✨ <b>Divine Sacrifice (v30b)</b>: heb je God + Devil (of Angel + Demon, Angel + Human, Demon + Human), offer ze samen op: +3 punten en nog een keer spelen. Win je daarna: je winpunten komen erbij (max 5).</li>
     <li>⚡ <b>Blitz Split-Second Intercept (v30b)</b>: speelt iemand O.P, dan kan een speler met Blitz in de fractie van een seconde «BLITZ!» roepen: de O.P-functie gaat niet af, Blitz wordt opgeofferd en jij speelt een normale kaart (winst = Blitzbreak, 2 punten).</li>
     <li>🌪 <b>Jump-In Storm Win (v30b)</b>: met Jump In X mag je je laatste kaart (na kloppen) via een Jump In spelen en winnen.</li>
@@ -3139,7 +3140,7 @@ var HX = (function () {
     else if (isSp(c) && c.k === 'omni') { kind = 'Omni-winst'; base = 2; }
     else if (was === 'miracle') { kind = '🪦 Min 10 Grave (–10 met Blind Draw)'; base = 2; }
     else if (was === 'min10') { kind = '–10-winst'; base = 2; }
-    else if (was === 'symbool') { kind = 'Symbool-winst'; base = 2; }
+    else if (was === 'symbool') { kind = '♣ Symbol Dominance Win (Symbool)'; base = 2; }
     else if (G.shineBy === pi) { kind = 'Shine Win'; base = 2; }
     else if (G.okSetup === pi) { kind = '⚡ One-Card Setup Play (1 Kaart Win)'; base = 2; }
     else if (G.startHand === 1 && was !== 'combo') { kind = 'Winst met één kaart'; base = 2; }
@@ -5207,7 +5208,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v30b';
+const HXV = '11 dec v30c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
