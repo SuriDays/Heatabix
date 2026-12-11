@@ -238,6 +238,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
       <button id="bRev" hidden>🔄 Reverse (A's)</button>
       <button id="bFreeze" class="hot" hidden>❄ FREEZE!</button>
       <button id="bShEsc" class="hot" hidden>🛡 SHIELD! (8 onderbreken)</button>
+      <button id="bDivine" class="hot" hidden>✨ Divine Sacrifice (+3)</button>
       <button id="bExo" class="go" hidden>🌟 EXODIA!</button>
       <button id="bMini" class="go" hidden>🌟 MINI EXODIA!</button>
       <label id="awakeBox" hidden style="font-size:13px">O.P Awakening, ik raad: <select id="sAwake"><option value="normaal">Normale kaart</option><option value="functie">Functiekaart</option><option value="spheat">Speciale Heatkaart</option><option value="speciaal">Speciale kaart</option></select></label>
@@ -435,6 +436,9 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>✨ <b>Divine Sacrifice (v30b)</b>: heb je God + Devil (of Angel + Demon, Angel + Human, Demon + Human), offer ze samen op: +3 punten en nog een keer spelen. Win je daarna: je winpunten komen erbij (max 5).</li>
+    <li>⚡ <b>Blitz Split-Second Intercept (v30b)</b>: speelt iemand O.P, dan kan een speler met Blitz in de fractie van een seconde «BLITZ!» roepen: de O.P-functie gaat niet af, Blitz wordt opgeofferd en jij speelt een normale kaart (winst = Blitzbreak, 2 punten).</li>
+    <li>🌪 <b>Jump-In Storm Win (v30b)</b>: met Jump In X mag je je laatste kaart (na kloppen) via een Jump In spelen en winnen.</li>
     <li>😇 <b>Angel → Shield Win (v30a)</b>: word je overgeslagen door een 8, dan kun je ook met Angel (als 10 Shield) «Shield» zeggen en vrij doorspelen. Winnen = Shield Win.</li>
     <li>⚡ <b>One-Card Setup Play (v29y)</b>: speel 1 Kaart op je verdediger (de speler vóór jou): hij gaat naar 1 kaart en jij bent direct weer aan de beurt. Win je nu, ook via een combo (♦K-♦K-♦K, 3x kloppen, ♦6), dan is het een One-Card Setup Play (2 punten) en slipt hij.</li>
     <li>❄ <b>Freeze-rotatie (v29x)</b>: de beurt gaat verder vanaf de Freezer. Freeze je tegen de tijd in (jij zit vóór de bevroren speler), dan neem je de tijd mee en draait de rotatie om. Freeze is de enige die ook normale kaarten mag freezen; in de Heat alleen opofferen.</li>
@@ -885,6 +889,20 @@ var HX = (function () {
     if (me <= 3 && oth.length && oth.every(function (i) { return P(i).hand.length >= 7; })) s -= 25; // jij weinig, de rest veel: jij wordt hun target
     return s;
   }
+  // Divine Sacrifice (Ricky 11-12): offer 2 multi's tegelijk op = +3 punten en nog een keer spelen (win je daarna: + je winpunten)
+  var DIV = [['god', 'devil'], ['angel', 'demon'], ['angel', 'human'], ['demon', 'human']];
+  function canDivine(pi) {
+    if (!G || pi !== G.cur || G.winner != null || G.react || G.jump || G.heat > 0 || G.phase !== 'normal' || G.hp) return [];
+    var h = P(pi).hand; if (h.length < 3) return [];
+    return DIV.map(function (d, k) { return k; }).filter(function (k) { return DIV[k].every(function (x) { return h.some(function (c) { return isSp(c) && c.k === x; }); }); });
+  }
+  function divine(pi, k) {
+    var ok = canDivine(pi); if (!ok.length) return false; if (k == null || ok.indexOf(+k) < 0) k = ok[0];
+    var p = P(pi); DIV[k].forEach(function (x) { var c = p.hand.find(function (y) { return isSp(y) && y.k === x; }); p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = c; });
+    p.score += 3; G.divineBy = G.divineBy || {}; G.divineBy[pi] = (G.divineBy[pi] || 0) + 3; if (p.hand.length === 1) p.knocked = false; botKnock(pi);
+    say('✨ DIVINE SACRIFICE — ' + p.name + ' offert ' + SPEC[DIV[k][0]].n + ' en ' + SPEC[DIV[k][1]].n + ' op: +3 punten. Win hij nu, dan komen zijn winpunten erbij (max 5).');
+    return extraTurn(pi, 'Divine Sacrifice');
+  }
   function toBottom(pi) { var p = P(pi); p.hand.forEach(function (c, i) { G.decks[(i + pi) % 7].unshift(c); }); p.hand = []; p.knocked = false; }
 
   // ---------- wat mag er? ----------
@@ -977,6 +995,7 @@ var HX = (function () {
   function noHeatRules() { return !!(G && G.opts && (G.opts.blitz || G.opts.dim === 'noheat')); }
   function legal(pi, c) {
     if (G.winner != null || G.react || G.jump || G.phase === 'poort') return false;
+    if (G.blitzN === pi && !isNormal(c)) return false; // na Blitz tegen O.P: een normale kaart
     if (G.jumpX === pi && (isHeatBasic(c) || (isSp(c) && bCat(c) === 3))) return false;
     if (G.sc === pi) { var hc0 = isHeatBasic(c) || (isSp(c) && bCat(c) === 3); // Super Combo: geen Heat, tenzij je 3x achter elkaar Heat gooit
       if (!G.scPlays && hc0 && P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && bCat(x) === 3); }).length < 3) return false;
@@ -2137,7 +2156,7 @@ var HX = (function () {
   // Heat Reactivatie Regel: een kaart die de Heat beëindigt (Stop Heat, Cancel, Cancel+, God) mag zelf nog gecanceld of gestolen worden
   function isEnder(c) { return isSp(c) && ['stopheat', 'cancel', 'cancelp', 'god'].indexOf(c.k) >= 0; }
   function reWindow(c) { return isEnder(c) && (G.reWin || G.phase === 'heat'); }
-  function reactable(c) { if (reWindow(c)) return true; if (G && G.opts.opMode && isSp(c) && c.k === 'op') return true; if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
+  function reactable(c) { if (reWindow(c)) return true; if (G && isSp(c) && c.k === 'op' && !G.heat && G.players.some(function (q, i) { return i !== G.cur && hasAb(i, 'blitz'); })) return true; if (G && G.opts.opMode && isSp(c) && c.k === 'op') return true; if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
   function targetsMe(ri, c, ans) {
     if (!isSp(c) || !ans || (ans.how && ans.how !== 'func') || TARGETED.indexOf(c.k) < 0) return false;
     if (c.k === 'devil' && ['onekaart', 'supersnitch'].indexOf(ans.f) < 0) return false;
@@ -2164,6 +2183,7 @@ var HX = (function () {
     var func = !isSp(c), fnc = func && !isHeatBasic(c); // functiekaart (A, 7, 8, J, K)
     var big = isSp(c) && ['lms', 'blackhole', 'superreset'].indexOf(c.k) >= 0; // tafelbrede kaarten: positieregel
     if (G.opts.opMode && isSp(c) && c.k === 'op') { var myOp = has('op'); return myOp ? [['cancelplus', myOp.id, 'Jouw O.P als Cancel+ (O.P Mode)'], ['diefplus', myOp.id, 'Jouw O.P als Dief+ — steel de O.P (O.P Mode)']] : []; } // O.P kan alleen door een andere O.P gestopt worden
+    if (isSp(c) && c.k === 'op' && hasAb(ri, 'blitz') && !G.heat) return [['blitzop', abCard(ri, 'blitz').id, '⚡ BLITZ! — onderschep de O.P vóór de aankondiging']]; // Ricky 11-12: Blitz Split-Second Intercept
     if (guarded(c)) return []; // O.P, Overheat en Rare Cards: niet te stelen, cancelen, klonen of freezen
     var heatNow = G.heat > 0 && G.phase === 'heat';
     var clonable = !heatNow && !isHeatBasic(c) && !(isSp(c) && (['god', 'devil', 'lms', 'blackhole', 'flow', 'overheat', 'blood'].indexOf(c.k) >= 0 || SPEC[c.k].multi)); // Ricky 06-12: Cloon en Cloon+ mogen ook op functiekaarten (A, 7, 8, J, K)
@@ -2236,6 +2256,9 @@ var HX = (function () {
     var eff = G.react.eff, opt = (eff.exo ? exoReact(ri, eff.pi) : eff.abil ? abReact(ri, eff.pi) : reactOptions(ri, eff.pi, eff.c, eff.ans)).find(function (o) { return o[0] === kind && (kind !== 'weerkaats' || tgt == null || o[3] === +tgt); });
     if (!opt) return false;
     G.react = null;
+    if (kind === 'blitzop') { var rb = P(ri), bc = abCard(ri, 'blitz'); rb.ab.splice(rb.ab.indexOf(bc), 1); bc.by = ri; G.pile.push(bc); G.top = bc; G.free = true; G.phase = 'normal'; G.blitzN = ri; G.blitzBreak = ri;
+      say('⚡ «BLITZ!» — ' + rb.name + ' onderschept de O.P van ' + P(eff.pi).name + ' in de fractie van een seconde, vóór de aankondiging: de O.P-functie gaat niet af. Blitz is opgeofferd — ' + rb.name + ' speelt nu een normale kaart.');
+      G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true; }
     if (G.turnSpBy !== ri) { G.turnSp = []; G.turnSpBy = ri; } G.turnSp.push(kind.replace('plus', '').replace('self', ''));
     var r = P(ri), card = r.hand.find(function (x) { return x.id === opt[1]; }); card.by = ri;
     if (eff.exo) { r.hand.splice(r.hand.indexOf(card), 1); return exoBlocked(eff, ri, kind, card); }
@@ -2327,7 +2350,7 @@ var HX = (function () {
   // Jump In: exact dezelfde kaart buiten je beurt — ook op jezelf (meerdere gelijke kaarten lozen). Wie het snelst is, wint.
   function offerJump(pi, c, steps, blocked) {
     var cands = [];
-    G.players.forEach(function (p, i) { if (p.hand.length < 2 || isOut(i) || i === blocked) return; var m = p.hand.find(function (x) { return x.r === c.r && x.s === c.s; }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null) || (c.r === 'Q' && !isSp(c) ? p.hand.find(function (x) { return isSp(x) && x.k === 'royalq'; }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
+    G.players.forEach(function (p, i) { if ((p.hand.length < 2 && !(p.hand.length === 1 && hasAb(i, 'jumpinx') && p.knocked)) || isOut(i) || i === blocked) return; var m = p.hand.find(function (x) { return x.r === c.r && x.s === c.s; }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null) || (c.r === 'Q' && !isSp(c) ? p.hand.find(function (x) { return isSp(x) && x.k === 'royalq'; }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
     if (!cands.length) return passTurn(steps);
     var human = cands.find(function (x) { return x.i === 0 && !P(0).bot; }), fast = null, jh = {}, anyJ = false;
     if (G.opts.hotseat) human = null;
@@ -2343,7 +2366,7 @@ var HX = (function () {
     if (!G.jump) return false;
     var p = P(pi), c = p.hand.find(function (x) { return x.id === cardId; });
     var rqJ = !!(c && isSp(c) && c.k === 'royalq' && G.jump.card.r === 'Q' && !isSp(G.jump.card)), jcs = G.jump.card.s; // Royal Queen: Jump In op een Vrouw (Q)
-    if (!c || (!rqJ && c.r !== G.jump.card.r) || (!rqJ && c.s !== G.jump.card.s && !(hasAb(pi, 'mirror') && color(c.s) && color(c.s) === color(G.jump.card.s))) || p.hand.length < 2) { if (!p.bot) { give(pi, 2, 'verkeerde Jump In'); hooks.render(); } return false; }
+    if (!c || (!rqJ && c.r !== G.jump.card.r) || (!rqJ && c.s !== G.jump.card.s && !(hasAb(pi, 'mirror') && color(c.s) && color(c.s) === color(G.jump.card.s))) || (p.hand.length < 2 && !(p.hand.length === 1 && hasAb(pi, 'jumpinx') && p.knocked))) { if (!p.bot) { give(pi, 2, 'verkeerde Jump In'); hooks.render(); } return false; }
     G.jump_from = G.jump.from; var jSteps = G.jump.steps; if (checkKnocks(pi)) return true; G.jump = null;
     if (G.loop || G.heaven || ((G.opts.shadow || G.opts.softJump) && !G.heat && G.phase !== 'heat')) {
       p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = rqJ ? { r: 'Q', s: jcs, id: c.id, virt: true } : c; G.suit = rqJ ? jcs : c.s; p.last = 'Soft Jump In ' + name(c); botKnock(pi);
@@ -2353,6 +2376,7 @@ var HX = (function () {
     p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); G.top = rqJ ? { r: 'Q', s: jcs, id: c.id, virt: true } : c; G.suit = rqJ ? jcs : c.s; G.lock = false; p.last = 'Jump In ' + name(c);
     botKnock(pi);
     var selfJ = pi === G.jump_from; rtAdd(pi, 'jump');
+    if (!p.hand.length) { G.jStorm = pi; say('🌪 JUMP-IN STORM — ' + p.name + ' wint met een Jump In als laatste kaart (Jump In X).'); return win(pi, 'normal', c); } // Ricky 11-12
     say('JUMP IN! ' + p.name + ' speelt ook ' + name(c) + (selfJ ? ' — op zichzelf.' : ' — de rotatie gaat verder vanaf ' + p.name + '.'));
     if (!selfJ) say(P(G.jump_from).name + ' is onderschept en mag zijn Jump In niet meer doen.');
     G.cur = pi; G.free = false; G.phase = 'normal';
@@ -3035,7 +3059,7 @@ var HX = (function () {
   }
 
   function passTurn(steps) {
-    G.selfSteal = null; G.selfClone = null;
+    G.selfSteal = null; G.selfClone = null; G.blitzN = null; G.blitzBreak = null;
     G.jumpX = null;
     G.scOpen = false;
     if (G.winner != null) return true;
@@ -3105,6 +3129,8 @@ var HX = (function () {
     if (was === 'exodia') { kind = '🌟 EXODIA'; base = 8; }
     else if (was === 'miniexodia') { kind = '🌟 MINI EXODIA'; base = 6; }
     else if (isSp(c) && c.k === 'op') { kind = 'O.P-winst'; base = 5; }
+    else if (G.blitzBreak === pi) { kind = '⚡ Blitzbreak — O.P onderschept'; base = 2; }
+    else if (G.jStorm === pi || (G.jumpX === pi && c && !isSp(c) && G.pile.length > 1 && G.pile[G.pile.length - 2].r === c.r && G.pile[G.pile.length - 2].s === c.s)) { kind = '🌪 Jump-In Storm Win'; base = 2; }
     else if (G.ds && G.ds.w === pi) { kind = '💀 Deadly Setup Win'; base = 3; }
     else if (G.dzBP === pi) { kind = '💀 Breaking Point Win (Deathzone)'; base = 3; }
     else if (G.loopBP === pi) { kind = '💀 Breaking Point Win (Loop)'; base = 3; }
@@ -3358,6 +3384,7 @@ var HX = (function () {
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
     if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
+    if (canDivine(pi).length && p.hand.length <= 6 && Math.random() < 0.5) return divine(pi, canDivine(pi)[0]);
     if (canExodia(pi, false)) return exodia(pi, false);
     if (canExodia(pi, true)) return exodia(pi, true);
     if (p.hand.length === 1 && !p.knocked && !(invis(pi) && Math.random() < 0.6) && Math.random() < knockP()) knock(pi);
@@ -3451,7 +3478,7 @@ var HX = (function () {
     cloneQs: function (ri) { if (!G || !G.react || !G.react.eff) return []; var e = G.react.eff; if (!isSp(e.c) || e.exo || e.abil) return []; try { return specQuestions(ri, { r: 'SP', k: e.c.k, id: e.c.id }, e.was === 'heat').filter(function (q) { return q.k !== 'how'; }); } catch (x) { return []; } },
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
-    moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, reverseTurn: reverseTurn, canReverse: canReverse,
+    moonJump: moonJump, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, canDivine: canDivine, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
@@ -3728,6 +3755,7 @@ function render() {
   $('bRev').hidden = !HX.canReverse(ME);
   $('bFreeze').hidden = !HX.canFreeze(ME);
   try { $('bShEsc').hidden = !HX.canShieldEscape(ME); } catch (e) {}
+  try { $('bDivine').hidden = !(HX.canDivine(ME) || []).length; } catch (e) {}
   $('bExo').hidden = !HX.canExodia(ME, false);
   $('bMini').hidden = !HX.canExodia(ME, true);
   $('awakeBox').hidden = !(me.hand.some(c => c.r === 'SP' && c.k === 'op') && !(G.awoken && G.awoken[ME]));
@@ -3978,6 +4006,7 @@ $('bSkip').onclick = () => A.skipTurn(ME);
 $('bRev').onclick = () => A.reverseTurn(ME);
 $('bFreeze').onclick = () => A.freezeOut(ME);
 $('bShEsc').onclick = () => A.shieldEscape(ME);
+$('bDivine').onclick = () => { const ok = HX.canDivine(ME) || []; if (!ok.length) return; const nm = k => HX.DIV[k].map(x => HX.SPEC[x].n).join(' + '); if (ok.length === 1) return ask([{ k: 'ok', t: '✨ Divine Sacrifice — ' + nm(ok[0]) + ' opofferen voor +3 punten en nog een keer spelen?', o: [['ja', 'Ja, opofferen'], ['nee', 'Nee']] }], a => { if (a.ok === 'ja') A.divine(ME, ok[0]); }); ask([{ k: 'p', t: '✨ Divine Sacrifice — welk paar offer je op (+3 punten, nog een keer)?', o: ok.map(k => [String(k), nm(k)]).concat([['x', 'Toch niet']]) }], a => { if (a.p !== 'x') A.divine(ME, +a.p); }); };
 $('bExo').onclick = () => A.exodia(ME, false);
 $('bMini').onclick = () => A.exodia(ME, true);
 $('sAwake').onchange = () => A.setAwake(ME, $('sAwake').value);
@@ -4107,7 +4136,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- Online: host draait het spel, vrienden sturen zetten ----------
-const WL = new Set(['invisAnswer','netPick','shieldEscape','guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
+const WL = new Set(['divine','invisAnswer','netPick','shieldEscape','guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
 function netMsg(t) { $('nMsg').textContent = t; }
 async function netReady() {
   const via = $('nVia').value;
@@ -5178,7 +5207,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v30a';
+const HXV = '11 dec v30b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
