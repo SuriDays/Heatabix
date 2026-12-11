@@ -433,6 +433,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>⚡ <b>One-Card Setup Play (v29y)</b>: speel 1 Kaart op je verdediger (de speler vóór jou): hij gaat naar 1 kaart en jij bent direct weer aan de beurt. Win je nu, ook via een combo (♦K-♦K-♦K, 3x kloppen, ♦6), dan is het een One-Card Setup Play (2 punten) en slipt hij.</li>
     <li>❄ <b>Freeze-rotatie (v29x)</b>: de beurt gaat verder vanaf de Freezer. Freeze je tegen de tijd in (jij zit vóór de bevroren speler), dan neem je de tijd mee en draait de rotatie om. Freeze is de enige die ook normale kaarten mag freezen; in de Heat alleen opofferen.</li>
     <li>🔀 <b>Shuffle (v29w)</b>: na Shuffle mag je nog een keer spelen.</li>
     <li>🚦 <b>Card Threat Zones (v29v)</b>: bij elke stoel een stip — 🔴 Finish Zone 1–3 (kan winnen, Heat gooien) · ⚪ Normal Zone 4–10 · 🟠 Loaded Zone 11–20 (heeft sowieso Heat) · 🟣 Arsenal Zone 21–30 (veel Jump Ins / speciale kaarten, verdedigt zichzelf) · ⚫ Overload Zone 31+. Tik op een stoel voor de uitleg.</li>
@@ -1617,7 +1618,7 @@ var HX = (function () {
         say('1 Kaart: ' + P(t4).name + ' gaat naar 1 kaart — kloppen verplicht! Geen extra beurt: ' + P(nextIdx(t4)).name + ' is aan de beurt.');
         botKnock(t4);
         G.free = true; G.prevActor = t4; G.cur = nextIdx(t4); G.okSetup = (G.cur === pi && t4 !== pi) ? pi : null;
-        if (G.okSetup != null) say('⚡ SLIP SETUP: ' + P(pi).name + ' is direct weer aan de beurt — wint hij nu, dan slipt ' + P(t4).name + ' (1 Kaart Win).');
+        if (G.okSetup != null) say('⚡ ONE-CARD SETUP PLAY: ' + P(pi).name + ' heeft zijn verdediger ' + P(t4).name + ' gestopt en is direct weer aan de beurt — wint hij nu (ook via een combo), dan slipt ' + P(t4).name + '.');
         beginTurn(); return true;
       }
       case 'dief': {
@@ -3111,7 +3112,7 @@ var HX = (function () {
     else if (was === 'min10') { kind = '–10-winst'; base = 2; }
     else if (was === 'symbool') { kind = 'Symbool-winst'; base = 2; }
     else if (G.shineBy === pi) { kind = 'Shine Win'; base = 2; }
-    else if (G.okSetup === pi) { kind = '⚡ 1 Kaart Win — Slip Setup'; base = 2; }
+    else if (G.okSetup === pi) { kind = '⚡ One-Card Setup Play (1 Kaart Win)'; base = 2; }
     else if (G.startHand === 1 && was !== 'combo') { kind = 'Winst met één kaart'; base = 2; }
     else { kind = 'Normale combo-winst'; base = 1; }
     // 28 officiële Win States (Legendary States doc): label + vaste punten waar het document die geeft
@@ -5174,7 +5175,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29x';
+const HXV = '11 dec v29y';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
