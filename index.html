@@ -436,6 +436,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>♾️ <b>Heatloop met Joker A's en 10 A's (v30d)</b>: krijg je een 2 Shift, Joker Shift, 10 Shift of Joker 8 A's, dan kun je ook met Joker A's (+5) of 10 A's (+10) de Heat terugsturen naar de afzender — de rotatie blijft.</li>
     <li>♣ <b>Symbol Dominance Win (v30c)</b>: winnen met Symbool heet nu zo. Geen limiet op het aantal normale kaarten van hetzelfde symbool — grootste vijand: Freeze (kan midden in je reeks ingrijpen).</li>
     <li>✨ <b>Divine Sacrifice (v30b)</b>: heb je God + Devil (of Angel + Demon, Angel + Human, Demon + Human), offer ze samen op: +3 punten en nog een keer spelen. Win je daarna: je winpunten komen erbij (max 5).</li>
     <li>⚡ <b>Blitz Split-Second Intercept (v30b)</b>: speelt iemand O.P, dan kan een speler met Blitz in de fractie van een seconde «BLITZ!» roepen: de O.P-functie gaat niet af, Blitz wordt opgeofferd en jij speelt een normale kaart (winst = Blitzbreak, 2 punten).</li>
@@ -904,6 +905,13 @@ var HX = (function () {
     say('✨ DIVINE SACRIFICE — ' + p.name + ' offert ' + SPEC[DIV[k][0]].n + ' en ' + SPEC[DIV[k][1]].n + ' op: +3 punten. Win hij nu, dan komen zijn winpunten erbij (max 5).');
     return extraTurn(pi, 'Divine Sacrifice');
   }
+  // Heatloop met Joker A's / 10 A's (Ricky 11-12): het A's-deel stuurt de Heat terug naar de Shift-afzender, de rotatie blijft
+  function heatLoopSp(pi, a, nm) {
+    var sr = G.srPrev; if (!(sr && sr.to === pi && sr.from !== pi && !isOut(sr.from) && (!a || a.rev !== 'time') && !revBlock(pi))) return false;
+    G.srPrev = null; var ln = (sr.n || 0) + 1; G.shiftRev = { from: pi, to: sr.from, n: ln }; G.sniper = false;
+    say('♾️ HEATLOOP — ' + P(pi).name + ' stuurt de Heat (' + G.heat + ') met ' + nm + ' terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' HEATLOOP ' + ln + 'x — wie houdt het het langst vol?' : ''));
+    G.prevActor = pi; G.cur = sr.from; beginTurn(); return true;
+  }
   function toBottom(pi) { var p = P(pi); p.hand.forEach(function (c, i) { G.decks[(i + pi) % 7].unshift(c); }); p.hand = []; p.knocked = false; }
 
   // ---------- wat mag er? ----------
@@ -1070,7 +1078,7 @@ var HX = (function () {
         break;
       case 'shift2': q.push({ k: 'target', t: '2 Shift — naar wie stuur je de Heat (+2)?', o: others(pi, true) }); break;
       case 'jshift': q.push({ k: 'target', t: 'Joker Shift — naar wie stuur je de Heat (+5)?', o: others(pi, true) }); break;
-      case 'jas': q.push({ k: 'mode', t: "Joker A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', 'Joker + tijd terug'], ['joker', 'Alleen Joker (+5)'], ['as', "Alleen A's (tijd terug)"]] }); break;
+      case 'jas': q.push({ k: 'mode', t: "Joker A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', 'Joker + tijd terug'], ['joker', 'Alleen Joker (+5)'], ['as', "Alleen A's (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
       case 'symbool': q.push({ k: 'suit', t: 'Symbool — welk symbool speel je leeg?', o: suitOpts() }); break;
       case 'reset': q.push({ k: 'target', t: 'Reset — wie gaat terug naar 7 kaarten?', o: everyone(pi) }); break;
       case 'snitch':
@@ -1128,7 +1136,7 @@ var HX = (function () {
         q.push({ k: 'target', t: '10 Shift — naar wie stuur je alle 10 Heat? (niet te verdelen)', o: others(pi, true) });
         break;
       case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
-      case 's10as': q.push({ k: 'mode', t: "10 A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen A's (tijd terug)"]] }); break;
+      case 's10as': q.push({ k: 'mode', t: "10 A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen A's (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
       case 's10sniper': q.push({ k: 'target', t: '10 Sniper — op wie richt je?', o: others(pi, true) }); break;
       case 'magneet':
         q.push({ k: 'm1', t: 'Magneet — eerste speler die al zijn Heat moet gooien', o: others(pi) });
@@ -1600,6 +1608,7 @@ var HX = (function () {
       case 'jas': {
         var m = a.mode || 'both';
         if (m !== 'as') addHeat(5);
+        if (m !== 'joker' && heat && heatLoopSp(pi, a, "Joker A's")) return true; // Ricky 11-12: Joker A's mag in een Heatloop
         if (m !== 'joker') { G.dir *= -1; say("Joker A's — tijd terug."); }
         if (!heat && m === 'as') return fszPass(1);
         G.sniper = false; return passTurn(1);
@@ -1790,6 +1799,7 @@ var HX = (function () {
       case 's10as': {
         var ma = a.mode || 'both';
         if (ma !== 'as') addHeat(10);
+        if (ma !== 'joker' && heat && heatLoopSp(pi, a, "10 A's")) return true; // Ricky 11-12: 10 A's mag in een Heatloop
         if (ma !== 'joker') { G.dir *= -1; say("10 A's — tijd terug."); }
         if (!heat && ma === 'as') return fszPass(1);
         G.sniper = false; return passTurn(1);
@@ -3529,7 +3539,7 @@ var KU = {
   s10shift: ['Alle 10 Heat naar 1 speler naar keuze — niet te verdelen.', 'Niet aan jezelf; de rotatie blijft gelijk. A\'s erop: Heatloop terug naar jou of terug in de tijd.', 'Stop Heat, Cancel, Magneet.'],
   s10verz: ["10 Heat of A's, en jij gaat uit de Heat.", "Tegen Sniper alleen als 10 Verzekering (geen A's).", '—'],
   s10shield: ['10 Heat + 1 ronde bescherming.', 'Nooit als laatste kaart. Sterkste defensieve Heat.', "SHIELD BREAK: A's van de buren links én rechts breken hem."],
-  s10as: ['10 Heat en/of tijd terug.', "Als 10: doelwit pakt 10 + tijd terug. Als A's: richting om. Of beide.", '—'],
+  s10as: ['10 Heat en/of tijd terug. Ook te gebruiken in een Heatloop: terug naar de Shift-afzender, rotatie blijft.', "Als 10: doelwit pakt 10 + tijd terug. Als A's: richting om. Of beide.", '—'],
   s10sniper: ['Gerichte 10 Heat op een speler naar keuze.', "Rotatie blijft gelijk. Alleen sterke verdediging telt (zoals Sniper). Geen A's.", 'Reset Heat mag als verdediging.'],
   magneet: ['2 spelers gooien al hun Heat in de Magneet; jij stuurt het totaal naar 1 speler.', 'Jokers, 2\'s, Speciale Heatkaarten — functies gaan niet af. Niet: A\'s, Stop Heat, Reset Heat, Overheat, O.P. Niet als laatste kaart.', '—'],
   angel: ['–10 · Cloon+ · 10 Shield.', '#3 sterkste kaart.', 'Cancel+, Dief+.'],
@@ -5208,7 +5218,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v30c';
+const HXV = '11 dec v30d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
