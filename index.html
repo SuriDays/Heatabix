@@ -432,6 +432,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🪦 <b>Min 10 Grave (v29u)</b>: te weinig normale kaarten bij Min 10? Je trekt open van het maindeck tot 10. Een functie- of speciale kaart stopt de trekfase niet meer: hij gaat open in je hand en je trekt door, maar winnen lukt dan niet. 10 normale kaarten en hand leeg = 2 punten.</li>
     <li>💀 <b>Deadly Setup (v29r, Select Mode, trapkaart)</b>: kies hardop een symbool. Iedereen legt zijn hand weg en pakt 1 kaart, er komt een Boer uit het maindeck. Wie een normale kaart van dat symbool heeft speelt voor de winst (3 punten, eerste vanaf de activator). Speciale kaart = verloren (niets pakken). Heeft niemand het: Deadly Setup valt uit als FSZ en de activator speelt verder.</li>
     <li>🌀 <b>Vortex 1 tegen 1 (v29r)</b>: speler 1 speelt 3x achter elkaar. Heat die hij dan gooit is voor hemzelf (de ander is tijdelijk uit de game) — joker, joker, joker en de ander staat na de Vortex voor 15.</li>
     <li>🛡 <b>Verzekering 1 tegen 1 (v29r)</b>: ben jij als enige over in de Heat, dan vecht je tegen jezelf: Heat pakken (Lucky Hand op eigen risico). Shield 1 tegen 1: 2x achter elkaar Heat gooien om de Shield te breken.</li>
@@ -2086,7 +2087,7 @@ var HX = (function () {
   }
   // –10: max 10 normale kaarten (3,4,5,6,9,10,Q) weg, symbool en cijfer maakt niet uit. Te weinig = open aanvullen van het maindeck tot 10 acties; een niet-normale kaart gaat naar je hand en –10 stopt. Hand leeg = –10-winst (2 punten).
   function doMin10(pi, c, pick) {
-    var p = P(pi), gone = 0, acts = 0, blind = false;
+    var p = P(pi), gone = 0, acts = 0, blind = false, fail10 = false;
     G.pile.splice(G.pile.indexOf(c), 1);
     var all = p.hand.filter(isNormal), nn = all.slice(0, 10);
     if (pick && pick.length) { var ch = all.filter(function (x) { return pick.indexOf(x.id) >= 0; }); if (ch.length && ch.length <= 10) nn = all.length > 10 ? ch.concat(all.filter(function (x) { return ch.indexOf(x) < 0; })).slice(0, 10) : all; }
@@ -2094,10 +2095,10 @@ var HX = (function () {
     while (acts < 10) {
       var d = drawOne(randomDeck()); if (!d) break; blind = true; acts++;
       if (isNormal(d)) { d.by = pi; G.pile.push(d); gone++; say('Blind Draw (open): ' + name(d) + ' — normaal, weg (' + acts + '/10).'); }
-      else { p.hand.push(d); say('Blind Draw (open): ' + name(d) + ' — geen normale kaart: naar je hand en –10 stopt (' + acts + '/10).'); break; }
-    }
+      else { p.hand.push(d); fail10 = true; say('Blind Draw (open): ' + name(d) + ' — geen normale kaart: open in je hand, Min 10 Grave lukt niet meer, maar je trekt door (' + acts + '/10).'); }
+    } // Min 10 Grave (Ricky 11-12): altijd de volledige trekfase afmaken
     G.pile.push(c); G.top = c;
-    say('–10: ' + p.name + ' gooit ' + gone + ' normale kaarten weg' + (blind ? ' (met Blind Draw)' : '') + '.');
+    say('–10: ' + p.name + ' gooit ' + gone + ' normale kaarten weg' + (blind ? ' (met Blind Draw)' : '') + '.' + (fail10 ? ' 🪦 Min 10 Grave mislukt — de trekfase is klaar, je mag je hand weer dichtdoen.' : ''));
     if (p.hand.length === 0) return win(pi, blind ? 'miracle' : 'min10', c);
     if (p.hand.length === 1) p.knocked = false;
     botKnock(pi);
@@ -3096,7 +3097,7 @@ var HX = (function () {
     else if (G.heaven) { kind = '☁ Heaven Win (in de Heaven State)'; base = 3; } // Ricky 06-12: winnen in de Heaven State = 3 punten
     else if (isSp(c) && c.k === 'royalq') { kind = 'Royal Queen-winst'; base = 3; }
     else if (isSp(c) && c.k === 'omni') { kind = 'Omni-winst'; base = 2; }
-    else if (was === 'miracle') { kind = 'Miracle Ten (–10 met Blind Draw)'; base = 2; }
+    else if (was === 'miracle') { kind = '🪦 Min 10 Grave (–10 met Blind Draw)'; base = 2; }
     else if (was === 'min10') { kind = '–10-winst'; base = 2; }
     else if (was === 'symbool') { kind = 'Symbool-winst'; base = 2; }
     else if (G.shineBy === pi) { kind = 'Shine Win'; base = 2; }
@@ -3479,7 +3480,7 @@ var KU = {
   graaf: ['Pak 1 tot 10 kaarten van een maindeck en speel daarna nog een keer.', 'Kaarten dicht pakken, pas kijken als alles gepakt is. Geen O.P.', 'Cancel, Dief; Cloon.'],
   poort: ['Bekijk de hand van een speler, pak er 1 kaart uit en speel nog een keer.', 'Nooit O.P. De gekozen speler mag reageren met Cancel(+), Dief(+), Cloon of Freeze. Wat je zag mag je niet delen.', 'Onzichtbaar is immuun.'],
   switch: ['Handen wisselen.', 'Jij wisselt met een ander, of twee anderen wisselen. Iedereen moet minimaal 2 kaarten hebben.', 'Cancel, Dief, Cloon, Freeze; Onzichtbaar niet.'],
-  min10: ['10 acties: gooi normale kaarten weg.', 'Gooi maximaal 10 normale kaarten weg (jij kiest welke). Te weinig? Aanvullen van het maindeck tot een niet-normale kaart. Hand leeg = 2 punten.', 'Cancel, Dief, Cloon, Freeze.'],
+  min10: ['10 acties: gooi normale kaarten weg.', 'Gooi maximaal 10 normale kaarten weg (jij kiest welke, symbool maakt niet uit). Te weinig? MIN 10 GRAVE: trek open van het maindeck tot je 10 hebt. Normale kaart = direct op het speeldeck. Functie- of speciale kaart = open in je hand, je kunt niet meer winnen, maar je trekt alles af. 10 normale kaarten en hand leeg = 2 punten.', 'Cancel, Dief, Cloon, Freeze.'],
   weerkaats: ['Stuur een effect of de Heat door naar een speler naar keuze.', 'Geen Heat-kaart, maakt geen nieuwe Heat.', '—'],
   j8as: ["Heat +5 met keuze: A's / Joker / Joker A's / Joker + 8 / volledig.", 'Kan een Heat Loop maken.', 'Stop Heat, Cancel.'],
   j10: ['Heat +10.', 'Opofferen alleen als A of 10, nooit als Joker.', 'Stop Heat, Cancel.'],
@@ -5161,7 +5162,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29t';
+const HXV = '11 dec v29u';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
