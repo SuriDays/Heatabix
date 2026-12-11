@@ -974,7 +974,7 @@ var HX = (function () {
     return { r: r };
   }
   // Dief in je eigen beurt: steel de kaart die net op het speeldeck is gespeeld
-  function stealSrc() { var t = G.pile[G.pile.length - 1]; if (!t || isNormal(t) || t.virt || (isSp(t) && (t.k === 'op' || bk(t.k) === 'dief' || RARE.indexOf(t.k) >= 0))) return null; return t; } // Ricky 11-12: ook je eigen kaart stelen mag
+  function stealSrc() { var t = G.pile[G.pile.length - 1]; if (!t || isNormal(t) || t.virt || (isSp(t) && (t.k === 'op' || bk(t.k) === 'dief' || RARE.indexOf(t.k) >= 0)) || (t.by === G.cur && G.selfSteal === G.cur)) return null; return t; } // eigen kaart stelen: 1x per beurt (geen eindeloze lus) // Ricky 11-12: ook je eigen kaart stelen mag
   // Cancel in je eigen beurt: een lopend effect beëindigen
   function cancelOpts(pi) {
     var o = [];
@@ -1582,6 +1582,7 @@ var HX = (function () {
       case 'dief': {
         if (!heat && eff.steal) {
           var st = eff.steal, si = G.pile.indexOf(st);
+          if (st.by === pi) G.selfSteal = pi;
           if (si >= 0) { G.pile.splice(si, 1); P(pi).hand.push(st); P(pi).knocked = false; say('🖐 DIEF: ' + P(pi).name + ' steelt ' + name(st) + ' van het speeldeck.'); }
           G.top = c; return extraTurn(pi, 'Dief');
         }
@@ -2515,6 +2516,7 @@ var HX = (function () {
     if (G.phase === 'heat') { if (G.lh) return; return luckyHand(pi, deckIdx); }
     if (G.phase === 'combo') {
       if (G.graaf >= 5) { if (!p.bot) say('Graaf-limiet: maximaal 5x graven per combo.'); return; }
+      if (G.sc === pi && G.scPlays >= 1) { give(pi, 2, 'Super Combo graaf'); say('⚠ OVERTREDING — graven mag bij Super Combo alleen in set 1. ' + p.name + ' pakt +2, Super Combo deactiveert, beurt voorbij.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; G.phase = 'normal'; G.free = false; G.prevActor = pi; G.cur = nextIdx(pi); beginTurn(); return true; } // Heataskills Super Combo F5 #1
       checkKnocks(pi); var g = drawOne(deckIdx); if (g) p.hand.push(g); G.graaf++; p.knocked = false;
       say(p.name + ' graaft (' + G.graaf + '/5).'); hooks.render(); return;
     }
@@ -2964,6 +2966,7 @@ var HX = (function () {
   }
 
   function passTurn(steps) {
+    G.selfSteal = null;
     G.jumpX = null;
     G.scOpen = false;
     if (G.winner != null) return true;
@@ -3331,7 +3334,7 @@ var HX = (function () {
       if (combo.length && p.hand.length > 1) return play(pi, combo[0].id);
       var fin = cards.filter(isNormal);
       if (fin.length) return play(pi, fin[0].id);
-      if (G.graaf < 2 && Math.random() < 0.6) { drawExtra(pi, Math.floor(Math.random() * 7)); G.seq++; var s2 = G.seq; return hooks.later(function () { botAct(s2); }, G.opts.speed * 0.6); }
+      if (G.graaf < 2 && !(G.sc === pi && G.scPlays >= 1) && Math.random() < 0.6) { drawExtra(pi, Math.floor(Math.random() * 7)); G.seq++; var s2 = G.seq; return hooks.later(function () { botAct(s2); }, G.opts.speed * 0.6); }
       if (cards.length) return play(pi, cards[0].id, botChoice(pi, cards[0]));
       return cannot(pi);
     }
