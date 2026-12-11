@@ -435,6 +435,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>😇 <b>Angel → Shield Win (v30a)</b>: word je overgeslagen door een 8, dan kun je ook met Angel (als 10 Shield) «Shield» zeggen en vrij doorspelen. Winnen = Shield Win.</li>
     <li>⚡ <b>One-Card Setup Play (v29y)</b>: speel 1 Kaart op je verdediger (de speler vóór jou): hij gaat naar 1 kaart en jij bent direct weer aan de beurt. Win je nu, ook via een combo (♦K-♦K-♦K, 3x kloppen, ♦6), dan is het een One-Card Setup Play (2 punten) en slipt hij.</li>
     <li>❄ <b>Freeze-rotatie (v29x)</b>: de beurt gaat verder vanaf de Freezer. Freeze je tegen de tijd in (jij zit vóór de bevroren speler), dan neem je de tijd mee en draait de rotatie om. Freeze is de enige die ook normale kaarten mag freezen; in de Heat alleen opofferen.</li>
     <li>🔀 <b>Shuffle (v29w)</b>: na Shuffle mag je nog een keer spelen.</li>
@@ -2475,13 +2476,13 @@ var HX = (function () {
     G.free = true; G.cur = was; G.prevActor = pi; G.seq++; beginTurn(); return true;
   }
   function duo() { return G.players.filter(function (q, i) { return !isOut(i) && !(G.placed && G.placed[i] != null) && !(G.hp && G.hp[i] <= 0); }).length === 2; }
-  function shieldCard(pi) { return P(pi).hand.find(function (x) { return isSp(x) && (x.k === 'jshield' || x.k === 's10shield'); }); }
+  function shieldCard(pi) { var h = P(pi).hand; return h.find(function (x) { return isSp(x) && (x.k === 'jshield' || x.k === 's10shield'); }) || h.find(function (x) { return isSp(x) && x.k === 'angel'; }); } // Ricky 11-12: Angel heeft 10 Shield → ook Shield Win
   function canShieldEscape(pi) { var k = G && G.skip8; return !!k && k.victim === pi && G.cur === k.cur && G.turns === k.turns && G.winner == null && !G.react && !G.jump && !G.drew && G.phase === 'normal' && !G.heat && !G.heaven && !isOut(pi) && !!shieldCard(pi); }
   function shieldEscape(pi) {
     if (!canShieldEscape(pi)) return false;
     var p = P(pi), c = shieldCard(pi), by = G.skip8.by; G.skip8 = null;
     p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, c); // de 8 blijft bovenop: jij speelt gewoon verder op de 8
-    say('🛡 «SHIELD!» — ' + p.name + ' onderbreekt de 8 met ' + SPEC[c.k].n + ' en speelt direct nog een keer (vrij spelen). Winnen nu = Shield Win.');
+    say('🛡 «SHIELD!» — ' + p.name + ' onderbreekt de 8 met ' + (c.k === 'angel' ? 'Angel (als 10 Shield)' : SPEC[c.k].n) + ' en speelt direct nog een keer (vrij spelen). Winnen nu = Shield Win.');
     G.turnSp = ['jshield']; G.turnSpBy = pi; G.seq++;
     G.free = true; G.phase = 'normal'; G.cur = pi; G.prevActor = by; beginTurn(); G.free = true; G.turnSp = ['jshield']; G.turnSpBy = pi; return true; // Ricky 07-12: na «Shield» mag je vrij spelen (♦8 → ♣9 mag)
   }
@@ -5177,7 +5178,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29z';
+const HXV = '11 dec v30a';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
