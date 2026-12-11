@@ -861,6 +861,21 @@ var HX = (function () {
     var t = c.r === 'JK' || c.r === '2' ? 'Hit Defense (Joker / 2)' : c.r === '8' ? 'Skip Defense (8)' : c.r === 'A' ? 'Reverse Defense (A) — let op wie nu de volgende is' : c.r === 'J' ? 'Boer Setup Play (last resort, 25%)' : isSp(c) ? 'Special Defense (' + SPEC[c.k].n + ')' : null;
     if (t) say('🛡 LAST CARD DEFENSE — ' + P(pi).name + ': ' + t + ' tegen ' + P(nx).name + ' (1 kaart).');
   }
+  // Heat Intelligence — The Art of Knowing When to Attack (Ricky 11-12): + = goed moment om Heat te starten, − = niet doen
+  function heatTiming(pi) {
+    var me = P(pi).hand.length, L = nextIdx(pi, 1, -1), Rr = nextIdx(pi, 1, 1), nx = P(nextIdx(pi)).hand.length, ln = P(L).hand.length, rn = P(Rr).hand.length, s = 0;
+    var oth = G.players.map(function (q, i) { return i; }).filter(function (i) { return i !== pi && !isOut(i) && !isPlaced(i); });
+    var h = P(pi).hand, heatN = h.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat); }).length, ints = h.filter(function (x) { return isSp(x) && ['cancel', 'cancelp', 'dief', 'diefp', 'cloon', 'cloonp'].indexOf(x.k) >= 0; }).length;
+    if (nx >= 1 && nx <= 3) s += 20;                          // 1–3 kaarten: onder druk zetten
+    if (ln <= 3 && rn <= 3) s += 15;                          // links én rechts bijna klaar
+    else if (nx >= 4 && nx <= 7) s += 3;                      // 4–7: mag, maar verwacht iets terug
+    if (h.some(function (x) { return isSp(x) && x.k === 'stopheat'; }) && heatN >= 3) s += 12; // Stop Heat + veel Heat
+    if (ints >= 2) s += 8;                                    // veel Cancel / Dief / Cloon
+    if (me <= 3 && nx >= 10) s -= 30;                         // jij 1–3, je doelwit 10+
+    if (ln >= 8 && rn >= 8) s -= 12;                          // beide buren veel kaarten: A Setup komt snel
+    if (me <= 3 && oth.length && oth.every(function (i) { return P(i).hand.length >= 7; })) s -= 25; // jij weinig, de rest veel: jij wordt hun target
+    return s;
+  }
   function toBottom(pi) { var p = P(pi); p.hand.forEach(function (c, i) { G.decks[(i + pi) % 7].unshift(c); }); p.hand = []; p.knocked = false; }
 
   // ---------- wat mag er? ----------
@@ -1445,7 +1460,7 @@ var HX = (function () {
       G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + '.'); G.sniper = false; return passTurn(1);
     }
     if (c.r === 'JK' || c.r === '2') { G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
-    if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.');
+    if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.' + (G.players.length >= 3 && !G.lock ? ' 🔄 HEAT ROTATION SWITCH: ' + P(pi).name + ' verdedigt nu ' + P(nextIdx(pi)).name + ', ' + P(nextIdx(pi, 1, -G.dir)).name + ' verdedigt nu ' + P(pi).name + '.' : ''));
       if (duo()) { say('1 tegen 1 — A\'s: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
       return afterPlay(pi, c, 1); }
     if (c.r === '8') {
@@ -1726,6 +1741,7 @@ var HX = (function () {
         if (m8 === 'j8' || m8 === 'full') {
           say(P(nextIdx(pi)).name + ' wordt overgeslagen (8).');
           var st8 = 2; while (st8 < G.players.length && invis(nextIdx(pi, st8))) { say(P(nextIdx(pi, st8)).name + ' is Onzichtbaar — de 8-sprong kan hem niet raken.'); st8++; }
+          if (nextIdx(pi, st8) !== pi) G.shiftRev = { from: pi, to: nextIdx(pi, st8), n: 0 }; // Ricky 11-12: Joker 8 A's is ook een Heatloop-kaart
           return passTurn(st8);
         }
         return passTurn(1);
@@ -3309,6 +3325,7 @@ var HX = (function () {
       if (isNormal(c)) { var same = p.hand.filter(function (x) { return isNormal(x) && x.s === c.s; }).length; s += same * 2; } // Jump In uitlokken
     }
     if (isHeatBasic(c)) s += nxt.hand.length <= 2 ? 40 : 8;
+    if (!(G.heat > 0) && (isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat))) s += heatTiming(pi); // Heat Intelligence: wanneer gooi je (geen) Heat
     if (c.r === 'JK' && !(G.heat > 0)) { var hc = p.hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat) || x.r === 'A'; }).length; if (hc <= 1) s -= 30; } // Heatabix-gezegde: gooi nooit een Joker alleen — 7 van de 10 keer komt hij met een A terug (Ricky 06-12)
     if (c.r === '8') s += nxt.hand.length <= 2 ? 35 : 10;
     if (c.r === 'J') s += 2;
@@ -5144,7 +5161,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29s';
+const HXV = '11 dec v29t';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
