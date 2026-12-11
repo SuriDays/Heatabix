@@ -304,6 +304,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <label style="margin-top:8px">Code van een tafel <input type="text" id="nCode" maxlength="4" style="text-transform:uppercase;max-width:110px" autocomplete="off"></label>
     <div class="acts"><button id="nJoin">Meedoen</button><button id="nSpec" title="Kijk mee zonder te spelen (je ziet geen kaarten)">👀 Meekijken</button></div>
     <p class="hint" id="nMsg"></p>
+    <p class="hint" id="nGh" hidden style="background:#5a0010;border:1px solid #ffd76a;border-radius:10px;padding:8px">⚠ Online spelen via 🌍 Internet werkt niet in de Claude-weergave (die blokkeert verbindingen naar buiten). Open de game hier, op laptop én telefoons dezelfde link:<br><a href="https://suridays.github.io/Heatabix/" target="_blank" rel="noopener" style="color:#ffd76a;font-weight:800">suridays.github.io/Heatabix</a></p>
     <div class="acts"><button id="nTest">🔧 Verbinding testen</button></div>
     <div id="nTestOut" class="hint" style="white-space:pre-line;font-size:14px"></div>
   </div>
@@ -313,6 +314,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
   <p class="hint" id="netS"></p>
   <ul id="netL" style="padding-left:18px;font-size:17px"></ul>
+  <p class="hint" id="netGh" hidden><a href="https://suridays.github.io/Heatabix/" target="_blank" rel="noopener" style="color:#ffd76a;font-weight:800">➜ Open suridays.github.io/Heatabix</a> — daar werkt online spelen op elk apparaat.</p>
   <div class="acts"><button class="go" id="netGo" hidden>Start het potje</button><button id="netX">Stoppen</button></div>
 </div></div>
 
@@ -5175,7 +5177,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29y';
+const HXV = '11 dec v29z';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -5384,7 +5386,7 @@ function offlineNote() { try { if (navigator.onLine === false) netMsg('📴 Geen
 try { window.addEventListener('offline', offlineNote); window.addEventListener('online', () => { try { netMsg('🌍 Weer internet — online spelen kan. · versie ' + HXV); } catch (e) {} }); } catch (e) {}
 setTimeout(offlineNote, 50);
 // ---------- Verbindingstest: elke server apart (verbinden, klein bericht, groot spelbericht) ----------
-const TEST_BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const TEST_BROKERS = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io/mqtt'];
 function testBroker(url) {
   return new Promise(res => {
     const enc = new TextEncoder(), t0 = Date.now(), topic = 'heatabix/test/' + Math.random().toString(36).slice(2, 10);
@@ -5423,10 +5425,11 @@ async function netTest() {
   out.textContent = 'Versie ' + HXV + ' · ' + (typeof WebSocket) + '\n' + rs.map((r, i) => (r.ok ? '✅ ' : '❌ ') + 'Server ' + (i + 1) + ' (' + lines[i] + '): ' + (r.ok ? 'werkt (' + r.ms + ' ms)' : r.why)).join('\n') + '\n' + (ok ? '👍 ' + ok + ' van ' + rs.length + ' servers werken — online spelen kan.' : '⚠ Geen enkele server werkt op dit netwerk. Probeer wifi of mobiel internet.');
 }
 setTimeout(() => { try { $('nTest').onclick = netTest; } catch (e) {} }, 0);
+setTimeout(() => { try { const gh = /github\.io$/.test(location.hostname) || location.hostname === 'localhost'; $('nGh').hidden = gh; if (!gh) { $('netGh').hidden = false; } } catch (e) {} }, 0); // Ricky 11-12: in de Claude-weergave kan 🌍 Internet niet verbinden
 setTimeout(() => { try { if (!document.getElementById('nMsg').textContent) netMsg('Versie ' + HXV); } catch (e) {} }, 0);
 // ---------- Verbinding via internet-server (MQTT over WebSocket) — werkt op elk netwerk ----------
 function makeRelay() {
-  const ALLB = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  const ALLB = ['wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt', 'wss://mqtt.eclipseprojects.io/mqtt', 'wss://broker.emqx.io/mqtt'];
   let onlyB = null; try { onlyB = new URLSearchParams(location.search).get('srv'); } catch (e) {}
   const BROKERS = onlyB ? ALLB.filter(b => b.indexOf(onlyB) >= 0) : ALLB;
   // Spelstand wordt ingepakt en in kleine stukjes (max ~900 tekens) verstuurd: alle servers laten kleine berichten door
@@ -5496,9 +5499,12 @@ function makeRelay() {
   function start() {
     if (S.started) return S.started;
     S.started = new Promise(res => {
-      let left = BROKERS.length, done = false;
-      BROKERS.forEach(u => conn(u).then(so => { left--; if (so && !done) { done = true; res(true); } if (!left && !done) res(false); }));
+      let round = 0;
+      const tryAll = () => { let left = BROKERS.length, done = false; round++;
+        BROKERS.forEach(u => conn(u).then(so => { left--; if (so && !done) { done = true; res(true); } if (!left && !done) { if (round < 3) setTimeout(tryAll, 1500); else res(false); } })); };
+      tryAll(); // fix 11-12: 3 pogingen (laptop net uit slaapstand / wifi nog niet klaar)
     });
+    S.started.then(ok => { if (!ok) S.started = null; }); // fix 11-12: een mislukte poging bleef bewaard, waardoor «opnieuw proberen» nooit meer werkte
     return S.started;
   }
   const sub = so => send(so, pkt(0x82, [new Uint8Array([0, so.pid++ & 255 || 1]), sstr(T() + '/#'), new Uint8Array([0])]));
@@ -5551,7 +5557,7 @@ function makeRelay() {
         S.code = patch.g; S.closed = false;
         clearInterval(S.hb); S.hb = setInterval(() => { if (S.code && !S.closed) { S.mev++; pub(T() + '/p/' + S.id, presMsg()); } }, 8000); // hartslag: laat elke 8 s zien dat je er nog bent
         const ok = await start();
-        if (!ok) { fail('Geen verbinding met de spelserver. Check je internet en probeer het opnieuw.'); return; }
+        if (!ok) { S.code = null; fail('Geen verbinding met de spelserver. ' + (/github\.io/.test(location.hostname) ? 'Check je internet (of firewall/antivirus/school- of werk-wifi) en druk op 🔧 Verbinding testen.' : 'Open de game voor online spelen op suridays.github.io/Heatabix — op álle apparaten dezelfde link.')); return; }
         S.socks.forEach(sub);
       }
       S.mev++;
