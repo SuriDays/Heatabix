@@ -1008,7 +1008,7 @@ var HX = (function () {
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
     oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "A's (opoffering)"]); });
-    if (how.length > 1 || !fo) q.push({ k: 'how', t: SPEC[c.k].n + ' — hoe speel je hem?' + (c.k === 'op' && oo.length ? ' (O.P opofferen = beginnersfout)' : ''), o: how.map(function (h) { return h[0] === 'func' && SPEC[c.k].ab ? ['func', 'Activeer: ' + SPEC[c.k].n] : h; }) });
+    if (how.length > 1 || !fo) q.push({ k: 'how', t: SPEC[c.k].n + ' — hoe speel je hem?' + (c.k === 'op' && oo.length ? ' (💡 tip: O.P nooit als A of Joker — de grootste verspilling, amateurzet)' : ''), o: how.map(function (h) { return h[0] === 'func' && SPEC[c.k].ab ? ['func', 'Activeer: ' + SPEC[c.k].n] : h; }) });
     var rest = specQuestions(pi, c, heat);
     if (bk(c.k) === 'cloon' && !heat && fo) { var src = cloneSrc(); rest = src.k ? specQuestions(pi, { r: 'SP', k: src.k, id: c.id }, false) : src.r === 'J' ? [{ k: 'suit', t: 'Cloon als Boer — kies het symbool', o: suitOpts() }] : []; rest.unshift({ k: 'info', t: 'Cloon kopieert: ' + (src.k ? SPEC[src.k].n : src.r === 'JK' ? 'Joker' : src.r), o: [['ok', 'Doorgaan']] }); }
     if (bk(c.k) === 'cancel' && !heat && fo) rest = [{ k: 'cx', t: 'Cancel — welk effect stop je?', o: cancelOpts(pi) }];
@@ -1395,6 +1395,7 @@ var HX = (function () {
     if (isSp(c) && eff.ans.how && eff.ans.how !== 'func') {
       var off = virtual(c, eff.ans.how, G.suit || SUITS[0]); G.top = off;
       say(p.name + ' offert ' + name(c) + ' op als ' + (eff.ans.how === 'JK' ? 'Joker' : "A's") + '.'); sttSay(pi);
+      if (c.k === 'op') say('💡 TIP: gooi O.P nooit als A of Joker — dat is de grootste verspilling in Heatabix (amateurzet).');
       var hw = hotWeight(c); if (hw) { G.hot = G.hot || {}; G.hot[pi] = (G.hot[pi] || 0) + hw; if (hw >= 2) say('🔥 ' + p.name + ' offert een sterke kaart op — of hij heeft geen keus, of hij heeft nog sterkere kaarten. ' + p.name + ' is HEET.'); }
       return basic(pi, off, was, {});
     }
@@ -3222,7 +3223,7 @@ var HX = (function () {
     var fo = funcOk(c), oo = offerOpts(c), danger = G.players.some(function (q, i) { return i !== pi && q.hand.length === 1; });
     var noHeat = !me.hand.some(function (x) { return x !== c && (isHeatBasic(x) || x.r === 'A'); });
     if (!fo || (danger && noHeat && c.k !== 'op' && ['cancel', 'dief', 'cloon', 'god', 'devil', 'stopheat', 'angel', 'demon', 'weerkaats', 'magneet'].indexOf(c.k) < 0 && !SPEC[c.k].heat)) {
-      if (oo.length) { a.how = oo.indexOf('JK') >= 0 && (heat || danger) ? 'JK' : oo[oo.length - 1]; return a; }
+      if (c.k === 'op' && fo) { /* O.P nooit opofferen */ } else if (oo.length) { a.how = oo.indexOf('JK') >= 0 && (heat || danger) ? 'JK' : oo[oo.length - 1]; return a; }
     }
     switch (c.k) {
       case 'abyss': a.form = heat ? (Math.random() < 0.5 ? 'A' : 'JK') : (['7', 'K', 'A', '8'])[Math.floor(Math.random() * 4)]; a.suit = botSuit(pi); break;
@@ -3328,7 +3329,7 @@ var HX = (function () {
     if (canExodia(pi, false)) return exodia(pi, false);
     if (canExodia(pi, true)) return exodia(pi, true);
     if (p.hand.length === 1 && !p.knocked && !(invis(pi) && Math.random() < 0.6) && Math.random() < knockP()) knock(pi);
-    var cards = legalCards(pi);
+    var cards = legalCards(pi).filter(function (c) { return !(isSp(c) && c.k === 'op' && !funcOk(c)); }); // Ricky 11-12: gooi O.P nooit als A of Joker — de grootste verspilling
     if (lvl() === 'easy' && cards.length && G.phase !== 'symbool') { // Makkelijk: speelt een willekeurige kaart die mag (wint wel als het kan)
       var wc = p.hand.length === 1 && cards.find(isWin); var rc = wc || cards[Math.floor(Math.random() * cards.length)];
       if (G.phase === 'heat' && Math.random() < 0.35) return luckyHand(pi, Math.floor(Math.random() * 7));
@@ -5143,7 +5144,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v29r';
+const HXV = '11 dec v29s';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
