@@ -436,6 +436,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>📜 <b>Lore in de game (v30e)</b>: bij een Heat van 30+ zingt de tafel «♫ Hita la Heat! ♫» (Lore #2), en 3 speciale kaarten achter elkaar van één speler = ⛓️ Mopa Chain (Lore #3).</li>
     <li>♾️ <b>Heatloop met Joker A's en 10 A's (v30d)</b>: krijg je een 2 Shift, Joker Shift, 10 Shift of Joker 8 A's, dan kun je ook met Joker A's (+5) of 10 A's (+10) de Heat terugsturen naar de afzender — de rotatie blijft.</li>
     <li>♣ <b>Symbol Dominance Win (v30c)</b>: winnen met Symbool heet nu zo. Geen limiet op het aantal normale kaarten van hetzelfde symbool — grootste vijand: Freeze (kan midden in je reeks ingrijpen).</li>
     <li>✨ <b>Divine Sacrifice (v30b)</b>: heb je God + Devil (of Angel + Demon, Angel + Human, Demon + Human), offer ze samen op: +3 punten en nog een keer spelen. Win je daarna: je winpunten komen erbij (max 5).</li>
@@ -1395,7 +1396,7 @@ var HX = (function () {
     hpSync(); p.hand.splice(p.hand.indexOf(c), 1); if (G.hp) G.hpLast[pi] = p.hand.length;
     G.glassPrev = { top: G.top, free: G.free, suit: G.suit };
     if (G.setBy !== pi) { G.setBy = pi; G.setSp = 0; }
-    if (isSp(c) && !SPEC[c.k].ab) G.setSp = (G.setSp || 0) + 1;
+    if (isSp(c) && !SPEC[c.k].ab) { G.setSp = (G.setSp || 0) + 1; if (G.setSp === 3) say('⛓️ MOPA CHAIN — ' + p.name + ' speelt 3 speciale kaarten achter elkaar: chaos voor de tafel, controle voor zichzelf.'); } // Lore #3
     c.by = pi; G.pile.push(c); G.top = c; G.free = false; if (!isSp(c) && c.s !== '★') G.suit = c.s;
     if (G.phase === 'heat' || isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat)) G.heatCards.push(c);
     p.last = name(c); G.lh = null;
@@ -1544,7 +1545,7 @@ var HX = (function () {
     if (G.pile.length) G.top = G.pile[G.pile.length - 1];
   }
   function heatOver() {
-    G.x2done = false; G.shAce = {};
+    G.x2done = false; G.shAce = {}; G.hitaChant = false;
     G.heatNo++;
     G.players.forEach(function (q, i) { var st = abCard(i, 'star'); if (st && (st.ch || 0) < 3) { st.ch = (st.ch || 0) + 1; if (st.ch === 3) say('⭐ Star van ' + q.name + ' is vol geladen (3/3): de volgende Heat die hij verliest keert terug.'); } });
     var pool = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && (x.r === '2' || x.r === 'JK' || (isSp(x) && SPEC[x.k].heat && ['overheat', 'stopheat', 'resetheat'].indexOf(x.k) < 0)); });
@@ -3070,6 +3071,7 @@ var HX = (function () {
   }
 
   function passTurn(steps) {
+    if (G.heat >= 30 && !G.hitaChant) { G.hitaChant = true; say('♫ Hita la Heat, Hita la Heat, Hita la Heat! ♫ — de Heat staat op ' + G.heat + '.'); } // Lore #2: het gezang bij grote Heat
     G.selfSteal = null; G.selfClone = null; G.blitzN = null; G.blitzBreak = null;
     G.jumpX = null;
     G.scOpen = false;
@@ -5218,7 +5220,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '11 dec v30d';
+const HXV = '12 dec v30e';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
