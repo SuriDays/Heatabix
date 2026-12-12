@@ -230,6 +230,23 @@ body.noorb #ring .seat .nowOrb,body.noorb #ring .orb,body.noorb #ring .otr,body.
 #dsBox .dsC{font:400 84px/1 'Bebas Neue',sans-serif;color:#fff;text-shadow:0 0 20px #9b5de5,0 0 40px #ff2a6a;animation:dsTick 1s ease-out infinite}
 #dsBox .dsS{font:700 14px Barlow,sans-serif;color:#ffd6f0}
 @keyframes dsTick{0%{transform:scale(1.6);opacity:.3}30%{transform:scale(1);opacity:1}100%{transform:scale(.95)}}
+/* ---------- Kaart-impact FX (12-12): elke gegooide kaart knalt op het speeldeck ---------- */
+#fx .shock{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid var(--mc);box-shadow:0 0 18px var(--mc),inset 0 0 12px var(--mc);animation:shockGo .6s ease-out both}
+#fx .shock.s2{animation-delay:.09s;border-width:2px}
+@keyframes shockGo{0%{transform:scale(.3);opacity:1}100%{transform:scale(var(--sz,5));opacity:0}}
+#fx .spk{position:absolute;width:var(--w,6px);height:var(--w,6px);margin:-3px 0 0 -3px;border-radius:50%;background:var(--mc);box-shadow:0 0 8px 2px var(--mc);animation:spkGo var(--d,.7s) cubic-bezier(.15,.7,.3,1) both}
+#fx .spk.sym{width:auto;height:auto;background:none;box-shadow:none;font-size:var(--fs,18px);color:var(--mc);text-shadow:0 0 8px var(--mc),0 0 2px #000;font-weight:900}
+@keyframes spkGo{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(var(--rt,0deg));opacity:0}}
+#fx .flashC{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,var(--mc) 0,transparent 65%);animation:flashC .35s ease-out both;mix-blend-mode:screen}
+@keyframes flashC{0%{transform:scale(.4);opacity:1}100%{transform:scale(1.8);opacity:0}}
+#fx .glyph{position:absolute;transform:translate(-50%,-50%);font:400 48px 'Bebas Neue',sans-serif;color:#fff;text-shadow:0 0 10px var(--mc),0 0 24px var(--mc),0 3px 0 #2a0507;animation:glyphGo .9s cubic-bezier(.2,.9,.3,1.3) both;white-space:nowrap}
+@keyframes glyphGo{0%{transform:translate(-50%,-50%) scale(2.6) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1) rotate(0);opacity:1}100%{transform:translate(-50%,-120%) scale(.9);opacity:0}}
+#fx .pillar{position:absolute;width:90px;margin-left:-45px;bottom:0;background:linear-gradient(0deg,var(--mc),transparent);opacity:.0;animation:pillarGo .9s ease-out both;filter:blur(2px)}
+@keyframes pillarGo{0%{opacity:0;transform:scaleX(.2)}25%{opacity:.75;transform:scaleX(1)}100%{opacity:0;transform:scaleX(.3)}}
+.pile .card.slam{animation:slamIn .42s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slamIn{0%{transform:scale(1.7) rotate(-14deg) translateY(-30px);filter:brightness(2.2)}55%{transform:scale(.88,.95) rotate(2deg)}100%{transform:none;filter:none}}
+body.fxshake2 #ring{animation:fxShake .3s ease-in-out}
+body.nofx #fx .shock,body.nofx #fx .spk,body.nofx #fx .flashC,body.nofx #fx .glyph,body.nofx #fx .pillar{display:none!important}
 #bgfx{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 #bgfx .a1,#bgfx .a2{position:absolute;width:80vmax;height:80vmax;border-radius:50%;filter:blur(40px);animation:hxAura 14s ease-in-out infinite}
 #bgfx .a1{left:-25vmax;top:-25vmax;background:radial-gradient(circle,rgba(170,60,255,.35),transparent 65%)}
@@ -534,6 +551,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>💥 <b>Kaart-impact (v30s)</b>: elke gegooide kaart knalt op het speeldeck: lichtflits, schokgolf, vonken en vliegende symbolen in de kleur van de kaart (rood ♥♦, blauw ♠♣, regenboog bij Joker, categoriekleur bij speciale kaarten met lichtzuil), de kaart slaat neer met een stuiter, en functiekaarten roepen hun functie (🔄 OM!, ⏭ SKIP, 🔥 +2, 🃏 JOKER!). Grote kaarten laten de tafel trillen; je telefoon trilt kort als jij gooit. Elke rang heeft een eigen tik-toon.</li>
     <li>🌀 <b>Vortex max 1 per speler (v30r)</b>: je kunt niet beide Vortex-plekken op dezelfde speler zetten, en wie al in een Vortex zit kan er geen tweede bij krijgen.</li>
     <li>🎬 <b>Video-herhaling (v30p)</b>: aan het einde van elk potje tik je op <b>🎬 Video-herhaling</b> en het hele potje speelt automatisch af aan de tafel: kaarten vliegen naar het speeldeck, je ziet Heat, wie aan de beurt is en het log. Met 💾 sla je de herhaling op als echt videobestand.</li>
     <li>🎥 <b>Video-herhaling (v30p)</b>: na elk potje op het eindscherm. De hele game speelt af als animatie: poppetjes aan tafel met hun kaarten, kaarten die naar het speeldeck vliegen, de lichtbal die de rotatie volgt, Heat-meter, banners bij grote momenten, opofferingen, +kaarten bij elke speler en een HEATABIX!-stempel met confetti op het eind. Snelheid kiezen, terugspoelen, ⭐ alleen hoogtepunten, en 💾 opslaan als video (mp4/webm) om te delen.</li>
@@ -3878,7 +3896,23 @@ function orbTick(G) {
     if (u < 1) ORB.raf = requestAnimationFrame(step); else { ORB.raf = 0; ORB.ang = ang[ang.length - 1]; } };
   ORB.raf = requestAnimationFrame(step);
 }
+function fxImpact(G, c) {
+  if (!FX2.on || !c) return; const pile = $('ring').querySelector('.pile'), at = fxAt(pile); if (!at) return; const fx = $('fx');
+  const sp = c.r === 'SP', red = /[♥♦]/.test(c.s || ''), col = sp ? magicColor(c) : c.r === 'JK' ? '#ffcf4a' : red ? '#ff3b4f' : '#7fc8ff';
+  const big = sp || c.r === 'JK' || G.heat >= 10, add = (cls, css, life) => { const d = document.createElement('i'); d.className = cls; d.style.left = at.x + 'px'; d.style.top = at.y + 'px'; d.style.setProperty('--mc', col); for (const k in css) d.style.setProperty(k, css[k]); fx.appendChild(d); setTimeout(() => d.remove(), life || 1000); return d; };
+  add('flashC', {}, 400); add('shock', { '--sz': big ? 7 : 4.5 }, 700); if (big) add('shock s2', { '--sz': 9 }, 800);
+  const n = sp ? 22 : c.r === 'JK' ? 20 : 12, sym = sp ? '✦' : c.r === 'JK' ? '★' : c.s;
+  for (let k = 0; k < n; k++) { const a = k / n * 6.283 + Math.random() * .4, dist = 50 + Math.random() * (big ? 110 : 70), isS = k % 3 === 0; const d = add(isS ? 'spk sym' : 'spk', { '--dx': Math.cos(a) * dist + 'px', '--dy': Math.sin(a) * dist + 'px', '--d': (.5 + Math.random() * .5) + 's', '--rt': (Math.random() * 360 - 180) + 'deg', '--w': (3 + Math.random() * 5) + 'px', '--fs': (14 + Math.random() * 12) + 'px' }, 1100); if (isS) d.textContent = sym; if (c.r === 'JK') d.style.setProperty('--mc', ['#ff3b3b', '#ffb000', '#38d39f', '#3a86ff', '#c77dff'][k % 5]); }
+  const pc = pile.querySelector('.card'); if (pc) { pc.classList.remove('slam'); void pc.offsetWidth; pc.classList.add('slam'); }
+  const G2 = { 'A': '🔄 OM!', '8': '⏭ SKIP', '7': '7 ➕', 'K': '👑', '2': '🔥 +2', 'JK': '🃏 JOKER!' }; const gl = sp ? (HX.SPEC[c.k] ? HX.SPEC[c.k].n.toUpperCase() : '') : G2[c.r];
+  if (gl) { const g = add('glyph', {}, 950); g.textContent = gl; g.style.top = (at.y - 40) + 'px'; if (sp) g.style.fontSize = '34px'; }
+  if (sp) { const pl = add('pillar', {}, 950); pl.style.top = ''; pl.style.height = (at.y + 20) + 'px'; pl.style.bottom = 'auto'; pl.style.top = '0px'; }
+  if (big) { document.body.classList.remove('fxshake2'); void document.body.offsetWidth; document.body.classList.add('fxshake2'); setTimeout(() => document.body.classList.remove('fxshake2'), 320); }
+  try { if (navigator.vibrate && c.by === ME) navigator.vibrate(big ? [15, 30, 25] : 12); } catch (e) {}
+  try { if (!sp && typeof sfxTone === 'function' && SFX.on) { const rk = { A: 14, K: 13, Q: 12, J: 11, JK: 15 }[c.r] || +c.r || 8; if (!sfxInit()) return; const t = SFX.ctx.currentTime; sfxTone(180 + rk * 38, t, .09, 'triangle', .06, 120 + rk * 20); } } catch (e) {}
+}
 function fx2(G, me) {
+  try { const lc = G.pile && G.pile[G.pile.length - 1]; if (lc && FX2.t0 === G.t0 && lc.id !== FX2.lastId && FX2.lastId != null) fxImpact(G, lc); FX2.t0 = G.t0; FX2.lastId = lc ? lc.id : null; } catch (e) {}
   try { orbTick(G); } catch (e) {}
   try { document.body.classList.toggle('nofx', !FX2.on); } catch (e) {}
   const h = G.winner == null ? (G.heat || 0) : 0; ['heat1', 'heat2', 'heat3'].forEach((c, i) => document.body.classList.toggle(c, FX2.on && h >= [10, 30, 60][i] && h < ([30, 60, 1e9][i])));
@@ -5639,7 +5673,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30r';
+const HXV = '12 dec v30s';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
