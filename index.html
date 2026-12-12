@@ -138,6 +138,31 @@ body.hs-hide #hand,body.hs-hide #meEye{filter:blur(14px);pointer-events:none}
 @keyframes hxAuraCard{0%,100%{filter:drop-shadow(0 0 6px var(--mc)) drop-shadow(0 0 14px var(--mc))}50%{filter:drop-shadow(0 0 14px var(--mc)) drop-shadow(0 0 30px var(--mc))}}
 @keyframes hxName{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{transform:translate(-50%,-10px) scale(1.08);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-46px) scale(1);opacity:0}}
 @keyframes hxShimmer{0%{transform:translateX(-140%) rotate(20deg)}60%,100%{transform:translateX(240%) rotate(20deg)}}
+/* ---------- FX 2.0 (12-12): Heat-aura, stoel-aura's, banners, vliegende kaarten ---------- */
+@keyframes fxShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,4px)}}
+@keyframes fxBanner{0%{transform:translate(-50%,-50%) scale(.4);opacity:0;letter-spacing:12px}18%{transform:translate(-50%,-50%) scale(1.12);opacity:1;letter-spacing:3px}75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{transform:translate(-50%,-62%) scale(1.04);opacity:0}}
+@keyframes fxEmber{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:1}100%{transform:translateY(-70vh) translateX(var(--ex)) scale(.3);opacity:0}}
+@keyframes fxFinish{0%,100%{box-shadow:0 0 0 2px rgba(255,60,40,.9),0 0 10px 2px rgba(255,40,20,.5)}50%{box-shadow:0 0 0 3px rgba(255,90,40,1),0 0 22px 7px rgba(255,40,20,.85)}}
+@keyframes fxBubble{0%,100%{box-shadow:0 0 0 3px rgba(90,180,255,.8),0 0 18px 6px rgba(90,180,255,.45)}50%{box-shadow:0 0 0 5px rgba(140,210,255,.95),0 0 30px 10px rgba(90,180,255,.7)}}
+@keyframes fxFrost{0%{opacity:0}20%{opacity:1}100%{opacity:0}}
+@keyframes fxVig{0%,100%{opacity:.55}50%{opacity:.95}}
+#fxv{position:fixed;inset:0;pointer-events:none;z-index:8;opacity:0;transition:opacity .6s}
+body.heat1 #fxv{opacity:1;background:radial-gradient(ellipse at center,transparent 55%,rgba(255,120,30,.22) 100%)}
+body.heat2 #fxv{opacity:1;background:radial-gradient(ellipse at center,transparent 45%,rgba(255,50,20,.38) 100%);animation:fxVig 2.4s ease-in-out infinite}
+body.heat3 #fxv{opacity:1;background:radial-gradient(ellipse at center,transparent 35%,rgba(170,0,40,.55) 85%,rgba(90,0,90,.6) 100%);animation:fxVig 1.2s ease-in-out infinite}
+body.heat2 .pile,body.heat3 .pile{filter:drop-shadow(0 0 14px rgba(255,80,20,.8))}
+body.heat3 .pile{filter:drop-shadow(0 0 24px rgba(255,30,60,.95))}
+body.fxshake .wrap{animation:fxShake .45s ease-in-out}
+#fx .ember{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 3px rgba(255,90,20,.9);animation:fxEmber linear both}
+#fx .banner{position:absolute;left:50%;top:42%;font:400 44px 'Bebas Neue',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 12px var(--mc),0 0 28px var(--mc),0 0 48px var(--mc);animation:fxBanner 1.9s ease-out both;z-index:3}
+#fx .frost{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(150,220,255,.55) 100%);animation:fxFrost 1.4s ease-out both}
+#fx .fly{position:fixed;width:34px;height:48px;border-radius:6px;background:linear-gradient(135deg,#fff,#ffe7b0);box-shadow:0 0 12px var(--mc,#ffcf4a);transition:transform .42s cubic-bezier(.3,.7,.3,1),opacity .42s;z-index:4}
+.seat.finishZ{animation:fxFinish 1.3s ease-in-out infinite}
+.seat.shieldZ{animation:fxBubble 1.8s ease-in-out infinite}
+.seat .auraTag{position:absolute;bottom:-9px;right:-4px;font-size:12px;filter:drop-shadow(0 0 4px #000)}
+@media (prefers-reduced-motion: reduce){body.fxshake .wrap,.seat.finishZ,.seat.shieldZ,#fx .ember,#fx .banner{animation:none!important}}
+body.nofx #fxv,body.nofx #fx .ember,body.nofx #fx .banner,body.nofx #fx .fly{display:none!important}
+body.nofx .seat.finishZ,body.nofx .seat.shieldZ{animation:none!important}
 #bgfx{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 #bgfx .a1,#bgfx .a2{position:absolute;width:80vmax;height:80vmax;border-radius:50%;filter:blur(40px);animation:hxAura 14s ease-in-out infinite}
 #bgfx .a1{left:-25vmax;top:-25vmax;background:radial-gradient(circle,rgba(170,60,255,.35),transparent 65%)}
@@ -249,7 +274,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </div>
 
 <div id="bgfx"><div class="a1"></div><div class="a2"></div></div>
-<div id="fx"></div>
+<div id="fxv"></div><div id="fx"></div>
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
@@ -278,6 +303,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Eerste Reactieregel (alleen na de eerste zet van het potje: de buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
   <label>Hulp: speelbare kaarten oplichten <input type="checkbox" id="sHelp" checked></label>
+  <label>✨ Extra effecten (Heat-aura, banners, schudden) <input type="checkbox" id="sFX" checked onchange="try{localStorage.setItem('hx-fx',this.checked?'1':'0')}catch(e){};FX2.on=this.checked"></label>
   <label>✊ Knock Ritual (iedereen klopt 1x bij start) <input type="checkbox" id="sKR" checked onchange="try{localStorage.setItem('hx-kr',this.checked?'1':'0')}catch(e){}"></label>
   <label>🪑 Stoel kiezen (3-2-1) + Swashi-start <input type="checkbox" id="sRitual" checked></label>
   <label id="lDim" hidden>Universum <select id="sDim"><option value="random">🎲 Loting</option><option value="noheat">❄️ No Heat Universe</option><option value="reverse">🔄 Reverse Universe</option><option value="silent">🤫 Silent Universe</option><option value="chaos">🎲 Chaos Universe</option></select></label>
@@ -438,6 +464,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>✨ <b>FX 2.0 (v30i)</b>: Heat-aura op de tafel (oranje vanaf 10, rood met vonken vanaf 30, inferno vanaf 60), scherm schudt bij grote Heat-sprongen en slips, banners bij Heatloop/Shield/Freeze/Blitz/Mopa Chain/Hita la Heat/Deadly Setup/Exodia, vliegende kaarten van stoel naar speeldeck, rode aura bij spelers in de Finish Zone, blauwe bubbel bij een Shield, ✨🛡🌀 bij abilities/verzekerd/Vortex, en 17 nieuwe geluiden (Shield, Freeze, Dief, Cancel, Cloon, ability, trap, O.P, Heatloop, gezang, boom, rotatie, skip, Blitz, Mopa Chain, Exodia). Uit te zetten in het startmenu.</li>
     <li>🏋️ <b>Training Mode (v30h)</b>: van élke speciale kaart een eigen scenario (startmenu), per categorie. Je krijgt de kaart in een situatie waarin hij werkt en speelt hem met zijn functie; voortgang per kaart.</li>
     <li>🎓 <b>Academy +6 lessen (v30g)</b>: Dief in de Heat, Cancel, Clone Sequence Win, Ability activeren, Heatloop en Dief Combo Win (Legend) — nu 15 lessen.</li>
     <li>🎓 <b>Heatabix Academy (v30f)</b>: 9 korte lessen voor nieuwe spelers (startmenu): symbool/cijfer, kloppen, Heat met een A, combo, Jump In, Stop Heat, Free State Zone, Last Card Defense en One-Card Setup Play. Elke les opent de volgende.</li>
@@ -3684,7 +3711,32 @@ function fxMagic(c, el) {
   for (let k = 0; k < n; k++) { const sp = document.createElement('i'); sp.className = 'spark'; const a = k / n * Math.PI * 2, d = 60 + Math.random() * 70; sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.setProperty('--dx', Math.cos(a) * d + 'px'); sp.style.setProperty('--dy', Math.sin(a) * d + 'px'); sp.style.setProperty('--mc', k % 3 ? mc : '#ffffff'); sp.style.animationDelay = (Math.random() * .12) + 's'; fx.appendChild(sp); setTimeout(() => sp.remove(), 1100); }
   const nm = document.createElement('div'); nm.className = 'mname'; nm.textContent = '✦ ' + HX.SPEC[c.k].n + ' ✦'; nm.style.left = x + 'px'; nm.style.top = (r.top - 34) + 'px'; nm.style.setProperty('--mc', mc); fx.appendChild(nm); setTimeout(() => nm.remove(), 1700);
 }
+const FX2 = { on: (() => { try { return localStorage.getItem('hx-fx') !== '0'; } catch (e) { return true; } })(), seen: null, emb: 0, heat: 0 };
+function fxBanner(txt, col) { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'banner'; d.textContent = txt; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); setTimeout(() => d.remove(), 2000); }
+function fxShake() { if (!FX2.on) return; document.body.classList.remove('fxshake'); void document.body.offsetWidth; document.body.classList.add('fxshake'); setTimeout(() => document.body.classList.remove('fxshake'), 500); }
+function fxFrost() { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'frost'; $('fx').appendChild(d); setTimeout(() => d.remove(), 1500); }
+function fxEmbers(n) { if (!FX2.on) return; for (let k = 0; k < n; k++) { const e = document.createElement('i'); e.className = 'ember'; e.style.left = (10 + Math.random() * 80) + 'vw'; e.style.setProperty('--ex', (Math.random() * 120 - 60) + 'px'); e.style.animationDuration = (2.2 + Math.random() * 2) + 's'; e.style.animationDelay = (Math.random() * .8) + 's'; $('fx').appendChild(e); setTimeout(() => e.remove(), 5200); } }
+function fxFly(fromEl, toEl, col) { if (!FX2.on || !fromEl || !toEl) return; const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(); const d = document.createElement('i'); d.className = 'fly'; d.style.left = (a.left + a.width / 2 - 17) + 'px'; d.style.top = (a.top + a.height / 2 - 24) + 'px'; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) rotate(' + (Math.random() * 40 - 20) + 'deg) scale(.9)'; d.style.opacity = '0.15'; })); setTimeout(() => d.remove(), 480); }
+function fx2(G, me) {
+  try { document.body.classList.toggle('nofx', !FX2.on); } catch (e) {}
+  const h = G.winner == null ? (G.heat || 0) : 0; ['heat1', 'heat2', 'heat3'].forEach((c, i) => document.body.classList.toggle(c, FX2.on && h >= [10, 30, 60][i] && h < ([30, 60, 1e9][i])));
+  if (h - FX2.heat >= 10) { fxShake(); if (h >= 30) try { sfx('boom'); } catch (e) {} } FX2.heat = h;
+  if (FX2.on && h >= 30 && Date.now() - FX2.emb > 1800) { FX2.emb = Date.now(); fxEmbers(h >= 60 ? 14 : 7); }
+  // stoel-aura's: Finish Zone, Shield, abilities, verzekerd
+  const seats = $('ring').querySelectorAll('.seat');
+  G.players.forEach((p, i) => { const el = seats[i]; if (!el) return; const inv = HX.invis(i) && i !== ME;
+    el.classList.toggle('finishZ', FX2.on && !inv && G.winner == null && p.hand.length > 0 && p.hand.length <= 3);
+    el.classList.toggle('shieldZ', FX2.on && !!(G.shield && G.shield[i]));
+    let tag = ''; if (p.ab && p.ab.length) tag += '✨'; if (G.insured && G.insured[i]) tag += '🛡'; if (G.vortex && G.vortex[i]) tag += '🌀';
+    let t = el.querySelector('.auraTag'); if (tag) { if (!t) { t = document.createElement('span'); t.className = 'auraTag'; el.appendChild(t); } t.textContent = tag; } else if (t) t.remove(); });
+  // vliegende kaart + banners bij nieuwe meldingen
+  const top = G.log && G.log[0]; if (top === FX2.seen) return; let i = G.log.indexOf(FX2.seen); if (i < 0 || i > 6) i = 1; FX2.seen = top; const news = G.log.slice(0, i).join(' | ');
+  const real = G.pile[G.pile.length - 1]; if (real && real.by != null && real.by !== ME && /speelt|Jump/.test(news)) fxFly(seats[real.by], $('ring').querySelector('.pile'), real.r === 'SP' ? magicColor(real) : '#ffcf4a');
+  const B = [[/EXODIA/, '⚡ EXODIA ⚡', '#ffd700'], [/HEATLOOP/, '♾️ HEATLOOP', '#ff7a2a'], [/SHIELD BREAK/, '🛡💥 SHIELD BREAK', '#5ab4ff'], [/«SHIELD!»/, '🛡 SHIELD!', '#5ab4ff'], [/MOPA CHAIN/, '⛓️ MOPA CHAIN', '#c77dff'], [/Hita la Heat/, '♫ HITA LA HEAT ♫', '#ff5a36'], [/DEADLY SETUP/, '💀 DEADLY SETUP', '#9b5de5'], [/«BLITZ!»|BLITZ —/, '⚡ BLITZ', '#ffe066'], [/FREEZE/i, '❄ FREEZE', '#9be7ff'], [/HEAT ASSIST/, '🤝 HEAT ASSIST', '#ffb347'], [/DIVINE SACRIFICE/, '✨ DIVINE SACRIFICE', '#fff3b0'], [/ONE-CARD SETUP PLAY/, '⚡ ONE-CARD SETUP', '#ffcf4a'], [/HEAT SLIPPING|slipt/, '☄️ SLIP!', '#ff3b3b'], [/LAST CARD DEFENSE/, '🛡 LAST CARD DEFENSE', '#ffd166']];
+  for (const [re, txt, col] of B) if (re.test(news)) { fxBanner(txt, col); if (/FREEZE/i.test(txt)) fxFrost(); if (/SLIP|EXODIA/.test(txt)) fxShake(); break; }
+}
 function animate(G, me, myTurn) {
+  try { fx2(G, me); } catch (e) {}
   const now = Date.now(), real = G.pile[G.pile.length - 1], tid = G.top ? (real ? real.id : G.top.id) + ':' + G.pile.length : null;
   const pc = $('ring').querySelector('.pile .card');
   if (tid !== AN.top) { AN.top = tid; AN.topT = now; AN.magic = !!(real && real.r === 'SP'); if (AN.magic && pc) fxMagic(real, pc); }
@@ -4912,6 +4964,22 @@ function sfx(kind) {
   else if (kind === 'win') { [523, 659, 784, 1047, 1319].forEach((f, i) => sfxTone(f, t + i * 0.09, 0.5, 'triangle', 0.13)); }
   else if (kind === 'special') { sfxTone(880, t, 0.3, 'sine', 0.08, 1760); sfxTone(1320, t + 0.05, 0.3, 'sine', 0.05, 2200); }
   else if (kind === 'hot') { sfxNoise(t, 0.5, 0.15, 3000); sfxTone(200, t, 0.4, 'sawtooth', 0.05, 120); }
+  else if (kind === 'shield') { [1200, 1800, 2400].forEach((f, i) => sfxTone(f, t + i * 0.015, 0.6, 'triangle', 0.07, f * 0.98)); sfxNoise(t, 0.08, 0.15, 4000); }
+  else if (kind === 'freeze') { sfxTone(2400, t, 0.5, 'sine', 0.07, 700); sfxNoise(t, 0.5, 0.12, 6000); [3136, 2637, 2093].forEach((f, i) => sfxTone(f, t + 0.08 * i, 0.25, 'sine', 0.04)); }
+  else if (kind === 'steal') { sfxNoise(t, 0.25, 0.22, 1500); sfxTone(300, t, 0.22, 'sawtooth', 0.05, 900); }
+  else if (kind === 'cancel') { sfxTone(140, t, 0.32, 'square', 0.1); sfxTone(147, t, 0.32, 'square', 0.08); }
+  else if (kind === 'clone') { [880, 880].forEach((f, i) => sfxTone(f, t + i * 0.12, 0.18, 'triangle', 0.1, 1320)); }
+  else if (kind === 'ability') { [523, 784, 1047, 1568].forEach((f, i) => sfxTone(f, t + i * 0.05, 0.4, 'sine', 0.07)); sfxNoise(t, 0.4, 0.05, 7000); }
+  else if (kind === 'trap') { [55, 82, 98].forEach(f => sfxTone(f, t, 1.1, 'sawtooth', 0.07, f * 0.9)); sfxNoise(t, 0.9, 0.08, 300); }
+  else if (kind === 'op') { [262, 330, 392, 523, 659].forEach((f, i) => sfxTone(f, t + i * 0.03, 1.4, 'sine', 0.06)); sfxTone(1047, t + 0.3, 1.2, 'triangle', 0.05); }
+  else if (kind === 'loop') { [660, 990, 660, 990].forEach((f, i) => sfxTone(f, t + i * 0.09, 0.08, 'square', 0.06)); }
+  else if (kind === 'chant') { for (let i = 0; i < 6; i++) { sfxNoise(t + i * 0.22, 0.06, 0.25, 1800); sfxTone(i % 2 ? 220 : 196, t + i * 0.22, 0.18, 'sawtooth', 0.05); } }
+  else if (kind === 'boom') { sfxTone(70, t, 0.9, 'sine', 0.35, 30); sfxNoise(t, 0.6, 0.25, 120); }
+  else if (kind === 'rotate') { sfxNoise(t, 0.3, 0.12, 900); sfxTone(700, t, 0.3, 'sine', 0.06, 250); }
+  else if (kind === 'skip') { sfxTone(900, t, 0.06, 'square', 0.07); sfxTone(600, t + 0.09, 0.08, 'square', 0.07); }
+  else if (kind === 'blitz') { sfxTone(1800, t, 0.12, 'sawtooth', 0.09, 200); sfxNoise(t, 0.12, 0.2, 5000); sfxTone(1600, t + 0.12, 0.1, 'sawtooth', 0.07, 300); }
+  else if (kind === 'chain') { for (let i = 0; i < 5; i++) sfxNoise(t + i * 0.05, 0.04, 0.2, 3500 + i * 300); }
+  else if (kind === 'epic') { [131, 196, 262, 392, 523, 784].forEach((f, i) => sfxTone(f, t + i * 0.12, 1.6, 'sawtooth', 0.05)); sfxTone(60, t, 1.5, 'sine', 0.3, 40); }
   else if (kind === 'knock') { sfxTone(180, t, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.14, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.28, 0.08, 'sine', 0.3, 90); }
 }
 function sfxScan(G) {
@@ -4919,6 +4987,8 @@ function sfxScan(G) {
   const top = G.log[0]; if (SFX.seen === top) return;
   let i = G.log.indexOf(SFX.seen); if (i < 0 || i > 6) i = 1; SFX.seen = top;
   const news = G.log.slice(0, i).join(' | '); if (Date.now() - SFX.last < 120) return; SFX.last = Date.now();
+  const k0 = /EXODIA/.test(news) ? 'epic' : /HEATLOOP/.test(news) ? 'loop' : /Hita la Heat/.test(news) ? 'chant' : /FREEZE/i.test(news) ? 'freeze' : /SHIELD/.test(news) ? 'shield' : /BLITZ/.test(news) ? 'blitz' : /MOPA CHAIN/.test(news) ? 'chain' : /DIEF:|steelt/.test(news) ? 'steal' : /CANCEL|Cancel —/.test(news) ? 'cancel' : /CLOON/.test(news) ? 'clone' : /Ik activeer/.test(news) ? 'ability' : /DEATHZONE|DEADLY|LOOP —|HEAVEN|BLOOD|Blood/.test(news) ? 'trap' : /O\.P/.test(news) && /✦/.test(news) ? 'op' : /Rotatie om|HEAT ROTATION/.test(news) ? 'rotate' : /slaat .*over|overgeslagen/.test(news) ? 'skip' : null;
+  if (k0 && !(/wint|WINT/.test(news) && G.winner != null)) { sfx(k0); return; }
   const k = /wint|WINT|EXODIA|Overflow|OVERFLOW/.test(news) && G.winner != null ? 'win' : /slipt|SLIP/.test(news) ? 'slip' : /STOP HEAT|Stop Heat|vervalt, niemand pakt|vernietigd/.test(news) ? 'stop' : /pakt de Heat/.test(news) ? 'take' : /HEET/.test(news) ? 'hot' : /HEAT!|Heat staat op/.test(news) ? 'heat' : /JUMP IN/.test(news) ? 'jump' : /klopt/.test(news) ? 'knock' : /✦/.test(news) ? 'special' : /speelt/.test(news) ? 'card' : null;
   if (k) sfx(k);
 }
@@ -5081,6 +5151,7 @@ $('krClap').onclick = () => { if (!KR.kind) return; try { sfx('card'); } catch (
 $('krSkip').onclick = () => { KR.kind = null; krRelease(); };
 $('eKnock').onclick = () => knockRitual('end');
 try { $('sKR').checked = krOn(); } catch (e) {}
+try { $('sFX').checked = FX2.on; } catch (e) {}
 // Card Threat Zones (Ricky 11-12): hoe gevaarlijk is iemand aan de hand van zijn kaartenaantal
 function ctz(n) { return n <= 3 ? ['🔴', 'Finish Zone (1–3): kan winnen — Heat gooien, target'] : n <= 10 ? ['⚪', 'Normal Zone (4–10): normaal, je mag twijfelen en risico nemen'] : n <= 20 ? ['🟠', 'Loaded Zone (11–20): heeft sowieso Heat — gevaarlijk als jij weinig hebt'] : n <= 30 ? ['🟣', 'Arsenal Zone (21–30): veel Jump Ins en/of speciale kaarten — nieuwe target die zichzelf kan verdedigen'] : ['⚫', 'Overload Zone (31+): heel veel kaarten, alles kan']; }
 const TFIN = 2;
@@ -5226,7 +5297,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30h';
+const HXV = '12 dec v30i';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
