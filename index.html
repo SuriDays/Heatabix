@@ -472,9 +472,10 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="g25Box" style="z-index:97"><div class="box"><h2 style="margin:0">🎲 25% — raad het symbool</h2><p class="hint" id="g25T"></p><div class="acts" id="g25O"><button data-s="♠" class="s">♠</button><button data-s="♣" class="s">♣</button><button data-s="♥" class="s">♥</button><button data-s="♦" class="s">♦</button></div></div></div>
 <div class="over" id="sigBox" style="z-index:95"><div class="box"><h2 style="margin:0">🤝 Teamsignaal</h2><p class="hint">Na de start mag je alleen via emoji's laten weten wat je hebt — max 5 per signaal. Alleen je teamgenoten zien het. Misleidend signaal = overtreding (Gebaren Regel).</p><div id="sigCur" style="font-size:26px;min-height:36px"></div><div id="sigPal" class="acts" style="flex-wrap:wrap;gap:4px"></div><div class="acts" style="margin-top:10px"><button id="sigBack">⌫</button><button class="go" id="sigSend">Verstuur</button><button id="sigX">Sluiten</button></div></div></div>
 <div class="over" id="rplBox" style="z-index:95"><div class="box"><h2 style="margin:0">🎬 Video-herhaling</h2><canvas id="rplCv" width="360" height="420" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#120403"></canvas><div class="hint" id="rplPos"></div><input type="range" id="rplR" min="0" value="0" style="width:100%"><div class="acts"><button id="rplFirst">⏮</button><button id="rplPrev">◀</button><button class="go" id="rplPlay">▶ Afspelen</button><button id="rplNext">▶</button><button id="rplLast">⏭</button><select id="rplSp"><option value="1500">Rustig</option><option value="900" selected>Normaal</option><option value="400">Snel</option></select></div><div id="rplTop" style="margin:8px 0;font-size:17px"></div><ul id="rplLog" style="font-size:14px"></ul><div id="rplHands" style="font-size:13px;max-height:200px;overflow:auto"></div><div class="acts" style="margin-top:8px"><button id="rplHns">📋 Kopieer HNS</button><button id="rplDl">💾 Video opslaan</button><button id="rplHl">📺 Highlights</button><button id="rplX">Sluiten</button></div></div></div>
+<div class="over" id="vidBox" style="z-index:97"><div class="box" style="max-width:520px;padding:10px"><canvas id="vidC" width="720" height="960" style="width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#1a0306;display:block"></canvas><input type="range" id="vidR" min="0" value="0" style="width:100%;margin-top:6px"><div class="acts" style="margin-top:4px;flex-wrap:wrap"><button id="vidRe">⏮</button><button class="go" id="vidP">⏸ Pauze</button><select id="vidSp"><option value="1.6">Rustig</option><option value="1" selected>Normaal</option><option value="0.55">Snel</option><option value="0.3">Turbo</option></select><button id="vidHl">⭐ Alleen hoogtepunten</button><button id="vidDl">💾 Opslaan als video</button><button id="vidX">Sluiten</button></div><div class="hint" id="vidI" style="font-size:12px"></div></div></div>
 <div class="over" id="profBox" style="z-index:96"><div class="box"><div id="profBody"></div><div class="acts"><button id="profX">Sluiten</button></div></div></div>
 <div class="over" id="endBox"><div class="box"><h2 id="endT" style="font-size:36px;margin:0"></h2><p id="endS" class="hint"></p><div id="tourInfo" style="margin:8px 0;font-size:15px"></div><table id="endTab"></table>
-  <div class="acts" style="margin-top:14px"><button class="go" id="eNext">Volgend potje</button><button id="eRematch" hidden>🔁 Rematch</button><button id="eVar">🎬 Video-herhaling</button><button id="eClose">Bekijk tafel</button><button id="eKnock">✊ Knock Ritual — afsluiten</button></div></div></div>
+  <div class="acts" style="margin-top:14px"><button class="go" id="eNext">Volgend potje</button><button id="eRematch" hidden>🔁 Rematch</button><button class="go" id="eVid">🎥 Video-herhaling</button><button id="eVar">🎬 Eenvoudige herhaling</button><button id="eClose">Bekijk tafel</button><button id="eKnock">✊ Knock Ritual — afsluiten</button></div></div></div>
 <div class="over" id="krBox"><div class="box" style="text-align:center"><h2 style="margin:0">✊ KNOCK RITUAL</h2><p class="hint" id="krSub">Ik ben er. Ik ben klaar. Ik heb gezien.</p><div id="krSeats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0"></div><button class="go" id="krClap" style="font-size:22px">✊ Klop</button><div style="margin-top:8px"><button id="krSkip" class="hint" style="background:none;border:0;text-decoration:underline">overslaan</button></div></div></div>
 
 <div class="over" id="passBox" style="background:#1a0306"><div class="box" style="text-align:center">
@@ -534,6 +535,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
     <li>🎬 <b>Video-herhaling (v30p)</b>: aan het einde van elk potje tik je op <b>🎬 Video-herhaling</b> en het hele potje speelt automatisch af aan de tafel: kaarten vliegen naar het speeldeck, je ziet Heat, wie aan de beurt is en het log. Met 💾 sla je de herhaling op als echt videobestand.</li>
+    <li>🎥 <b>Video-herhaling (v30p)</b>: na elk potje op het eindscherm. De hele game speelt af als animatie: poppetjes aan tafel met hun kaarten, kaarten die naar het speeldeck vliegen, de lichtbal die de rotatie volgt, Heat-meter, banners bij grote momenten, opofferingen, +kaarten bij elke speler en een HEATABIX!-stempel met confetti op het eind. Snelheid kiezen, terugspoelen, ⭐ alleen hoogtepunten, en 💾 opslaan als video (mp4/webm) om te delen.</li>
     <li>🆚 <b>1 tegen 1 (v30o)</b>: kies bij «Aantal andere spelers» voor <b>1 (1 tegen 1)</b>.</li>
     <li>👑 <b>O.P nooit zomaar (v30o)</b>: O.P kan niet meer kaal op het speeldeck. Hij komt altijd met een functie (Stop Heat, functiekaart, speciale kaart via speelvrijheid) — alleen als je <b>laatste kaart</b> mag hij eindigen als normale kaart. Bots spelen O.P alleen nog in de Heat, als laatste kaart of als speciale kaart.</li>
     <li>🔓 <b>Ace Sacrifice (v30o)</b>: een speciale kaart opgeofferd met de A-functie draait de rotatie om én geeft daarna een Free State Zone. Een normale A bindt wél aan symbool/cijfer.</li>
@@ -5214,7 +5216,7 @@ function teamFix(o) { // altijd even teams, tenzij «oneven teams toestaan» aan
 }
 function bixLbl(G) { const B = G.bix, hv = Object.keys(B.half || {}).map(i => G.players[+i].name + ': ' + HX.bixKeyName(B.half[i])); return '<div class="heat on" style="background:#2a5a3a;font-size:18px">🎯 ' + (B.step === 'draw' ? 'PAK' : 'LEG WEG') + '</div><div class="hint" style="font-size:11px;max-width:120px;margin:0 auto">Beurt ' + B.turns + (hv.length ? ' · 📣 ' + hv.length + 'x Halve Bix' : '') + '</div>'; }
 const SIG = { seen: 0, pick: [] };
-const RPL = { f: [], t0: null, last: null, i: 0, play: null };
+var RPL = { f: [], t0: null, last: null, i: 0, play: null };
 function v26(G) {
   // knoppen
   const spec = NET.mode === 'spec', live = G.winner == null && !WATCH.on && !spec;
@@ -5243,7 +5245,7 @@ function v26(G) {
   if (RPL.t0 !== G.t0) { RPL.t0 = G.t0; RPL.f = []; RPL.last = null; }
   if (G.log && G.log[0] !== RPL.last) {
     let k = G.log.indexOf(RPL.last); if (k < 0) k = RPL.last == null ? G.log.length : 1; const news = G.log.slice(0, Math.min(k, 6)).reverse(); RPL.last = G.log[0];
-    if (RPL.f.length < 1500) RPL.f.push({ l: news, top: G.top ? HX.name(G.top) : '—', heat: G.heat || 0, cur: G.cur, h: G.players.map(p => p.hand.map(c => HX.name(c))), t: G.turns || 0, dir: G.dir });
+    if (RPL.f.length < 1500) { const real = G.pile[G.pile.length - 1], tc = G.top && G.top.virt && real ? real : G.top; RPL.f.push({ l: news, top: G.top ? HX.name(G.top) : '—', heat: G.heat || 0, cur: G.cur, h: G.players.map(p => p.hand.map(c => HX.name(c))), t: G.turns || 0, dir: G.dir, tc: tc ? { r: tc.r, s: tc.s, k: tc.k, n: HX.name(tc), as: G.top && G.top.virt ? HX.name(G.top) : null } : null, kn: G.players.map(p => !!p.knocked), w: G.winner, res: G.result ? G.result.kind : null, nm: G.players.map(p => p.name) }); }
   }
   // host: aantal toeschouwers
   try { if (NET.mode === 'host' && NET.room) { const n = NET.room.peers().filter(p => p.presence && p.presence.g === NET.code && p.presence.spec).length; $('specN').textContent = n ? ' · 👀 ' + n + ' kijker' + (n > 1 ? 's' : '') : ''; } else if (spec) $('specN').textContent = ' · 👀 jij kijkt mee'; else $('specN').textContent = ''; } catch (e) {}
@@ -5277,6 +5279,98 @@ setTimeout(() => { try {
   $('scTab').onclick = e => { const tr = e.target.closest('tr[data-n]'); if (tr) profShow(tr.dataset.n); };
   $('profX').onclick = () => $('profBox').classList.remove('show');
 } catch (e) { console.log('V26INIT ' + e.message); } }, 0);
+// --- 🎥 Video-herhaling (Ricky 12-12): de hele game als animatie, ook op te slaan als video ---
+var VID = { f: [], i: 0, u: 0, play: true, raf: 0, last: 0, hl: false, rec: null, parts: [], conf: [] };
+const VSK = ['#8d5524', '#c68642', '#e0ac69', '#f1c27d', '#ffdbac', '#5c3a1e', '#a0662f'], VSH = ['#e63946', '#2a9d8f', '#457b9d', '#8338ec', '#fb8500', '#06d6a0', '#ef476f', '#3a86ff', '#ff006e', '#8ac926', '#6a4c93', '#1982c4'], VHR = ['#1b1b1b', '#3b2416', '#6b4423', '#111', '#a0522d', '#2e1a0f'];
+function vHash(n) { let h = 0; n = String(n); for (let k = 0; k < n.length; k++) h = (h * 31 + n.charCodeAt(k)) >>> 0; return h; }
+const VBIG = [[/WINT/, '#ffcf4a'], [/EXODIA/, '#ffd700'], [/HEATLOOP/, '#ff7a2a'], [/STOP HEAT|Stop Heat/, '#7fd3ff'], [/SLIP/, '#ff3b3b'], [/DEADLY|SHOWDOWN/, '#c77dff'], [/SHIELD/, '#5ab4ff'], [/BLITZ/, '#ffe066'], [/FREEZE/i, '#9be7ff'], [/JUMP IN/, '#ffe066'], [/MOPA CHAIN/, '#c77dff'], [/HEAT!/, '#ff5a1f'], [/offert .* op als/, '#ff9a3c'], [/DIEF|steelt/, '#c0c0c0'], [/CANCEL/, '#ff4d6d'], [/CLOON/, '#06d6a0'], [/Rotatie om/, '#ffd76a'], [/pakt de Heat/, '#ff3b1f']];
+function vBig(f) { for (const t of (f.l || []).slice().reverse()) for (const [re, col] of VBIG) if (re.test(t)) return { t, col }; return null; }
+function vidOpen() { if (!RPL.f.length) return varShow(); VID.f = RPL.f.filter(f => f.tc || f.l.length); VID.hl = false; VID.i = 0; VID.u = 0; VID.play = true; VID.conf = []; $('vidR').max = VID.f.length - 1; $('vidHl').textContent = '⭐ Alleen hoogtepunten'; $('vidP').textContent = '⏸ Pauze'; $('endBox').classList.remove('show'); $('vidBox').classList.add('show'); cancelAnimationFrame(VID.raf); VID.last = performance.now(); VID.raf = requestAnimationFrame(vidLoop); $('vidDl').hidden = !(window.MediaRecorder && $('vidC').captureStream); }
+function vidHlToggle() { VID.hl = !VID.hl; const all = RPL.f.filter(f => f.tc || f.l.length); VID.f = VID.hl ? all.filter((f, k) => vBig(f) || k === all.length - 1) : all; if (!VID.f.length) VID.f = all; VID.i = 0; VID.u = 0; VID.conf = []; $('vidR').max = VID.f.length - 1; $('vidHl').textContent = VID.hl ? '🎞 Hele game' : '⭐ Alleen hoogtepunten'; }
+function vidClose() { cancelAnimationFrame(VID.raf); VID.raf = 0; if (VID.rec) try { VID.rec.stop(); } catch (e) {} $('vidBox').classList.remove('show'); }
+function vidLoop(now) {
+  const dt = Math.min(100, now - VID.last); VID.last = now; const sp = +$('vidSp').value || 1, dur = 900 * sp;
+  if (VID.play && VID.f.length) { VID.u += dt / dur; if (VID.u >= 1) { if (VID.i < VID.f.length - 1) { VID.i++; VID.u = 0; vSpawn(VID.f[VID.i - 1], VID.f[VID.i]); } else { VID.u = 1; if (VID.rec && !VID.recEnd) { VID.recEnd = now; } } } }
+  if (VID.rec && VID.recEnd && now - VID.recEnd > 2200) { VID.recEnd = 0; try { VID.rec.stop(); } catch (e) {} }
+  $('vidR').value = VID.i; vidDraw(now); if ($('vidBox').classList.contains('show')) VID.raf = requestAnimationFrame(vidLoop);
+}
+function vSeat(k, n, W, H) { const a = Math.PI / 2 + k * 2 * Math.PI / n; return { x: W / 2 + Math.cos(a) * W * 0.37, y: H * 0.47 + Math.sin(a) * H * 0.3, a }; }
+function vSpawn(a, b) { const big = vBig(b); if (big && /WINT/.test(big.t)) for (let k = 0; k < 140; k++) VID.conf.push({ x: 360 + (Math.random() - .5) * 200, y: 420, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 4, c: ['#ffcf4a', '#ff3b3b', '#38d39f', '#3a86ff', '#c77dff', '#fff'][k % 6], r: Math.random() * 6.28, life: 1 }); if (big && /HEAT!|pakt de Heat|offert/.test(big.t)) for (let k = 0; k < 26; k++) VID.conf.push({ x: 360 + (Math.random() - .5) * 60, y: 450, vx: (Math.random() - .5) * 5, vy: -Math.random() * 7 - 2, c: ['#ffb000', '#ff5a1f', '#fff1a8'][k % 3], r: 0, life: 1, fl: 1 }); }
+function vCard(x, y, w, tc, rot, glow) {
+  const c = $('vidC').getContext('2d'); c.save(); c.translate(x, y); c.rotate(rot || 0); const h = w * 1.4;
+  if (glow) { c.shadowColor = glow; c.shadowBlur = 30; }
+  const sp = tc && tc.r === 'SP'; c.fillStyle = sp ? '#2b0b3f' : '#fffaf0'; c.strokeStyle = sp ? '#c77dff' : '#c9a24a'; c.lineWidth = 4; vRR(c, -w / 2, -h / 2, w, h, 12); c.fill(); c.stroke(); c.shadowBlur = 0;
+  if (!tc) { c.restore(); return; }
+  if (sp) { c.fillStyle = '#ffd76a'; c.font = 'bold ' + (w * .17) + 'px Barlow, sans-serif'; c.textAlign = 'center'; vWrap(c, tc.n, 0, -h * .08, w * .85, w * .2); c.font = (w * .3) + 'px serif'; c.fillText('✦', 0, h * .32); }
+  else { const red = /[♥♦]/.test(tc.s || ''); c.fillStyle = red ? '#d00000' : '#111'; c.textAlign = 'center'; c.font = 'bold ' + (w * .42) + 'px Georgia, serif'; c.fillText(tc.r === 'JK' ? '🃏' : tc.r, 0, -h * .02); c.font = (w * .38) + 'px serif'; if (tc.r !== 'JK') c.fillText(tc.s, 0, h * .32); }
+  c.restore();
+}
+function vRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function vWrap(c, t, x, y, mw, lh) { const ws = String(t).split(' '); let line = '', ls = []; ws.forEach(w => { const tt = line ? line + ' ' + w : w; if (c.measureText(tt).width > mw && line) { ls.push(line); line = w; } else line = tt; }); ls.push(line); ls.slice(0, 3).forEach((l, k) => c.fillText(l, x, y + (k - (ls.length - 1) / 2) * lh)); }
+function vidDraw(now) {
+  const cv = $('vidC'), c = cv.getContext('2d'), W = cv.width, H = cv.height, f = VID.f[VID.i], p = VID.f[Math.max(0, VID.i - 1)]; if (!f) return; const u = VID.u, e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  const heat = f.heat || 0, lvl = heat >= 60 ? 3 : heat >= 30 ? 2 : heat >= 10 ? 1 : 0;
+  const bg = c.createRadialGradient(W / 2, H * .47, 60, W / 2, H * .47, W * .9); bg.addColorStop(0, ['#5a0d12', '#7a2208', '#8a0a0a', '#5a0040'][lvl]); bg.addColorStop(1, '#120204'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  // titel
+  c.fillStyle = '#ffcf4a'; c.textAlign = 'center'; c.font = '44px "Bebas Neue", Impact, sans-serif'; c.fillText('HEATABIX REPLAY', W / 2, 54); c.font = 'bold 18px Barlow, sans-serif'; c.fillStyle = '#ffd9b0'; c.fillText('Beurt ' + (f.t || 0) + ' · stap ' + (VID.i + 1) + '/' + VID.f.length + (VID.hl ? ' · hoogtepunten' : ''), W / 2, 80);
+  // tafel
+  c.save(); c.translate(W / 2, H * .47); c.scale(1, .82); const tg = c.createRadialGradient(0, 0, 40, 0, 0, W * .36); tg.addColorStop(0, '#3a1012'); tg.addColorStop(1, '#1d0507'); c.fillStyle = tg; c.beginPath(); c.arc(0, 0, W * .34, 0, 7); c.fill(); c.lineWidth = 6; c.strokeStyle = lvl ? ['#ff9a3c', '#ff5a1f', '#ff2a6a'][lvl - 1] : '#7a4a20'; c.shadowColor = c.strokeStyle; c.shadowBlur = lvl ? 18 + 10 * Math.sin(now / 200) : 0; c.stroke(); c.shadowBlur = 0;
+  // draaiende rotatiepijlen
+  c.rotate((f.dir || 1) * now / 1400); c.strokeStyle = (f.dir || 1) > 0 ? 'rgba(255,207,74,.45)' : 'rgba(199,125,255,.5)'; c.lineWidth = 3; c.setLineDash([18, 22]); c.beginPath(); c.arc(0, 0, W * .25, 0, 7); c.stroke(); c.setLineDash([]); c.restore();
+  c.fillStyle = (f.dir || 1) > 0 ? '#ffd76a' : '#d8b8ff'; c.font = '22px "Bebas Neue", Impact, sans-serif'; c.fillText((f.dir || 1) > 0 ? 'HEATFLOW ↺' : 'HEATBACK ↻', W / 2, H * .47 + 120);
+  const n = (f.nm || []).length || 1, seats = []; for (let k = 0; k < n; k++) seats.push(vSeat(k - (typeof ME === 'number' ? ME : 0), n, W, H));
+  // lichtbal langs de rotatie
+  if (p && p.cur !== f.cur && seats[p.cur] && seats[f.cur]) { let a0 = seats[p.cur].a, a1 = seats[f.cur].a; const d = f.dir || 1; if (d > 0) { while (a1 < a0) a1 += 6.283; } else { while (a1 > a0) a1 -= 6.283; } if (Math.abs(a1 - a0) > 4.4) a1 = a1 + (a1 > a0 ? -6.283 : 6.283); const aa = a0 + (a1 - a0) * Math.min(1, e * 1.6); vOrb(c, W / 2 + Math.cos(aa) * W * .27, H * .47 + Math.sin(aa) * H * .22, (f.dir || 1) > 0); }
+  else if (seats[f.cur]) { const s0 = seats[f.cur]; vOrb(c, W / 2 + Math.cos(s0.a) * W * .27, H * .47 + Math.sin(s0.a) * H * .22, (f.dir || 1) > 0); }
+  // stoelen
+  (f.nm || []).forEach((nm, k) => { const st = seats[k], h = vHash(nm), cnt = (f.h[k] || []).length, now1 = k === f.cur && f.w == null, win = f.w === k;
+    c.save(); c.translate(st.x, st.y);
+    if (now1 || win) { c.shadowColor = win ? '#ffd700' : '#ffcf4a'; c.shadowBlur = 26 + 8 * Math.sin(now / 160); }
+    c.fillStyle = '#3b1d10'; vRR(c, -30, -64, 60, 70, 12); c.fill(); c.shadowBlur = 0;
+    c.fillStyle = k === ME ? '#e1b12c' : VSH[(h >> 3) % 12]; c.beginPath(); c.ellipse(0, 6, 34, 28, 0, Math.PI, 0); c.fill();
+    c.fillStyle = VSK[h % 7]; c.beginPath(); c.arc(0, -30, 22, 0, 7); c.fill(); c.fillStyle = VHR[(h >> 7) % 6]; c.beginPath(); c.arc(0, -36, 22, Math.PI * 1.05, Math.PI * 1.95); c.fill();
+    c.fillStyle = '#111'; c.beginPath(); c.arc(-7, -30, 2.6, 0, 7); c.arc(7, -30, 2.6, 0, 7); c.fill(); c.strokeStyle = '#3a1a10'; c.lineWidth = 2.4; c.beginPath(); if (cnt <= 3) c.arc(0, -19, 3.5, 0, 7); else if (cnt >= 20) c.arc(0, -15, 6, 1.15 * Math.PI, 1.85 * Math.PI); else c.arc(0, -22, 6, .15 * Math.PI, .85 * Math.PI); c.stroke();
+    if (cnt <= 3 && cnt > 0 && f.w == null) { c.fillStyle = '#7fd3ff'; c.beginPath(); c.arc(21, -40 + (now / 40 % 14), 3, 0, 7); c.fill(); }
+    const fan = Math.min(cnt, 9); for (let j = 0; j < fan; j++) { c.save(); c.translate(0, 22); c.rotate((j - (fan - 1) / 2) * .16); c.fillStyle = '#7a0a14'; c.strokeStyle = '#ffcf4a'; c.lineWidth = 1.5; vRR(c, -9, -26, 18, 26, 3); c.fill(); c.stroke(); c.restore(); }
+    c.fillStyle = 'rgba(0,0,0,.72)'; vRR(c, -62, 34, 124, 42, 10); c.fill(); if (now1) { c.strokeStyle = '#ffcf4a'; c.lineWidth = 2; c.stroke(); }
+    c.fillStyle = '#fff'; c.font = 'bold 17px Barlow, sans-serif'; c.textAlign = 'center'; c.fillText(String(nm).slice(0, 11), 0, 53); c.fillStyle = cnt <= 3 ? '#ff6b6b' : '#ffd76a'; c.font = 'bold 15px Barlow, sans-serif'; c.fillText(cnt + ' kaart' + (cnt === 1 ? '' : 'en') + (f.kn && f.kn[k] && cnt === 1 ? ' 🔔' : ''), 0, 70);
+    if (win) { c.font = '34px serif'; c.fillText('👑', 0, -60); }
+    const pc = p ? (p.h[k] || []).length : cnt, dlt = cnt - pc; if (dlt > 0 && u < .9 && VID.i > 0) { c.globalAlpha = 1 - u; c.fillStyle = '#ff5a5a'; c.font = '30px "Bebas Neue", Impact, sans-serif'; c.fillText('+' + dlt, 44, -40 - u * 40); c.globalAlpha = 1; }
+    c.restore(); });
+  // speeldeck + vliegende kaart
+  const cx = W / 2, cy = H * .47 - 10; const big = vBig(f), lvlGlow = lvl ? ['#ff9a3c', '#ff3b1f', '#ff2a6a'][lvl - 1] : null;
+  const changed = p && f.tc && (!p.tc || p.tc.n !== f.tc.n || f.l.some(t => / speelt /.test(t)));
+  if (changed && u < 1) { const pm = f.l.map(t => /^(.+?) speelt /.exec(t)).find(Boolean), who = pm ? (f.nm || []).indexOf(pm[1]) : p.cur; const s0 = seats[who] || seats[p.cur] || { x: cx, y: cy }; if (p.tc) vCard(cx, cy, 110, p.tc, 0, lvlGlow); const ee = Math.min(1, e * 1.3); vCard(s0.x + (cx - s0.x) * ee, s0.y + (cy - s0.y) * ee, 70 + 40 * ee, f.tc, (1 - ee) * 1.2, lvlGlow || '#ffcf4a'); }
+  else vCard(cx, cy, 110, f.tc, 0, lvlGlow);
+  if (f.tc && f.tc.as) { c.fillStyle = 'rgba(40,4,6,.92)'; vRR(c, cx - 110, cy + 82, 220, 52, 12); c.fill(); c.strokeStyle = '#ffb000'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ffd9a0'; c.font = 'bold 13px Barlow, sans-serif'; c.fillText('🔥 OPGEOFFERD ALS', cx, cy + 101); c.fillStyle = '#fff'; c.font = '28px "Bebas Neue", Impact, sans-serif'; c.fillText(String(f.tc.as).toUpperCase(), cx, cy + 127); }
+  // heatmeter
+  if (heat) { const bw = 300, bx = W / 2 - bw / 2, by = H * .76; c.fillStyle = 'rgba(0,0,0,.6)'; vRR(c, bx, by, bw, 26, 13); c.fill(); const hg = c.createLinearGradient(bx, 0, bx + bw, 0); hg.addColorStop(0, '#ffb000'); hg.addColorStop(.5, '#ff3b1f'); hg.addColorStop(1, '#c0007a'); c.fillStyle = hg; vRR(c, bx, by, Math.max(26, bw * Math.min(1, heat / 80)), 26, 13); c.fill(); c.fillStyle = '#fff'; c.font = '30px "Bebas Neue", Impact, sans-serif'; c.fillText('🔥 HEAT ' + heat, W / 2, by - 8); }
+  // ondertitel
+  const main = (f.l || [])[f.l.length - 1] || ''; c.fillStyle = 'rgba(0,0,0,.66)'; vRR(c, 24, H - 150, W - 48, 120, 16); c.fill(); c.fillStyle = '#fff'; c.font = '19px Barlow, sans-serif'; c.textAlign = 'center'; vWrap(c, main.replace(/[«»]/g, ''), W / 2, H - 90, W - 90, 24);
+  // grote banner
+  if (big && u < .95) { const sc = u < .15 ? .5 + u * 4 : 1.1 - u * .1; c.save(); c.translate(W / 2, H * .2); c.scale(sc, sc); c.globalAlpha = Math.min(1, (1 - u) * 2.4); let tt = big.t; const m = /^(.*?) (WINT)/.exec(tt); tt = m ? m[1] + ' WINT!' : tt.replace(/^[^A-Za-z0-9💀⚡🔥❄🛡♾️☄️⛓️🖐🔄]*/, '').split(/[—:.]/)[0]; c.font = '50px "Bebas Neue", Impact, sans-serif'; c.lineWidth = 8; c.strokeStyle = '#2a0507'; c.shadowColor = big.col; c.shadowBlur = 30; c.strokeText(tt.slice(0, 26).toUpperCase(), 0, 0); c.fillStyle = '#fff'; c.fillText(tt.slice(0, 26).toUpperCase(), 0, 0); c.restore(); c.globalAlpha = 1; c.shadowBlur = 0; }
+  // eindstempel
+  if (VID.i === VID.f.length - 1 && f.w != null) { c.save(); c.translate(W / 2, H * .33); c.rotate(-.1); const sc = Math.min(1, u * 3); c.scale(2.6 - sc * 1.6, 2.6 - sc * 1.6); c.globalAlpha = sc; c.font = '92px "Bebas Neue", Impact, sans-serif'; c.lineWidth = 10; c.strokeStyle = '#2a0507'; c.strokeText('HEATABIX!', 0, 0); c.fillStyle = '#ffcf4a'; c.shadowColor = '#ff2a00'; c.shadowBlur = 40; c.fillText('HEATABIX!', 0, 0); c.restore(); c.globalAlpha = 1; c.shadowBlur = 0; if (f.res) { c.fillStyle = '#fff'; c.font = 'bold 20px Barlow, sans-serif'; c.fillText(String(f.res).slice(0, 60), W / 2, H * .33 + 50); } }
+  // deeltjes
+  VID.conf = VID.conf.filter(q => q.life > 0); VID.conf.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += q.fl ? -.05 : .35; q.life -= q.fl ? .03 : .008; q.r += .2; c.globalAlpha = Math.max(0, q.life); c.fillStyle = q.c; c.save(); c.translate(q.x, q.y); c.rotate(q.r); if (q.fl) { c.beginPath(); c.arc(0, 0, 6, 0, 7); c.fill(); } else c.fillRect(-5, -3, 10, 6); c.restore(); }); c.globalAlpha = 1;
+  c.fillStyle = 'rgba(255,255,255,.35)'; c.font = '14px Barlow, sans-serif'; c.textAlign = 'right'; c.fillText('Heatabix · Sinds4', W - 18, H - 10); c.textAlign = 'center';
+}
+function vOrb(c, x, y, gold) { const g = c.createRadialGradient(x, y, 0, x, y, 26); g.addColorStop(0, '#fff'); g.addColorStop(.35, gold ? '#ffe9a8' : '#e2ccff'); g.addColorStop(1, 'rgba(255,150,40,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, 26, 0, 7); c.fill(); }
+function vidRecord() {
+  const cv = $('vidC'); if (!cv.captureStream || !window.MediaRecorder) return;
+  if (VID.rec) { try { VID.rec.stop(); } catch (e) {} return; }
+  const types = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'], type = types.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
+  let rec; try { rec = new MediaRecorder(cv.captureStream(30), type ? { mimeType: type, videoBitsPerSecond: 4e6 } : {}); } catch (e) { $('vidI').textContent = 'Video opnemen lukt niet in deze browser.'; return; }
+  VID.parts = []; VID.rec = rec; VID.recEnd = 0; rec.ondataavailable = ev => { if (ev.data && ev.data.size) VID.parts.push(ev.data); };
+  rec.onstop = () => { const ext = /mp4/.test(rec.mimeType || type) ? 'mp4' : 'webm', blob = new Blob(VID.parts, { type: rec.mimeType || type || 'video/webm' }); VID.rec = null; $('vidDl').textContent = '💾 Opslaan als video'; hxSaveFile(blob, 'heatabix-replay-' + new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-') + '.' + ext).then(ok => { $('vidI').textContent = ok ? '✅ Video opgeslagen (' + ext + ', ' + Math.round(blob.size / 1024) + ' KB).' : '❌ Video niet opgeslagen.'; }); };
+  VID.i = 0; VID.u = 0; VID.play = true; VID.conf = []; $('vidP').textContent = '⏸ Pauze'; rec.start(500); $('vidDl').textContent = '⏹ Stop opname'; $('vidI').textContent = '🔴 Opname loopt — de video wordt opgeslagen zodra de herhaling klaar is. Laat dit scherm open.';
+}
+setTimeout(() => { try {
+  $('eVid').onclick = vidOpen; $('vidX').onclick = vidClose; $('vidHl').onclick = vidHlToggle; $('vidDl').onclick = vidRecord;
+  $('vidP').onclick = () => { VID.play = !VID.play; $('vidP').textContent = VID.play ? '⏸ Pauze' : '▶ Afspelen'; if (VID.play && VID.i >= VID.f.length - 1) { VID.i = 0; VID.u = 0; } };
+  $('vidRe').onclick = () => { VID.i = 0; VID.u = 0; VID.conf = []; VID.play = true; $('vidP').textContent = '⏸ Pauze'; };
+  $('vidR').oninput = () => { VID.i = +$('vidR').value; VID.u = .99; };
+} catch (e) { console.log('VIDINIT ' + e.message); } }, 0);
 // --- 🎬 Replay (HNS = Heatabix Notatie) ---
 function rplOpen() { const G = HX.state(); if (!G || !RPL.f.length) { varShow(); return; } RPL.i = 0; $('rplR').max = RPL.f.length - 1; $('rplR').value = 0; RPL.play = null; $('rplBox').classList.add('show'); rplDraw(); setTimeout(() => { if (!RPL.play && $('rplBox').classList.contains('show')) rplRun(); }, 500); }
 function rplDraw(tp) {
@@ -5339,8 +5433,12 @@ function rplRec() {
   const mt = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)); if (!mt) { say('❌ niet ondersteund'); return; }
   const rec = new MediaRecorder(cv.captureStream(30), { mimeType: mt }), ch = [];
   rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); };
-  rec.onstop = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(ch, { type: mt })); a.download = 'heatabix-herhaling.' + (mt.indexOf('mp4') === 0 ? 'mp4' : 'webm'); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); say('✅ Video opgeslagen'); };
+  rec.onstop = () => { hxSaveFile(new Blob(ch, { type: mt }), 'heatabix-herhaling.' + (mt.indexOf('mp4') === 0 ? 'mp4' : 'webm')).then(ok => say(ok ? '✅ Opgeslagen' : '❌ Niet opgeslagen')); };
   b.textContent = '⏺ Opnemen…'; RPL.play = null; RPL.i = 0; rec.start(); rplRun(() => setTimeout(() => rec.stop(), 900));
+}
+async function hxSaveFile(blob, filename) { // in het artifact via de downloads-capability, anders gewone download
+  try { if (window.claude && window.claude.use) { const d = await window.claude.use('downloads'); if (d) { await d.save({ filename, data: blob }); return true; } } } catch (e) { if (e && /declin|cancel|denied/i.test(String(e.code || e.message))) return false; }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); return true; } catch (e) { return false; }
 }
 function rplHns() { const G = HX.state(); let out = 'HEATABIX REPLAY (HNS) · ' + (G.result ? G.result.kind : 'bezig') + ' · ' + G.players.map(p => p.name).join(', ') + '\n'; RPL.f.forEach((f, k) => { out += '#' + (k + 1) + ' T' + f.t + ' · top ' + f.top + (f.heat ? ' · H' + f.heat : '') + ' · ' + f.l.join(' | ') + '\n'; }); return out; }
 // --- 👀 Spectator Mode (online meekijken, geen kaarten) ---
@@ -5537,7 +5635,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30o';
+const HXV = '12 dec v30q';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
