@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>👑 <b>O.P verandert in alles (v30x)</b>: kies bij O.P <b>🔎 Zoek</b> en typ in de zoekbalk — alle speciale kaarten en speciale Heatkaarten staan erin (buiten de Heat ~50, in de Heat alle Heatkaarten die daar mogen). Niet meer alleen met speelvrijheid. O.P blijft O.P: niet te stelen, cancelen of klonen.</li>
     <li>🔀 <b>Shuffle (v30w)</b>: alle trapkaarten werken uit — Blood, Deathzone, Loop én Heaven Realm (eerst stopten alleen Loop en Deathzone).</li>
     <li>☄️ <b>Altijd een slip (v30v)</b>: bij elke winst slipt er iemand — de speler die vóór de winnaar aan de beurt was, of degene die de winst veroorzaakte (afhankelijk van de situatie). Ook als je wint na een extra beurt (Shuffle, Cloon, Divine, Dief…) slipt nu de speler vóór jou in de rotatie.</li>
     <li>🚫 <b>Ability Cancel (v30u, Select Mode)</b>: nieuwe Ability Card. Activeer hem eerst; daarna verschijnt op je eigen beurt de knop <b>🚫 Ability Cancel</b>. Kies speler + Ability: beide kaarten gaan op het speeldeck, je beurt is voorbij en de speler na jou krijgt een Free State Zone.</li>
@@ -1348,12 +1349,12 @@ var HX = (function () {
         break;
       case 'superreset': srQuestions(pi, q, null); break;
       case 'op': { // O.P Regels (Ricky 05-12): elke Functiekaart, eindigen als normale kaart (blijft O.P), en met speelvrijheid elke speciale kaart
-        var opSp = G.free && !heat ? opSpecs(pi, c) : [];
+        var opSp = opSpecs(pi, c); // Ricky 12-12: O.P kan alle kaarten veranderen — elke speciale kaart en speciale Heatkaart, met zoekbalk
         if (G.heaven) { opSp = opSpecs(pi, c).filter(function (k) { return bCat({ r: 'SP', k: k }) !== 3; }); q.push({ k: 'f', t: 'O.P — waar verander je in? (Heaven State: geen functie of Heat)', o: [['win', '👑 Eindigen / spelen als normale kaart (blijft O.P)']].concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze…']] : []) }); if (opSp.length) { q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n]; }), w: function (a) { return a.f === 'spec'; } }); opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.f === 'spec' && a.into === k && (!w0 || w0(a)); }; q.push(x); }); }); } break; }
-        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]]) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze (speelvrijheid)…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) });
+        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]], opSp.length ? [['spec', '🔎 Zoek: speciale Heatkaart / speciale kaart…']] : []) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Zoek: elke speciale kaart / speciale Heatkaart…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) });
         q.push({ k: 'suit', t: 'O.P als Boer — kies het nieuwe symbool', o: suitOpts(), w: function (a) { return a.f === 'J'; } });
         if (opSp.length) {
-          q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n + (SPEC[k].heat ? ' (Heat ' + SPEC[k].heat + ')' : '')]; }), w: function (a) { return a.f === 'spec'; } });
+          q.push({ k: 'into', t: 'O.P — in welke kaart verander je? Typ in de zoekbalk (' + opSp.length + ' kaarten)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n + (bCat({ r: 'SP', k: k }) === 3 || SPEC[k].heat ? ' 🔥 Speciale Heatkaart' + (SPEC[k].heat ? ' (+' + SPEC[k].heat + ')' : '') : ' ✦ Speciale kaart')]; }).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), w: function (a) { return a.f === 'spec'; } });
           opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.f === 'spec' && a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
         }
         break;
@@ -2180,7 +2181,7 @@ var HX = (function () {
         var f3 = a.f || (heat ? 'stopheat' : P(pi).hand.length === 0 ? 'win' : '8'); if (f3 === 'win' && P(pi).hand.length > 0 && !G.heaven) f3 = '8'; // Ricky 12-12: O.P kan niet zomaar als normale kaart — alleen als laatste kaart
         if (f3 === 'hp40' && G.hp) { if (heat) { loseHeat(pi); } hpSync(); G.hp[pi] += 40; say('👑 O.P in Heatmode — ' + P(pi).name + ' kiest +40 HP (nu ' + G.hp[pi] + ' HP). De beurt eindigt direct.'); return G.winner != null ? true : passTurn(1); }
         if (f3 === 'stopheat') { endHeat('O.P als STOP HEAT'); return extraTurn(pi, 'O.P'); }
-        if (f3 === 'spec' && a.into && SPEC[a.into] && opSpecs(pi, c).indexOf(a.into) >= 0) { say('👑 O.P verandert in ' + SPEC[a.into].n + ' (speelvrijheid). De kaart blijft O.P: niet te stelen, cancelen of klonen.'); return special({ pi: pi, c: c, k: a.into, ans: a, was: was }); }
+        if (f3 === 'spec' && a.into && SPEC[a.into] && opSpecs(pi, c).indexOf(a.into) >= 0) { say('👑 O.P verandert in ' + SPEC[a.into].n + '. De kaart blijft O.P: niet te stelen, cancelen of klonen.'); return special({ pi: pi, c: c, k: a.into, ans: a, was: was }); }
         if (f3 === 'spec') f3 = P(pi).hand.length > 0 && !G.heaven ? '8' : 'win';
         if (G.heaven && f3 !== 'win') f3 = 'win'; // Heaven State: O.P alleen als normale kaart of speciale kaart
         var r = f3 === 'joker' ? 'JK' : f3 === 'as' ? 'A' : f3 === 'win' ? 'Q' : f3;
@@ -3721,7 +3722,7 @@ var KU = {
   jshield: ['Heat +5 en 1 ronde bescherming.', 'Komt de Heat terug, dan gaat hij 1 keer over jou heen. Enige kaart die een 8 kan blokkeren.', "SHIELD BREAK: gooien de buren links én rechts van jou allebei A's, dan is je Shield direct gebroken (Shield Setup = de eerste A)."],
   god: ['Stop Heat · Cancel+ · Symbool · Super Reset.', '#2 sterkste kaart. Kies 1 functie en zeg hem hardop. Cancel+ werkt van overal.', 'Cancel+, Dief+.'],
   devil: ['Dief+ · 10 Verzekering · Super Snitch · 1 Kaart.', '#4 sterkste kaart. Dief+ werkt van overal en steelt ook abilities.', 'Cancel+, Dief+.'],
-  op: ['The One Above All.', 'Met speelvrijheid: elke speciale kaart (kies via de zoekbalk). Altijd: elke Functiekaart (A, 2, 7, 8, Boer, Heer, Joker). Nooit zomaar kaal op het speeldeck: O.P komt altijd met een functie. Eindigen als normale kaart mag alleen als laatste kaart — hij blijft O.P. Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
+  op: ['The One Above All.', 'Met speelvrijheid: elke speciale kaart (kies via de zoekbalk). Altijd: elke Functiekaart (A, 2, 7, 8, Boer, Heer, Joker). Nooit zomaar kaal op het speeldeck: O.P komt altijd met een functie. Eindigen als normale kaart mag alleen als laatste kaart — hij blijft O.P. Via 🔎 Zoek verandert hij in elke speciale kaart of speciale Heatkaart (in de Heat: de Heatkaarten die daar mogen). Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
   abcancel: ['Ability Card (Select Mode): activeer hem eerst voor je op tafel. Daarna mag je op je eigen beurt de Ability van een andere speler uitschakelen.', 'Wijs de speler én de specifieke Ability aan. Ability Cancel en die Ability gaan allebei op het speeldeck. Je beurt is meteen voorbij — de speler na jou is aan de beurt (Free State Zone). Geen extra beurt, niet 2x achter elkaar spelen. Niet tijdens Heat.', 'Activate first. Observe the game. Cancel at the right moment.'],
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
@@ -5706,7 +5707,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30w';
+const HXV = '12 dec v30x';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
