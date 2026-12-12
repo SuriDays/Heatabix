@@ -534,6 +534,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🌀 <b>Vortex max 1 per speler (v30r)</b>: je kunt niet beide Vortex-plekken op dezelfde speler zetten, en wie al in een Vortex zit kan er geen tweede bij krijgen.</li>
     <li>🎬 <b>Video-herhaling (v30p)</b>: aan het einde van elk potje tik je op <b>🎬 Video-herhaling</b> en het hele potje speelt automatisch af aan de tafel: kaarten vliegen naar het speeldeck, je ziet Heat, wie aan de beurt is en het log. Met 💾 sla je de herhaling op als echt videobestand.</li>
     <li>🎥 <b>Video-herhaling (v30p)</b>: na elk potje op het eindscherm. De hele game speelt af als animatie: poppetjes aan tafel met hun kaarten, kaarten die naar het speeldeck vliegen, de lichtbal die de rotatie volgt, Heat-meter, banners bij grote momenten, opofferingen, +kaarten bij elke speler en een HEATABIX!-stempel met confetti op het eind. Snelheid kiezen, terugspoelen, ⭐ alleen hoogtepunten, en 💾 opslaan als video (mp4/webm) om te delen.</li>
     <li>🆚 <b>1 tegen 1 (v30o)</b>: kies bij «Aantal andere spelers» voor <b>1 (1 tegen 1)</b>.</li>
@@ -1219,8 +1220,9 @@ var HX = (function () {
         q.push({ k: 'target', t: '25% — wie moet jouw symbool raden?', o: others(pi).filter(function (x) { return !invis(x[0]) && !isOut(x[0]); }) });
         break;
       case 'vortex':
-        q.push({ k: 'target', t: 'Vortex — eerste speler die 2 rondes overslaat', o: others(pi) });
-        q.push({ k: 'target2', t: 'Vortex — tweede speler', o: others(pi) });
+        var vxo = others(pi).filter(function (o) { return !(G.vortex[o[0]] > 0); }); // Ricky 12-12: max 1 Vortex per speler
+        q.push({ k: 'target', t: 'Vortex — eerste speler die 2 rondes overslaat', o: vxo.length ? vxo : others(pi) });
+        if (vxo.length > 1) q.push({ k: 'target2', t: 'Vortex — tweede speler (een andere dan de eerste — max 1 Vortex per speler)', o: vxo, nx: 'target' });
         break;
       case 'deck': q.push({ k: 'pick', t: 'Deck — welke kaart pak je uit het speeldeck?', o: pileOpts() }); break;
       case 'hacker': q.push({ k: 'cmd', t: 'Hacker — welk commando voor iedereen behalve jou (2 volledige rondes)?', o: HACK }); q.push({ k: 'hsuit', t: 'Hacker — welk symbool?', o: suitOpts(), w: function (a) { return a.cmd === 'onlysuit'; } }); break;
@@ -1833,10 +1835,11 @@ var HX = (function () {
       }
       // ---------- Fase 2 ----------
       case 'vortex': {
-        var vo = others(pi).map(function (x) { return x[0]; }), v1 = a.target != null ? a.target : vo[0], v2 = a.target2 != null && a.target2 !== v1 ? a.target2 : vo.filter(function (x) { return x !== v1; })[0];
-        var duoV = G.players.filter(function (q, i) { return !isOut(i) && !isPlaced(i); }).length === 2;
-        [v1, v2].forEach(function (x) { if (x != null && x !== pi) { G.vortex[x] = duoV ? 3 : 2; var bv = bloodPartner(x); if (bv != null && bv !== pi && !invis(bv)) G.vortex[bv] = 2; } });
-        say('🌀 VORTEX: ' + [v1, v2].filter(function (x) { return x != null && x !== pi; }).map(function (x) { return P(x).name; }).join(' en ') + ' slaan 2 volledige rondes over.' + (duoV ? ' 1 tegen 1: ' + P(pi).name + ' speelt 3x achter elkaar — Heat die hij nu gooit is voor hemzelf (de ander is tijdelijk uit de game).' : ''));
+        var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !(G.vortex[x] > 0); }), v1 = a.target != null && !(G.vortex[a.target] > 0) ? a.target : vo[0], v2 = a.target2 != null && a.target2 !== v1 && !(G.vortex[a.target2] > 0) ? a.target2 : vo.filter(function (x) { return x !== v1; })[0]; // Ricky 12-12: je kunt niet 2 Vortexen op 1 persoon zetten
+        var duoV = G.players.filter(function (q, i) { return !isPlaced(i); }).length === 2;
+        [v1, v2].forEach(function (x) { if (x != null && x !== pi) { G.vortex[x] = duoV ? 3 : 2; var bv = bloodPartner(x); if (bv != null && bv !== pi && !invis(bv) && !(G.vortex[bv] > 0)) G.vortex[bv] = 2; } });
+        if (v1 == null && v2 == null) say('🌀 Vortex — iedereen zit al in een Vortex: niemand kan er nog een krijgen (max 1 per speler).');
+        say('🌀 VORTEX: ' + [v1, v2].filter(function (x) { return x != null && x !== pi; }).map(function (x) { return P(x).name; }).join(' en ') + ((v1 == null) !== (v2 == null) ? ' slaat' : ' slaan') + ' 2 volledige rondes over.' + (duoV ? ' 1 tegen 1: ' + P(pi).name + ' speelt 3x achter elkaar — Heat die hij nu gooit is voor hemzelf (de ander is tijdelijk uit de game).' : ''));
         return fszPass(1);
       }
       case 'deck': {
@@ -3453,7 +3456,7 @@ var HX = (function () {
       case 'op': if (G.heaven) { a.f = 'win'; break; } if (G.hp && !heat && me.hand.length > 1 && G.hp[pi] < 35 && Math.random() < 0.6) { a.f = 'hp40'; break; } a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : '8'); if (me.hand.length === 1 && !heat) a.f = 'win'; else if (!heat && G.free) { var ops = opSpecs(pi, c).filter(function (k) { return ['supercombo', 'shine', 'superreset', 'lms', 'jshift', 'j10', 'blackhole', 'poort', 'graaf', 'del'].indexOf(k) >= 0; }); if (ops.length) { var ik = ops[Math.floor(Math.random() * ops.length)]; a = Object.assign(botChoice(pi, { r: 'SP', k: ik, id: c.id, s: '★' }), { f: 'spec', into: ik }); delete a.how; } } break;
       case 'deadly': break;
       case 'p25': { a.suit = SUITS[Math.floor(Math.random() * 4)]; var big = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x); }); a.target = big[Math.floor(Math.random() * big.length)]; break; }
-      case 'vortex': var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x); }).sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }); a.target = vo[0]; a.target2 = vo[1] != null ? vo[1] : vo[0]; break;
+      case 'vortex': var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && !(G.vortex[x] > 0); }).sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }); a.target = vo[0]; a.target2 = vo[1]; break;
       case 'deck': var po = pileOpts(), sp = po.find(function (o) { var x = G.pile.find(function (y) { return y.id === o[0]; }); return x && isSp(x); }); a.pick = (sp || po[0])[0]; break;
       case 'hacker': a.cmd = ['nospec', 'noheat', 'onlynormal', 'onlysuit'][Math.floor(Math.random() * 4)]; a.hsuit = botSuit(pi); break;
       case 'sniper': a.target = pickT(pi, true); break;
@@ -3671,7 +3674,7 @@ var KU = {
   god: ['Stop Heat · Cancel+ · Symbool · Super Reset.', '#2 sterkste kaart. Kies 1 functie en zeg hem hardop. Cancel+ werkt van overal.', 'Cancel+, Dief+.'],
   devil: ['Dief+ · 10 Verzekering · Super Snitch · 1 Kaart.', '#4 sterkste kaart. Dief+ werkt van overal en steelt ook abilities.', 'Cancel+, Dief+.'],
   op: ['The One Above All.', 'Met speelvrijheid: elke speciale kaart (kies via de zoekbalk). Altijd: elke Functiekaart (A, 2, 7, 8, Boer, Heer, Joker). Nooit zomaar kaal op het speeldeck: O.P komt altijd met een functie. Eindigen als normale kaart mag alleen als laatste kaart — hij blijft O.P. Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
-  vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat.', 'Onzichtbaar is immuun.'],
+  vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
   shuffle: ['Schudt alles door elkaar.', 'Alle abilities en trapkaarten verdwijnen; nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
   hacker: ['Commando voor iedereen behalve jou, 2 volledige rondes.', '7 commando\'s: alleen normale kaarten · geen normale kaarten · alleen Heat · geen Heat · alleen speciale kaarten · geen speciale kaarten · alleen symbool X. Boer verboden.', 'Cancel, Cloon, Dief vóór het commando actief is; Onzichtbaar is vrijgesteld.'],
@@ -4212,7 +4215,8 @@ function ask(qs, done) {
   const step = () => {
     while (i < qs.length && qs[i].w && !qs[i].w(ans)) i++;
     if (i >= qs.length) { $('askBox').classList.remove('show'); return done(ans); }
-    const q = qs[i];
+    const q = qs[i].nx ? Object.assign({}, qs[i], { o: qs[i].o.filter(o => o[0] !== ans[qs[i].nx]) }) : qs[i];
+    if (!q.o || !q.o.length) { i++; return step(); }
     $('askT').textContent = q.t;
     if (q.multi) {
       const sel = new Set();
@@ -5635,7 +5639,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30q';
+const HXV = '12 dec v30r';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
