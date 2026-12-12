@@ -295,7 +295,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Tempo bots <select id="sSpeed"><option value="1800">Rustig</option><option value="1100" selected>Normaal</option><option value="650">Snel</option><option value="300">Turbo</option><option value="120">Super turbo</option></select></label>
   <p class="hint">Zonder hulp telt een verkeerde kaart als overtreding: +2 kaarten en beurt voorbij — net als aan tafel.</p>
   <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button></div>
-  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button></div>
+  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button></div>
   <p class="hint" id="sResumeT" hidden></p>
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
     <h3 style="margin:0 0 4px;font-size:22px">🌐 Online met vrienden</h3>
@@ -322,6 +322,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div id="takeMsg" hidden style="position:fixed;left:50%;top:60px;transform:translateX(-50%);z-index:59;background:#5a1010;border:2px solid var(--gold);border-radius:12px;padding:8px 12px;font-weight:700"></div>
 <div id="emoBar" hidden></div>
 <div class="over" id="storyBox"><div class="box" style="max-width:520px;max-height:88vh;overflow:auto"><h2 style="margin:0;font-size:32px">📖 Story Mode</h2><p class="hint" style="margin:4px 0 10px">Van beginner naar Legend. Elk hoofdstuk leert 1 skill. Win het potje om het volgende hoofdstuk vrij te spelen.</p><div id="storyList"></div><div class="acts"><button id="storyX">Sluiten</button></div></div></div>
+<div class="over" id="acaBox"><div class="box" style="max-width:520px;max-height:88vh;overflow:auto"><h2 style="margin:0;font-size:32px">🎓 Heatabix Academy</h2><p class="hint" style="margin:4px 0 10px">Korte lessen voor nieuwe spelers. Elke les is één situatie met één doel. Haal een les en de volgende gaat open.</p><div id="acaList"></div><div class="acts"><button id="acaX">Sluiten</button></div></div></div>
 <div class="over" id="labBox"><div class="box" style="max-width:520px;max-height:88vh;overflow:auto"><h2 style="margin:0;font-size:32px">🧪 Experience Mode — Het Heat Laboratory</h2><p class="hint" style="margin:4px 0 10px">Oefen een situatie zonder druk. Kies een scenario, of open het lab om zelf kaarten en Heat te zetten.</p><div id="labList"></div><div class="acts"><button id="labX">Sluiten</button></div></div></div>
 <div id="labPanel" hidden style="position:fixed;left:6px;top:58px;z-index:41;background:#1d0a0c;border:2px solid var(--gold);border-radius:12px;padding:6px 8px;max-width:330px;font-size:13px"><b>🧪 Lab</b> <button id="labToggle" style="padding:2px 8px">▾</button><div id="labTools"><div style="display:flex;gap:4px;margin:4px 0"><select id="labCard" style="max-width:170px"></select><button id="labGive">Geef mij</button></div><div style="display:flex;gap:4px;margin:4px 0;align-items:center">Heat <input id="labHeat" type="number" min="0" max="200" value="10" style="width:60px"><button id="labHeatGo">Heat op mij</button></div><div style="display:flex;gap:4px;margin:4px 0"><button id="labShow">👁 Handen bots</button><button id="labAgain">↺ Opnieuw</button><button id="labStop">Stop lab</button></div><div id="labGoal" class="hint" style="margin-top:4px"></div><div id="labHands" class="hint" style="white-space:pre-line;max-height:120px;overflow:auto"></div></div></div>
 <div class="over" id="ritual"><div class="box" style="max-width:440px;text-align:center"><h2 id="ritT" style="margin:0;font-size:30px"></h2><p id="ritS" class="hint" style="margin:4px 0 8px"></p><div id="ritRing" style="position:relative;width:300px;height:300px;margin:0 auto;border-radius:50%;background:radial-gradient(circle,#5a1a12,#2a0a0a);border:3px solid var(--gold)"></div><div class="acts" style="justify-content:center"><button id="ritSkip">Overslaan ▶</button></div></div></div>
@@ -436,6 +437,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🎓 <b>Heatabix Academy (v30f)</b>: 9 korte lessen voor nieuwe spelers (startmenu): symbool/cijfer, kloppen, Heat met een A, combo, Jump In, Stop Heat, Free State Zone, Last Card Defense en One-Card Setup Play. Elke les opent de volgende.</li>
     <li>📜 <b>Lore in de game (v30e)</b>: bij een Heat van 30+ zingt de tafel «♫ Hita la Heat! ♫» (Lore #2), en 3 speciale kaarten achter elkaar van één speler = ⛓️ Mopa Chain (Lore #3).</li>
     <li>♾️ <b>Heatloop met Joker A's en 10 A's (v30d)</b>: krijg je een 2 Shift, Joker Shift, 10 Shift of Joker 8 A's, dan kun je ook met Joker A's (+5) of 10 A's (+10) de Heat terugsturen naar de afzender — de rotatie blijft.</li>
     <li>♣ <b>Symbol Dominance Win (v30c)</b>: winnen met Symbool heet nu zo. Geen limiet op het aantal normale kaarten van hetzelfde symbool — grootste vijand: Freeze (kan midden in je reeks ingrijpen).</li>
@@ -3714,6 +3716,7 @@ function render() {
   try { modeNote(G); } catch (e) {}
   try { v26(G); } catch (e) { console.log('V26ERR ' + e.message); }
   try { if (LAB.on && LAB.show) labHands(); } catch (e) {}
+  try { setTimeout(() => acaCheck(HX.state()), 0); } catch (e) {}
   try { setTimeout(() => coach(HX.state(), HX.state().players[ME], HX.state().cur === ME && HX.state().winner == null && !HX.state().jump && !HX.state().react), 0); } catch (e) {}
   const N = G.players.length, nextOf = ((G.cur + G.dir) % N + N) % N;
   const seats = G.players.map((p, i) => {
@@ -5220,7 +5223,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30e';
+const HXV = '12 dec v30f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -5349,6 +5352,43 @@ function storyEnd(G) {
   $('endS').textContent += won ? ' · 📖 Hoofdstuk ' + (i + 1) + ' gehaald!' + (i + 1 < STORY.length ? ' Hoofdstuk ' + (i + 2) + ' is vrij.' : ' 🏆 Universal Heat Award!') : ' · 📖 Hoofdstuk ' + (i + 1) + ' nog niet gehaald — probeer opnieuw.';
   STY.cur = null;
 }
+// ---------- 🎓 Heatabix Academy (12-12): 9 korte lessen met een vaste situatie en een doel ----------
+const ACA = [
+  { t: 'Les 1 — Op symbool of cijfer', goal: 'Speel een kaart met hetzelfde symbool (♠) of hetzelfde cijfer (5) als de bovenste kaart. Lichtgevende kaarten mag je spelen.', hand: ['5♥', '9♠', 'K♦', '3♦'], top: '5♠', ok: (G, n) => G.log.some(l => l.indexOf(n + ' speelt ') === 0) },
+  { t: 'Les 2 — Kloppen en winnen', goal: 'Speel je 6♥ en klop meteen («Klop 3x · Laatste kaart»): je hebt dan nog 1 kaart. Ben je weer aan de beurt, speel dan 4♥ en win.', hand: ['6♥', '4♥'], top: '6♠', ok: (G) => G.winner === ME },
+  { t: 'Les 3 — Heat verdedigen met een A', goal: 'Er komt een Joker (5 Heat) op je af. Speel je A: tijd terug, de Heat gaat de andere kant op zonder er iets bij te tellen.', hand: ['A♥', '5♥', '9♠'], heat: 5, ok: (G, n) => G.log.some(l => l.indexOf(n + ' speelt A') === 0) },
+  { t: 'Les 4 — Combo met de 7', goal: 'Speel 7♥, dan 7♣ (combo), klop bij je laatste kaart en speel 3♣. Zo raak je in één beurt alles kwijt.', hand: ['7♥', '7♣', '3♣'], top: '9♥', ok: (G) => G.winner === ME },
+  { t: 'Les 5 — Jump In', goal: 'Speel een 4♥. Je hebt er nog een: gooi hem er direct achteraan met Jump In (exact dezelfde kaart).', hand: ['4♥', '4♥', '9♠'], top: '4♣', ok: (G, n) => G.log.some(l => /JUMP IN/i.test(l) && l.indexOf(n) >= 0) },
+  { t: 'Les 6 — Stop Heat', goal: '15 Heat op jou. Speel Stop Heat: de Heat stopt en jij mag daarna nog een keer.', hand: ['SP:stopheat', '5♥', '9♠'], heat: 15, ok: (G, n) => G.log.some(l => l.indexOf(n + ' speelt Stop Heat') === 0) },
+  { t: 'Les 7 — Free State Zone', goal: 'Speel Shuffle. Daarna mag je nog een keer, en op een speciale kaart zonder functie mag alles: speel je 9♠.', hand: ['SP:shuffle', '9♠', 'Q♦'], top: '3♦', ok: (G, n) => G.log.some(l => l.indexOf(n + ' speelt 9♠') === 0) },
+  { t: 'Les 8 — Last Card Defense', goal: 'De speler na jou heeft nog 1 kaart. Laat hem niet winnen: speel je 8 (hij slaat over). Dat heet Skip Defense.', hand: ['8♠', '5♥', '9♦'], top: '6♠', next1: true, ok: (G, n) => G.log.some(l => l.indexOf(n + ' speelt 8') === 0) },
+  { t: 'Les 9 — One-Card Setup Play', goal: 'Speel 1 Kaart op de speler vóór jou (je verdediger). Klop, je bent direct weer aan de beurt: win met 5♥ (2 punten).', hand: ['SP:onekaart', '5♥'], top: '5♠', ok: (G) => G.winner === ME }
+];
+const ACAS = { cur: null, done: [] };
+try { ACAS.done = JSON.parse(localStorage.getItem('hx-aca') || '[]'); } catch (e) {}
+function acaShow() {
+  $('acaList').innerHTML = ACA.map((l, i) => { const done = ACAS.done.indexOf(i) >= 0, open = i === 0 || done || ACAS.done.indexOf(i - 1) >= 0; return '<div style="border:1px solid #fff3;border-radius:10px;padding:8px 10px;margin:6px 0;opacity:' + (open ? 1 : .45) + '"><b>' + (done ? '✅ ' : '') + esc(l.t) + '</b><div class="hint">' + esc(l.goal) + '</div>' + (open ? '<button data-aca="' + i + '" style="margin-top:6px">' + (done ? '↺ Nog een keer' : '▶ Start') + '</button>' : '<div class="hint">🔒 Haal eerst de vorige les</div>') + '</div>'; }).join('') + '<p class="hint">' + ACAS.done.length + ' / ' + ACA.length + ' lessen gehaald. Daarna: 📖 Story Mode en 🧪 Experience Mode.</p>';
+  $('acaBox').classList.add('show');
+}
+function acaStart(i) {
+  const l = ACA[i]; $('acaBox').classList.remove('show');
+  setupFrom({ mode: 'classic', f1: '1', bots: '3', lvl: 'easy', speed: '1600' }); try { $('sSel').checked = false; $('sJump').checked = true; } catch (e) {}
+  try { localStorage.setItem('hx-kr', '0'); } catch (e) {}
+  RIT.skipOnce = true; $('sGo').click(); try { localStorage.setItem('hx-kr', $('sKR') && !$('sKR').checked ? '0' : '1'); } catch (e) {}
+  LAB.on = true; LAB.sc = Object.assign({ id: 'aca' + i }, l); COACH.on = false; ACAS.cur = i;
+  setTimeout(() => { labApply(); const G = HX.state(); if (l.next1 && G) { const nx = HX.nextIdx ? HX.nextIdx(ME) : (ME + 1) % G.players.length; G.players[nx].hand = [labCard('3♥')]; G.players[nx].knocked = true; render(); } G.players.forEach((p, k) => { if (k !== ME && p.hand.length < 5) while (p.hand.length < 6 && !(l.next1 && k === (ME + 1) % G.players.length)) p.hand.push(labCard('3♣')); }); render(); }, 150);
+}
+function acaCheck(G) {
+  if (ACAS.cur == null || !G) return; const l = ACA[ACAS.cur], n = G.players[ME].name;
+  if (!l.ok(G, n)) return;
+  const i = ACAS.cur; ACAS.cur = null; if (ACAS.done.indexOf(i) < 0) { ACAS.done.push(i); try { localStorage.setItem('hx-aca', JSON.stringify(ACAS.done)); } catch (e) {} }
+  $('coachT').innerHTML = '✅ <b>' + esc(l.t) + ' gehaald!</b> ' + (i + 1 < ACA.length ? 'Open 🎓 Heatabix Academy in het startmenu voor ' + esc(ACA[i + 1].t.split(' — ')[0]) + '.' : '🏆 Je hebt de hele Academy gehaald! Tijd voor 📖 Story Mode.'); $('coach').style.display = 'block'; clearTimeout(COACH.tm); COACH.tm = setTimeout(() => { $('coach').style.display = 'none'; }, 9000);
+  try { sfx('win'); } catch (e) {}
+}
+setTimeout(() => { try {
+  $('sAca').onclick = acaShow; $('acaX').onclick = () => $('acaBox').classList.remove('show');
+  $('acaList').onclick = e => { const i = e.target.dataset && e.target.dataset.aca; if (i != null) acaStart(+i); };
+} catch (e) { console.log('aca init', e); } }, 0);
 // ---------- Experience Mode: Heat Laboratory (bron: Heatabix_ExperienceMode_Concept) ----------
 const LAB_SC = [
   { id: 'explosion', t: '💥 Explosion (nieuw)', goal: 'Er komt 5 Heat op je af. Druk op 💥 EXPLOSION: al je Heat in één keer + Explosion. Leg Joker Shift BOVENOP en stuur alles naar de speler met de minste kaarten (die kan het minst verdedigen). Pakt hij de Heat: Free State Zone voor jou — speel je laatste kaarten en win.', hand: ['SP:explosion', 'JK', 'JK', '2♣', 'SP:jshift', '9♠', '4♥'], heat: 5 },
@@ -5380,7 +5420,7 @@ function labApply() {
     if (sc.id === 'blitz') { const b = G.players[ME].hand.shift(); G.players[ME].ab.push(b); G.players[ME].hand = G.players[ME].hand.slice(0, 1); G.players[ME].knocked = true; }
     if (sc.top) { const t = labCard(sc.top); G.pile.push(t); G.top = t; G.suit = t.s; G.free = false; }
     if (sc.heat) { const prev = (ME - 1 + G.players.length) % G.players.length, j = { id: 870001, r: 'JK', s: '★', by: prev }; G.pile.push(j); G.top = j; G.heatCards = [j]; G.heat = sc.heat; G.phase = 'heat'; G.lastHeat = { c: j, v: 5, by: prev }; G.sniper = !!sc.sniper; G.mustHeat = null; G.lock = false; }
-    else G.phase = 'normal';
+    else { G.phase = 'normal'; G.heat = 0; G.heatCards = []; G.lastHeat = null; }
     G.cur = sc.id === 'blitz' ? (ME + 2) % G.players.length : ME;
     if (sc.id === 'blitz') { G.phase = 'normal'; }
   }
