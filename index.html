@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🔀 <b>Shuffle (v30w)</b>: alle trapkaarten werken uit — Blood, Deathzone, Loop én Heaven Realm (eerst stopten alleen Loop en Deathzone).</li>
     <li>☄️ <b>Altijd een slip (v30v)</b>: bij elke winst slipt er iemand — de speler die vóór de winnaar aan de beurt was, of degene die de winst veroorzaakte (afhankelijk van de situatie). Ook als je wint na een extra beurt (Shuffle, Cloon, Divine, Dief…) slipt nu de speler vóór jou in de rotatie.</li>
     <li>🚫 <b>Ability Cancel (v30u, Select Mode)</b>: nieuwe Ability Card. Activeer hem eerst; daarna verschijnt op je eigen beurt de knop <b>🚫 Ability Cancel</b>. Kies speler + Ability: beide kaarten gaan op het speeldeck, je beurt is voorbij en de speler na jou krijgt een Free State Zone.</li>
     <li>⚡ <b>Jump In — geen combo (v30t)</b>: Jump In kan nooit meer op je eigen kaart. Jump In = buiten je beurt de beurt voor een split second stelen: daarna is de speler ná de jumper aan de beurt en de rotatie blijft wat hij was.</li>
@@ -1721,6 +1722,9 @@ var HX = (function () {
   function trapsOff(why) {
     if (G.loop) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.loop.card); G.loop = null; say('🔁 Loop eindigt (' + why + ') — abilities en Heat weer toegestaan.'); }
     if (G.dz) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.dz.card); G.dz = null; say('☠ Deathzone eindigt (' + why + ').'); }
+    if (G.heaven) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.heaven.card); G.heaven = null; say('☁ Heaven Realm eindigt (' + why + ') — Heat mag weer.'); } // Ricky 12-12: bij Shuffle werken alle trapkaarten uit
+    if (G.blood) { G.blood = null; say('🩸 Blood eindigt (' + why + ') — niemand is nog verbonden.'); }
+    if (G.ds) { G.ds = null; }
   }
   function special(eff) {
     var pi = eff.pi, c = eff.c, a = eff.ans, was = eff.was, k = eff.k || c.k, heat = was === 'heat';
@@ -1897,7 +1901,7 @@ var HX = (function () {
         G.players.forEach(function (q) { all = all.concat(q.ab); q.ab = []; });
         shuffle(all); G.decks = [[], [], [], [], [], [], []]; all.forEach(function (x, i) { G.decks[i % 7].push(x); });
         G.pile = [c]; G.round++; G.shufBonus++;
-        say('🔀 SHUFFLE: alle decks geschud, alle abilities verdwenen — Kaartenronde ' + G.round + ' + Shuffle-bonus.');
+        say('🔀 SHUFFLE: alle decks geschud, alle abilities en alle trapkaarten uitgewerkt — Kaartenronde ' + G.round + ' + Shuffle-bonus.');
         return extraTurn(pi, 'Shuffle'); // Ricky 11-12: na Shuffle mag je nog een keer spelen
       }
       case 'hacker': return doHack(pi, a.cmd, a.hsuit);
@@ -3721,7 +3725,7 @@ var KU = {
   abcancel: ['Ability Card (Select Mode): activeer hem eerst voor je op tafel. Daarna mag je op je eigen beurt de Ability van een andere speler uitschakelen.', 'Wijs de speler én de specifieke Ability aan. Ability Cancel en die Ability gaan allebei op het speeldeck. Je beurt is meteen voorbij — de speler na jou is aan de beurt (Free State Zone). Geen extra beurt, niet 2x achter elkaar spelen. Niet tijdens Heat.', 'Activate first. Observe the game. Cancel at the right moment.'],
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
-  shuffle: ['Schudt alles door elkaar.', 'Alle abilities en trapkaarten verdwijnen; nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
+  shuffle: ['Schudt alles door elkaar.', 'Alle abilities verdwijnen en alle trapkaarten werken uit (Blood, Deathzone, Loop, Heaven Realm); nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
   hacker: ['Commando voor iedereen behalve jou, 2 volledige rondes.', '7 commando\'s: alleen normale kaarten · geen normale kaarten · alleen Heat · geen Heat · alleen speciale kaarten · geen speciale kaarten · alleen symbool X. Boer verboden.', 'Cancel, Cloon, Dief vóór het commando actief is; Onzichtbaar is vrijgesteld.'],
   graaf: ['Pak 1 tot 10 kaarten van een maindeck en speel daarna nog een keer.', 'Kaarten dicht pakken, pas kijken als alles gepakt is. Geen O.P.', 'Cancel, Dief; Cloon.'],
   poort: ['Bekijk de hand van een speler, pak er 1 kaart uit en speel nog een keer.', 'Nooit O.P. De gekozen speler mag reageren met Cancel(+), Dief(+), Cloon of Freeze. Wat je zag mag je niet delen.', 'Onzichtbaar is immuun.'],
@@ -5702,7 +5706,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30v';
+const HXV = '12 dec v30w';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
