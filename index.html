@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🔒🔓 <b>Played Deck States (v30z)</b>: na een verloren Heat bepaalt de bovenste kaart de toestand. <b>Bound State</b> (normale kaart, A, 2 — bijv. ♣2): speel op ♣ of 2, een Boer, een toegestane speciale kaart, of «Ik kan niet». <b>Free State</b> (Joker of speciale kaart bovenop): een toegestane kaart naar keuze. In beide gevallen mag de Heat-verliezer niet meteen opnieuw Heat starten.</li>
     <li>✨ <b>Ability altijd activeren (v30y)</b>: een Ability Card mag je ten alle tijde activeren — op je beurt en buiten je beurt — behalve in de Heat zone. Ook tijdens Blood. (Alleen Deathzone en Loop verbieden abilities op hun eigen kaart.)</li>
     <li>👑 <b>O.P verandert in alles (v30x)</b>: kies bij O.P <b>🔎 Zoek</b> en typ in de zoekbalk — alle speciale kaarten en speciale Heatkaarten staan erin (buiten de Heat ~50, in de Heat alle Heatkaarten die daar mogen). Niet meer alleen met speelvrijheid. O.P blijft O.P: niet te stelen, cancelen of klonen.</li>
     <li>🔀 <b>Shuffle (v30w)</b>: alle trapkaarten werken uit — Blood, Deathzone, Loop én Heaven Realm (eerst stopten alleen Loop en Deathzone).</li>
@@ -1492,8 +1493,8 @@ var HX = (function () {
     p.knocked = false; p.last = 'te laat geklopt';
     say(p.name + ' klopte te laat tijdens de Heat: pakt de Heat (' + n + ') + 2 kaarten, beurt voorbij.');
     G.heat = 0; G.lastHeat = null; G.insured = {}; G.shield = {}; G.sniper = false; G.lh = null; G.react = null; G.jump = null; G.heatQ = [];
-    G.phase = 'normal'; G.lock = true; G.free = true;
-    say('Heat op Heat verboden: ' + P(nextIdx(heatHit)).name + ' mag alles spelen, behalve Heat. Wint hij, dan slipt ' + p.name + '.');
+    G.phase = 'normal'; G.lock = true; deckState();
+    say('Heat op Heat verboden: ' + P(nextIdx(heatHit)).name + ' mag geen Heat starten (Bound/Free State geldt). Wint hij, dan slipt ' + p.name + '.');
     G.prevActor = heatHit; G.cur = nextIdx(heatHit); beginTurn();
     return true;
   }
@@ -1694,6 +1695,12 @@ var HX = (function () {
   function extraTurn(pi, why) { say((why || 'Extra beurt') + ' — ' + P(pi).name + ' speelt nog een keer.'); G.free = true; G.cur = pi; G.prevActor = pi; beginTurn(); return true; }
   function fszPass(steps) { G.free = true; return passTurn(steps || 1); }
   function realTop() { return G.pile[G.pile.length - 1]; }
+  function deckState() { // Ricky 13-12 — Played Deck States: na verloren Heat bepaalt de bovenste kaart Bound of Free State
+    var rt = realTop(), bound = !!rt && !isSp(rt) && rt.r !== 'JK' && !rt.virt;
+    G.free = !bound; if (bound) { G.top = rt; G.suit = rt.s; }
+    say(bound ? '🔒 BOUND STATE — bovenop ligt ' + name(rt) + ': speel op ' + rt.s + ' of ' + rt.r + ', een Boer, een toegestane speciale kaart, of zeg «Ik kan niet».' : '🔓 FREE STATE — bovenop ligt ' + (rt ? name(rt) : '—') + ' (niet symboolgebonden): kies een toegestane kaart naar keuze.');
+    return bound;
+  }
   // Net (ability): na een Heat mag je 1 Heatkaart uit die Heat van het speeldeck pakken — om de ene Heat
   // O.P Destroy op de Heat: alle Heat-kaarten uit het spel (tot de ronde gewonnen is), Heat op 0, niemand pakt
   function destroyHeat(who, extra) {
@@ -2853,7 +2860,7 @@ var HX = (function () {
     }
     if (hasAb(pi, 'muur') && G.heat <= 20) {
       say('🧱 MUUR: de Heat is ' + G.heat + ' (max 20) — ' + p.name + ' pakt alleen deze ene Lucky Hand. De Heat is voorbij, ' + p.name + ' is aan de beurt.');
-      heatOver(); G.heat = 0; G.lastHeat = null; G.insured = {}; G.shield = {}; G.sniper = false; G.heatQ = []; G.phase = 'normal'; G.lock = true; G.free = true;
+      heatOver(); G.heat = 0; G.lastHeat = null; G.insured = {}; G.shield = {}; G.sniper = false; G.heatQ = []; G.phase = 'normal'; G.lock = true; deckState();
       G.prevActor = pi; G.cur = pi; beginTurn(); return true;
     }
     return loseHeat(pi);
@@ -3006,7 +3013,7 @@ var HX = (function () {
       say('🃏 Er valt een kaart open bij ' + p.name + '! Wie zag hem? Roep EXPOSE en raad welke kaart het was.');
       var fs = G.flip.seq; G.players.forEach(function (q, i) { if (q.bot && i !== pi && Math.random() < 0.35) hooks.later(function () { if (G.flip && G.flip.seq === fs) exposeGuess(i, Math.random() < 0.55 ? G.flip.nm : G.flip.opts[Math.floor(Math.random() * 4)]); }, 1500 + Math.random() * 3000); });
     }
-    G.heat = 0; G.lastHeat = null; G.insured = {}; G.shield = {}; G.sniper = false; G.phase = 'normal'; G.lock = true; G.free = true;
+    G.heat = 0; G.lastHeat = null; G.insured = {}; G.shield = {}; G.sniper = false; G.phase = 'normal'; G.lock = true; deckState();
     if (G.expl && !G.heatQ.length && explosionResolve(pi)) return true;
     if (G.opts.storm && !G.heatQ.length && Math.floor(n / 2) >= 2 && G.winner == null) { // HeatStorm: de Heat stopt niet na pakken (voorstel: gaat door met de helft)
       var sv = Math.floor(n / 2); G.heat = sv; G.lastHeat = { c: realTop(), v: sv, by: pi }; G.phase = 'heat'; G.lock = false; G.free = false;
@@ -5708,7 +5715,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '13 dec v30y';
+const HXV = '13 dec v30z';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
