@@ -558,6 +558,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🩸 <b>Blood activeren (v31f)</b>: Blood speel je alleen op je eigen beurt en activeer je net als een ability — de kaart ligt voor je op tafel (niet op het speeldeck) en daarna speel je nog een keer op de kaart die er lag.</li>
+    <li>👑 <b>O.P Awakening ook bij Flow (v31e)</b>: O.P Awakening werkt bij Flow, Black Hole, Super Reset en LMS. Raad je goed, dan blijft je O.P bij jou (bij Flow schuift hij niet mee).</li>
     <li>🔗 <b>Deck Engineering (v31d)</b>: combo-kaarten die samen een ketting vormen staan naast elkaar vooraan in je hand (bijv. ♥K → ♥7 → ♥3), met een balk erboven. Kun je je hele hand zo kwijt, dan staat er goud <b>🏆 Win-combo</b>. Uit te zetten in het startmenu.</li>
     <li>🌀 <b>Abyss (v31d)</b>: K, 7 en 8 = symboolgebonden (je noemt het symbool). 2, Joker, Boer en A = niet symboolgebonden (geen symboolvraag; als Boer of A daarna Free State).</li>
     <li>🧠 <b>Slimmere bots (v31d)</b>: bots zien een winnende combo-ketting en spelen hem af, bewaren hun normale kaart voor het laatst (geen False Finish) en doen Jump In op kleur als ze Mirror hebben.</li>
@@ -957,7 +959,7 @@ var HX = (function () {
   function reshuffle() {
     var keep = G.pile.pop(), rest = G.pile.filter(function (c) { return !c.virt; });
     var hadAb = false; G.players.forEach(function (q) { var keepAb = q.ab.filter(function (x) { return x.k === 'opab'; }); var go = q.ab.filter(function (x) { return x.k !== 'opab'; }); if (go.length) hadAb = true; rest = rest.concat(go); q.ab = keepAb; });
-    if (G.blood) { say('Blood eindigt (nieuwe Kaartenronde).'); G.blood = null; }
+    if (G.blood) { say('Blood eindigt (nieuwe Kaartenronde).'); if (G.bloodCard) rest.push(G.bloodCard); G.bloodCard = null; G.blood = null; }
     shuffle(rest);
     G.pile = keep ? [keep] : [];
     rest.forEach(function (c, i) { G.decks[i % 7].push(c); });
@@ -1123,7 +1125,7 @@ var HX = (function () {
     if (c.k === 'abdief') return abTargets(pi).length > 0;
     if (c.k === 'del') return me.hand.length >= 3;
     if (c.k === 'freeze') return others(pi).some(function (x) { return !invis(x[0]); });
-    if (c.k === 'blood') return G.players.filter(function (q, i) { return !invis(i) && !isOut(i); }).length >= 2 && !G.blood;
+    if (c.k === 'blood') return pi === G.cur && G.players.filter(function (q, i) { return !invis(i) && !isOut(i); }).length >= 2 && !G.blood;
     if (c.k === 'weerkaats') return !!(G.hack && hackHits(pi));
     if (G.lock && ['jas', 'j8as', 's10as'].indexOf(c.k) >= 0) return true; // alleen de A's-functie (tijd terug)
     if (c.k === 'angel') return true;
@@ -1748,7 +1750,7 @@ var HX = (function () {
     if (G.loop) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.loop.card); G.loop = null; say('🔁 Loop eindigt (' + why + ') — abilities en Heat weer toegestaan.'); }
     if (G.dz) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.dz.card); G.dz = null; say('☠ Deathzone eindigt (' + why + ').'); }
     if (G.heaven) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.heaven.card); G.heaven = null; say('☁ Heaven Realm eindigt (' + why + ') — Heat mag weer.'); } // Ricky 12-12: bij Shuffle werken alle trapkaarten uit
-    if (G.blood) { G.blood = null; say('🩸 Blood eindigt (' + why + ') — niemand is nog verbonden.'); }
+    if (G.blood) { bloodEnd(); say('🩸 Blood eindigt (' + why + ') — niemand is nog verbonden.'); }
     if (G.ds) { G.ds = null; }
   }
   function special(eff) {
@@ -1883,7 +1885,7 @@ var HX = (function () {
           var cx = a.cx || cancelOpts(pi)[0][0];
           if (cx === 'hack') { G.hack = null; say('✋ CANCEL: het Hacker-commando is gestopt.'); }
           else if (cx.indexOf('vx') === 0) { var vi = +cx.slice(2); delete G.vortex[vi]; say('✋ CANCEL: ' + P(vi).name + ' is uit de Vortex.'); }
-          else if (cx === 'blood') { G.blood = null; say('✋ CANCEL: Blood is uitgeschakeld.'); }
+          else if (cx === 'blood') { bloodEnd(); say('✋ CANCEL: Blood is uitgeschakeld.'); }
           else if (cx.indexOf('ab') === 0) { var aid = +cx.slice(2); G.players.forEach(function (q, qi) { q.ab.forEach(function (x) { if (x.id === aid) { q.ab.splice(q.ab.indexOf(x), 1); G.pile.splice(G.pile.length - 1, 0, x); say('✋ CANCEL: ' + SPEC[x.k].n + ' van ' + q.name + ' is uitgeschakeld.'); } }); }); }
           return fszPass(1);
         }
@@ -2189,8 +2191,10 @@ var HX = (function () {
       case 'flow': {
         if (invisAsk(eff, 'Flow')) return true;
         var part = []; for (var s3 = 0; s3 < G.players.length; s3++) { var iq = nextIdx(pi, s3); if ((!invis(iq) || eff.ijoin[iq]) && !isOut(iq)) part.push(iq); }
+        var keptF = {}; part.forEach(function (i) { var ko = awaken(i); if (ko) keptF[i] = ko; }); // Ricky 13-12: O.P Awakening ook bij Flow — goed geraden = je O.P blijft bij jou
         var hands = part.map(function (i) { return P(i).hand; });
         part.forEach(function (i, n) { P(part[(n + 1) % part.length]).hand = hands[n]; });
+        part.forEach(function (i) { if (keptF[i]) P(i).hand.push(keptF[i]); });
         part.forEach(function (i) { P(i).knocked = false; if (P(i).hand.length === 1) botKnock(i); });
         say('🌊 FLOW! Iedereen schuift zijn hand door met de rotatie mee' + (part.length < G.players.filter(function (q, i) { return !isOut(i); }).length ? ' (Onzichtbaar koos om niet mee te doen)' : '') + '. ' + P(pi).name + ' speelt nog een keer.');
         return extraTurn(pi, 'Flow');
@@ -2200,8 +2204,9 @@ var HX = (function () {
         var b1 = a.target != null ? a.target : pi, b2 = a.target2 != null && a.target2 !== b1 ? a.target2 : G.players.map(function (q, i) { return i; }).filter(function (i) { return i !== b1 && !invis(i) && !isOut(i); })[0];
         if (b2 == null || b2 === b1) { say('🩸 Blood heeft 2 verschillende spelers nodig — de functie vervalt.'); return fszPass(1); }
         G.blood = [b1, b2];
+        var bix = G.pile.lastIndexOf(c); if (bix >= 0) G.pile.splice(bix, 1); G.bloodCard = c; G.top = G.pile[G.pile.length - 1] || null; G.free = !G.top || isSp(G.top) || G.top.r === 'JK'; if (G.top && !G.free) G.suit = G.top.s; // Ricky 13-12: Blood activeer je net als een ability — kaart voor je op tafel, daarna speel je nog een keer (alleen op je eigen beurt)
         say('🩸 BLOOD: ' + P(b1).name + ' en ' + P(b2).name + ' zijn verbonden (Bond State): alle Heat en effecten van speciale kaarten gelden voor beiden. Persoonlijke fouten niet. Tot het einde van de Kaartenronde of Shuffle.');
-        return fszPass(1);
+        say('Blood — ' + P(pi).name + ' speelt nog een keer (zoals na het activeren van een ability).'); G.cur = pi; G.prevActor = pi; if (G.phase !== 'afterDraw' && G.phase !== 'combo') G.phase = 'normal'; G.seq++; hooks.render(); if (P(pi).bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed * 0.6); return true;
       }
       case 'op': {
         if (a.f && String(a.f).indexOf('spec:') === 0) { a.into = String(a.f).slice(5); a.f = 'spec'; }
@@ -2239,6 +2244,7 @@ var HX = (function () {
     if (add.length) say('🩸 Blood Link: ' + add.map(function (i) { return P(i).name; }).join(', ') + ' is verbonden en ondergaat ook ' + why + '.');
     return list.concat(add);
   }
+  function bloodEnd() { if (G.bloodCard) { G.pile.splice(Math.max(0, G.pile.length - 1), 0, G.bloodCard); G.bloodCard = null; } G.blood = null; }
   function bloodPartner(i) { if (!G.blood || G.blood.indexOf(i) < 0) return null; return G.blood[0] === i ? G.blood[1] : G.blood[0]; }
   function superReset(pi, a, exempt) {
     a = a || {}; var list = [];
@@ -3627,7 +3633,7 @@ var HX = (function () {
     var h = P(pi).hand; if (h.length < 2 || h.length > 7 || h.some(isSp) || G.phase === 'heat' || G.heat > 0) return null;
     var best = null;
     (function dfs(path, left) {
-      if (best) return; if (!left.length) { if (isNormal(path[path.length - 1])) best = path.slice(); return; }
+      if (best) return; if (!left.length) { if (path.length && isNormal(path[path.length - 1])) best = path.slice(); return; }
       left.forEach(function (c, ix) { var prev = path[path.length - 1];
         if (!prev) { if (!legal(pi, c) || !(c.r === '7' || c.r === 'K')) return; } else { if (!(prev.r === '7' || prev.r === 'K') || !chainFits(prev, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; }
         var l2 = left.slice(); l2.splice(ix, 1); path.push(c); dfs(path, l2); path.pop(); });
@@ -3652,7 +3658,7 @@ var HX = (function () {
     }
     if (G.phase === 'symbool') { if (cards.length) return playSym(pi, cards[0]); return cannot(pi); }
     if ((G.phase === 'normal' || G.phase === 'combo') && !G.heat) { // Deck Engineering: zie de winnende ketting en speel hem af (♥K → ♥7 → ♥3)
-      var wch = G.phase === 'combo' ? (function () { var h0 = p.hand; if (h0.some(isSp)) return null; var hold = G.free; var r0 = null; (function dfs(path, left) { if (r0) return; if (!left.length) { if (isNormal(path[path.length - 1])) r0 = path.slice(); return; } left.forEach(function (c, ix) { var prev = path[path.length - 1]; if (!prev) { if (!legal(pi, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } else { if (!(prev.r === '7' || prev.r === 'K') || !chainFits(prev, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } var l2 = left.slice(); l2.splice(ix, 1); path.push(c); dfs(path, l2); path.pop(); }); })([], h0.slice()); return r0; })() : winChain(pi);
+      var wch = G.phase === 'combo' ? (function () { var h0 = p.hand; if (h0.some(isSp)) return null; var hold = G.free; var r0 = null; (function dfs(path, left) { if (r0) return; if (!left.length) { if (path.length && isNormal(path[path.length - 1])) r0 = path.slice(); return; } left.forEach(function (c, ix) { var prev = path[path.length - 1]; if (!prev) { if (!legal(pi, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } else { if (!(prev.r === '7' || prev.r === 'K') || !chainFits(prev, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } var l2 = left.slice(); l2.splice(ix, 1); path.push(c); dfs(path, l2); path.pop(); }); })([], h0.slice()); return r0; })() : winChain(pi);
       if (wch && wch.length && lvl() !== 'easy' && cards.indexOf(wch[0]) >= 0) { if (G.phase === 'normal' && wch.length >= 3) say('🔗 ' + p.name + ' ziet een win-combo…'); return play(pi, wch[0].id, botChoice(pi, wch[0])); }
       if (G.phase === 'normal' && p.hand.length === 2 && lvl() !== 'easy') { // Skill #6 False Finish: bewaar je normale kaart voor het laatst
         var nrm = p.hand.filter(isNormal), fnc = cards.filter(function (c) { return !isNormal(c) && !isSp(c) && !isHeatBasic(c); });
@@ -3805,7 +3811,7 @@ var KU = {
   onzicht: ['Niet te targeten, kaartaantal geheim.', 'Immuun voor Hacker, Switch, Trashcan, Super Reset, Reset, Snitch, Vortex, Freeze, 1 Kaart, Poort, Flow en gerichte Heat. Hoeft niet te kloppen bij je laatste kaart (geen Knock Pressure, geen straf) — zo blijft je kaartaantal geheim.', 'Ability Dief, Shuffle, trapkaarten.'],
   trashcan: ['Iedereen behalve jij gooit bepaalde kaarten weg.', 'Commando: alle 8\'s · combo\'s · Heatkaarten · A\'s · Boeren · Speciale Heatkaarten · 1 speciale kaart · 1 symbool. Sinds 11-12 alleen in Select Mode.', 'Onzichtbaar is immuun.'],
   lms: ['Iedereen (ook jij) terug naar 2 kaarten; jij begint.', 'Buren: Cancel stopt LMS, Dief steelt hem. Cancel+/Dief+ van overal. Cloon verboden.', 'O.P Awakening.'],
-  superreset: ['Kies wie terug naar 7 gaat: 1, meerdere of iedereen.', 'Kies je jezelf, dan speel je direct opnieuw; anders is de laatst gekozen speler aan de beurt.', 'Alleen Cancel+ stopt hem.'],
+  superreset: ['Kies wie terug naar 7 gaat: 1, meerdere of iedereen.', 'Kies je jezelf, dan speel je direct opnieuw; anders is de laatst gekozen speler aan de beurt.', 'Alleen Cancel+ stopt hem. O.P Awakening.'],
   supersnitch: ['Bekijk de handen van 2 spelers.', 'Upgrade van Snitch.', 'Onzichtbaar is immuun.'],
   blackhole: ['Alle handen samen, schudden en opnieuw uitdelen; jij weer aan de beurt.', 'Buren: Cancel/Dief volledig. Cloon niet.', 'O.P Awakening.'],
   abdief: ['Steel een actieve ability.', 'Elke ability behalve O.P Ability. Daarna gaat de beurt door als FSZ.', 'Ghost beschermt.'],
@@ -3831,12 +3837,12 @@ var KU = {
   joker20: ['Heat +20.', 'Nooit als laatste kaart. Opofferen alleen als 20 of A\'s.', 'Stop Heat, Cancel.'],
   resetheat: ['Heat terug naar 0 — jij start direct een nieuwe Heat.', 'Alleen als je daarna direct Heat kunt spelen. Mag ook tegen Sniper en 10 Sniper. Opofferen als Joker of A\'s mag (uitzondering op de Speciale Heatkaarten).', '—'],
   cloonp: ['Cloon van overal aan tafel — daarna nog een keer.', 'Zelfde als Cloon (jij kiest de functie bij multi\'s), maar Cross Table.', 'Ghost.'],
-  flow: ['Iedereen schuift zijn hand door met de rotatie mee.', 'Daarna speelt de Flow-speler nog een keer. Cloon verboden.', 'Cancel(+), Dief(+); Onzichtbaar immuun.'],
+  flow: ['Iedereen schuift zijn hand door met de rotatie mee.', 'Daarna speelt de Flow-speler nog een keer. Cloon verboden.', 'Cancel(+), Dief(+); Onzichtbaar immuun. O.P Awakening.'],
   healing: ['Na een verloren Heat van 25+ hand terug naar 7 kaarten (2x).', 'Te vroeg = +2, beurt voorbij, Healing kwijt.', '—'],
   reverse: ["Om de beurt het effect van een A's.", '2x achter elkaar = Reverse kwijt + 2 kaarten.', '—'],
   mirror: ['Symbool-match wordt kleur-match.', 'Rood ♥↔♦, zwart ♠↔♣.', '—'],
   excuse: ['3 charges: elke charge vangt een persoonlijke fout op.', 'Strafkaarten vervallen. Niet tijdens actieve Heat.', '—'],
-  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Je verbindt altijd 2 verschillende spelers (jezelf mag een van de twee zijn), nooit 2x dezelfde. Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle. Gedeeld: Heat pakken, 1 Kaart, Super Reset, Reset, Snitch, Super Snitch, Vortex, Black Hole en LMS. Niet gedeeld: persoonlijke fouten zoals te laat kloppen. Your fate is connected.', 'Ability Dief, Cancel.'],
+  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Je verbindt altijd 2 verschillende spelers (jezelf mag een van de twee zijn), nooit 2x dezelfde. Alleen op je eigen beurt, nooit in Heat. Je activeert hem net als een ability (kaart voor je op tafel) en speelt daarna nog een keer. Duurt tot einde Kaartenronde of Shuffle. Gedeeld: Heat pakken, 1 Kaart, Super Reset, Reset, Snitch, Super Snitch, Vortex, Black Hole en LMS. Niet gedeeld: persoonlijke fouten zoals te laat kloppen. Your fate is connected.', 'Ability Dief, Cancel.'],
   deathzone: ['Alle abilities uit, iedereen naar 1 kaart; na 3 rondes Breaking Point.', 'Alleen met een Boer in je hand. Winnen tijdens Deathzone = +1; Breaking Point-winst = 3 punten.', '—'],
   golem: ['History Eraser: kaarten onder Golem naar de Burn Zone.', 'Minstens 1 Main Deck moet eerst leeg zijn. Select Mode.', '—'],
   x2: ['Speciale Heatkaart: verdubbelt de actieve Heat (snapshot).', 'Alles vóór 2X wordt verdubbeld, wat erna komt telt gewoon op (35 → 70, + Joker Shift = 75). Niet op 0 Heat, niet twee keer in dezelfde Heat. Cancel/Cancel+ laat de verdubbeling vervallen.', 'Cancel, Cancel+'],
@@ -5781,7 +5787,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '13 dec v31d';
+const HXV = '13 dec v31f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
