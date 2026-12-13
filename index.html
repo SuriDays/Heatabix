@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>✨ <b>Ability altijd activeren (v30y)</b>: een Ability Card mag je ten alle tijde activeren — op je beurt en buiten je beurt — behalve in de Heat zone. Ook tijdens Blood. (Alleen Deathzone en Loop verbieden abilities op hun eigen kaart.)</li>
     <li>👑 <b>O.P verandert in alles (v30x)</b>: kies bij O.P <b>🔎 Zoek</b> en typ in de zoekbalk — alle speciale kaarten en speciale Heatkaarten staan erin (buiten de Heat ~50, in de Heat alle Heatkaarten die daar mogen). Niet meer alleen met speelvrijheid. O.P blijft O.P: niet te stelen, cancelen of klonen.</li>
     <li>🔀 <b>Shuffle (v30w)</b>: alle trapkaarten werken uit — Blood, Deathzone, Loop én Heaven Realm (eerst stopten alleen Loop en Deathzone).</li>
     <li>☄️ <b>Altijd een slip (v30v)</b>: bij elke winst slipt er iemand — de speler die vóór de winnaar aan de beurt was, of degene die de winst veroorzaakte (afhankelijk van de situatie). Ook als je wint na een extra beurt (Shuffle, Cloon, Divine, Dief…) slipt nu de speler vóór jou in de rotatie.</li>
@@ -1078,7 +1079,7 @@ var HX = (function () {
   // Mag de echte functie van deze speciale kaart nu?
   function funcOk(c, who) {
     var pi = who != null ? who : G.cur, heat = G.phase === 'heat' || G.heat > 0, me = P(pi);
-    if (SPEC[c.k].ab) return !heat && !G.blood && !G.dz && !G.loop && me.hand.length > 1;
+    if (SPEC[c.k].ab) return !heat && !G.dz && !G.loop && me.hand.length > 1; // Ricky 13-12: een ability mag je ten alle tijde activeren (op en buiten je beurt), behalve in de Heat zone — alleen Deathzone/Loop verbieden abilities op hun eigen kaart
     if (SPEC[c.k].trap && (G.blood || G.dz || G.loop || G.heaven)) return false; // Ricky 11-12: nooit 2 trap states tegelijk // geen limiet: ook dezelfde ability meerdere keren
     var k = bk(c.k);
     if (heat) {
@@ -1216,7 +1217,7 @@ var HX = (function () {
     if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "A's op een 2 Shift / Joker Shift / 10 Shift — 2 opties: waar stuur je de Heat heen?", o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + ')'], ['time', '⟲ Terug in de tijd — naar ' + P(nextIdx(pi, 1, -G.dir)).name + ' (rotatie om)']] }];
     if (!isSp(c)) return c.r === 'J' ? [{ k: 'suit', t: 'Boer — kies het nieuwe symbool', o: suitOpts() }] : [];
     if (G.hack && G.hack.by !== pi && ['hacker', 'human', 'op'].indexOf(c.k) >= 0 && G.phase !== 'heat' && (function () { G.hackRaw = true; var r = hacked(pi, c); G.hackRaw = false; return r; })()) return [{ k: 'hk', t: '💻 Hacker Counter Protocol — ' + SPEC[c.k].n + ' opofferen om de Hacker van ' + P(G.hack.by).name + ' uit te schakelen?', o: [['off', c.k === 'op' ? '«Hacker, ik schakel jou uit.» (O.P opofferen)' : '«Hacker, ik schakel Hacker uit.» (' + SPEC[c.k].n + ' opofferen)']] }];
-    var heat = G.phase === 'heat', q = [], fo = funcOk(c), oo = offerOpts(c);
+    var heat = G.phase === 'heat', q = [], fo = funcOk(c, pi), oo = offerOpts(c);
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
     oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "A's (opoffering)"]); });
@@ -5707,7 +5708,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '12 dec v30x';
+const HXV = '13 dec v30y';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
