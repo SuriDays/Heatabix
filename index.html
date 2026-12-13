@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🩸 <b>Blood Link (v31b)</b>: verbonden spelers delen de Heat én de effecten van 1 Kaart, Super Reset, Reset, Snitch, Super Snitch, Vortex, Black Hole en LMS. Persoonlijke fouten (te laat kloppen, foute Jump In, valse finish…) deel je niet.</li>
     <li>🚫🔥 <b>Heat op Heat (v31a)</b>: wie de Heat verliest, mag geen Heat spelen zolang hij zelf speelt — ook niet bij een extra beurt (bijv. A of 8 in 1 tegen 1). Pas de volgende speler mag weer Heat.</li>
     <li>🔗 <b>Combo moet matchen (v31a)</b>: elke kaart in een combo moet op symbool en/of cijfer passen: ♥K - ♠K - ♠7 - ♥7. ♥K - ♠7 mag niet (ook niet als je combo in een Free State begon).</li>
     <li>🔒🔓 <b>Played Deck States (v30z)</b>: na een verloren Heat bepaalt de bovenste kaart de toestand. <b>Bound State</b> (normale kaart, A, 2 — bijv. ♣2): speel op ♣ of 2, een Boer, een toegestane speciale kaart, of «Ik kan niet». <b>Free State</b> (Joker of speciale kaart bovenop): een toegestane kaart naar keuze. In beide gevallen mag de Heat-verliezer niet meteen opnieuw Heat starten.</li>
@@ -1804,7 +1805,7 @@ var HX = (function () {
       }
       case 'snitch': {
         var t3 = a.target != null ? a.target : nextIdx(pi);
-        reveal([t3], pi);
+        reveal(bloodAdd([t3], 'de Snitch'), pi);
         var af = G.lock ? 'niks' : (a.after || 'niks');
         if (af === 'as') { G.dir *= -1; say("Snitch + A's — tijd terug."); return fszPass(1); }
         if (af === 'joker') { addHeat(5); return passTurn(1); }
@@ -1894,7 +1895,7 @@ var HX = (function () {
       case 'vortex': {
         var vo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !(G.vortex[x] > 0); }), v1 = a.target != null && !(G.vortex[a.target] > 0) ? a.target : vo[0], v2 = a.target2 != null && a.target2 !== v1 && !(G.vortex[a.target2] > 0) ? a.target2 : vo.filter(function (x) { return x !== v1; })[0]; // Ricky 12-12: je kunt niet 2 Vortexen op 1 persoon zetten
         var duoV = G.players.filter(function (q, i) { return !isPlaced(i); }).length === 2;
-        [v1, v2].forEach(function (x) { if (x != null && x !== pi) { G.vortex[x] = duoV ? 3 : 2; var bv = bloodPartner(x); if (bv != null && bv !== pi && !invis(bv) && !(G.vortex[bv] > 0)) G.vortex[bv] = 2; } });
+        [v1, v2].forEach(function (x) { if (x != null && x !== pi) { G.vortex[x] = duoV ? 3 : 2; var bv = bloodPartner(x); if (bv != null && bv !== pi && !invis(bv) && !(G.vortex[bv] > 0)) { G.vortex[bv] = 2; say('🩸 Blood Link: ' + P(bv).name + ' is verbonden en gaat ook de Vortex in.'); } } });
         if (v1 == null && v2 == null) say('🌀 Vortex — iedereen zit al in een Vortex: niemand kan er nog een krijgen (max 1 per speler).');
         say('🌀 VORTEX: ' + [v1, v2].filter(function (x) { return x != null && x !== pi; }).map(function (x) { return P(x).name; }).join(' en ') + ((v1 == null) !== (v2 == null) ? ' slaat' : ' slaan') + ' 2 volledige rondes over.' + (duoV ? ' 1 tegen 1: ' + P(pi).name + ' speelt 3x achter elkaar — Heat die hij nu gooit is voor hemzelf (de ander is tijdelijk uit de game).' : ''));
         return fszPass(1);
@@ -2054,6 +2055,7 @@ var HX = (function () {
         if (invisAsk(eff, 'LMS')) return true;
         var order = []; for (var s1 = 0; s1 < G.players.length; s1++) order.push(nextIdx(pi, s1));
         var joins = order.filter(function (i) { return (!invis(i) || eff.ijoin[i]) && !isOut(i) && !(eff.exempt && eff.exempt.indexOf(i) >= 0); });
+        joins = bloodAdd(joins, 'Last Man Standing', eff.exempt, true);
         if (eff.exempt) eff.exempt.forEach(function (i) { say(P(i).name + ' cancelde LMS voor zichzelf en doet niet mee.'); });
         joins.forEach(function (i) { var keepOP = awaken(i); toBottom(i); if (keepOP) P(i).hand.push(keepOP); });
         for (var r2 = 0; r2 < 2; r2++) joins.forEach(function (i) { var z = drawOne(randomDeck()); if (z) P(i).hand.push(z); });
@@ -2062,10 +2064,11 @@ var HX = (function () {
         return extraTurn(pi, 'LMS');
       }
       case 'superreset': return superReset(pi, a, eff.exempt);
-      case 'supersnitch': reveal([a.target != null ? a.target : pickT(pi), a.target2 != null ? a.target2 : nextIdx(pickT(pi))], pi, 2); return fszPass(1);
+      case 'supersnitch': reveal(bloodAdd([a.target != null ? a.target : pickT(pi), a.target2 != null ? a.target2 : nextIdx(pickT(pi))], 'de Super Snitch'), pi, 2); return fszPass(1);
       case 'blackhole': {
         if (invisAsk(eff, 'Black Hole')) return true;
         var joinB = []; for (var s2 = 0; s2 < G.players.length; s2++) { var ib = nextIdx(pi, s2); if ((!invis(ib) || eff.ijoin[ib]) && !isOut(ib) && !(eff.exempt && eff.exempt.indexOf(ib) >= 0)) joinB.push(ib); }
+        joinB = bloodAdd(joinB, 'de Black Hole', eff.exempt, true);
         var pool = []; var kept = {};
         joinB.forEach(function (i) { var ko = awaken(i); if (ko) kept[i] = ko; pool = pool.concat(P(i).hand); P(i).hand = []; P(i).knocked = false; });
         shuffle(pool);
@@ -2216,6 +2219,12 @@ var HX = (function () {
     if (!hit) return null;
     P(i).hand.splice(P(i).hand.indexOf(op), 1); return op;
   }
+  function bloodAdd(list, why, exempt, pullInvis) { // Ricky 13-12 — Blood Link: het effect van deze kaart geldt ook voor de Blood-partner
+    if (!G.blood) return list; var add = [];
+    list.slice().forEach(function (i) { var bp = bloodPartner(i); if (bp != null && list.indexOf(bp) < 0 && add.indexOf(bp) < 0 && (pullInvis || !invis(bp)) && !isOut(bp) && !(exempt && exempt.indexOf(bp) >= 0)) add.push(bp); });
+    if (add.length) say('🩸 Blood Link: ' + add.map(function (i) { return P(i).name; }).join(', ') + ' is verbonden en ondergaat ook ' + why + '.');
+    return list.concat(add);
+  }
   function bloodPartner(i) { if (!G.blood || G.blood.indexOf(i) < 0) return null; return G.blood[0] === i ? G.blood[1] : G.blood[0]; }
   function superReset(pi, a, exempt) {
     a = a || {}; var list = [];
@@ -2226,6 +2235,7 @@ var HX = (function () {
     var skipInv = list.filter(function (i) { return invis(i) && i !== pi; });
     if (skipInv.length) say('👻 ' + skipInv.map(function (i) { return P(i).name; }).join(', ') + ' is Onzichtbaar — immuun voor Super Reset.');
     list = list.filter(function (i) { return !(invis(i) && i !== pi) && !(isOut(i) && i !== pi) && !(exempt && exempt.indexOf(i) >= 0); });
+    list = bloodAdd(list, 'de Super Reset', exempt);
     list.forEach(function (i) { var q = P(i), ko = awaken(i); toBottom(i); for (var y = 0; y < 7; y++) { var z = drawOne(randomDeck()); if (z) q.hand.push(z); } if (ko) q.hand.push(ko); });
     say('Super Reset: ' + (list.length >= G.players.length - 1 && a.srAll !== 'pick' ? 'iedereen' : list.map(function (i) { return P(i).name; }).join(', ')) + ' terug naar 7 kaarten (Onzichtbaar immuun, Orde Regel).');
     if (list.indexOf(pi) >= 0) return extraTurn(pi, 'Super Reset op jezelf');
@@ -3791,7 +3801,7 @@ var KU = {
   reverse: ["Om de beurt het effect van een A's.", '2x achter elkaar = Reverse kwijt + 2 kaarten.', '—'],
   mirror: ['Symbool-match wordt kleur-match.', 'Rood ♥↔♦, zwart ♠↔♣.', '—'],
   excuse: ['3 charges: elke charge vangt een persoonlijke fout op.', 'Strafkaarten vervallen. Niet tijdens actieve Heat.', '—'],
-  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Je verbindt altijd 2 verschillende spelers (jezelf mag een van de twee zijn), nooit 2x dezelfde. Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle.', 'Ability Dief, Cancel.'],
+  blood: ['Bond State: 2 spelers delen alle Heat en effecten.', 'Je verbindt altijd 2 verschillende spelers (jezelf mag een van de twee zijn), nooit 2x dezelfde. Alleen op je eigen beurt, nooit in Heat. Duurt tot einde Kaartenronde of Shuffle. Gedeeld: Heat pakken, 1 Kaart, Super Reset, Reset, Snitch, Super Snitch, Vortex, Black Hole en LMS. Niet gedeeld: persoonlijke fouten zoals te laat kloppen. Your fate is connected.', 'Ability Dief, Cancel.'],
   deathzone: ['Alle abilities uit, iedereen naar 1 kaart; na 3 rondes Breaking Point.', 'Alleen met een Boer in je hand. Winnen tijdens Deathzone = +1; Breaking Point-winst = 3 punten.', '—'],
   golem: ['History Eraser: kaarten onder Golem naar de Burn Zone.', 'Minstens 1 Main Deck moet eerst leeg zijn. Select Mode.', '—'],
   x2: ['Speciale Heatkaart: verdubbelt de actieve Heat (snapshot).', 'Alles vóór 2X wordt verdubbeld, wat erna komt telt gewoon op (35 → 70, + Joker Shift = 75). Niet op 0 Heat, niet twee keer in dezelfde Heat. Cancel/Cancel+ laat de verdubbeling vervallen.', 'Cancel, Cancel+'],
@@ -5717,7 +5727,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '13 dec v31a';
+const HXV = '13 dec v31b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
