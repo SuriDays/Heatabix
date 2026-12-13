@@ -552,6 +552,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🔎 <b>O.P zoekbalk direct (v31c)</b>: speel O.P → de eerste keuzelijst heeft meteen een zoekbalk met álle kaarten waar O.P op dat moment in kan veranderen (functiekaarten + elke speciale kaart en speciale Heatkaart; in de Heat alleen wat daar mag).</li>
     <li>🩸 <b>Blood Link (v31b)</b>: verbonden spelers delen de Heat én de effecten van 1 Kaart, Super Reset, Reset, Snitch, Super Snitch, Vortex, Black Hole en LMS. Persoonlijke fouten (te laat kloppen, foute Jump In, valse finish…) deel je niet.</li>
     <li>🚫🔥 <b>Heat op Heat (v31a)</b>: wie de Heat verliest, mag geen Heat spelen zolang hij zelf speelt — ook niet bij een extra beurt (bijv. A of 8 in 1 tegen 1). Pas de volgende speler mag weer Heat.</li>
     <li>🔗 <b>Combo moet matchen (v31a)</b>: elke kaart in een combo moet op symbool en/of cijfer passen: ♥K - ♠K - ♠7 - ♥7. ♥K - ♠7 mag niet (ook niet als je combo in een Free State begon).</li>
@@ -1355,12 +1356,15 @@ var HX = (function () {
       case 'superreset': srQuestions(pi, q, null); break;
       case 'op': { // O.P Regels (Ricky 05-12): elke Functiekaart, eindigen als normale kaart (blijft O.P), en met speelvrijheid elke speciale kaart
         var opSp = opSpecs(pi, c); // Ricky 12-12: O.P kan alle kaarten veranderen — elke speciale kaart en speciale Heatkaart, met zoekbalk
-        if (G.heaven) { opSp = opSpecs(pi, c).filter(function (k) { return bCat({ r: 'SP', k: k }) !== 3; }); q.push({ k: 'f', t: 'O.P — waar verander je in? (Heaven State: geen functie of Heat)', o: [['win', '👑 Eindigen / spelen als normale kaart (blijft O.P)']].concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze…']] : []) }); if (opSp.length) { q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n]; }), w: function (a) { return a.f === 'spec'; } }); opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.f === 'spec' && a.into === k && (!w0 || w0(a)); }; q.push(x); }); }); } break; }
-        q.push({ k: 'f', t: 'O.P — waar verander je in?', o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]], opSp.length ? [['spec', '🔎 Zoek: speciale Heatkaart / speciale kaart…']] : []) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Zoek: elke speciale kaart / speciale Heatkaart…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) });
+        if (G.heaven) { opSp = opSpecs(pi, c).filter(function (k) { return bCat({ r: 'SP', k: k }) !== 3; }); q.push({ k: 'f', t: 'O.P — waar verander je in? (Heaven State: geen functie of Heat)', o: [['win', '👑 Eindigen / spelen als normale kaart (blijft O.P)']].concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze…']] : []) }); if (opSp.length) { q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n]; }), w: function (a) { return a.f === 'spec'; } }); opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { if (a.f === 'spec:' + k) { a.into = k; } return (a.f === 'spec' || a.f === 'spec:' + k) && a.into === k && (!w0 || w0(a)); }; q.push(x); }); }); } break; }
+        var opF = { o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]], opSp.length ? [['spec', '🔎 Zoek: speciale Heatkaart / speciale kaart…']] : []) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Zoek: elke speciale kaart / speciale Heatkaart…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) };
+        var opAll = opSp.map(function (k) { return ['spec:' + k, '✦ ' + SPEC[k].n + (bCat({ r: 'SP', k: k }) === 3 || SPEC[k].heat ? ' — 🔥 Speciale Heatkaart' + (SPEC[k].heat ? ' (+' + SPEC[k].heat + ')' : '') : ' — Speciale kaart')]; }).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; });
+        var opBase = opF.o.filter(function (o) { return o[0] !== 'spec'; });
+        q.push({ k: 'f', t: 'O.P — waar verander je in? Zoek in de zoekbalk (' + (opBase.length + opAll.length) + ' mogelijkheden nu)', search: true, o: opBase.concat(opAll) }); // Ricky 13-12: zoekbalk direct met alle kaarten waar O.P op dit moment in kan veranderen
         q.push({ k: 'suit', t: 'O.P als Boer — kies het nieuwe symbool', o: suitOpts(), w: function (a) { return a.f === 'J'; } });
         if (opSp.length) {
-          q.push({ k: 'into', t: 'O.P — in welke kaart verander je? Typ in de zoekbalk (' + opSp.length + ' kaarten)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n + (bCat({ r: 'SP', k: k }) === 3 || SPEC[k].heat ? ' 🔥 Speciale Heatkaart' + (SPEC[k].heat ? ' (+' + SPEC[k].heat + ')' : '') : ' ✦ Speciale kaart')]; }).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), w: function (a) { return a.f === 'spec'; } });
-          opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { return a.f === 'spec' && a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
+          if (false) q.push({ k: 'into', t: 'O.P — in welke kaart verander je? Typ in de zoekbalk (' + opSp.length + ' kaarten)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n + (bCat({ r: 'SP', k: k }) === 3 || SPEC[k].heat ? ' 🔥 Speciale Heatkaart' + (SPEC[k].heat ? ' (+' + SPEC[k].heat + ')' : '') : ' ✦ Speciale kaart')]; }).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; }), w: function (a) { return a.f === 'spec'; } });
+          opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { if (a.f === 'spec:' + k) { a.into = k; } return (a.f === 'spec' || a.f === 'spec:' + k) && a.into === k && (!w0 || w0(a)); }; q.push(x); }); });
         }
         break;
       }
@@ -2191,6 +2195,7 @@ var HX = (function () {
         return fszPass(1);
       }
       case 'op': {
+        if (a.f && String(a.f).indexOf('spec:') === 0) { a.into = String(a.f).slice(5); a.f = 'spec'; }
         var f3 = a.f || (heat ? 'stopheat' : P(pi).hand.length === 0 ? 'win' : '8'); if (f3 === 'win' && P(pi).hand.length > 0 && !G.heaven) f3 = '8'; // Ricky 12-12: O.P kan niet zomaar als normale kaart — alleen als laatste kaart
         if (f3 === 'hp40' && G.hp) { if (heat) { loseHeat(pi); } hpSync(); G.hp[pi] += 40; say('👑 O.P in Heatmode — ' + P(pi).name + ' kiest +40 HP (nu ' + G.hp[pi] + ' HP). De beurt eindigt direct.'); return G.winner != null ? true : passTurn(1); }
         if (f3 === 'stopheat') { endHeat('O.P als STOP HEAT'); return extraTurn(pi, 'O.P'); }
@@ -5727,7 +5732,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '13 dec v31b';
+const HXV = '13 dec v31c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
