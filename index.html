@@ -512,6 +512,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <div style="font:800 13px Barlow,system-ui;letter-spacing:.18em;color:#ffd76a;text-transform:uppercase">🏙 The HeataStreets</div>
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
   <p class="hint" id="netS"></p>
+  <div class="acts" id="netInv" hidden style="margin:4px 0"><button class="go" id="netInvB">📨 Nodig vrienden uit</button><span class="hint" id="netInvT" style="font-size:12px;word-break:break-all"></span></div>
   <ul id="netL" style="padding-left:18px;font-size:17px"></ul>
   <p class="hint" id="netGh" hidden><a href="https://suridays.github.io/Heatabix/" target="_blank" rel="noopener" style="color:#ffd76a;font-weight:800">➜ Open suridays.github.io/Heatabix</a> — daar werkt online spelen op elk apparaat.</p>
   <div class="acts"><button class="go" id="netGo" hidden>Start het potje</button><button id="netX">Stoppen</button></div>
@@ -5371,11 +5372,20 @@ $('nHost').onclick = async () => {
   if (!(await netReady())) return;
   const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; NET.code = Array.from({ length: 4 }, () => L[Math.floor(Math.random() * L.length)]).join('');
   NET.mode = 'hostLobby'; NET.lobby = []; NET.lastN = {};
-  NET.hostSince = Date.now(); NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: true, hostSince: NET.hostSince, want: null, mv: null }).catch(() => {});
-  $('netT').textContent = 'Tafel ' + NET.code + ' · The HeataStreets'; $('netGo').hidden = false;
+  NET.hostSince = Date.now(); NET.room.presence({ g: NET.code, cid: NET.cid, name: netName(), host: true, hostSince: NET.hostSince, want: null, mv: null, v: HXV }).catch(() => {});
+  $('netT').textContent = 'Tafel ' + NET.code + ' · The HeataStreets'; $('netGo').hidden = false; $('netInv').hidden = false; $('netInvT').textContent = '';
   netPeers(NET.room.peers());
   $('netBox').classList.add('show');
 };
+// 📨 Uitnodigen + versiecheck (Ricky 14-12): een link die je vrienden direct aan jouw tafel zet, altijd op de nieuwste versie
+function invUrl(code) { const gh = /github\.io$|^localhost$|^127\./.test(location.hostname); return (gh ? location.origin + location.pathname : 'https://suridays.github.io/Heatabix/') + '?join=' + code; }
+$('netInvB').onclick = async () => { const u = invUrl(NET.code), txt = '🔥 Speel Heatabix met mij! Tafel ' + NET.code + ' — tik op de link en je zit direct aan mijn tafel:';
+  try { if (navigator.share) { await navigator.share({ title: 'Heatabix — tafel ' + NET.code, text: txt, url: u }); $('netInvT').textContent = '✅ Uitnodiging verstuurd'; return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(txt + ' ' + u); $('netInvT').textContent = '📋 Link gekopieerd: ' + u; } catch (e) { $('netInvT').textContent = u; } };
+function netVerCheck(code) { if (NET.mode !== 'clientLobby' || NET.code !== code || !NET.room) return; const h = NET.room.peers().find(p => p.presence && p.presence.g === code && p.presence.host); const hv = h && h.presence.v;
+  if (!hv || hv === HXV) return;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(j => { if (j.v && j.v !== HXV) { try { sessionStorage.setItem('hx-join', code); } catch (e) {} $('netS').textContent = '🔄 Er is een nieuwere versie — even updaten, daarna schuif je automatisch weer aan bij tafel ' + code + '…'; setTimeout(() => updGo(j.v), 900); }
+    else $('netS').textContent = '⚠ De host (' + h.presence.name + ') speelt nog op een oudere versie (' + hv + '). Vraag hem de app even te sluiten en opnieuw te openen.'; }).catch(() => {}); }
 $('netGo').onclick = () => {
   if (!(NET.lobby || []).length && !NET.armBots) { NET.armBots = true; $('netGo').textContent = 'Er is nog geen vriend binnen — toch starten met bots?'; return; }
   NET.armBots = false; $('netGo').textContent = 'Start het potje';
@@ -5398,7 +5408,8 @@ $('nJoin').onclick = async () => {
   if (!/^[A-Z]{4}$/.test(code)) { netMsg('Vul de code van 4 letters in.'); return; }
   if (!(await netReady())) return;
   NET.code = code; NET.mode = 'clientLobby'; NET.outbox = []; NET.n = 0;
-  NET.room.presence({ g: code, cid: NET.cid, name: netName(), want: true, host: null, mv: null }).catch(() => {});
+  NET.room.presence({ g: code, cid: NET.cid, name: netName(), want: true, host: null, mv: null, v: HXV }).catch(() => {}); $('netInv').hidden = true;
+  setTimeout(() => netVerCheck(code), 2500);
   $('netT').textContent = 'Tafel ' + code + ' · The HeataStreets'; $('netS').textContent = 'Op weg naar The HeataStreets — zoeken naar de tafel…'; $('netL').innerHTML = ''; $('netGo').hidden = true;
   NET.lastErr = null;
   $('netS').textContent = 'Verbinden met tafel ' + code + '… (even geduld)';
@@ -6484,7 +6495,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32m';
+const HXV = '14 dec v32n';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -6506,7 +6517,9 @@ async function updCheck(auto) {
 // Ricky 14-12: vrienden altijd op de nieuwste versie — herladen mét een unieke ?v= zodat ook de GitHub-cache (CDN) wordt overgeslagen
 function updUrl(v) { return location.pathname + '?v=' + encodeURIComponent(v || HXV) + '&t=' + Date.now() + location.hash; }
 function updGo(v) { v = typeof v === 'string' ? v : UPD.v; try { rsSave(); } catch (e) {} const go = () => location.replace(updUrl(v)); try { (navigator.serviceWorker ? navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) : Promise.resolve()).then(() => caches.keys()).then(ks => Promise.all(ks.map(k => caches.delete(k)))).finally(go); } catch (e) { go(); } setTimeout(go, 1500); }
-try { if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update
+try { const jm = location.search.match(/[?&]join=([A-Za-z]{4})/); if (jm) sessionStorage.setItem('hx-join', jm[1].toUpperCase()); } catch (e) {}
+try { if (/[?&](v|join)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update of uitnodiging
+setTimeout(() => { try { const jc = sessionStorage.getItem('hx-join'); if (!jc) return; sessionStorage.removeItem('hx-join'); $('setup').classList.add('show'); $('nCode').value = jc; try { emoShow('📨 Uitnodiging', 'Je schuift aan bij tafel ' + jc + '…'); } catch (e) {} $('nJoin').click(); } catch (e) {} }, 2200);
 setTimeout(() => { try {
   $('updBar').onclick = updGo;
   updCheck(true); setInterval(() => updCheck(UPD.pending ? true : false), 30000);
