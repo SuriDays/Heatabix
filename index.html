@@ -6484,7 +6484,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32l';
+const HXV = '14 dec v32m';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -6493,20 +6493,23 @@ async function updCheck(auto) {
   try {
     const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
     const v = (await r.json()).v;
-    if (v && v !== HXV) {
+    if (v && v !== HXV) { UPD.v = v;
       try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) reg.update(); } catch (e) {}
-      const G = HX.state(), busy = G && G.winner == null && !$('setup').classList.contains('show');
+      const G = HX.state(), busy = (G && G.winner == null && !$('setup').classList.contains('show')) || (typeof NET !== 'undefined' && NET.mode !== 'local') || $('endBox').classList.contains('show') || $('profBox').classList.contains('show') || $('rplBox').classList.contains('show');
       let tried = null; try { tried = JSON.parse(sessionStorage.getItem('hx-upd') || 'null'); } catch (e) {}
       const recent = tried && tried.v === v && Date.now() - tried.t < 180000; // net al geprobeerd: niet blijven herladen
-      if (!busy && auto && !recent) { try { sessionStorage.setItem('hx-upd', JSON.stringify({ v, t: Date.now() })); } catch (e) {} return updGo(); } // niet midden in een potje: direct bijwerken
-      if (!UPD.shown) { UPD.shown = true; $('updBar').innerHTML = '🔄 Nieuwe versie (' + v + ') — <b>tik om te updaten</b>'; $('updBar').hidden = false; }
+      if (!busy && auto && !recent) { try { sessionStorage.setItem('hx-upd', JSON.stringify({ v, t: Date.now() })); } catch (e) {} UPD.busy = false; return updGo(v); } // niet midden in een potje: direct bijwerken
+      if (!UPD.shown) { UPD.shown = true; $('updBar').innerHTML = '🔄 Nieuwe versie (' + v + ') — <b>tik om te updaten</b>' + (busy ? ' · of hij update vanzelf na dit potje' : ''); $('updBar').hidden = false; } UPD.pending = v;
     }
   } catch (e) {} UPD.busy = false;
 }
-function updGo() { try { rsSave(); } catch (e) {} try { caches && caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))).finally(() => location.reload()); } catch (e) { location.reload(); } setTimeout(() => location.reload(), 1500); }
+// Ricky 14-12: vrienden altijd op de nieuwste versie — herladen mét een unieke ?v= zodat ook de GitHub-cache (CDN) wordt overgeslagen
+function updUrl(v) { return location.pathname + '?v=' + encodeURIComponent(v || HXV) + '&t=' + Date.now() + location.hash; }
+function updGo(v) { v = typeof v === 'string' ? v : UPD.v; try { rsSave(); } catch (e) {} const go = () => location.replace(updUrl(v)); try { (navigator.serviceWorker ? navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) : Promise.resolve()).then(() => caches.keys()).then(ks => Promise.all(ks.map(k => caches.delete(k)))).finally(go); } catch (e) { go(); } setTimeout(go, 1500); }
+try { if (/[?&]v=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update
 setTimeout(() => { try {
   $('updBar').onclick = updGo;
-  updCheck(true); setInterval(() => updCheck(false), 60000);
+  updCheck(true); setInterval(() => updCheck(UPD.pending ? true : false), 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) updCheck(true); });
   window.addEventListener('focus', () => updCheck(true));
 } catch (e) {} }, 1200);
