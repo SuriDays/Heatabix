@@ -558,6 +558,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🪤 <b>Cancel Trap (v31h)</b>: bots gebruiken nooit een normale Cancel in de Heat als de speler na hen 1 kaart heeft (ze offeren liever een Joker of A op), en spelen 1 Kaart niet op zichzelf als een buurman 1 kaart heeft.</li>
     <li>⛔ <b>Heat Prohibition Window (v31g)</b>: na een verloren of ingestorte Heat blijft het Heat-verbod staan tot iemand een geldige kaart speelt (normaal, functie, speciaal, trap, multi of rare). Maakt de verliezer een fout en vervalt zijn beurt, dan heeft de volgende speler nog steeds Heat-verbod. De verliezer zelf mag nooit direct opnieuw Heat starten. A Heat Collapse does not mean a Free Heat Restart.</li>
     <li>🩸 <b>Blood activeren (v31f)</b>: Blood speel je alleen op je eigen beurt en activeer je net als een ability — de kaart ligt voor je op tafel (niet op het speeldeck) en daarna speel je nog een keer op de kaart die er lag.</li>
     <li>👑 <b>O.P Awakening ook bij Flow (v31e)</b>: O.P Awakening werkt bij Flow, Black Hole, Super Reset en LMS. Raad je goed, dan blijft je O.P bij jou (bij Flow schuift hij niet mee).</li>
@@ -3543,7 +3544,7 @@ var HX = (function () {
       case 'reset': a.target = me.hand.length > 9 ? pi : t; break;
       case 'snitch': a.target = t; a.after = P(t).hand.length <= 2 && !G.lock ? 'joker' : 'niks'; break;
       case 'jverz': a.mode = 'joker'; break;
-      case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && P(nextIdx(pi)).hand.length <= 2) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
+      case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && (P(nextIdx(pi)).hand.length <= 2 || P(nextIdx(pi, 1, -G.dir)).hand.length === 1)) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
       case 'god': a.f = heat ? (Math.random() < 0.5 ? 'stopheat' : 'cancelplus') : (me.hand.length > 8 ? 'superreset' : 'symbool'); a.suit = botSuit(pi); a.srList = srBot(pi); break;
       case 'devil': a.f = heat ? 'verz10' : (me.hand.length > 6 || G.lock ? 'onekaart' : 'verz10'); a.target = me.hand.length > 6 ? pi : pickT(pi); break;
       case 'op': if (G.heaven) { a.f = 'win'; break; } if (G.hp && !heat && me.hand.length > 1 && G.hp[pi] < 35 && Math.random() < 0.6) { a.f = 'hp40'; break; } a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : '8'); if (me.hand.length === 1 && !heat) a.f = 'win'; else if (!heat && G.free) { var ops = opSpecs(pi, c).filter(function (k) { return ['supercombo', 'shine', 'superreset', 'lms', 'jshift', 'j10', 'blackhole', 'poort', 'graaf', 'del'].indexOf(k) >= 0; }); if (ops.length) { var ik = ops[Math.floor(Math.random() * ops.length)]; a = Object.assign(botChoice(pi, { r: 'SP', k: ik, id: c.id, s: '★' }), { f: 'spec', into: ik }); delete a.how; } } break;
@@ -3698,7 +3699,8 @@ var HX = (function () {
     }
     if (G.phase === 'heat') {
       if (G.lh) return play(pi, G.lh.id, botChoice(pi, G.lh, 'heat'));
-      var pref = function (c) { if (isHeatBasic(c)) return 10 - heatValue(c); if (c.r === 'A') return 6; if (isSp(c)) return { stopheat: G.heat >= 8 ? 20 : 2, jverz: 12, jshield: 11, jshift: 9, jas: 9, sniper: 8, abyss: 7, cancel: G.heat >= 10 ? 15 : 1, dief: G.heat >= 6 ? 14 : 3, cloon: 7, god: G.heat >= 12 ? 16 : 0, devil: G.heat >= 12 ? 14 : 0, op: G.heat >= 15 ? 13 : -1, j8as: 10, j10: 9, overheat: 10, joker20: 9, resetheat: G.heat >= 8 ? 19 : 3, cancelp: G.heat >= 10 ? 16 : 2, diefp: 14, s10shift: 9, s10verz: 13, s10shield: 12, s10as: 10, s10sniper: 9, magneet: 8, weerkaats: 12, angel: G.heat >= 12 ? 15 : 0, demon: G.heat >= 12 ? 14 : 0 }[c.k] || 0; return 0; };
+      var nx1 = nextIdx(pi), oneDanger = lvl() !== 'easy' && P(nx1).hand.length === 1 && !isOut(nx1) && !(G.opts.teamMode && teamOf(nx1) === teamOf(pi)); // Cancel Trap (Ricky 14-12): normale Cancel nooit als de speler na jou 1 kaart heeft
+      var pref = function (c) { if (oneDanger && isSp(c) && c.k === 'cancel') return -1; if (isHeatBasic(c)) return 10 - heatValue(c); if (c.r === 'A') return 6; if (isSp(c)) return { stopheat: G.heat >= 8 ? 20 : 2, jverz: 12, jshield: 11, jshift: 9, jas: 9, sniper: 8, abyss: 7, cancel: G.heat >= 10 ? 15 : 1, dief: G.heat >= 6 ? 14 : 3, cloon: 7, god: G.heat >= 12 ? 16 : 0, devil: G.heat >= 12 ? 14 : 0, op: G.heat >= 15 ? 13 : -1, j8as: 10, j10: 9, overheat: 10, joker20: 9, resetheat: G.heat >= 8 ? 19 : 3, cancelp: G.heat >= 10 ? 16 : 2, diefp: 14, s10shift: 9, s10verz: 13, s10shield: 12, s10as: 10, s10sniper: 9, magneet: 8, weerkaats: 12, angel: G.heat >= 12 ? 15 : 0, demon: G.heat >= 12 ? 14 : 0 }[c.k] || 0; return 0; };
       cards.sort(function (x, y) { return pref(y) - pref(x); });
       if (cards.length && pref(cards[0]) >= 0 && (pref(cards[0]) > 0 || !hasAb(pi, 'lucky') || G.lhHidden >= 3)) return play(pi, cards[0].id, botChoice(pi, cards[0], 'heat'));
       if (canSkip(pi) && G.heat >= 6) return skipTurn(pi);
@@ -5792,7 +5794,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31g';
+const HXV = '14 dec v31h';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
