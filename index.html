@@ -251,6 +251,9 @@ body.nofx #fx .shock,body.nofx #fx .spk,body.nofx #fx .flashC,body.nofx #fx .gly
 #deStrip .de{background:rgba(40,8,60,.75);border:1px solid #c77dff;color:#f0e0ff;border-radius:10px;padding:2px 8px}
 #deStrip .de.full{background:linear-gradient(90deg,#5a3a00,#3a1a00);border-color:#ffcf4a;color:#ffe9a8;box-shadow:0 0 12px rgba(255,200,60,.6);animation:hvPulse 1.4s ease-in-out infinite}
 #deStrip b{color:#fff;font-weight:800}#deStrip b.r{color:#ff6b7a}
+#chzTag{position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:40;pointer-events:none;font:400 18px 'Bebas Neue',sans-serif;letter-spacing:2px;color:#fff;background:linear-gradient(90deg,#5a0000,#a01010,#5a0000);border:1px solid #ff5a3c;border-radius:12px;padding:2px 12px;box-shadow:0 0 14px rgba(255,60,30,.7);animation:hvPulse 1.2s ease-in-out infinite;white-space:nowrap}
+body.chz #fxv{opacity:1!important;box-shadow:inset 0 0 60px 12px rgba(255,30,20,.45)}
+body.nofx #chzTag{animation:none}
 #bgfx{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 #bgfx .a1,#bgfx .a2{position:absolute;width:80vmax;height:80vmax;border-radius:50%;filter:blur(40px);animation:hxAura 14s ease-in-out infinite}
 #bgfx .a1{left:-25vmax;top:-25vmax;background:radial-gradient(circle,rgba(170,60,255,.35),transparent 65%)}
@@ -365,7 +368,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </div>
 
 <div id="bgfx"><div class="a1"></div><div class="a2"></div></div>
-<div id="fxv"></div><div id="fx"></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
+<div id="fxv"></div><div id="chzTag" hidden></div><div id="fx"></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
@@ -559,6 +562,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🔥 <b>Critical Heat Zone (v31m)</b>: zodra méér dan de helft van de spelers in de game 1–3 kaarten heeft verschijnt een grote banner met boem-geluid, een rode gloed rond het scherm en bovenaan het label «🔥 CRITICAL HEAT ZONE · x spelers op 1–3 kaarten». Overzicht wint — ego verliest.</li>
     <li>⛔ <b>Stop Heat X (v31l, speciale Heatkaart, Select Mode)</b>: heb je hem in je hand, dan verschijnt bij elke Heat de knop <b>⛔ Stop Heat X</b> — ook als je niet aan de beurt bent. Stopt normale Heat, Overheat en O.P als Heat. Daarna speel jij nog een keer.</li>
     <li>🛡 <b>Save The Table Intelligence (v31j)</b>: bots vallen bij meerdere spelers op 1 kaart eerst de verste aan (Attack from the Back), gebruiken bij alleen de verdediger op 1 kaart gewone Heat op hem, redden de tafel niet als iedereen (ook zijzelf) weinig kaarten heeft of hun eigen teamgenoot de verdediger is, en houden met ≤3 kaarten één Defense Heat (A of Joker) achter de hand (False Finish).</li>
     <li>⏭⏭ <b>Max 8 (v31i, Rare Card, Select Mode)</b>: een speciale 8 die twee spelers laat wachten — de derde is aan de beurt. Niet in de Heat. In 1 tegen 1 speel je nog een keer. Bots spelen hem als de twee spelers na hen allebei ≤2 kaarten hebben.</li>
@@ -4078,7 +4082,16 @@ function fxImpact(G, c) {
   try { if (navigator.vibrate && c.by === ME) navigator.vibrate(big ? [15, 30, 25] : 12); } catch (e) {}
   try { if (!sp && typeof sfxTone === 'function' && SFX.on) { const rk = { A: 14, K: 13, Q: 12, J: 11, JK: 15 }[c.r] || +c.r || 8; if (!sfxInit()) return; const t = SFX.ctx.currentTime; sfxTone(180 + rk * 38, t, .09, 'triangle', .06, 120 + rk * 20); } } catch (e) {}
 }
+function chzCheck(G) { // 🔥 Critical Heat Zone (Skill #9, Ricky 14-12): méér dan de helft van de spelers in de game heeft 1–3 kaarten
+  const low = G.winner == null ? G.players.filter((p, i) => p.hand.length >= 1 && p.hand.length <= 3 && !(HX.invis(i) && i !== ME)) : [];
+  const inGame = G.players.filter(p => p.hand.length >= 1).length, on = low.length >= 2 && low.length > inGame / 2, tag = $('chzTag'); if (!tag) return;
+  tag.hidden = !on; if (on) tag.textContent = '🔥 CRITICAL HEAT ZONE · ' + low.length + ' van ' + inGame + ' spelers op 1–3 kaarten';
+  document.body.classList.toggle('chz', on && FX2.on);
+  if (on && !FX2.chz) { fxBanner('🔥 CRITICAL HEAT ZONE', '#ff3b1f'); fxShake(); try { sfx('boom'); setTimeout(() => sfx('trap'), 250); } catch (e) {} }
+  FX2.chz = on;
+}
 function fx2(G, me) {
+  try { chzCheck(G); } catch (e) {}
   try { const lc = G.pile && G.pile[G.pile.length - 1]; if (lc && FX2.t0 === G.t0 && lc.id !== FX2.lastId && FX2.lastId != null) fxImpact(G, lc); FX2.t0 = G.t0; FX2.lastId = lc ? lc.id : null; } catch (e) {}
   try { orbTick(G); } catch (e) {}
   try { document.body.classList.toggle('nofx', !FX2.on); } catch (e) {}
@@ -5847,7 +5860,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31l';
+const HXV = '14 dec v31m';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
