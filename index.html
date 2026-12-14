@@ -55,6 +55,11 @@ body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{d
 .bar{margin-top:6px;border-radius:12px;padding:8px 12px;background:rgba(0,0,0,.3);border:1px solid var(--line);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .bar.my{background:var(--gold);color:#2a1400}.bar.hot{background:#c3121e;color:#fff}
 .bar .big{font:400 26px/1 'Bebas Neue'}.bar .hint{opacity:1;margin:0;font-size:15px}
+/* Ricky 14-12: beeld blijft stilstaan — vaste hoogtes boven en onder de tafel, zodat niets verspringt */
+.bar{height:96px;overflow:hidden;align-content:flex-start}.bar #sub{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+html{overflow-anchor:auto}
+.me>.top{min-height:28px;align-items:center}
+#deStrip{height:21px;overflow:hidden}#deStrip[hidden]{display:block!important;visibility:hidden}
 .ring{position:relative;aspect-ratio:1/1;margin:0 auto;width:100%;max-width:min(560px,calc(100vh - 300px),96vw);min-width:280px}
 .ring::before{content:'';position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07),rgba(0,0,0,.25));border:3px solid rgba(224,169,27,.35)}
 .deck{position:absolute;width:clamp(28px,7%,44px);aspect-ratio:5/7;height:auto;z-index:1;border-radius:8px;background:repeating-linear-gradient(45deg,#8e1820 0 6px,#6c1016 6px 12px);border:2px solid var(--gold);color:var(--ink);font:400 clamp(14px,3vw,19px) 'Bebas Neue';display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;min-height:0;box-shadow:0 6px 0 rgba(0,0,0,.35)}
@@ -68,7 +73,7 @@ body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{d
 .seat.now .tagb.t{background:#000!important;color:#fff!important;display:inline-block}
 @keyframes hxNow{0%,100%{box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(255,255,255,.6)}50%{box-shadow:0 0 0 3px #fff,0 0 30px 10px rgba(255,255,255,.95)}}
 .pile{pointer-events:none}.pile .card,.pile button{pointer-events:auto}#ring .deck{z-index:4}
-#stateBar{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:4px 0 2px;min-height:22px}
+#stateBar{display:flex;flex-wrap:nowrap;gap:4px;justify-content:center;margin:4px 0 2px;height:24px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}#stateBar::-webkit-scrollbar{display:none}
 #stateBar span{font:700 12px/18px Barlow,system-ui;letter-spacing:.4px;padding:1px 9px;border-radius:10px;border:1px solid;white-space:nowrap}
 #stateBar .st-n{background:#1d2a1d;color:#b9f5b9;border-color:#4caf50}#stateBar .st-h{background:#4a0d05;color:#ffb38a;border-color:#ff5a1f}#stateBar .st-s{background:#2a1450;color:#e0c8ff;border-color:#a970ff}#stateBar .st-f{background:#0b3a3a;color:#9ff5ef;border-color:#2ec4b6}#stateBar .st-b{background:#4a0018;color:#ff9fb8;border-color:#e0245e}#stateBar .st-hv{background:#eaf6ff;color:#0b3a5a;border-color:#9fd8ff;box-shadow:0 0 10px #bfe6ff}#stateBar .st-t{background:#2b2b2b;color:#ffe08a;border-color:#ffcc00}
 .deck.lh{border-color:#ff3b1f;box-shadow:0 0 18px #ff3b1f}
@@ -86,7 +91,7 @@ body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{d
 .heat.on{color:#fff;text-shadow:0 0 12px #ff3b1f}
 .info{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(0,0,0,.2)}
 .info .big{font:400 28px/1.05 'Bebas Neue'}
-.info ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;max-height:190px;overflow:auto}
+.info ul{list-style:none;margin:8px 0 0;padding:0;font-size:14px;height:190px;overflow:auto}
 .info li{padding:3px 0;border-bottom:1px solid var(--line)}
 .me{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .hand{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 14px;scroll-snap-type:x proximity}
@@ -106,7 +111,7 @@ body.tv .wrap{max-width:1100px;padding-top:2px;padding-bottom:2px}body.tv .top{d
 .suits button.red{color:var(--red)}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right}
 details{margin-top:14px;font-size:14px;opacity:.9}summary{cursor:pointer;font-weight:700}
-@media(max-width:760px){.top p{display:none}.table{grid-template-columns:1fr}.info{padding:8px 10px}.info ul{max-height:84px}.hand .card{width:50px;height:72px}.hand .card .r{font-size:21px}.hand .card .s{font-size:19px}.hand .card .tag{font-size:8px}.acts button{min-height:40px;padding:0 12px;font-size:15px}.seat{padding:4px 6px}.seat b{font-size:13px}.seat .n{font-size:22px}.backs{display:none}.pile .card .r{font-size:26px}.pile .card .s{font-size:22px}.heat{font-size:18px}}
+@media(max-width:760px){.top p{display:none}.table{grid-template-columns:1fr}.info{padding:8px 10px}.info ul{height:84px}.bar{height:88px}.bar #sub{font-size:14px}.hand .card{width:50px;height:72px}.hand .card .r{font-size:21px}.hand .card .s{font-size:19px}.hand .card .tag{font-size:8px}.acts button{min-height:40px;padding:0 12px;font-size:15px}.seat{padding:4px 6px}.seat b{font-size:13px}.seat .n{font-size:22px}.backs{display:none}.pile .card .r{font-size:26px}.pile .card .s{font-size:22px}.heat{font-size:18px}}
 
 /* ---------- animaties ---------- */
 @keyframes hxDrop{0%{transform:translateY(-46px) scale(1.3) rotate(-10deg);opacity:0}60%{transform:translateY(4px) scale(.96) rotate(1deg);opacity:1}100%{transform:none}}
@@ -465,6 +470,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
   <label>Hulp: speelbare kaarten oplichten <input type="checkbox" id="sHelp" checked></label>
   <label>🔗 Deck Engineering: win-combo's naast elkaar <input type="checkbox" id="sDE" checked onchange="try{localStorage.setItem('hx-de',this.checked?'1':'0')}catch(e){};DE.on=this.checked;try{render()}catch(e){}"></label>
+  <label>📳 Scherm schudden bij grote momenten <input type="checkbox" id="sShake" onchange="SHAKE.on=this.checked;try{localStorage.setItem('hx-shake',this.checked?'1':'0')}catch(e){}"></label>
   <label>🧠 Bots leren van mij <input type="checkbox" id="sLearn" checked onchange="try{localStorage.setItem('hx-learn-on',this.checked?'1':'0')}catch(e){}"></label>
   <div class="hint" id="learnInfo" style="margin:-2px 0 6px"></div>
   <label>🔆 Lichtbal volgt de rotatie <input type="checkbox" id="sOrb" checked onchange="try{localStorage.setItem('hx-orb',this.checked?'1':'0')}catch(e){};ORB.on=this.checked"></label>
@@ -4473,6 +4479,7 @@ function topHtml(G) {
   return cardHtml(t);
 }
 const AN = { top: null, topT: 0, hand: new Set(), handT: {}, counts: [], heat: 0, my: false, win: null };
+const SHAKE = { on: (() => { try { return localStorage.getItem('hx-shake') === '1'; } catch (e) { return false; } })() }; // Ricky 14-12: scherm schudden standaard uit
 function fxFlash() { const d = document.createElement('div'); d.className = 'flash'; $('fx').appendChild(d); setTimeout(() => d.remove(), 800); }
 function fxConfetti() { const cols = ['#ffcf4a', '#ff5a36', '#ffffff', '#e1b12c', '#ff8c42']; for (let k = 0; k < 70; k++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[k % cols.length]; d.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; d.style.animationDelay = (Math.random() * .6) + 's'; $('fx').appendChild(d); setTimeout(() => d.remove(), 4200); } }
 (function () { const b = document.getElementById('bgfx'); if (!b || !b.appendChild) return; for (let k = 0; k < 22; k++) { const m = document.createElement('i'); m.className = 'mote'; m.style.left = Math.random() * 100 + 'vw'; m.style.animationDuration = (9 + Math.random() * 12) + 's'; m.style.animationDelay = -(Math.random() * 20) + 's'; const z = 2 + Math.random() * 4; m.style.width = m.style.height = z + 'px'; b.appendChild(m); } })();
@@ -4488,7 +4495,7 @@ function fxMagic(c, el) {
 }
 const FX2 = { on: (() => { try { return localStorage.getItem('hx-fx') !== '0'; } catch (e) { return true; } })(), seen: null, emb: 0, heat: 0 };
 function fxBanner(txt, col) { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'banner'; d.textContent = txt; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); setTimeout(() => d.remove(), 2000); }
-function fxShake() { if (!FX2.on) return; document.body.classList.remove('fxshake'); void document.body.offsetWidth; document.body.classList.add('fxshake'); setTimeout(() => document.body.classList.remove('fxshake'), 500); }
+function fxShake() { if (!FX2.on || !SHAKE.on) return; document.body.classList.remove('fxshake'); void document.body.offsetWidth; document.body.classList.add('fxshake'); setTimeout(() => document.body.classList.remove('fxshake'), 500); }
 function fxFrost() { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'frost'; $('fx').appendChild(d); setTimeout(() => d.remove(), 1500); }
 function fxEmbers(n) { if (!FX2.on) return; for (let k = 0; k < n; k++) { const e = document.createElement('i'); e.className = 'ember'; e.style.left = (10 + Math.random() * 80) + 'vw'; e.style.setProperty('--ex', (Math.random() * 120 - 60) + 'px'); e.style.animationDuration = (2.2 + Math.random() * 2) + 's'; e.style.animationDelay = (Math.random() * .8) + 's'; $('fx').appendChild(e); setTimeout(() => e.remove(), 5200); } }
 function fxFly(fromEl, toEl, col) { if (!FX2.on || !fromEl || !toEl) return; const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(); const d = document.createElement('i'); d.className = 'fly'; d.style.left = (a.left + a.width / 2 - 17) + 'px'; d.style.top = (a.top + a.height / 2 - 24) + 'px'; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = 'translate(' + (b.left + b.width / 2 - a.left - a.width / 2) + 'px,' + (b.top + b.height / 2 - a.top - a.height / 2) + 'px) rotate(' + (Math.random() * 40 - 20) + 'deg) scale(.9)'; d.style.opacity = '0.15'; })); setTimeout(() => d.remove(), 480); }
@@ -4549,7 +4556,7 @@ function fxImpact(G, c) {
   const G2 = { 'A': '🔄 OM!', '8': '⏭ SKIP', '7': '7 ➕', 'K': '👑', '2': '🔥 +2', 'JK': '🃏 JOKER!' }; const gl = sp ? (HX.SPEC[c.k] ? HX.SPEC[c.k].n.toUpperCase() : '') : G2[c.r];
   if (gl) { const g = add('glyph', {}, 950); g.textContent = gl; g.style.top = (at.y - 40) + 'px'; if (sp) g.style.fontSize = '34px'; }
   if (sp) { const pl = add('pillar', {}, 950); pl.style.top = ''; pl.style.height = (at.y + 20) + 'px'; pl.style.bottom = 'auto'; pl.style.top = '0px'; }
-  if (big) { document.body.classList.remove('fxshake2'); void document.body.offsetWidth; document.body.classList.add('fxshake2'); setTimeout(() => document.body.classList.remove('fxshake2'), 320); }
+  if (big && SHAKE.on) { document.body.classList.remove('fxshake2'); void document.body.offsetWidth; document.body.classList.add('fxshake2'); setTimeout(() => document.body.classList.remove('fxshake2'), 320); }
   try { if (navigator.vibrate && c.by === ME) navigator.vibrate(big ? [15, 30, 25] : 12); } catch (e) {}
   try { if (!sp && typeof sfxTone === 'function' && SFX.on) { const rk = { A: 14, K: 13, Q: 12, J: 11, JK: 15 }[c.r] || +c.r || 8; if (!sfxInit()) return; const t = SFX.ctx.currentTime; sfxTone(180 + rk * 38, t, .09, 'triangle', .06, 120 + rk * 20); } } catch (e) {}
 }
@@ -4667,7 +4674,7 @@ function m10Ui(G) { // Min 10 Grave — eigen animatie (Ricky 14-12)
 const LEARN = (() => { try { return JSON.parse(localStorage.getItem('hx-learn') || '{}') || {}; } catch (e) { return {}; } })(); let learnSaved = 0;
 function learnSave() { if (Date.now() - learnSaved < 3000) return; learnSaved = Date.now(); try { localStorage.setItem('hx-learn', JSON.stringify(LEARN)); } catch (e) {} learnInfo(); }
 function learnInfo() { const el = $('learnInfo'); if (!el) return; const n = LEARN.n || 0; el.innerHTML = n ? '🧠 ' + n + ' zetten van jou geleerd — Gemiddeld- en Legend-bots spelen in dezelfde situaties zoals jij. <a href="#" onclick="if(confirm(\'Alles wat de bots van jou leerden wissen?\')){for(const k in LEARN)delete LEARN[k];localStorage.removeItem(\'hx-learn\');learnInfo();}return false">Wissen</a>' : '🧠 Nog niets geleerd — speel een potje, de bots kijken mee.'; }
-try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; } catch (e) {} learnInfo();
+try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; $('sShake').checked = SHAKE.on; } catch (e) {} learnInfo();
 function render() {
   try { if (LEARN.n) learnSave(); } catch (e) {}
   try { dsUi(HX.state()); } catch (e) {}
@@ -6477,7 +6484,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32k';
+const HXV = '14 dec v32l';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
