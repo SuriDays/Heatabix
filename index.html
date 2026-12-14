@@ -558,6 +558,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>⏭⏭ <b>Max 8 (v31i, Rare Card, Select Mode)</b>: een speciale 8 die twee spelers laat wachten — de derde is aan de beurt. Niet in de Heat. In 1 tegen 1 speel je nog een keer. Bots spelen hem als de twee spelers na hen allebei ≤2 kaarten hebben.</li>
     <li>🪤 <b>Cancel Trap (v31h)</b>: bots gebruiken nooit een normale Cancel in de Heat als de speler na hen 1 kaart heeft (ze offeren liever een Joker of A op), en spelen 1 Kaart niet op zichzelf als een buurman 1 kaart heeft.</li>
     <li>⛔ <b>Heat Prohibition Window (v31g)</b>: na een verloren of ingestorte Heat blijft het Heat-verbod staan tot iemand een geldige kaart speelt (normaal, functie, speciaal, trap, multi of rare). Maakt de verliezer een fout en vervalt zijn beurt, dan heeft de volgende speler nog steeds Heat-verbod. De verliezer zelf mag nooit direct opnieuw Heat starten. A Heat Collapse does not mean a Free Heat Restart.</li>
     <li>🩸 <b>Blood activeren (v31f)</b>: Blood speel je alleen op je eigen beurt en activeer je net als een ability — de kaart ligt voor je op tafel (niet op het speeldeck) en daarna speel je nog een keer op de kaart die er lag.</li>
@@ -835,6 +836,7 @@ var HX = (function () {
     moon: { n: 'Moon', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     abcancel: { n: 'Ability Cancel', tag: 'ABILITY · CANCEL', c: 1, f: 5, sel: 1, ab: 1 }, // Ricky 12-12: The Power to Disable an Ability
     royalq: { n: 'Royal Queen', tag: 'RARE · OP ELKE Q', c: 1, f: 5, sel: 1, rare: 1 },
+    max8: { n: 'Max 8', tag: 'RARE · DOUBLE SKIP', c: 1, f: 5, sel: 1, rare: 1 }, // Ricky 14-12: The Double Skip Card — slaat 2 spelers over
     omni: { n: 'Omni', tag: 'RARE · ELKE NORMALE KAART', c: 1, f: 5, rare: 1 } // Ricky 11-12: naar Heatabix Classics
     // Echo Strike verwijderd (Ricky 05-12-2026)
   };
@@ -2204,6 +2206,13 @@ var HX = (function () {
         part.forEach(function (i) { P(i).knocked = false; if (P(i).hand.length === 1) botKnock(i); });
         say('🌊 FLOW! Iedereen schuift zijn hand door met de rotatie mee' + (part.length < G.players.filter(function (q, i) { return !isOut(i); }).length ? ' (Onzichtbaar koos om niet mee te doen)' : '') + '. ' + P(pi).name + ' speelt nog een keer.');
         return extraTurn(pi, 'Flow');
+      }
+      case 'max8': { // Ricky 14-12 — Max 8: een 8 die twee spelers laat wachten
+        var v8 = virtual(c, '8', G.suit || SUITS[0]); G.top = v8;
+        if (duo()) { say('⏭⏭ MAX 8 — 1 tegen 1: ' + P(pi).name + ' speelt nog een keer.'); return afterPlay(pi, v8, 2); }
+        var sk1 = nextIdx(pi), sk2 = nextIdx(pi, 2);
+        say('⏭⏭ MAX 8 — ' + P(sk1).name + (sk2 !== pi && sk2 !== sk1 ? ' én ' + P(sk2).name : '') + ' worden overgeslagen. Normal 8 skips one player. Max 8 skips two.');
+        return afterPlay(pi, v8, 3);
       }
       case 'blood': {
         if (a.pair && a.pair.length === 2 && a.pair[0] !== a.pair[1]) { a.target = a.pair[0]; a.target2 = a.pair[1]; }
@@ -3663,6 +3672,8 @@ var HX = (function () {
       return play(pi, rc.id, botChoice(pi, rc, G.phase === 'heat' ? 'heat' : undefined));
     }
     if (G.phase === 'symbool') { if (cards.length) return playSym(pi, cards[0]); return cannot(pi); }
+    var m8 = cards.find(function (c) { return isSp(c) && c.k === 'max8'; });
+    if (m8 && G.phase === 'normal' && !G.heat && lvl() !== 'easy') { var d1 = nextIdx(pi), d2 = nextIdx(pi, 2); if (P(d1).hand.length <= 2 && P(d2).hand.length <= 2 && d2 !== pi) return play(pi, m8.id, botChoice(pi, m8)); } // Max 8: twee gevaarlijke spelers na elkaar
     if ((G.phase === 'normal' || G.phase === 'combo') && !G.heat) { // Deck Engineering: zie de winnende ketting en speel hem af (♥K → ♥7 → ♥3)
       var wch = G.phase === 'combo' ? (function () { var h0 = p.hand; if (h0.some(isSp)) return null; var hold = G.free; var r0 = null; (function dfs(path, left) { if (r0) return; if (!left.length) { if (path.length && isNormal(path[path.length - 1])) r0 = path.slice(); return; } left.forEach(function (c, ix) { var prev = path[path.length - 1]; if (!prev) { if (!legal(pi, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } else { if (!(prev.r === '7' || prev.r === 'K') || !chainFits(prev, c)) return; if (left.length > 1 && !(c.r === '7' || c.r === 'K')) return; } var l2 = left.slice(); l2.splice(ix, 1); path.push(c); dfs(path, l2); path.pop(); }); })([], h0.slice()); return r0; })() : winChain(pi);
       if (wch && wch.length && lvl() !== 'easy' && cards.indexOf(wch[0]) >= 0) { if (G.phase === 'normal' && wch.length >= 3) say('🔗 ' + p.name + ' ziet een win-combo…'); return play(pi, wch[0].id, botChoice(pi, wch[0])); }
@@ -3792,6 +3803,7 @@ var KU = {
   devil: ['Dief+ · 10 Verzekering · Super Snitch · 1 Kaart.', '#4 sterkste kaart. Dief+ werkt van overal en steelt ook abilities.', 'Cancel+, Dief+.'],
   op: ['The One Above All.', 'Met speelvrijheid: elke speciale kaart (kies via de zoekbalk). Altijd: elke Functiekaart (A, 2, 7, 8, Boer, Heer, Joker). Nooit zomaar kaal op het speeldeck: O.P komt altijd met een functie. Eindigen als normale kaart mag alleen als laatste kaart — hij blijft O.P. Via 🔎 Zoek verandert hij in elke speciale kaart of speciale Heatkaart (in de Heat: de Heatkaarten die daar mogen). Niet te stelen, cancelen, klonen, freezen of pakken. Winst = 5 punten.', 'Blitzbreak; Stop Heat als O.P als Heat wordt gebruikt. O.P Destroy (All-in).'],
   abcancel: ['Ability Card (Select Mode): activeer hem eerst voor je op tafel. Daarna mag je op je eigen beurt de Ability van een andere speler uitschakelen.', 'Wijs de speler én de specifieke Ability aan. Ability Cancel en die Ability gaan allebei op het speeldeck. Je beurt is meteen voorbij — de speler na jou is aan de beurt (Free State Zone). Geen extra beurt, niet 2x achter elkaar spelen. Niet tijdens Heat.', 'Activate first. Observe the game. Cancel at the right moment.'],
+  max8: ['Rare Card (Select Mode): een speciale 8 die twee spelers laat wachten — de derde speler is aan de beurt.', 'Voorbeeld (8 spelers): S2 en S3 hebben elk 1 kaart. Met een normale 8 sla je er maar één over; met Max 8 sla je S2 én S3 over en is S4 aan de beurt. Niet in de Heat. Bindt aan het symbool zoals een 8. In 1 tegen 1: je speelt nog een keer.', 'One skip protects you from one threat. Two skips protect you from two threats.'],
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
   shuffle: ['Schudt alles door elkaar.', 'Alle abilities verdwijnen en alle trapkaarten werken uit (Blood, Deathzone, Loop, Heaven Realm); nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
@@ -5794,7 +5806,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31h';
+const HXV = '14 dec v31i';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
