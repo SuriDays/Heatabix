@@ -1059,8 +1059,8 @@ var HX = (function () {
   }
   function penalty(pi, n, why) { if (excused(pi, why)) return; give(pi, n, why); }
   function invis(i) { return hasAb(i, 'onzicht'); }
-  function isOut(i) { return (G.vortex[i] || 0) > 0 || !!(G.placed && G.placed[i] != null); }
-  function isPlaced(i) { return !!(G.placed && G.placed[i] != null); }
+  function isOut(i) { return (G.vortex[i] || 0) > 0 || !!(G.placed && G.placed[i] != null) || !!(G.coOut && G.coOut[i]); }
+  function isPlaced(i) { return !!(G.placed && G.placed[i] != null) || !!(G.coOut && G.coOut[i]); } // Ricky 14-12: een Co-Captain die gewonnen heeft is uit het spel tot zijn Captain wint
   // Shield Setup / Shield Break (Ricky 11-12): de buren links én rechts van een beschermde speler gooien allebei A's → de Shield breekt
   function shieldAce(pi) {
     if (!G.shield || G.players.length < 3) return;
@@ -3299,7 +3299,7 @@ var HX = (function () {
   function zeroCheck() { // Ricky 06-12: je kunt geen 0 kaarten hebben zonder te winnen — dan pak je altijd 2 kaarten
     if (!G || G.winner != null || G.bix || G.bingo || G.race) return;
     G.players.forEach(function (q, i) {
-      if (q.hand.length || (G.placed && G.placed[i] != null)) return;
+      if (q.hand.length || isPlaced(i)) return;
       for (var k = 0; k < 2; k++) { var d = drawOne(randomDeck()); if (d) q.hand.push(d); }
       q.knocked = false; say('🃏 0 KAARTEN — ' + q.name + ' heeft geen kaarten meer maar heeft niet gewonnen: hij pakt 2 kaarten.');
     });
@@ -3595,6 +3595,13 @@ var HX = (function () {
       if (isCo) p.score += 2;
       if (isCo) { G.coWon = G.coWon || {}; G.coWon[tm] = true; }
       if (isCap && G.coWon && G.coWon[tm]) { G.players.forEach(function (q, i) { if (teamOf(i) === tm) q.score += 2; }); G.teamPts[tm] += 2; say('👯 HEAT TWINNING — Captain én Co-Captain van team ' + (tm + 1) + ' wonnen in dezelfde Gameronde: +2 voor iedereen in het team (voorstel).'); }
+      if (isCo) { // Ricky 14-12: de Co-Captain gaat uit het spel tot zijn Captain wint — zo kan het team meerdere keren punten pakken in 1 potje
+        G.coOut = G.coOut || {}; G.coOut[pi] = true; p.knocked = false; G.shineBy = null; G.okSetup = null;
+        say('🏆 ' + p.name + ' (' + TEAMICON[tm] + ' Co-Captain van team ' + (tm + 1) + ') wint — ' + kind + ': +' + tp + ' voor het hele team' + (slipIdx != null ? ' · slip: ' + P(slipIdx).name : '') + '. ' + p.name + ' is nu uit het spel tot de Captain (' + (G.capt[tm] != null ? P(G.capt[tm]).name : '—') + ') wint.');
+        if (G.destroyed && G.destroyed.length) { G.destroyed.forEach(function (x) { G.decks[randomDeck()].unshift(x); }); G.destroyed = []; }
+        var nxC = nextIdx(pi); for (var gc = 0; isOut(nxC) && gc < G.players.length; gc++) nxC = nextIdx(nxC);
+        G.free = true; G.prevActor = pi; G.cur = nxC; beginTurn(); return true;
+      }
       if (!isCap) {
         say('🏆 ' + p.name + ' (' + TEAMICON[tm] + ' team ' + (tm + 1) + (isCo ? ', Co-Captain' : '') + ') wint een ronde — ' + kind + ': +' + tp + ' voor het hele team' + (slipIdx != null ? ' · slip: ' + P(slipIdx).name : '') + '. Het potje gaat door tot een Captain wint. ' + p.name + ' pakt 7 nieuwe kaarten.');
         if (G.destroyed && G.destroyed.length) { G.destroyed.forEach(function (x) { G.decks[randomDeck()].unshift(x); }); G.destroyed = []; }
@@ -4438,7 +4445,7 @@ function fx2(G, me) {
   G.players.forEach((p, i) => { const el = seats[i]; if (!el) return; const inv = HX.invis(i) && i !== ME;
     el.classList.toggle('finishZ', FX2.on && !inv && G.winner == null && p.hand.length > 0 && p.hand.length <= 3);
     el.classList.toggle('shieldZ', FX2.on && !!(G.shield && G.shield[i]));
-    let tag = ''; if (p.ab && p.ab.length) tag += '✨'; if (G.insured && G.insured[i]) tag += '🛡'; if (G.vortex && G.vortex[i]) tag += '🌀';
+    let tag = ''; if (p.ab && p.ab.length) tag += '✨'; if (G.insured && G.insured[i]) tag += '🛡'; if (G.vortex && G.vortex[i]) tag += '🌀'; if (G.coOut && G.coOut[i]) tag += '🏆 uit tot Captain wint';
     let t = el.querySelector('.auraTag'); if (tag) { if (!t) { t = document.createElement('span'); t.className = 'auraTag'; el.appendChild(t); } t.textContent = tag; } else if (t) t.remove(); });
   // vliegende kaart + banners bij nieuwe meldingen
   const top = G.log && G.log[0]; if (top === FX2.seen) return; let i = G.log.indexOf(FX2.seen); if (i < 0 || i > 6) i = 1; FX2.seen = top; const news = G.log.slice(0, i).join(' | ');
@@ -6229,7 +6236,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32a';
+const HXV = '14 dec v32b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
