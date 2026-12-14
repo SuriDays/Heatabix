@@ -872,7 +872,7 @@ var HX = (function () {
   function bk(k) { return BASE[k] || k; }
   function fase(k) { return SPEC[k].f || (SPEC[k].f2 ? 2 : 1); }
   var ONE = { op: 1, god: 1, devil: 1, angel: 1, demon: 1, human: 1, animal: 1 };
-  var HEAT_F = ['animal', 'abyss', 'jshift', 'jas', 'stopheat', 'stopheatx', 'jverz', 'sniper', 'jshield', 'cancel', 'god', 'devil', 'op', 'j8as', 'j10', 's10shift', 's10verz', 's10shield', 's10as', 's10sniper', 'magneet', 'weerkaats', 'angel', 'demon', 'x2', 'echo', 'glass', 'shift2', 'cancelp', 'overheat', 'joker20', 'resetheat'];
+  var HEAT_F = ['snitch', 'supersnitch', 'animal', 'abyss', 'jshift', 'jas', 'stopheat', 'stopheatx', 'jverz', 'sniper', 'jshield', 'cancel', 'god', 'devil', 'op', 'j8as', 'j10', 's10shift', 's10verz', 's10shield', 's10as', 's10sniper', 'magneet', 'weerkaats', 'angel', 'demon', 'x2', 'echo', 'glass', 'shift2', 'cancelp', 'overheat', 'joker20', 'resetheat'];
   // effecten met een doelwit (voor Weerkaats en Onzichtbaar)
   var TARGETED = ['reset', 'snitch', 'onekaart', 'poort', 'switch', 'vortex', 'jshift', 's10shift', 'sniper', 's10sniper', 'devil', 'demon', 'supersnitch', 'freeze', 'blood'];
   var HEAT_TARGET = ['jshift', 's10shift', 'sniper', 's10sniper', 'demon'];
@@ -1320,7 +1320,7 @@ var HX = (function () {
         q.push({ k: 'suit', t: 'Welk symbool?', o: suitOpts(), w: function (a) { return a.f === 'symbool'; } });
         break;
       case 'devil':
-        q.push({ k: 'f', t: 'Devil — kies 1 functie', o: (heat ? [['verz10', '10 Verzekering (+10, jij uit de Heat)']] : (G.lock ? [] : [['verz10', '10 Verzekering (start Heat 10)']]).concat([['supersnitch', 'Super Snitch (2 spelers tonen)'], ['onekaart', '1 Kaart']])) });
+        q.push({ k: 'f', t: 'Devil — kies 1 functie', o: (heat ? [['verz10', '10 Verzekering (+10, jij uit de Heat)'], ['supersnitch', 'Super Snitch (2 spelers tonen) — de Heat gaat door']] : (G.lock ? [] : [['verz10', '10 Verzekering (start Heat 10)']]).concat([['supersnitch', 'Super Snitch (2 spelers tonen)'], ['onekaart', '1 Kaart']])) });
         q.push({ k: 'target', t: 'Wie gaat naar 1 kaart?', o: everyone(pi), w: function (a) { return a.f === 'onekaart'; } });
         q.push({ k: 'target', t: 'Eerste speler die toont', o: others(pi), w: function (a) { return a.f === 'supersnitch'; } });
         q.push({ k: 'target2', t: 'Tweede speler die toont', o: others(pi), w: function (a) { return a.f === 'supersnitch'; } });
@@ -1729,6 +1729,7 @@ var HX = (function () {
       G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + '.'); G.sniper = false; return passTurn(1);
     }
     if (c.r === 'JK' || c.r === '2') { G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
+    if ((c.r === 'A' || c.r === '8') && G.blitzBy === pi && !(G.heat > 0)) { say('⚡ Blitz verandert de beurt, niet de rotatie — de ' + (c.r === 'A' ? 'A draait niets om' : '8 slaat niemand over') + '.'); return afterPlay(pi, c, 1); } // Ricky 14-12
     if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.' + (G.players.length >= 3 && !G.lock ? ' 🔄 HEAT ROTATION SWITCH: ' + P(pi).name + ' verdedigt nu ' + P(nextIdx(pi)).name + ', ' + P(nextIdx(pi, 1, -G.dir)).name + ' verdedigt nu ' + P(pi).name + '.' : ''));
       if (c.virt && !G.lock && G.phase !== 'heat') { G.free = true; say('🔓 ACE SACRIFICE — ' + c.virt + ' met A-functie: na de rotatie is het speeldeck een Free State Zone (een normale A bindt wél aan symbool/cijfer).'); } // Ricky 12-12: Ace Sacrifice — The Reverse Time Advantage
       if (duo()) { say('1 tegen 1 — A\'s: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
@@ -1880,8 +1881,9 @@ var HX = (function () {
         var t3 = a.target != null ? a.target : nextIdx(pi);
         reveal(bloodAdd([t3], 'de Snitch'), pi);
         var af = G.lock ? 'niks' : (a.after || 'niks');
-        if (af === 'as') { G.dir *= -1; say("Snitch + A's — tijd terug."); return fszPass(1); }
+        if (af === 'as') { G.dir *= -1; say("Snitch + A's — tijd terug."); return heat ? passTurn(1) : fszPass(1); }
         if (af === 'joker') { addHeat(5); return passTurn(1); }
+        if (heat) { say('👁 Snitch in de Heat — de Heat (' + G.heat + ') gaat door naar de volgende speler.'); return passTurn(1); } // Ricky 14-12: Snitch mag ook in de Heat
         return fszPass(1);
       }
       case 'jverz': {
@@ -1958,7 +1960,7 @@ var HX = (function () {
       case 'devil': {
         var f2 = a.f || (heat ? 'verz10' : 'onekaart');
         if (f2 === 'verz10') { addHeat(10); G.insured[pi] = true; say('Devil — 10 Verzekering: ' + P(pi).name + ' is uit de Heat.'); G.sniper = false; return passTurn(1); }
-        if (f2 === 'supersnitch') { reveal([a.target != null ? a.target : nextIdx(pi), a.target2 != null ? a.target2 : nextIdx(pi, 2)], pi, 2); return extraTurn(pi, 'Devil'); }
+        if (f2 === 'supersnitch') { reveal([a.target != null ? a.target : nextIdx(pi), a.target2 != null ? a.target2 : nextIdx(pi, 2)], pi, 2); if (heat) { say('👁 Devil — Super Snitch in de Heat: de Heat (' + G.heat + ') gaat door naar de volgende speler.'); return passTurn(1); } return extraTurn(pi, 'Devil'); }
         var t5 = a.target != null ? a.target : pi;
         toBottom(t5); var w = drawOne(randomDeck()); if (w) P(t5).hand.push(w); botKnock(t5);
         say('Devil — 1 Kaart: ' + P(t5).name + ' gaat naar 1 kaart — niemand speelt nog een keer, de beurt gaat naar de speler na ' + P(t5).name + '.');
@@ -2140,7 +2142,7 @@ var HX = (function () {
         return extraTurn(pi, 'LMS');
       }
       case 'superreset': return superReset(pi, a, eff.exempt);
-      case 'supersnitch': reveal(bloodAdd([a.target != null ? a.target : pickT(pi), a.target2 != null ? a.target2 : nextIdx(pickT(pi))], 'de Super Snitch'), pi, 2); return fszPass(1);
+      case 'supersnitch': reveal(bloodAdd([a.target != null ? a.target : pickT(pi), a.target2 != null ? a.target2 : nextIdx(pickT(pi))], 'de Super Snitch'), pi, 2); if (heat) { say('👁 Super Snitch in de Heat — de Heat (' + G.heat + ') gaat door naar de volgende speler.'); return passTurn(1); } return fszPass(1); // Ricky 14-12: ook in de Heat
       case 'blackhole': {
         if (invisAsk(eff, 'Black Hole')) return true;
         var joinB = []; for (var s2 = 0; s2 < G.players.length; s2++) { var ib = nextIdx(pi, s2); if ((!invis(ib) || eff.ijoin[ib]) && !isOut(ib) && !(eff.exempt && eff.exempt.indexOf(ib) >= 0)) joinB.push(ib); }
@@ -2798,7 +2800,7 @@ var HX = (function () {
     var c = blitzCards(pi).find(function (x) { return x.id === cardId; }); if (!c) return false;
     say('⚡ «BLITZ!» ' + P(pi).name + ' grijpt in vóór ' + P(G.cur).name + '.');
     if (G.opts.teamMode && G.capt && G.shineBy != null && G.shineBy !== pi && teamOf(G.shineBy) === teamOf(pi)) G.assistBy = { by: G.shineBy, to: pi, how: 'Shine + Blitz' };
-    G.blitzBy = pi;
+    G.blitzBy = pi; G.blitzDir = G.dir;
     G.cur = pi; G.phase = 'normal'; G.drew = false; G.startHand = P(pi).hand.length; G.seq++;
     return play(pi, cardId, ans || (P(pi).bot ? botChoice(pi, c) : {}));
   }
@@ -3436,7 +3438,7 @@ var HX = (function () {
     if (G.winner != null) return true;
     if (G.chaos && G.chaos.r === 'double' && G.chaos.pi === G.cur && G.chaos.played && !G.chaos.used && G.heat === 0) { G.chaos.used = true; var cdp = G.cur, keepC = G.chaos; G.noChaosOnce = true; var rr = extraTurn(cdp, '🎲 Chaos: 2e kaart'); if (G.cur === cdp) G.chaos = keepC; return rr; }
     if (G.extraFor != null && G.heat === 0) { var ef = G.extraFor; G.extraFor = null; return extraTurn(ef, 'Extra beurt'); }
-    if (G.blitzBy != null) { var bz = abCard(G.blitzBy, 'blitz'); if (bz) { P(G.blitzBy).ab.splice(P(G.blitzBy).ab.indexOf(bz), 1); bz.by = G.blitzBy; if (G.heat === 0) { G.pile.push(bz); G.top = bz; } else G.pile.splice(Math.max(0, G.pile.length - 1), 0, bz); } say('⚡ Blitz is gebruikt (maar 1x): de Blitz gaat op het speeldeck' + (G.heat === 0 ? ' — Free State Zone voor ' + P(nextIdx(G.blitzBy)).name + '.' : ' (onder de Heat).')); G.blitzBy = null; if (G.heat === 0) G.free = true; }
+    if (G.blitzBy != null) { var bz = abCard(G.blitzBy, 'blitz'); if (bz) { P(G.blitzBy).ab.splice(P(G.blitzBy).ab.indexOf(bz), 1); bz.by = G.blitzBy; if (G.heat === 0) { G.pile.push(bz); G.top = bz; } else G.pile.splice(Math.max(0, G.pile.length - 1), 0, bz); } say('⚡ Blitz is gebruikt (maar 1x): de Blitz gaat op het speeldeck' + (G.heat === 0 ? ' — Free State Zone voor ' + P(nextIdx(G.blitzBy)).name + '.' : ' (onder de Heat).')); if (G.heat === 0) { if (G.blitzDir && G.dir !== G.blitzDir) { G.dir = G.blitzDir; say('⚡ Blitz verandert de rotatie niet — de richting blijft zoals hij was.'); } if ((steps || 1) !== 1) say('⚡ Na Blitz is altijd de speler ná de Blitz-speler aan de beurt.'); steps = 1; G.cur = G.blitzBy; } G.blitzBy = null; G.blitzDir = null; if (G.heat === 0) G.free = true; } // Ricky 14-12: Blitz verandert de beurt, niet de rotatie — daarna FSZ voor de speler ná de Blitz-speler
     if (G.sc != null && G.sc === G.cur) { if (!G.scPlays) G.scHeat = G.heat > 0; G.scPlays = (G.scPlays || 0) + 1; } // Super Combo: tel de zetten, eerste zet bepaalt Heat-reeks
     if (G.multi && G.multi.pi === G.cur && G.multi.n > 0 && (G.heat === 0 || G.scHeat === true)) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — ' + P(mp).name + ' speelt nog een keer.'); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
     G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null;
@@ -3977,7 +3979,7 @@ var KU = {
   abyss: ['Wildcard: verandert in A, Joker, 2, 7, 8, K of Boer.', 'De eerste speciale kaart ooit. Symboolgebonden: K, 7 en 8 — noem het symbool. Niet symboolgebonden: 2, Joker, Boer (J) en A — geen symbool, daarna Free State (2 en Joker starten Heat). A en 2 alleen buiten Heat.', 'Cancel, Dief; sterk met Cloon.'],
   symbool: ['Kies een symbool en speel al je normale kaarten van dat symbool.', 'Zeg «Symbool» + het symbool. Alleen 3, 4, 5, 6, 9, 10 en Q, onbeperkt. Winst = 2 punten.', 'Dief, Cancel, Cloon, Freeze (grootste vijand), Ladder.'],
   reset: ['Jezelf of iemand anders terug naar 7 kaarten.', 'Hand onderaan de maindecks, 7 nieuwe kaarten. Jezelf = direct opnieuw spelen; een ander = die speler is daarna aan de beurt.', 'Cancel, Dief, Cloon, Onzichtbaar.'],
-  snitch: ['Bekijk de hand van 1 speler.', 'Daarna kies je een actie of niets.', 'Onzichtbaar is immuun.'],
+  snitch: ['Bekijk de hand van 1 speler.', 'Daarna kies je een actie of niets. Mag ook in de Heat: na het kijken gaat de Heat door naar de volgende speler.', 'Onzichtbaar is immuun.'],
   onekaart: ['Jezelf of een ander naar 1 kaart.', 'Hand onder het maindeck, 1 kaart pakken, kloppen verplicht. Niemand speelt daarna nog een keer. Slip Setup: speel hem op de speler vóór jou — jij bent direct aan de beurt; win je dan = 1 Kaart Win (2 punten).', 'Onzichtbaar is immuun.'],
   dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Buiten je beurt alleen als buurman; op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Nooit O.P.', 'Ghost beschermt.'],
   cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman. Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten en geen abilities cancelen (daarvoor is er de Ability Card Ability Cancel). CANCEL REVERSAL: wordt een Cancel op een speciale kaart zelf gecanceld, dan mag de oorspronkelijke kaart alsnog — maar alleen als die speler sneller is dan de volgende speler.', 'Ghost beschermt.'],
@@ -4022,10 +4024,10 @@ var KU = {
   trashcan: ['Iedereen behalve jij gooit bepaalde kaarten weg.', 'Commando: alle 8\'s · combo\'s · Heatkaarten · A\'s · Boeren · Speciale Heatkaarten · 1 speciale kaart · 1 symbool. Sinds 11-12 alleen in Select Mode.', 'Onzichtbaar is immuun.'],
   lms: ['Iedereen (ook jij) terug naar 2 kaarten; jij begint.', 'Buren: Cancel stopt LMS, Dief steelt hem. Cancel+/Dief+ van overal. Cloon verboden.', 'O.P Awakening.'],
   superreset: ['Kies wie terug naar 7 gaat: 1, meerdere of iedereen.', 'Kies je jezelf, dan speel je direct opnieuw; anders is de laatst gekozen speler aan de beurt.', 'Alleen Cancel+ stopt hem. O.P Awakening.'],
-  supersnitch: ['Bekijk de handen van 2 spelers.', 'Upgrade van Snitch.', 'Onzichtbaar is immuun.'],
+  supersnitch: ['Bekijk de handen van 2 spelers.', 'Upgrade van Snitch. Mag ook in de Heat (ook via Devil): na het kijken gaat de Heat door naar de volgende speler.', 'Onzichtbaar is immuun.'],
   blackhole: ['Alle handen samen, schudden en opnieuw uitdelen; jij weer aan de beurt.', 'Buren: Cancel/Dief volledig. Cloon niet.', 'O.P Awakening.'],
   abdief: ['Steel een actieve ability.', 'Elke ability behalve O.P Ability. Daarna gaat de beurt door als FSZ.', 'Ghost beschermt.'],
-  blitz: ['Buiten je beurt ingrijpen, niet bij de speler direct na jou.', 'Pas bij de 2e speler na jou, zolang die nog niet gespeeld heeft. Nooit tijdens Heat. Maar 1x te gebruiken: daarna gaat Blitz op het speeldeck en is het een Free State Zone voor de speler na jou. Win je ermee: 2 punten.', '—'],
+  blitz: ['Buiten je beurt ingrijpen, niet bij de speler direct na jou.', 'Pas bij de 2e speler na jou, zolang die nog niet gespeeld heeft. Nooit tijdens Heat. Maar 1x te gebruiken: daarna gaat Blitz op het speeldeck en is het een Free State Zone voor de speler na jou. Blitz verandert de beurt, niet de rotatie: een A draait niets om en een 8 slaat niemand over — altijd de speler ná de Blitz-speler. Win je ermee: 2 punten.', '—'],
   plus1: ['+1 punt bij winst.', 'Inactief tijdens trapkaarten en Golem.', 'Shuffle.'],
   ghost: ['Niemand kan van jou stelen, cancelen of klonen.', 'Beschermt tegen Cancel(+), Dief(+), Ability Dief en Cloon(+).', '—'],
   skip: ['Om de beurt je eigen beurt overslaan, ook in de Heat.', '2x achter elkaar = +2, beurt voorbij, Skip weg.', '—'],
@@ -6035,7 +6037,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31u';
+const HXV = '14 dec v31w';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
