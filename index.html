@@ -229,6 +229,14 @@ body.noorb #ring .seat .nowOrb,body.noorb #ring .orb,body.noorb #ring .otr,body.
 #dsBox .dsT{font:400 24px 'Bebas Neue',sans-serif;letter-spacing:3px;color:#e0c3ff}
 #dsBox .dsC{font:400 84px/1 'Bebas Neue',sans-serif;color:#fff;text-shadow:0 0 20px #9b5de5,0 0 40px #ff2a6a;animation:dsTick 1s ease-out infinite}
 #dsBox .dsS{font:700 14px Barlow,sans-serif;color:#ffd6f0}
+#tswBox{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:58;background:rgba(10,20,40,.95);border:3px solid #4cc9f0;border-radius:18px;padding:12px 16px;max-width:92vw;text-align:center;box-shadow:0 0 40px rgba(76,201,240,.5)}
+#tswBox .tT{font:400 26px 'Bebas Neue',sans-serif;letter-spacing:2px;color:#bdefff}
+#tswBox .tS{font:700 13px Barlow,sans-serif;color:#e6f9ff;margin:4px 0 8px}
+#tswBox .tR{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}
+#tswBox .tR .card{zoom:.62;cursor:pointer}
+#tswBox .tR .card.sel{outline:4px solid #ffd166;transform:translateY(-6px)}
+#tswBox button{font:700 15px Barlow;padding:8px 18px;border-radius:12px;margin:4px}
+#hand .card.tsel{outline:4px solid #ffd166;transform:translateY(-10px)}
 #crevBox{position:fixed;left:50%;top:26%;transform:translate(-50%,-50%);z-index:61;text-align:center;background:radial-gradient(circle,rgba(0,20,40,.94),rgba(0,5,15,.9));border:3px solid #4cc9f0;border-radius:18px;padding:12px 22px;box-shadow:0 0 40px 10px rgba(76,201,240,.6);max-width:88vw}
 #crevBox .cvT{font:400 26px 'Bebas Neue',sans-serif;letter-spacing:3px;color:#bdefff}
 #crevBox .cvS{font:700 14px Barlow,sans-serif;color:#e6f9ff;margin:4px 0 8px}
@@ -382,7 +390,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 </div>
 
 <div id="bgfx"><div class="a1"></div><div class="a2"></div></div>
-<div id="fxv"></div><div id="chzTag" hidden></div><div id="fx"></div><div id="crevBox" hidden><div class="cvT">🔁 CANCEL REVERSAL</div><div class="cvS" id="cvS"></div><button id="cvB"></button></div><div id="m10Box" hidden><div class="mT" id="m10T">➖ MIN 10</div><div class="mS" id="m10S"></div><div class="mRow" id="m10R"></div><div class="mCnt" id="m10C"></div></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
+<div id="fxv"></div><div id="chzTag" hidden></div><div id="fx"></div><div id="tswBox" hidden><div class="tT">🔁 TEAMWISSEL</div><div class="tS" id="tswS"></div><div id="tswR"></div><button id="tswOk">✅ Klaar — start</button></div><div id="crevBox" hidden><div class="cvT">🔁 CANCEL REVERSAL</div><div class="cvS" id="cvS"></div><button id="cvB"></button></div><div id="m10Box" hidden><div class="mT" id="m10T">➖ MIN 10</div><div class="mS" id="m10S"></div><div class="mRow" id="m10R"></div><div class="mCnt" id="m10C"></div></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
@@ -973,6 +981,7 @@ var HX = (function () {
       var bh = players[G.cur].hand, good = bh.filter(function (c) { return c.r === 'SP' || c.r === 'JK' || c.r === 'A' || c.r === '2'; }).length;
       if (good === 0 && Math.random() < 0.6) startChoice(G.cur, 'reset'); else G.scOpen = false;
     }
+    if (tswapStart()) return G; // Team Mode: eerst kaarten wisselen met je teamgenoot
     beginTurn();
     return G;
   }
@@ -1463,6 +1472,7 @@ var HX = (function () {
   }
   function eyeTop(pi) { if (!hasAb(pi, 'thiefeye')) return null; var d = G.decks[(G.eye && G.eye[pi]) || 0]; return d && d.length ? d[d.length - 1] : null; }
   function beginTurn() {
+    if (G && G.lastTurnPi !== G.cur) { G.lastTurnPi = G.cur; G.turnsOf = G.turnsOf || {}; G.turnsOf[G.cur] = (G.turnsOf[G.cur] || 0) + 1; } // telt de zetten (sets) per speler
     if (G.lock && G.heatBan == null && G.phase !== 'heat') G.heatBan = G.cur; else if (G.heatBan != null && G.cur !== G.heatBan && G.banPlayed) { G.heatBan = null; G.banPlayed = false; if (G.phase !== 'heat') G.lock = false; } // Ricky 14-12 — Heat Prohibition Window: het verbod blijft tot iemand een geldige kaart heeft gespeeld
     if (!G.heat && G.phase !== 'heat') G.x2done = false;
     if (G.p25slip && G.cur !== G.p25slip.by) G.p25slip = null;
@@ -1587,7 +1597,7 @@ var HX = (function () {
 
   // ---------- kaart spelen ----------
   function play(pi, cardId, ans) {
-    if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.crev || (G.ds && G.ds.race))) return false;
+    if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.crev || G.tswap || (G.ds && G.ds.race))) return false;
     if (G && ans && ans.hk === 'off' && G.hack && G.hack.by !== pi && pi === G.cur && G.winner == null) { // Hacker Counter Protocol
       var hp0 = P(pi), hc0 = hp0.hand.find(function (x) { return x.id === cardId && isSp(x) && ['hacker', 'human', 'op'].indexOf(x.k) >= 0; });
       if (hc0) { hp0.hand.splice(hp0.hand.indexOf(hc0), 1); hc0.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, hc0); var hb0 = G.hack.by; G.hack = null;
@@ -2977,7 +2987,7 @@ var HX = (function () {
 
   // ---------- pakken ----------
   function drawExtra(pi, deckIdx) {
-    if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ)) return false;
+    if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.tswap)) return false;
     if (G.phase === 'heat' && G.heat > 0 && G.winner == null && hasAb(pi, 'noheat') && !(G.lastHeat && G.lastHeat.by === pi)) return noHeatFoul(pi); // No Heat: kaarten pakken tijdens de Heat = overtreding
     if (pi !== G.cur || G.winner != null || G.jump || G.react) return;
     var p = P(pi);
@@ -3309,6 +3319,36 @@ var HX = (function () {
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
   var TSIG = ['🔥', '🌋', '🛡', '🛑', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🎯', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
   var TSIG_T = { '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'aanvallen', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
+  // Team Mode (Ricky 14-12): voordat de game begint mag je kaarten wisselen met je teamgenoot — en niemand mag winnen in zijn eerste zet
+  function firstSet(pi) { var n = (G.turnsOf && G.turnsOf[pi]) || 0; return n === 0 || (n === 1 && G.cur === pi); }
+  var TSWAP_MAX = 3; // VOORSTEL: max 3 wissels per speler
+  function mates(pi) { return G.players.map(function (q, i) { return i; }).filter(function (i) { return i !== pi && teamOf(i) === teamOf(pi); }); }
+  function tswapStart() {
+    if (!G.opts.teamMode || !G.capt || G.opts.noTeamSwap) return false;
+    G.tswap = { ready: {}, n: {}, seq: (G.seq || 0) + 1 };
+    say('🔁 TEAMWISSEL — voordat de game begint mag je kaarten wisselen met je teamgenoot (max ' + TSWAP_MAX + ' wissels, voorstel). Let op: niemand mag winnen in zijn eerste zet, pas vanaf je 2e zet.');
+    G.players.forEach(function (q, i) { if (q.bot) { botTeamSwap(i); G.tswap.ready[i] = true; } });
+    if (tswapDone()) { G.tswap = null; return false; }
+    G.phase = 'teamswap'; var sq = G.tswap.seq; hooks.later(function () { if (G && G.tswap && G.tswap.seq === sq) { say('⏱ Teamwissel-tijd voorbij.'); G.players.forEach(function (q, i) { G.tswap.ready[i] = true; }); tswapGo(); } }, G.opts.online ? 45000 : 120000);
+    hooks.render(); return true;
+  }
+  function tswapDone() { return G.players.every(function (q, i) { return G.tswap.ready[i]; }); }
+  function tswapGo() { if (!G.tswap || !tswapDone()) return false; G.tswap = null; G.phase = 'normal'; say('✅ Teamwissel klaar — ' + P(G.cur).name + ' begint.'); beginTurn(); return true; }
+  function teamSwap(pi, myId, mateId) {
+    if (!G || !G.tswap || G.tswap.ready[pi]) return false; if ((G.tswap.n[pi] || 0) >= TSWAP_MAX) return false;
+    var a = P(pi).hand.find(function (x) { return x.id === myId; }); if (!a) return false;
+    var mi = mates(pi).find(function (j) { return P(j).hand.some(function (x) { return x.id === mateId; }); }); if (mi == null) return false;
+    var b = P(mi).hand.find(function (x) { return x.id === mateId; });
+    P(pi).hand.splice(P(pi).hand.indexOf(a), 1, b); P(mi).hand.splice(P(mi).hand.indexOf(b), 1, a);
+    G.tswap.n[pi] = (G.tswap.n[pi] || 0) + 1; say('🔁 ' + P(pi).name + ' wisselt een kaart met teamgenoot ' + P(mi).name + ' (' + G.tswap.n[pi] + '/' + TSWAP_MAX + ').'); hooks.render(); return true;
+  }
+  function teamSwapReady(pi) { if (!G || !G.tswap) return false; G.tswap.ready[pi] = true; say('👍 ' + P(pi).name + ' is klaar met wisselen.'); if (!tswapGo()) hooks.render(); return true; }
+  function botTeamSwap(i) { // bots wisselen alleen met bot-teamgenoten: geef je teamgenoot een kaart van zijn sterkste symbool, neem een kaart van jouw sterkste symbool
+    var ms = mates(i).filter(function (j) { return P(j).bot; }); if (!ms.length || lvl() === 'easy') return; var j = ms[0];
+    for (var k = 0; k < 2; k++) { var si = botSuit(i), sj = botSuit(j); if (si === sj) break;
+      var give1 = P(i).hand.find(function (x) { return isNormal(x) && x.s === sj; }), take1 = P(j).hand.find(function (x) { return isNormal(x) && x.s === si; });
+      if (!give1 || !take1) break; teamSwap(i, give1.id, take1.id); }
+  }
   function teamReveal() { return !!(G && G.opts.teamMode && G.capt && !G.pile.length && G.winner == null); } // Pre Start: teamgenoten zien elkaars kaarten
   function sigSplit(str) { var out = [], a = Array.from(String(str || '')); for (var i = 0; i < a.length; i++) { var ch = a[i]; if (a[i + 1] === '️') { ch += a[++i]; } if (a[i + 1] === '⃣') { ch += a[++i]; } if (ch.trim()) out.push(ch); } return out; }
   function teamSignal(pi, str) {
@@ -3519,6 +3559,7 @@ var HX = (function () {
 
   function win(pi, was, c) {
     var p = P(pi), kind, base;
+    if (G.opts.teamMode && G.capt && firstSet(pi)) { say('🚫 EERSTE ZET — in Team Mode mag niemand winnen in zijn eerste zet, pas vanaf je 2e zet. ' + p.name + ' pakt 2 kaarten en de beurt gaat door.'); give(pi, 2); p.knocked = false; G.free = true; return passTurn(1); } // Ricky 14-12
     if (G.noWinFor === pi) { G.noWinFor = null; say('Na Delete mag je niet direct winnen — ' + p.name + ' pakt 2 kaarten en de beurt gaat door.'); give(pi, 2); G.free = true; return passTurn(1); }
     if (G.hp) {
       hpSync();
@@ -3894,7 +3935,7 @@ var HX = (function () {
     return best;
   }
   function botAct(seq) {
-    if (!G || seq !== G.seq || G.winner != null || G.jump || G.react || G.crev || G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || (G.ds && G.ds.race)) return;
+    if (!G || seq !== G.seq || G.winner != null || G.jump || G.react || G.crev || G.tswap || G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || (G.ds && G.ds.race)) return;
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
     if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
@@ -4026,7 +4067,7 @@ var HX = (function () {
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
     moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
-    teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
+    teamSignal: teamSignal, teamReveal: teamReveal, teamSwap: teamSwap, teamSwapReady: teamSwapReady, TSWAP_MAX: TSWAP_MAX, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
     state: function () { return G; }, hooks: hooks
   };
@@ -4505,6 +4546,18 @@ function dsUi(G) {
   const steps = [['3', 'Iedereen staat op 1 kaart…'], ['2', 'Symbool: ' + (G.suit || '')], ['1', mine ? 'Klaar om te slaan…' : 'Kijk wie het snelst is…'], ['OPEN!', mine ? '👉 TIK NU JE KAART!' : (G.players[ME] && G.players[ME].hand.length ? 'Jouw kaart past niet — rustig blijven.' : '')]];
   steps.forEach((st, k) => DSUI.tm.push(setTimeout(() => { $('dsC').textContent = st[0]; $('dsS').textContent = st[1]; try { sfx(k < 3 ? 'knock' : 'trap'); } catch (e) {} if (k === 3) { DSUI.open = true; DSUI.tm.push(setTimeout(() => { box.hidden = true; }, 1400)); } }, k * (mine ? 420 : 160))));
 }
+const TSW = { my: null };
+function tswUi(G, force) { // Teamwissel vóór de start (Ricky 14-12)
+  const box = $('tswBox'); if (!box) return; const t = G && G.tswap; const me = t && G.players[ME];
+  if (!t || NET.mode === 'spec' || WATCH.on) { box.hidden = true; TSW.my = null; document.querySelectorAll('#hand .card.tsel').forEach(e => e.classList.remove('tsel')); return; }
+  box.hidden = false; const done = t.ready[ME], n = t.n[ME] || 0, max = HX.TSWAP_MAX;
+  $('tswS').textContent = done ? 'Jij bent klaar — wachten op de anderen…' : 'Tik een kaart in je hand, daarna een kaart van je teamgenoot hieronder om ze te wisselen (' + n + '/' + max + '). Let op: winnen mag pas vanaf je 2e zet.';
+  const ms = G.players.map((p, i) => i).filter(i => i !== ME && HX.teamOf(i) === HX.teamOf(ME));
+  $('tswR').innerHTML = done || n >= max ? '' : ms.map(i => '<div class="hint" style="margin-top:4px">🤝 ' + esc(G.players[i].name) + '</div><div class="tR">' + G.players[i].hand.map(c => cardHtml(c, '')).join('') + '</div>').join('');
+  $('tswR').querySelectorAll('.card[data-id]').forEach(el => el.onclick = () => { if (TSW.my == null) { try { emoShow('🔁', 'Kies eerst een kaart uit je eigen hand'); } catch (e) {} return; } A.teamSwap(ME, TSW.my, +el.dataset.id); TSW.my = null; });
+  $('tswOk').hidden = !!done; $('tswOk').onclick = () => { TSW.my = null; A.teamSwapReady(ME); };
+  document.querySelectorAll('#hand .card').forEach(e => e.classList.toggle('tsel', TSW.my != null && +e.dataset.id === TSW.my));
+}
 const CRV = { seq: null }, M10 = { seq: null, tm: [] };
 function crevUi(G) {
   const c = G.crev, box = $('crevBox'); if (!box) return;
@@ -4538,6 +4591,7 @@ function render() {
   try { if (LEARN.n) learnSave(); } catch (e) {}
   try { dsUi(HX.state()); } catch (e) {}
   try { crevUi(HX.state()); } catch (e) {}
+  try { tswUi(HX.state()); } catch (e) {}
   try { m10Ui(HX.state()); } catch (e) {}
   const G = HX.state(); if (!G) return;
   const me = G.players[ME], myTurn = G.cur === ME && G.winner == null && !G.jump && !G.react;
@@ -4844,6 +4898,7 @@ function ask(qs, done) {
 $('hand').onclick = e => {
   const el = e.target.closest('.card'); const G = HX.state(); if (!el || !G) return;
   if (G.ds && G.ds.race) { if (G.ds.race.hum[ME] && DSUI.open) { A.dsSlam(ME); } else if (G.ds.race.hum[ME]) { try { emoShow('⏱', 'Nog niet — wacht op OPEN!'); } catch (e) {} } return; }
+  if (G.tswap) { TSW.my = +el.dataset.id; tswUi(G, true); return; } // Teamwissel: kies jouw kaart
   if (G.bix) { A.bixDiscard(ME, +el.dataset.id); return; }
   if (G.bingo) { A.bingoPlay(ME, +el.dataset.id); return; }
   { const mj = myJump(G), jc = G.jump && G.jump.card, hc = G.players[ME].hand.find(x => x.id === +el.dataset.id); // Jump In door op de kaart te tikken
@@ -5005,7 +5060,7 @@ document.addEventListener('keydown', e => {
 });
 
 // ---------- Online: host draait het spel, vrienden sturen zetten ----------
-const WL = new Set(['crevGo','crevLate','stopHeatX','abCancel','dsSlam','divine','invisAnswer','netPick','shieldEscape','guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
+const WL = new Set(['teamSwap','teamSwapReady','crevGo','crevLate','stopHeatX','abCancel','dsSlam','divine','invisAnswer','netPick','shieldEscape','guess25','placementFail','teamSignal','bixDraw','bixTake','bixDiscard','bixHalf','rotReact','vote','timeUp','explosion','bingoPick','bingoPlay','bingoCall','exposeGuess','startChoice','heatExpose','surrender','showCards','setEye','moonJump','poortTake','play','blitz','shineOut','activateOut','ladder','doReact','drawExtra','cannot','skipTurn','reverseTurn','freezeOut','exodia','setAwake','knock','doJump','chooseSuit']);
 function netMsg(t) { $('nMsg').textContent = t; }
 async function netReady() {
   const via = $('nVia').value;
@@ -5297,7 +5352,7 @@ const SLIDE = { on: false, pass: false, t0: 0, raf: 0, el: null }; try { SLIDE.o
 $('sSlide').onchange = e => { SLIDE.on = e.target.checked; try { localStorage.setItem('hx-slide', SLIDE.on ? '1' : '0'); } catch (x) {} };
 function pbarV() { const G = HX.state(), per = G && G.jump ? 700 : 1300, x = ((Date.now() - SLIDE.t0) % per) / per; return x < 0.5 ? x * 2 : 2 - x * 2; } // Jump In: sneller en riskanter
 function pbarDraw() { const v = pbarV(), bar = $('pbar'); if (!bar) return; bar.querySelector('i').style.left = 'calc(' + (v * 100) + '% - 2px)'; SLIDE.raf = requestAnimationFrame(pbarDraw); }
-function slideOn() { const G = HX.state(); return SLIDE.on && !(G && (G.bingo || G.bix || (G.opts && G.opts.beginner) || G.winner != null || (G.ds && G.ds.race))) && NET.mode !== 'spec' && !WATCH.on; }
+function slideOn() { const G = HX.state(); return SLIDE.on && !(G && (G.bingo || G.bix || (G.opts && G.opts.beginner) || G.winner != null || G.tswap || (G.ds && G.ds.race))) && NET.mode !== 'spec' && !WATCH.on; }
 $('hand').addEventListener('pointerdown', e => {
   if (!slideOn()) return; const el = e.target.closest('.card'); if (!el || el.classList.contains('off')) return;
   SLIDE.el = el; SLIDE.t0 = Date.now(); let bar = $('pbar'); if (!bar) { bar = document.createElement('div'); bar.id = 'pbar'; bar.innerHTML = '<i></i><b>LOS IN HET GROEN</b>'; document.body.appendChild(bar); } bar.hidden = false; cancelAnimationFrame(SLIDE.raf); pbarDraw();
@@ -6250,7 +6305,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32c';
+const HXV = '14 dec v32d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
