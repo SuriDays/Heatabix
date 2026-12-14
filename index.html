@@ -601,7 +601,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🔀 <b>Shuffle (v30w)</b>: alle trapkaarten werken uit — Blood, Deathzone, Loop én Heaven Realm (eerst stopten alleen Loop en Deathzone).</li>
     <li>☄️ <b>Altijd een slip (v30v)</b>: bij elke winst slipt er iemand — de speler die vóór de winnaar aan de beurt was, of degene die de winst veroorzaakte (afhankelijk van de situatie). Ook als je wint na een extra beurt (Shuffle, Cloon, Divine, Dief…) slipt nu de speler vóór jou in de rotatie.</li>
     <li>🚫 <b>Ability Cancel (v30u, Select Mode)</b>: nieuwe Ability Card. Activeer hem eerst; daarna verschijnt op je eigen beurt de knop <b>🚫 Ability Cancel</b>. Kies speler + Ability: beide kaarten gaan op het speeldeck, je beurt is voorbij en de speler na jou krijgt een Free State Zone.</li>
-    <li>⚡ <b>Jump In — geen combo (v30t)</b>: Jump In kan nooit meer op je eigen kaart. Jump In = buiten je beurt de beurt voor een split second stelen: daarna is de speler ná de jumper aan de beurt en de rotatie blijft wat hij was.</li>
+    <li>⚡ <b>Jump In — geen combo (v30t)</b>: Jump In op je eigen kaart mag weer (v31u). Jump In = buiten je beurt de beurt voor een split second stelen: daarna is de speler ná de jumper aan de beurt en de rotatie blijft wat hij was.</li>
     <li>💥 <b>Kaart-impact (v30s)</b>: elke gegooide kaart knalt op het speeldeck: lichtflits, schokgolf, vonken en vliegende symbolen in de kleur van de kaart (rood ♥♦, blauw ♠♣, regenboog bij Joker, categoriekleur bij speciale kaarten met lichtzuil), de kaart slaat neer met een stuiter, en functiekaarten roepen hun functie (🔄 OM!, ⏭ SKIP, 🔥 +2, 🃏 JOKER!). Grote kaarten laten de tafel trillen; je telefoon trilt kort als jij gooit. Elke rang heeft een eigen tik-toon.</li>
     <li>🌀 <b>Vortex max 1 per speler (v30r)</b>: je kunt niet beide Vortex-plekken op dezelfde speler zetten, en wie al in een Vortex zit kan er geen tweede bij krijgen.</li>
     <li>🎬 <b>Video-herhaling (v30p)</b>: aan het einde van elk potje tik je op <b>🎬 Video-herhaling</b> en het hele potje speelt automatisch af aan de tafel: kaarten vliegen naar het speeldeck, je ziet Heat, wie aan de beurt is en het log. Met 💾 sla je de herhaling op als echt videobestand.</li>
@@ -2712,7 +2712,7 @@ var HX = (function () {
   // Jump In: exact dezelfde kaart buiten je beurt — ook op jezelf (meerdere gelijke kaarten lozen). Wie het snelst is, wint.
   function offerJump(pi, c, steps, blocked) {
     var cands = [];
-    G.players.forEach(function (p, i) { if ((p.hand.length < 2 && !(p.hand.length === 1 && hasAb(i, 'jumpinx') && p.knocked)) || isOut(i) || i === blocked || i === pi) return; /* Ricky 12-12: Jump In werkt niet als combo — nooit op je eigen kaart */ var m = p.hand.find(function (x) { return x.r === c.r && (x.s === c.s || (hasAb(i, 'mirror') && !isSp(x) && color(x.s) && color(x.s) === color(c.s))); }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null) || (c.r === 'Q' && !isSp(c) ? p.hand.find(function (x) { return isSp(x) && x.k === 'royalq'; }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
+    G.players.forEach(function (p, i) { if ((p.hand.length < 2 && !(p.hand.length === 1 && hasAb(i, 'jumpinx') && p.knocked)) || isOut(i) || i === blocked) return; /* Ricky 14-12: Jump In op jezelf mag weer — daarna is gewoon de speler na jou aan de beurt (geen combo) */ var m = p.hand.find(function (x) { return x.r === c.r && (x.s === c.s || (hasAb(i, 'mirror') && !isSp(x) && color(x.s) && color(x.s) === color(c.s))); }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null) || (c.r === 'Q' && !isSp(c) ? p.hand.find(function (x) { return isSp(x) && x.k === 'royalq'; }) : null); if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
     if (!cands.length) return passTurn(steps);
     var human = cands.find(function (x) { return x.i === 0 && !P(0).bot; }), fast = null, jh = {}, anyJ = false;
     if (G.opts.hotseat) human = null;
@@ -6035,7 +6035,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31t';
+const HXV = '14 dec v31u';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
