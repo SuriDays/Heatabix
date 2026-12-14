@@ -236,6 +236,27 @@ body.noorb #ring .seat .nowOrb,body.noorb #ring .orb,body.noorb #ring .otr,body.
 #dsBox .dsT{font:400 24px 'Bebas Neue',sans-serif;letter-spacing:3px;color:#e0c3ff}
 #dsBox .dsC{font:400 84px/1 'Bebas Neue',sans-serif;color:#fff;text-shadow:0 0 20px #9b5de5,0 0 40px #ff2a6a;animation:dsTick 1s ease-out infinite}
 #dsBox .dsS{font:700 14px Barlow,sans-serif;color:#ffd6f0}
+#profBox .box{background:radial-gradient(120% 80% at 50% 0%,#3a0a0e,#140406 70%);border:2px solid #ff9f1c}
+.pfHead{display:flex;align-items:center;gap:12px;animation:pfIn .5s ease-out both}
+.pfAv{font-size:46px;width:68px;height:68px;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,#ff7a1a55,#0000 70%);box-shadow:0 0 22px #ff5a1f88;animation:pfGlow 2.4s ease-in-out infinite}
+.pfN{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:2px}.pfT{font-weight:800;color:#ffd166}.pfX{font-size:12px;opacity:.85}
+.pfRing{width:86px;height:86px;margin-left:auto;flex:none}
+.pfTabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0 8px}.pfTabs button{flex:1 1 auto;font-size:12.5px;padding:6px 8px;border-radius:12px}.pfTabs button.on{background:linear-gradient(#ff9f1c,#ff3b1f);color:#fff;border-color:#fff}
+.pfGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pfS{background:rgba(255,255,255,.06);border:1px solid rgba(255,160,60,.3);border-radius:12px;padding:8px 4px;text-align:center;animation:pfIn .45s ease-out both}
+.pfS:nth-child(2){animation-delay:.05s}.pfS:nth-child(3){animation-delay:.1s}.pfS:nth-child(4){animation-delay:.15s}.pfS:nth-child(5){animation-delay:.2s}.pfS:nth-child(6){animation-delay:.25s}.pfS:nth-child(7){animation-delay:.3s}.pfS:nth-child(8){animation-delay:.35s}
+.pfI{font-size:20px}.pfV{font:400 26px/1.1 'Bebas Neue',sans-serif;color:#fff}.pfL{font-size:10.5px;opacity:.8}
+#profBox h4{margin:14px 0 6px;font:400 18px 'Bebas Neue',sans-serif;letter-spacing:1px;color:#ffd9a0}
+.pfBars{display:flex;align-items:flex-end;gap:3px;height:110px;padding:4px;background:rgba(0,0,0,.25);border-radius:10px}.pfB{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.pfB i{display:block;width:100%;height:var(--h);border-radius:4px 4px 0 0;transform-origin:bottom;animation:pfGrow .6s cubic-bezier(.2,.9,.3,1.2) both}.pfB i.w{background:linear-gradient(#ffd166,#ff9f1c)}.pfB i.l{background:linear-gradient(#ff6b6b,#a4161a)}.pfB i.n{background:#5c677d}.pfB i.h{background:linear-gradient(#ff3b1f,#7a0b0b)}.pfB span{font-size:9px}
+.pfTags{display:flex;flex-wrap:wrap;gap:4px}.pfTags span{font-size:12px;padding:3px 9px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);animation:pfIn .4s ease-out both}
+.pfHb{display:flex;flex-direction:column;gap:4px}.pfHr{display:grid;grid-template-columns:120px 1fr 34px;align-items:center;gap:6px;font-size:12px}.pfHn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pfHt{height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.pfHt i{display:block;height:100%;width:var(--w);background:linear-gradient(90deg,#ffd166,#ff3b1f);transform-origin:left;animation:pfGrowX .7s ease-out both}
+.pfList{display:flex;flex-direction:column;gap:6px}.pfG{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.05);border-left:4px solid #5c677d;animation:pfIn .35s ease-out both}.pfG.w{border-left-color:#ffd166;background:rgba(255,209,102,.08)}.pfG.l{border-left-color:#ff6b6b}
+.pfGt{display:flex;justify-content:space-between}.pfP{font-weight:800;color:#ffd166}.pfGs{font-size:11.5px;opacity:.85}.pfG .acts{margin-top:4px}.pfG .acts button{font-size:12px;padding:5px 10px}
+.pfRec{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pfR{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:8px;animation:pfIn .4s ease-out both}.pfR span{font-size:24px}.pfR b{font:400 22px 'Bebas Neue',sans-serif;display:block}.pfR small{font-size:11px;opacity:.8}
+.pfBdg{display:flex;flex-wrap:wrap;gap:4px}.pfBdg span{font-size:11.5px;padding:3px 8px;border-radius:10px;background:rgba(255,255,255,.05);opacity:.4;filter:grayscale(1)}.pfBdg span.on{opacity:1;filter:none;background:rgba(255,209,102,.18);border:1px solid #ffd166}
+.pfEmpty{text-align:center;padding:30px 10px;font-size:15px;opacity:.9}
+@keyframes pfIn{0%{opacity:0;transform:translateY(10px) scale(.97)}100%{opacity:1;transform:none}}@keyframes pfGrow{0%{transform:scaleY(0)}100%{transform:scaleY(1)}}@keyframes pfGrowX{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}@keyframes pfGlow{0%,100%{box-shadow:0 0 16px #ff5a1f66}50%{box-shadow:0 0 30px #ffb000aa}}
+@media (max-width:420px){.pfGrid{grid-template-columns:repeat(2,1fr)}.pfHr{grid-template-columns:96px 1fr 30px}}
 #sigPal{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
 #sigPal button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 2px;min-width:0;min-height:0;font-size:18px;line-height:1.1;border-radius:9px}
 #sigPal button small{font:600 9.5px/1.15 Barlow,system-ui;white-space:normal;text-align:center;word-break:break-word}
@@ -358,7 +379,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bProf" title="Mijn spelersprofiel">👤 Profiel</button><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -453,7 +474,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Niveau bots <select id="sLvl"><option value="easy">🙂 Makkelijk</option><option value="normal" selected>😎 Normaal</option><option value="legend">👑 Legend (speelt met de Heataskills)</option></select></label>
   <label>Tempo bots <select id="sSpeed"><option value="1800">Rustig</option><option value="1100" selected>Normaal</option><option value="650">Snel</option><option value="300">Turbo</option><option value="120">Super turbo</option></select></label>
   <p class="hint">Zonder hulp telt een verkeerde kaart als overtreding: +2 kaarten en beurt voorbij — net als aan tafel.</p>
-  <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button></div>
+  <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button><button id="sProf">👤 Mijn profiel</button></div>
   <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button></div>
   <p class="hint" id="sResumeT" hidden></p>
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
@@ -535,11 +556,11 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div id="rotFlash"></div>
 <div class="over" id="g25Box" style="z-index:97"><div class="box"><h2 style="margin:0">🎲 25% — raad het symbool</h2><p class="hint" id="g25T"></p><div class="acts" id="g25O"><button data-s="♠" class="s">♠</button><button data-s="♣" class="s">♣</button><button data-s="♥" class="s">♥</button><button data-s="♦" class="s">♦</button></div></div></div>
 <div class="over" id="sigBox" style="z-index:95"><div class="box" style="max-height:92vh;overflow:auto;padding:12px 12px 10px"><h2 style="margin:0;font-size:22px">🤝 Teamsignaal</h2><p class="hint" style="font-size:12px;margin:4px 0">Max 5 emoji's · alleen je team ziet het · misleiden = overtreding (Gebaren Regel).</p><div id="sigCur" style="font-size:18px;min-height:24px"></div><div id="sigPal"></div><div class="acts" style="margin-top:10px"><button id="sigBack">⌫</button><button class="go" id="sigSend">Verstuur</button><button id="sigX">Sluiten</button></div></div></div>
-<div class="over" id="rplBox" style="z-index:95"><div class="box"><h2 style="margin:0">🎬 Video-herhaling</h2><canvas id="rplCv" width="360" height="420" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#120403"></canvas><div class="hint" id="rplPos"></div><input type="range" id="rplR" min="0" value="0" style="width:100%"><div class="acts"><button id="rplFirst">⏮</button><button id="rplPrev">◀</button><button class="go" id="rplPlay">▶ Afspelen</button><button id="rplNext">▶</button><button id="rplLast">⏭</button><select id="rplSp"><option value="1500">Rustig</option><option value="900" selected>Normaal</option><option value="400">Snel</option></select></div><div id="rplTop" style="margin:8px 0;font-size:17px"></div><ul id="rplLog" style="font-size:14px"></ul><div id="rplHands" style="font-size:13px;max-height:200px;overflow:auto"></div><div class="acts" style="margin-top:8px"><button id="rplHns">📋 Kopieer HNS</button><button id="rplDl">💾 Video opslaan</button><button id="rplHl">📺 Highlights</button><button id="rplX">Sluiten</button></div></div></div>
+<div class="over" id="profBox" style="z-index:96"><div class="box" style="max-width:560px;max-height:94vh;overflow:auto;padding:14px"><div id="profC"></div><div class="acts" style="margin-top:10px"><button class="go" id="profNew">▶ Nieuw potje</button><button id="profX">Sluiten</button></div></div></div><div class="over" id="rplBox" style="z-index:95"><div class="box"><h2 style="margin:0">🎬 Video-herhaling</h2><canvas id="rplCv" width="360" height="420" style="width:100%;max-width:420px;display:block;margin:6px auto;border-radius:12px;background:#120403"></canvas><div class="hint" id="rplPos"></div><input type="range" id="rplR" min="0" value="0" style="width:100%"><div class="acts"><button id="rplFirst">⏮</button><button id="rplPrev">◀</button><button class="go" id="rplPlay">▶ Afspelen</button><button id="rplNext">▶</button><button id="rplLast">⏭</button><select id="rplSp"><option value="1500">Rustig</option><option value="900" selected>Normaal</option><option value="400">Snel</option></select></div><div id="rplTop" style="margin:8px 0;font-size:17px"></div><ul id="rplLog" style="font-size:14px"></ul><div id="rplHands" style="font-size:13px;max-height:200px;overflow:auto"></div><div class="acts" style="margin-top:8px"><button id="rplHns">📋 Kopieer HNS</button><button id="rplDl">💾 Video opslaan</button><button id="rplHl">📺 Highlights</button><button id="rplX">Sluiten</button></div></div></div>
 <div class="over" id="vidBox" style="z-index:97"><div class="box" style="max-width:520px;padding:10px"><canvas id="vidC" width="720" height="960" style="width:100%;max-height:72vh;object-fit:contain;border-radius:14px;background:#1a0306;display:block"></canvas><input type="range" id="vidR" min="0" value="0" style="width:100%;margin-top:6px"><div class="acts" style="margin-top:4px;flex-wrap:wrap"><button id="vidRe">⏮</button><button class="go" id="vidP">⏸ Pauze</button><select id="vidSp"><option value="1.6">Rustig</option><option value="1" selected>Normaal</option><option value="0.55">Snel</option><option value="0.3">Turbo</option></select><button id="vidHl">⭐ Alleen hoogtepunten</button><button id="vidDl">💾 Opslaan als video</button><button id="vidX">Sluiten</button></div><div class="hint" id="vidI" style="font-size:12px"></div></div></div>
 <div class="over" id="profBox" style="z-index:96"><div class="box"><div id="profBody"></div><div class="acts"><button id="profX">Sluiten</button></div></div></div>
 <div class="over" id="endBox"><div class="box"><h2 id="endT" style="font-size:36px;margin:0"></h2><p id="endS" class="hint"></p><div id="tourInfo" style="margin:8px 0;font-size:15px"></div><table id="endTab"></table>
-  <div class="acts" style="margin-top:14px"><button class="go" id="eNext">Volgend potje</button><button id="eRematch" hidden>🔁 Rematch</button><button class="go" id="eVid">🎥 Video-herhaling</button><button id="eVar">🎬 Eenvoudige herhaling</button><button id="eClose">Bekijk tafel</button><button id="eKnock">✊ Knock Ritual — afsluiten</button></div></div></div>
+  <div class="acts" style="margin-top:14px"><button class="go" id="eNext">Volgend potje</button><button id="eRematch" hidden>🔁 Rematch</button><button class="go" id="eVid">🎥 Video-herhaling</button><button id="eVar">🎬 Eenvoudige herhaling</button><button id="eProf">👤 Profiel</button><button id="eClose">Bekijk tafel</button><button id="eKnock">✊ Knock Ritual — afsluiten</button></div></div></div>
 <div class="over" id="krBox"><div class="box" style="text-align:center"><h2 style="margin:0">✊ KNOCK RITUAL</h2><p class="hint" id="krSub">Ik ben er. Ik ben klaar. Ik heb gezien.</p><div id="krSeats" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0"></div><button class="go" id="krClap" style="font-size:22px">✊ Klop</button><div style="margin-top:8px"><button id="krSkip" class="hint" style="background:none;border:0;text-decoration:underline">overslaan</button></div></div></div>
 
 <div class="over" id="passBox" style="background:#1a0306"><div class="box" style="text-align:center">
@@ -4796,12 +4817,97 @@ function showEnd(G) {
   $('endTab').innerHTML = '<tr><th>Plaats</th><th>Speler</th><th class="n">' + (G.result.hp ? 'HP' : 'Kaarten over') + '</th><th class="n">Punten</th><th class="n">⭐ Rating</th></tr>' +
     G.result.places.map(x => '<tr><td>' + x.place + 'e</td><td>' + esc(G.players[x.i].name) + (x.i === G.winner ? ' 🏆' : '') + (x.i === G.result.slip ? ' (slip)' : '') + '</td><td class="n">' + (G.result.hp ? G.hp[x.i] : G.players[x.i].hand.length) + '</td><td class="n">' + G.players[x.i].score + '</td><td class="n" title="' + esc(((G.result.rating && G.result.rating.list[x.i]) || { why: [] }).why.join(' · ')) + '">' + (G.result.rating ? G.result.rating.list[x.i].v.toFixed(1) + (G.result.rating.mvp === x.i ? ' 🏅MVP' : '') : '—') + '</td></tr>').join('');
   if (G.result.teamPts) $('endS').textContent += ' · 👥 Teampunten: ' + G.result.teamPts.map((v, t) => HX.TEAMICON[t % 12] + ' team ' + (t + 1) + ' (' + G.players.filter((p, i) => HX.teamOf(i) === t).map(p => p.name).join(' + ') + ') ' + v).join(' — ');
+  try { profEnd(G); } catch (e) { console.log('PROF ' + e.message); }
   scRecord(G); tourEnd(G); try { olyEnd(G); } catch (e) {} try { hpmEnd(G); } catch (e) {} watchEnd(G); try { storyEnd(G); labEnd(G); } catch (e) {} try { xpEnd(G); } catch (e) {} try { allianceEnd(G); } catch (e) {}
   try { $('eRematch').hidden = !(NET.mode === 'local' && !TOUR.on && !WATCH.on && G.winner !== ME && !G.opts.rematch && !G.opts.hp); } catch (e) {}
   $('eNext').hidden = NET.mode === 'client'; if (NET.mode === 'client') $('endS').textContent += ' · Wacht tot de host een nieuw potje start.';
   setTimeout(() => { $('endBox').classList.add('show'); resumeBtn(); }, 700);
 }
 HX.hooks.render = () => { render(); if (NET.mode === 'host') netPush(); rsSave(); };
+// 👤 SPELERSPROFIEL (Ricky 14-12-2026): al je stats van het prototype, potjesgeschiedenis met herhaling en «opnieuw spelen»
+const PROF = { d: null, log: [], t0: null, savedFor: null, tab: 'ov' };
+try { PROF.d = JSON.parse(localStorage.getItem('hx-prof') || 'null'); } catch (e) {}
+if (!PROF.d) PROF.d = { since: Date.now(), games: [] };
+function profSave() { for (let k = 0; k < 6; k++) { try { localStorage.setItem('hx-prof', JSON.stringify(PROF.d)); return; } catch (e) { const g = PROF.d.games.find(x => x.rpl); if (g) delete g.rpl; else PROF.d.games.shift(); } } }
+HX.hooks.log = t => { try { const G = HX.state(); if (G && PROF.t0 !== G.t0) { PROF.t0 = G.t0; PROF.log = []; } PROF.log.push(t); if (PROF.log.length > 4000) PROF.log.shift(); } catch (e) {} };
+const PROF_MODE = { classic: 'Classics', allin: 'All-in', heat100: 'Heatmode 100', heat50: 'Heatmode 50', heat75: 'Heatmode', team: 'Team Mode', teamheat: 'Team Heatmode', dimension: 'Dimension', alliance: 'Alliance', custom: 'Custom', select: 'Select Mode', knockout: 'Knockout', bingo: 'Bingo', bix: 'Bix Hunt', time: 'Time Mode' };
+function profEnd(G) {
+  if (!G || G.winner == null || PROF.savedFor === G.t0 || WATCH.on || NET.mode === 'spec') return; PROF.savedFor = G.t0;
+  const me = G.players[ME], nm = me.name, L = PROF.log.slice(), R = G.result || {};
+  const has = (re) => L.filter(l => re.test(l)).length, esc2 = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), N = esc2(nm);
+  let heatCards = 0, heatTimes = 0, maxHeat = 0; L.forEach(l => { const m = l.match(new RegExp('^' + N + ' kan niet verdedigen en pakt de Heat: (\\d+)')); if (m) { heatTimes++; heatCards += +m[1]; } const h = l.match(/HEAT (\d+)/); if (h) maxHeat = Math.max(maxHeat, +h[1]); });
+  (RPL.f || []).forEach(f => { maxHeat = Math.max(maxHeat, f.heat || 0); });
+  const pp = (G.stat && G.stat.pp && G.stat.pp[ME]) || {}, played = Object.values(pp).reduce((a, b) => a + b, 0), specials = Object.keys(pp).filter(k => HX.SPEC[k]).reduce((a, k) => a + pp[k], 0);
+  const pl = (R.places || []).find(x => x.i === ME), won = G.winner === ME, slipped = R.slip === ME;
+  let myPts = won ? (R.pts || 0) : slipped ? -(R.pts || 0) : 0; if (R.teamPts && G.capt) myPts = R.teamPts[HX.teamOf(ME)] || myPts;
+  const sm = (() => { try { return $('sMode').value; } catch (e) { return ''; } })();
+  const rec = { id: G.t0, t: Date.now(), ms: R.ms || (Date.now() - G.t0), turns: R.turns || G.turns || 0, mode: G.opts.hp ? 'Heatmode' : G.opts.teamMode ? 'Team Mode' : (PROF_MODE[sm] || (G.opts.allin ? 'All-in' : G.opts.sel ? 'Select Mode' : 'Classics')), lvl: G.opts.lvl || 'normal', n: G.players.length,
+    names: G.players.map(p => p.name), me: ME, won, winner: G.players[G.winner].name, kind: String(R.kind || ''), pts: myPts, place: pl ? pl.place : null, slip: slipped, left: me.hand.length,
+    played, specials, cards: pp, heatTimes, heatCards, maxHeat, heatStart: has(new RegExp('^' + N + ' speelt (Joker|2|Joker Shift|Sniper|10 |Joker 10|Joker 20|Magneet)')), jumps: has(new RegExp('^JUMP IN! ' + N + ' ')), knocks: has(new RegExp('^' + N + ': \\*klop klop klop\\*')),
+    sacr: Object.values((G.stat && G.stat.off) || {}).length ? null : null, sigs: (G.tsig || []).filter(x => x.pi === ME).length, opts: JSON.parse(JSON.stringify(G.opts || {})),
+    rpl: (RPL.f || []).length > 1 ? RPL.f.slice(-700) : null };
+  delete rec.opts.learn;
+  PROF.d.games.push(rec); if (PROF.d.games.length > 150) PROF.d.games.shift();
+  PROF.d.games.forEach((g, k) => { if (g.rpl && k < PROF.d.games.length - 6) delete g.rpl; }); // herhalingen van de laatste 6 potjes bewaren
+  profSave(); try { profBadge(); } catch (e) {}
+}
+function profTotals() {
+  const g = PROF.d.games, T = { n: g.length, w: 0, pts: 0, ms: 0, turns: 0, heatCards: 0, heatTimes: 0, maxHeat: 0, jumps: 0, knocks: 0, played: 0, specials: 0, slips: 0, sigs: 0, cards: {}, kinds: {}, modes: {}, best: 0, streak: 0, bestStreak: 0, fastWin: null, bigPts: 0 };
+  let cur = 0; g.forEach(x => { if (x.won) { T.w++; cur++; T.bestStreak = Math.max(T.bestStreak, cur); if (T.fastWin == null || x.ms < T.fastWin) T.fastWin = x.ms; } else cur = 0;
+    T.pts += x.pts || 0; T.ms += x.ms || 0; T.turns += x.turns || 0; T.heatCards += x.heatCards || 0; T.heatTimes += x.heatTimes || 0; T.maxHeat = Math.max(T.maxHeat, x.maxHeat || 0); T.jumps += x.jumps || 0; T.knocks += x.knocks || 0; T.played += x.played || 0; T.specials += x.specials || 0; T.slips += x.slip ? 1 : 0; T.sigs += x.sigs || 0; T.bigPts = Math.max(T.bigPts, x.pts || 0);
+    Object.keys(x.cards || {}).forEach(k => { T.cards[k] = (T.cards[k] || 0) + x.cards[k]; }); if (x.won) { const kk = x.kind.replace(/[—(].*$/, '').trim() || 'Winst'; T.kinds[kk] = (T.kinds[kk] || 0) + 1; } T.modes[x.mode] = (T.modes[x.mode] || 0) + 1; });
+  T.streak = cur; return T;
+}
+function profBadge() { try { const T = profTotals(); if (T.n >= 10) xpBadge('prof10'); } catch (e) {} }
+const PCN = k => k === 'N' ? 'Normale kaarten' : HX.SPEC[k] ? HX.SPEC[k].n : ({ JK: 'Joker', A: 'Aas (A)', '2': 'Twee (2)', '7': 'Zeven (7)', K: 'Koning (K)', '8': 'Acht (8)', J: 'Boer (J)' })[k] || k;
+const pfmt = ms => { const m = Math.floor(ms / 60000), h = Math.floor(m / 60); return h ? h + 'u ' + (m % 60) + 'm' : m + 'm ' + Math.round(ms / 1000) % 60 + 's'; };
+function profTitle(T) { const wr = T.n ? T.w / T.n : 0; return T.n < 3 ? ['🌱', 'Nieuwkomer'] : wr >= .6 ? ['👑', 'Heatabix Legend'] : wr >= .45 ? ['🔥', 'Heat Master'] : wr >= .3 ? ['⚔️', 'Strateeg'] : wr >= .15 ? ['🎯', 'Uitdager'] : ['🧊', 'Overlever']; }
+function profOpen(tab) { PROF.tab = tab || PROF.tab || 'ov'; $('profBox').classList.add('show'); profDraw(); }
+function profDraw() {
+  const T = profTotals(), g = PROF.d.games, box = $('profC'), nm = (() => { try { return $('sName').value || 'Jij'; } catch (e) { return 'Jij'; } })(), tt = profTitle(T), wr = T.n ? Math.round(T.w / T.n * 100) : 0;
+  let xpT = ''; try { const t = tierOf(XP.d.bxp); xpT = '<span style="color:' + t[2] + '">' + t[1] + '</span> · level ' + xpLevel(XP.d.xp) + ' · ' + (XP.d.xp || 0) + ' XP · ' + Object.keys(XP.d.b || {}).length + ' badges'; } catch (e) {}
+  const av = (() => { try { return HOUSE.d.av; } catch (e) { return '🔥'; } })();
+  const stat = (ic, v, l, cnt) => '<div class="pfS"><div class="pfI">' + ic + '</div><div class="pfV"' + (cnt != null ? ' data-c="' + cnt + '"' : '') + '>' + (cnt != null ? '0' : v) + '</div><div class="pfL">' + l + '</div></div>';
+  const head = '<div class="pfHead"><div class="pfAv">' + av + '</div><div><div class="pfN">' + esc(nm) + '</div><div class="pfT">' + tt[0] + ' ' + tt[1] + '</div><div class="pfX">' + xpT + '</div></div>' +
+    '<svg class="pfRing" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.15)" stroke-width="9" fill="none"/><circle class="pfArc" cx="40" cy="40" r="32" stroke="url(#pfG)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" data-to="' + (201 - 201 * wr / 100) + '" transform="rotate(-90 40 40)"/><defs><linearGradient id="pfG"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff3b1f"/></linearGradient></defs><text x="40" y="44" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">' + wr + '%</text><text x="40" y="58" text-anchor="middle" fill="#ffd9a0" font-size="8">winst</text></svg></div>';
+  const tabs = [['ov', '📊 Overzicht'], ['cards', '🃏 Kaarten'], ['heat', '🔥 Heat'], ['hist', '📜 Potjes'], ['ach', '🏅 Records']].map(x => '<button data-tab="' + x[0] + '" class="' + (PROF.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('');
+  let body = '';
+  if (!T.n) body = '<div class="pfEmpty">🃏 Nog geen potjes in je profiel.<br>Speel een potje — elke winst, Heat, Jump In en kaart wordt hier bijgehouden.</div>';
+  else if (PROF.tab === 'ov') {
+    const last = g.slice(-20), mx = Math.max(1, ...last.map(x => Math.abs(x.pts || 0)));
+    body = '<div class="pfGrid">' + stat('🎮', '', 'potjes', T.n) + stat('🏆', '', 'gewonnen', T.w) + stat('⭐', '', 'punten', T.pts) + stat('🔥', '', 'winstreak nu', T.streak) + stat('🚀', '', 'beste streak', T.bestStreak) + stat('⏱', pfmt(T.ms), 'speeltijd') + stat('🔁', '', 'beurten', T.turns) + stat('💥', '', 'slips', T.slips) + '</div>' +
+      '<h4>Laatste ' + last.length + ' potjes — punten</h4><div class="pfBars">' + last.map((x, k) => '<div class="pfB" title="' + esc(new Date(x.t).toLocaleString('nl-NL')) + ' · ' + esc(x.kind) + '"><i class="' + (x.won ? 'w' : x.pts < 0 ? 'l' : 'n') + '" style="--h:' + Math.max(6, Math.abs(x.pts || 0) / mx * 100) + '%;animation-delay:' + (k * 40) + 'ms"></i><span>' + (x.won ? '🏆' : x.slip ? '💥' : '·') + '</span></div>').join('') + '</div>' +
+      '<h4>Gespeelde modes</h4><div class="pfTags">' + Object.keys(T.modes).sort((a, b) => T.modes[b] - T.modes[a]).map(m => '<span>' + esc(m) + ' · ' + T.modes[m] + '</span>').join('') + '</div>' +
+      (Object.keys(T.kinds).length ? '<h4>Hoe je wint</h4><div class="pfTags">' + Object.keys(T.kinds).sort((a, b) => T.kinds[b] - T.kinds[a]).slice(0, 10).map(m => '<span>🏆 ' + esc(m) + ' · ' + T.kinds[m] + '</span>').join('') + '</div>' : '');
+  } else if (PROF.tab === 'cards') {
+    const ks = Object.keys(T.cards).sort((a, b) => T.cards[b] - T.cards[a]), mx = T.cards[ks[0]] || 1, spk = ks.filter(k => HX.SPEC[k]);
+    body = '<div class="pfGrid">' + stat('🃏', '', 'kaarten gespeeld', T.played) + stat('✨', '', 'speciale kaarten', T.specials) + stat('🦘', '', 'Jump Ins', T.jumps) + stat('✊', '', 'keer geklopt', T.knocks) + '</div>' +
+      '<h4>Je favoriete kaarten</h4><div class="pfHb">' + ks.slice(0, 12).map((k, i) => { const w = typeof pwOf === 'function' && HX.SPEC[k] ? pwOf({ r: 'SP', k }) : null; return '<div class="pfHr"><span class="pfHn">' + esc(PCN(k)) + (w ? ' <small>⚡' + w[0] + '</small>' : '') + '</span><div class="pfHt"><i style="--w:' + (T.cards[k] / mx * 100) + '%;animation-delay:' + (i * 50) + 'ms"></i></div><b>' + T.cards[k] + '</b></div>'; }).join('') + '</div>' +
+      (spk.length ? '<h4>Speciale kaarten die je speelde (' + spk.length + ' soorten)</h4><div class="pfTags">' + spk.map(k => '<span>' + esc(PCN(k)) + ' · ' + T.cards[k] + '</span>').join('') + '</div>' : '');
+  } else if (PROF.tab === 'heat') {
+    body = '<div class="pfGrid">' + stat('🔥', '', 'keer Heat gepakt', T.heatTimes) + stat('📦', '', 'kaarten uit Heat', T.heatCards) + stat('🌡️', '', 'hoogste Heat gezien', T.maxHeat) + stat('⚔️', '', 'Heat gestart', g.reduce((a, x) => a + (x.heatStart || 0), 0)) + stat('📉', T.heatTimes ? (T.heatCards / T.heatTimes).toFixed(1) : '0', 'gem. per Heat') + stat('🛡', T.n ? (T.heatTimes / T.n).toFixed(1) : '0', 'Heats per potje') + '</div>' +
+      '<h4>Heat per potje (laatste 20)</h4><div class="pfBars">' + g.slice(-20).map((x, k) => '<div class="pfB" title="' + (x.heatCards || 0) + ' kaarten uit ' + (x.heatTimes || 0) + ' Heats"><i class="h" style="--h:' + Math.max(4, Math.min(100, (x.heatCards || 0) * 2)) + '%;animation-delay:' + (k * 40) + 'ms"></i><span>' + (x.heatCards || 0) + '</span></div>').join('') + '</div>';
+  } else if (PROF.tab === 'hist') {
+    body = '<div class="pfList">' + g.slice().reverse().slice(0, 60).map(x => '<div class="pfG ' + (x.won ? 'w' : x.slip ? 'l' : '') + '"><div class="pfGt"><b>' + (x.won ? '🏆 Gewonnen' : x.slip ? '💥 Geslipt' : (x.place ? x.place + 'e plaats' : 'Verloren')) + '</b> <span class="pfP">' + (x.pts > 0 ? '+' : '') + (x.pts || 0) + ' pt</span></div>' +
+      '<div class="pfGs">' + esc(new Date(x.t).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · ' + esc(x.mode) + ' · ' + x.n + ' spelers · ' + ({ easy: 'Makkelijk', normal: 'Gemiddeld', legend: 'Legend' }[x.lvl] || x.lvl) + ' · ⏱ ' + pfmt(x.ms) + '</div>' +
+      '<div class="pfGs">🏆 ' + esc(x.winner) + ' — ' + esc(x.kind.slice(0, 90)) + '</div><div class="pfGs">🃏 ' + (x.played || 0) + ' gespeeld · 🔥 ' + (x.heatCards || 0) + ' Heat-kaarten · 🦘 ' + (x.jumps || 0) + ' Jump In</div>' +
+      '<div class="acts"><button data-rpl="' + x.id + '"' + (x.rpl ? '' : ' disabled title="Alleen de laatste 6 potjes hebben een herhaling"') + '>🎬 Herhaling</button><button class="go" data-again="' + x.id + '">🔁 Opnieuw spelen</button></div></div>').join('') + '</div>';
+  } else {
+    const rec = (ic, l, v) => '<div class="pfR"><span>' + ic + '</span><div><b>' + v + '</b><small>' + l + '</small></div></div>';
+    body = '<div class="pfRec">' + rec('⚡', 'snelste winst', T.fastWin != null ? pfmt(T.fastWin) : '—') + rec('💎', 'meeste punten in 1 potje', T.bigPts) + rec('🚀', 'langste winstreak', T.bestStreak) + rec('🌡️', 'hoogste Heat', T.maxHeat) + rec('📆', 'speler sinds', new Date(PROF.d.since).toLocaleDateString('nl-NL')) + rec('🤝', 'teamsignalen gestuurd', T.sigs) + '</div>';
+    try { body += '<h4>Badges</h4><div class="pfBdg">' + BADGES.map(b => '<span class="' + (XP.d.b[b[0]] ? 'on' : '') + '" title="' + esc(b[2]) + '">' + esc(b[1]) + '</span>').join('') + '</div>'; } catch (e) {}
+  }
+  box.innerHTML = head + '<div class="pfTabs">' + tabs + '</div><div class="pfBody">' + body + '</div>';
+  box.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { PROF.tab = b.dataset.tab; profDraw(); });
+  box.querySelectorAll('[data-rpl]').forEach(b => b.onclick = () => profReplay(+b.dataset.rpl));
+  box.querySelectorAll('[data-again]').forEach(b => b.onclick = () => profAgain(+b.dataset.again));
+  // animaties: tellers lopen op, ring vult zich
+  requestAnimationFrame(() => { const a = box.querySelector('.pfArc'); if (a) { a.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)'; a.style.strokeDashoffset = a.dataset.to; } });
+  box.querySelectorAll('[data-c]').forEach(el => { const to = +el.dataset.c, t0 = performance.now(), d = 900; const f = now => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e).toLocaleString('nl-NL'); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+}
+function profReplay(id) { const g = PROF.d.games.find(x => x.id === id); if (!g || !g.rpl) return; $('profBox').classList.remove('show'); RPL.ghost = { players: g.names.map(n => ({ name: n })), winner: 0, me: g.me }; RPL.f = g.rpl; RPL.i = 0; RPL.play = null; $('rplR').max = RPL.f.length - 1; $('rplR').value = 0; $('rplBox').classList.add('show'); rplDraw(); setTimeout(() => { if (!RPL.play && $('rplBox').classList.contains('show')) rplRun(); }, 500); }
+function profAgain(id) { const g = PROF.d.games.find(x => x.id === id); if (!g) return; $('profBox').classList.remove('show'); try { $('endBox').classList.remove('show'); } catch (e) {} const o = Object.assign({}, g.opts); delete o.learn; delete o.rematch; try { if ($('sLearn').checked) o.learn = LEARN; } catch (e) {} RPL.ghost = null; HX.newGame(o); try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {} try { $('setup').classList.remove('show'); } catch (e) {} render(); try { emoShow('🔁 Opnieuw spelen', g.mode + ' · ' + g.n + ' spelers'); } catch (e) {} }
+
 HX.hooks.later = (f, ms) => setTimeout(() => { if (KR.hold) KR.q.push(f); else f(); }, ms); // Knock Ritual houdt de bots even vast
 const BOTS = ['Surez', 'Mopa', 'Yeto', 'WP', 'RK', 'Jerra', 'Gado', 'Dibrie', 'Sheva', 'Nevi', 'Raylo', 'Odje', 'ShadowMe', 'Shy', 'Bayram', 'Achraf', 'Johan', 'Rancy', 'Rika']; // Ricky 07-12: de 20 vaste namen (Ricky + 19)
 // «Speler 11» e.d. in de namenlijst = nog geen eigen naam: dan geldt de vaste naam hierboven
@@ -5971,7 +6077,8 @@ setTimeout(() => { try {
   $('bHalf').onclick = () => A.bixHalf(ME);
   $('g25O').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { A.guess25(ME, b.dataset.s); $('g25Box').classList.remove('show'); } };
   $('eVar').onclick = rplOpen;
-  $('rplX').onclick = () => { RPL.play = null; $('rplPlay').textContent = '▶ Afspelen'; $('rplBox').classList.remove('show'); };
+  $('bProf').onclick = () => profOpen(); $('sProf').onclick = () => profOpen(); $('eProf').onclick = () => profOpen('hist'); $('profX').onclick = () => $('profBox').classList.remove('show'); $('profNew').onclick = () => { $('profBox').classList.remove('show'); try { $('endBox').classList.remove('show'); } catch (e) {} $('setup').classList.add('show'); };
+  $('rplX').onclick = () => { RPL.play = null; $('rplPlay').textContent = '▶ Afspelen'; $('rplBox').classList.remove('show'); if (RPL.ghost) { RPL.ghost = null; RPL.f = RPL.keep || []; RPL.keep = null; profOpen('hist'); } };
   $('rplR').oninput = () => { RPL.i = +$('rplR').value; rplDraw(); };
   $('rplPrev').onclick = () => { RPL.i = Math.max(0, RPL.i - 1); rplDraw(); };
   $('rplNext').onclick = () => { RPL.i = Math.min(RPL.f.length - 1, RPL.i + 1); rplDraw(); };
@@ -6080,7 +6187,7 @@ setTimeout(() => { try {
 // --- 🎬 Replay (HNS = Heatabix Notatie) ---
 function rplOpen() { const G = HX.state(); if (!G || !RPL.f.length) { varShow(); return; } RPL.i = 0; $('rplR').max = RPL.f.length - 1; $('rplR').value = 0; RPL.play = null; $('rplBox').classList.add('show'); rplDraw(); setTimeout(() => { if (!RPL.play && $('rplBox').classList.contains('show')) rplRun(); }, 500); }
 function rplDraw(tp) {
-  const G = HX.state(), f = RPL.f[RPL.i]; if (!f || !G) return; try { rplCv(tp == null ? 1 : tp); } catch (e) { console.log('RPLCV ' + e.message); } $('rplR').value = RPL.i; const open = G.winner != null || WATCH.on;
+  const G = RPL.ghost || HX.state(), f = RPL.f[RPL.i]; if (!f || !G) return; try { rplCv(tp == null ? 1 : tp); } catch (e) { console.log('RPLCV ' + e.message); } $('rplR').value = RPL.i; const open = G.winner != null || WATCH.on;
   $('rplPos').textContent = 'Stap ' + (RPL.i + 1) + ' / ' + RPL.f.length + ' · beurt ' + f.t;
   $('rplTop').innerHTML = '🃏 <b>' + esc(f.top) + '</b>' + (f.heat ? ' · 🔥 Heat ' + f.heat : '') + ' · aan de beurt: <b>' + esc((G.players[f.cur] || {}).name || '') + '</b>';
   $('rplLog').innerHTML = f.l.map(t => '<li>' + esc(t) + '</li>').join('');
@@ -6088,7 +6195,7 @@ function rplDraw(tp) {
 }
 // --- 🎬 Video-herhaling: tafel met vliegende kaarten, autoplay + opslaan als video ---
 function rplCv(tp) {
-  const cv = $('rplCv'), G = HX.state(), f = RPL.f[RPL.i]; if (!cv || !G || !f) return;
+  const cv = $('rplCv'), G = RPL.ghost || HX.state(), f = RPL.f[RPL.i]; if (!cv || !G || !f) return;
   const x = cv.getContext('2d'), W = cv.width, H = cv.height, pf = RPL.f[RPL.i - 1], n = G.players.length, cx = W / 2, cy = 168, R = 122;
   const me = (typeof ME === 'number' && ME >= 0 && ME < n) ? ME : 0, ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const bg = x.createRadialGradient(cx, cy, 10, cx, cy, W * 0.75); bg.addColorStop(0, f.heat > 30 ? '#4a0d05' : f.heat > 0 ? '#34120a' : '#1b0a06'); bg.addColorStop(1, '#0a0302'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
@@ -6341,7 +6448,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32h';
+const HXV = '14 dec v32i';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
