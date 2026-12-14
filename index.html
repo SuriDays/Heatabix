@@ -3307,8 +3307,8 @@ var HX = (function () {
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
-  var TSIG = ['🔥', '🛡', '🛑', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🎯', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
-  var TSIG_T = { '🔥': 'ik heb Heat', '🛡': 'ik kan verdedigen', '🛑': 'Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'aanvallen', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
+  var TSIG = ['🔥', '🌋', '🛡', '🛑', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🎯', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
+  var TSIG_T = { '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'aanvallen', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
   function teamReveal() { return !!(G && G.opts.teamMode && G.capt && !G.pile.length && G.winner == null); } // Pre Start: teamgenoten zien elkaars kaarten
   function sigSplit(str) { var out = [], a = Array.from(String(str || '')); for (var i = 0; i < a.length; i++) { var ch = a[i]; if (a[i + 1] === '️') { ch += a[++i]; } if (a[i + 1] === '⃣') { ch += a[++i]; } if (ch.trim()) out.push(ch); } return out; }
   function teamSignal(pi, str) {
@@ -3790,6 +3790,7 @@ var HX = (function () {
       // Jump In uitlokken (tactiek Ricky): speel het symbool waarvan je de meeste normale kaarten hebt
       if (G.opts.jumpIn) { var same = p.hand.filter(function (x) { return x !== c && isNormal(x) && x.s === c.s; }).length; s += Math.min(same, 5) * 3; if (same === 0) s -= 4; }
     }
+    if ((isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat)) && heatCalled(pi)) s += 40; // Teamsignaal 🌋 «gooi Heat» van een teamgenoot (Ricky 14-12)
     s += learnBias(pi, c); // 🧠 speel zoals Ricky in deze situatie
     return s + Math.random() * 6;
   }
@@ -3811,6 +3812,7 @@ var HX = (function () {
   function foeOf(pi, i) { return i !== pi && !isOut(i) && !(G.opts.teamMode && teamOf(i) === teamOf(pi)); }
   function flowSrc(pi) { var src = null; for (var s = 1; s < G.players.length; s++) { var i = nextIdx(pi, s); if (!invis(i) && !isOut(i)) src = i; } return src; } // Flow: jij krijgt de hand van de laatste deelnemer in de rotatie (de speler achter jou)
   // 🧠 Leren van jou (Ricky 14-12): de bots onthouden welke soort kaart jij speelt in welke situatie en spelen die stijl na
+  function heatCalled(pi) { return !!(G.opts.teamMode && G.tsig && G.tsig.some(function (x) { return x.pi !== pi && x.t === teamOf(pi) && x.at >= (G.turns || 0) - 4 && x.e.indexOf('🌋') >= 0; })); }
   function lKind(c) { return isSp(c) ? c.k : isNormal(c) ? 'N' : c.r; }
   function lSit(pi) { var nx = P(nextIdx(pi)).hand.length, h = P(pi).hand.length; return (G.heat > 0 ? 'H' : 'N') + (nx <= 2 ? 'd' : 'n') + (h <= 2 ? 'e' : h <= 6 ? 'm' : 'b'); }
   function learnRec(sit, c, ans) { var L = G.opts.learn; if (!L) return; L.p = L.p || {}; var o = L.p[sit] = L.p[sit] || { _n: 0 }, k = lKind(c); o._n++; o[k] = (o[k] || 0) + 1; L.n = (L.n || 0) + 1; if (isSp(c)) { if (ans && ans.how && ans.how !== 'func') L.sac = (L.sac || 0) + 1; else L.fn = (L.fn || 0) + 1; } }
@@ -6196,7 +6198,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31y';
+const HXV = '14 dec v31z';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
