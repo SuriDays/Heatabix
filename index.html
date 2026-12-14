@@ -5563,6 +5563,7 @@ function sfx(kind) {
   else if (kind === 'blitz') { sfxTone(1800, t, 0.12, 'sawtooth', 0.09, 200); sfxNoise(t, 0.12, 0.2, 5000); sfxTone(1600, t + 0.12, 0.1, 'sawtooth', 0.07, 300); }
   else if (kind === 'chain') { for (let i = 0; i < 5; i++) sfxNoise(t + i * 0.05, 0.04, 0.2, 3500 + i * 300); }
   else if (kind === 'epic') { [131, 196, 262, 392, 523, 784].forEach((f, i) => sfxTone(f, t + i * 0.12, 1.6, 'sawtooth', 0.05)); sfxTone(60, t, 1.5, 'sine', 0.3, 40); }
+  else if (kind === 'cannot') { sfxTone(392, t, 0.16, 'triangle', 0.16, 370); sfxTone(262, t + 0.19, 0.34, 'triangle', 0.16, 220); sfxTone(131, t + 0.19, 0.3, 'sine', 0.12, 110); sfxNoise(t, 0.05, 0.1, 400); } // «Ik kan niet» — herkenbaar «nuh-uh» (Ricky 14-12)
   else if (kind === 'knock') { sfxTone(180, t, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.14, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.28, 0.08, 'sine', 0.3, 90); }
 }
 function sfxScan(G) {
@@ -5570,7 +5571,7 @@ function sfxScan(G) {
   const top = G.log[0]; if (SFX.seen === top) return;
   let i = G.log.indexOf(SFX.seen); if (i < 0 || i > 6) i = 1; SFX.seen = top;
   const news = G.log.slice(0, i).join(' | '); if (Date.now() - SFX.last < 120) return; SFX.last = Date.now();
-  const k0 = /EXODIA/.test(news) ? 'epic' : /HEATLOOP/.test(news) ? 'loop' : /Hita la Heat/.test(news) ? 'chant' : /FREEZE/i.test(news) ? 'freeze' : /SHIELD/.test(news) ? 'shield' : /BLITZ/.test(news) ? 'blitz' : /MOPA CHAIN/.test(news) ? 'chain' : /DIEF:|steelt/.test(news) ? 'steal' : /CANCEL|Cancel —/.test(news) ? 'cancel' : /CLOON/.test(news) ? 'clone' : /Ik activeer/.test(news) ? 'ability' : /DEATHZONE|DEADLY|LOOP —|HEAVEN|BLOOD|Blood/.test(news) ? 'trap' : /O\.P/.test(news) && /✦/.test(news) ? 'op' : /Rotatie om|HEAT ROTATION/.test(news) ? 'rotate' : /slaat .*over|overgeslagen/.test(news) ? 'skip' : null;
+  const k0 = /EXODIA/.test(news) ? 'epic' : /«Ik kan niet/.test(news) && !/HEATLOOP|SLIP|slipt|WINT/.test(news) ? 'cannot' : /HEATLOOP/.test(news) ? 'loop' : /Hita la Heat/.test(news) ? 'chant' : /FREEZE/i.test(news) ? 'freeze' : /SHIELD/.test(news) ? 'shield' : /BLITZ/.test(news) ? 'blitz' : /MOPA CHAIN/.test(news) ? 'chain' : /DIEF:|steelt/.test(news) ? 'steal' : /CANCEL|Cancel —/.test(news) ? 'cancel' : /CLOON/.test(news) ? 'clone' : /Ik activeer/.test(news) ? 'ability' : /DEATHZONE|DEADLY|LOOP —|HEAVEN|BLOOD|Blood/.test(news) ? 'trap' : /O\.P/.test(news) && /✦/.test(news) ? 'op' : /Rotatie om|HEAT ROTATION/.test(news) ? 'rotate' : /slaat .*over|overgeslagen/.test(news) ? 'skip' : null;
   if (k0 && !(/wint|WINT/.test(news) && G.winner != null)) { sfx(k0); return; }
   const k = /wint|WINT|EXODIA|Overflow|OVERFLOW/.test(news) && G.winner != null ? 'win' : /slipt|SLIP/.test(news) ? 'slip' : /STOP HEAT|Stop Heat|vervalt, niemand pakt|vernietigd/.test(news) ? 'stop' : /pakt de Heat/.test(news) ? 'take' : /HEET/.test(news) ? 'hot' : /HEAT!|Heat staat op/.test(news) ? 'heat' : /JUMP IN/.test(news) ? 'jump' : /klopt/.test(news) ? 'knock' : /✦/.test(news) ? 'special' : /speelt/.test(news) ? 'card' : null;
   if (k) sfx(k);
@@ -6034,7 +6035,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31s';
+const HXV = '14 dec v31t';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
