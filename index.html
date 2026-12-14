@@ -562,6 +562,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>✋ <b>Cancel en abilities (v31n)</b>: een normale Cancel kan geen ability meer cancelen — alleen speciale kaarten en Heat. Een ability uitschakelen doe je met de Ability Card <b>Ability Cancel</b> (Select Mode).</li>
     <li>🔥 <b>Critical Heat Zone (v31m)</b>: zodra méér dan de helft van de spelers in de game 1–3 kaarten heeft verschijnt een grote banner met boem-geluid, een rode gloed rond het scherm en bovenaan het label «🔥 CRITICAL HEAT ZONE · x spelers op 1–3 kaarten». Overzicht wint — ego verliest.</li>
     <li>⛔ <b>Stop Heat X (v31l, speciale Heatkaart, Select Mode)</b>: heb je hem in je hand, dan verschijnt bij elke Heat de knop <b>⛔ Stop Heat X</b> — ook als je niet aan de beurt bent. Stopt normale Heat, Overheat en O.P als Heat. Daarna speel jij nog een keer.</li>
     <li>🛡 <b>Save The Table Intelligence (v31j)</b>: bots vallen bij meerdere spelers op 1 kaart eerst de verste aan (Attack from the Back), gebruiken bij alleen de verdediger op 1 kaart gewone Heat op hem, redden de tafel niet als iedereen (ook zijzelf) weinig kaarten heeft of hun eigen teamgenoot de verdediger is, en houden met ≤3 kaarten één Defense Heat (A of Joker) achter de hand (False Finish).</li>
@@ -1670,7 +1671,7 @@ var HX = (function () {
     var h = P(ri).hand, o = [], nb = ri === nextIdx(from, 1) || ri === nextIdx(from, -1);
     var cc = h.find(function (x) { return isSp(x) && x.k === 'cancel'; }), gg = h.find(function (x) { return isSp(x) && x.k === 'god'; });
     var dd = h.find(function (x) { return isSp(x) && x.k === 'dief'; }), dv = h.find(function (x) { return isSp(x) && x.k === 'devil'; });
-    if (nb && cc) o.push(['cancel', cc.id, 'Cancel']);
+    // Ricky 14-12: normale Cancel kan geen ability cancelen — alleen speciale kaarten en Heat. Daarvoor bestaat de Ability Card «Ability Cancel».
     if (gg) o.push(['cancelplus', gg.id, 'God: Cancel+']);
     if (nb && dd) o.push(['dief', dd.id, 'Dief']);
     if (dv) o.push(['diefplus', dv.id, 'Devil: Dief+']);
@@ -3833,7 +3834,7 @@ var KU = {
   snitch: ['Bekijk de hand van 1 speler.', 'Daarna kies je een actie of niets.', 'Onzichtbaar is immuun.'],
   onekaart: ['Jezelf of een ander naar 1 kaart.', 'Hand onder het maindeck, 1 kaart pakken, kloppen verplicht. Niemand speelt daarna nog een keer. Slip Setup: speel hem op de speler vóór jou — jij bent direct aan de beurt; win je dan = 1 Kaart Win (2 punten).', 'Onzichtbaar is immuun.'],
   dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Buiten je beurt alleen als buurman; op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Nooit O.P.', 'Ghost beschermt.'],
-  cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman. Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten cancelen.', 'Ghost beschermt.'],
+  cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman. Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten en geen abilities cancelen (daarvoor is er de Ability Card Ability Cancel).', 'Ghost beschermt.'],
   cloon: ['Kopieert precies de kaart waarop hij gespeeld wordt — daarna mag je nog een keer. Mag ook op jezelf.', 'Bij een multifunctionele kaart (God, Devil, Angel…) kies jij welke functie je kloont: meer keuze = sterker. Bij een gewone speciale kaart heb je 1 keuze. Buiten je beurt alleen direct links of rechts. Niet: O.P, abilities, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
   stopheat: ['Stopt de Heat direct en jij speelt nog één keer.', 'Na Stop Heat mag je weer Heat starten. Als laatste kaart: Divine Stand (maar 1 kaart pakken). Wordt hij gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie).', 'Cancel, Cancel+, Dief; via O.P onstopbaar.'],
   jshift: ['Heat +5 naar een speler naar keuze.', 'De tijd (rotatie) blijft hetzelfde. Kan een Onzichtbare speler niet raken.', 'Stop Heat, Cancel, Dief.'],
@@ -5860,7 +5861,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31m';
+const HXV = '14 dec v31n';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
