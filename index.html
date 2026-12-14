@@ -1492,6 +1492,7 @@ var HX = (function () {
       if (sc && rest && isNormal(rest) && Math.random() < 0.6) { var cu0 = G.cur, tu0 = G.turns; hooks.later(function () { if (G && G.cur === cu0 && G.cur !== i && (G.phase === 'normal' || G.phase === 'afterDraw')) shineOut(i, sc.id); }, (G.opts.speed || 900) * 0.3); } });
     if (G) G.turnT = Date.now();
     if (G && G.firstCur == null && G.phase !== 'start') G.firstCur = G.cur; // eerste speler die moest spelen
+    if (G && G.postHeat != null && G.postHeat !== G.cur) G.postHeat = null;
     if (G && G.lhBy && G.lhBy.pi !== G.cur) G.lhBy = null; // Lucky Hand-beurt voorbij zodra een ander aan de beurt is
     if (G && G.turnSpBy !== G.cur) { G.turnSp = []; G.turnSpBy = G.cur; if (G.divine !== G.cur) G.divine = null; if (G.lhOP !== G.cur) G.lhOP = null; }
     if (G && G.expl && G.expl.target == null) explTarget();
@@ -3007,7 +3008,8 @@ var HX = (function () {
       say(p.name + ' graaft (' + G.graaf + '/5).'); hooks.render(); return;
     }
     if (G.drew || G.phase !== 'normal') return;
-    if (lhUsed(pi)) { if (!p.bot) say('Je hebt deze beurt al Lucky Hand gepakt — 1x Lucky Hand óf 1x Extra Kaart per beurt.'); return; }
+    if (lhUsed(pi) && G.postHeat !== pi) { if (!p.bot) say('Je hebt deze beurt al Lucky Hand gepakt — 1x Lucky Hand óf 1x Extra Kaart per beurt.'); return; }
+    if (G.postHeat === pi) { G.postHeat = null; say('🃏 ' + p.name + ' pakt na de Heat nog een Extra Kaart (mag altijd na het pakken van de Heat).'); } // Ricky 14-12
     checkKnocks(pi);
     var c = drawOne(deckIdx); if (!c) return;
     p.hand.push(c); p.knocked = false; G.drew = true; G.drawn = c; G.phase = 'afterDraw';
@@ -3146,6 +3148,7 @@ var HX = (function () {
     hooks.render(); return true;
   }
   function loseHeat(pi) {
+    G.postHeat = pi; // Ricky 14-12: na het pakken van de Heat mag je nog een Extra Kaart pakken
     if (G.sentTo && G.sentTo.to === pi) G.sentTo = null;
     // Heat Graven Verbod (Ricky 05-12): vanaf 30+ kaarten MOET je Heat spelen als je het hebt (verdedigen of aanvallen). Handhaving = HEAT EXPOSE door de tafel.
     var dp = P(pi), dig = dp.hand.length >= 30 && hasDefense(pi), hn0 = G.heat;
@@ -6333,7 +6336,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32f';
+const HXV = '14 dec v32g';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
