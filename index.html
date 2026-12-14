@@ -558,6 +558,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="rulesBox"><div class="box" style="max-height:86vh;overflow:auto">
   <h2 style="font-size:32px;margin:0">Regels in deze testversie</h2><p class="hint">💡 Houd een kaart ingedrukt (of rechtsklik) voor de uitleg van die kaart.</p>
   <details open style="margin:6px 0 10px"><summary style="cursor:pointer;font-weight:700">🆕 Nieuw in v26</summary><ul style="padding-left:18px;font-size:14px">
+    <li>🛡 <b>Save The Table Intelligence (v31j)</b>: bots vallen bij meerdere spelers op 1 kaart eerst de verste aan (Attack from the Back), gebruiken bij alleen de verdediger op 1 kaart gewone Heat op hem, redden de tafel niet als iedereen (ook zijzelf) weinig kaarten heeft of hun eigen teamgenoot de verdediger is, en houden met ≤3 kaarten één Defense Heat (A of Joker) achter de hand (False Finish).</li>
     <li>⏭⏭ <b>Max 8 (v31i, Rare Card, Select Mode)</b>: een speciale 8 die twee spelers laat wachten — de derde is aan de beurt. Niet in de Heat. In 1 tegen 1 speel je nog een keer. Bots spelen hem als de twee spelers na hen allebei ≤2 kaarten hebben.</li>
     <li>🪤 <b>Cancel Trap (v31h)</b>: bots gebruiken nooit een normale Cancel in de Heat als de speler na hen 1 kaart heeft (ze offeren liever een Joker of A op), en spelen 1 Kaart niet op zichzelf als een buurman 1 kaart heeft.</li>
     <li>⛔ <b>Heat Prohibition Window (v31g)</b>: na een verloren of ingestorte Heat blijft het Heat-verbod staan tot iemand een geldige kaart speelt (normaal, functie, speciaal, trap, multi of rare). Maakt de verliezer een fout en vervalt zijn beurt, dan heeft de volgende speler nog steeds Heat-verbod. De verliezer zelf mag nooit direct opnieuw Heat starten. A Heat Collapse does not mean a Free Heat Restart.</li>
@@ -2288,6 +2289,8 @@ var HX = (function () {
     if (lvl() === 'easy') return o[Math.floor(Math.random() * o.length)];
     if (heatT && o.length > 1) { // Heat slim gebruiken (Ricky 06-12): weinig kaarten = afmaken (risico: hij kan goede kaarten hebben); veel kaarten = Heat laten verhogen
       var lo = o.slice().sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }), hi = lo[lo.length - 1], mine = P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat) || x.r === 'A' || (isSp(x) && x.k === 'stopheat'); }).length;
+      var chain = []; for (var ck = 1; ck < G.players.length; ck++) { var ci = nextIdx(pi, ck); if (ci === pi) break; if (isOut(ci)) continue; if (P(ci).hand.length === 1 && o.indexOf(ci) >= 0) chain.push(ci); else break; }
+      if (chain.length >= 2) return chain[chain.length - 1]; // Save The Table: Attack from the Back — begin bij de verste speler met 1 kaart
       if (P(lo[0]).hand.length <= 3 && Math.random() < 0.7) return lo[0];
       if (mine >= 2 && P(hi).hand.length >= P(pi).hand.length + 4 && Math.random() < 0.5) return hi;
     }
@@ -3547,7 +3550,7 @@ var HX = (function () {
     }
     switch (c.k) {
       case 'abyss': a.form = heat ? (Math.random() < 0.5 ? 'A' : 'JK') : (['7', 'K', 'A', '8'])[Math.floor(Math.random() * 4)]; if (['7', '8', 'K'].indexOf(a.form) >= 0) a.suit = botSuit(pi); break;
-      case 'jshift': case 'shift2': a.target = t; break;
+      case 'jshift': case 'shift2': a.target = pickT(pi, true); break;
       case 'jas': a.mode = G.lock && !heat ? 'as' : 'both'; break;
       case 'symbool': a.suit = botSuit(pi); break;
       case 'reset': a.target = me.hand.length > 9 ? pi : t; break;
@@ -3672,6 +3675,10 @@ var HX = (function () {
       return play(pi, rc.id, botChoice(pi, rc, G.phase === 'heat' ? 'heat' : undefined));
     }
     if (G.phase === 'symbool') { if (cards.length) return playSym(pi, cards[0]); return cannot(pi); }
+    if (G.phase === 'normal' && !G.heat && lvl() !== 'easy' && p.hand.length <= 3 && p.hand.length >= 2) { // False Finish (Ricky 14-12): houd één Defense Heat (A of Joker) achter de hand
+      var defH = p.hand.filter(function (c) { return c.r === 'A' || c.r === 'JK'; });
+      if (defH.length === 1) { var rest0 = cards.filter(function (c) { return c !== defH[0]; }); if (rest0.length) cards = rest0; }
+    }
     var m8 = cards.find(function (c) { return isSp(c) && c.k === 'max8'; });
     if (m8 && G.phase === 'normal' && !G.heat && lvl() !== 'easy') { var d1 = nextIdx(pi), d2 = nextIdx(pi, 2); if (P(d1).hand.length <= 2 && P(d2).hand.length <= 2 && d2 !== pi) return play(pi, m8.id, botChoice(pi, m8)); } // Max 8: twee gevaarlijke spelers na elkaar
     if ((G.phase === 'normal' || G.phase === 'combo') && !G.heat) { // Deck Engineering: zie de winnende ketting en speel hem af (♥K → ♥7 → ♥3)
@@ -3683,10 +3690,18 @@ var HX = (function () {
       }
     }
     if (G.phase === 'normal' && !G.heat && !G.lock && p.hand.length > 2 && !noHeatRules()) { // Heataskill #3 Save The Table Law: iemand op 1 kaart? Niet wachten — ingrijpen
-      var thr = G.players.findIndex(function (q, i) { return i !== pi && !isOut(i) && q.hand.length === 1; });
-      if (thr >= 0 && Math.random() < (lvl() === 'legend' ? 0.95 : 0.6)) {
-        var hb = cards.filter(isHeatBasic)[0] || cards.filter(function (c) { return isSp(c) && c.k !== 'op' && offerOpts(c).indexOf('JK') >= 0; })[0];
-        if (hb) return play(pi, hb.id, isSp(hb) ? Object.assign(botChoice(pi, hb), { how: 'JK' }) : botChoice(pi, hb));
+      // Save The Table Intelligence (Ricky 14-12): weet wanneer je de tafel redt — en wanneer niet
+      var foe = function (i) { return i !== pi && !isOut(i) && !(G.opts.teamMode && teamOf(i) === teamOf(pi)); };
+      var thrs = G.players.map(function (q, i) { return i; }).filter(function (i) { return foe(i) && P(i).hand.length === 1; });
+      var allLow = G.players.every(function (q, i) { return isOut(i) || q.hand.length <= 3; });
+      var defI = nextIdx(pi), ownOne = G.opts.teamMode && teamOf(defI) === teamOf(pi) && P(defI).hand.length === 1;
+      var skipSave = lvl() !== 'easy' && ((allLow && p.hand.length <= 3) || ownOne); // C: iedereen weinig (ook jij) → speel voor je eigen winst · A: je eigen speler (teamgenoot) is de verdediger
+      if (thrs.length && !skipSave && Math.random() < (lvl() === 'legend' ? 0.95 : 0.6)) {
+        var shifts = legalCards(pi).filter(function (c) { return isSp(c) && ['jshift', 'shift2', 's10shift', 'magneet'].indexOf(c.k) >= 0 && funcOk(c, pi); });
+        var onlyDef = thrs.length === 1 && thrs[0] === defI; // B: alleen je verdediger heeft 1 kaart → gewone Heat op hem
+        if (!onlyDef && shifts.length && lvl() !== 'easy') { var tS = pickT(pi, true); return play(pi, shifts[0].id, Object.assign(botChoice(pi, shifts[0]), { how: 'func', target: tS })); } // meerdere bedreigingen: begin bij de verste
+        var lc0 = legalCards(pi), hb = lc0.filter(isHeatBasic)[0] || lc0.filter(function (c) { return isSp(c) && c.k !== 'op' && offerOpts(c).indexOf('JK') >= 0; })[0];
+        if (hb && (onlyDef || thrs.indexOf(defI) >= 0 || lvl() === 'easy' || Math.random() < 0.5)) return play(pi, hb.id, isSp(hb) ? Object.assign(botChoice(pi, hb), { how: 'JK' }) : botChoice(pi, hb));
       }
     }
     if (G.opts.teamMode && G.capt && lvl() !== 'easy' && G.phase === 'normal' && !G.heat) { // Slip Assist #2: Shine zetten voor een teamgenoot met Blitz op 1 kaart (niet naast elkaar!)
@@ -3766,7 +3781,7 @@ var HX = (function () {
     cloneQs: function (ri) { if (!G || !G.react || !G.react.eff) return []; var e = G.react.eff; if (!isSp(e.c) || e.exo || e.abil) return []; try { return specQuestions(ri, { r: 'SP', k: e.c.k, id: e.c.id }, e.was === 'heat').filter(function (q) { return q.k !== 'how'; }); } catch (x) { return []; } },
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
-    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, canDivine: canDivine, winChain: winChain, abCancelOpts: abCancelOpts, abCancel: abCancel, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
+    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, canDivine: canDivine, winChain: winChain, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     teamSignal: teamSignal, teamReveal: teamReveal, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
@@ -5806,7 +5821,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31i';
+const HXV = '14 dec v31j';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
