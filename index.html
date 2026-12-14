@@ -183,7 +183,7 @@ body.nopop .seat .pop{display:none}
 @keyframes popBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion: reduce){.seat .pop,.seat .pop *{animation:none!important}}
 /* ---------- FX 3.0 (12-12): Opoffer-badge + Heatabix vibes ---------- */
-.pile .sacr{position:absolute;left:50%;top:38%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:6;pointer-events:none;animation:sacrIn .5s cubic-bezier(.2,.9,.3,1.3) both}
+.pile .sacr{position:absolute;left:50%;top:auto;bottom:calc(100% + 2px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;z-index:6;pointer-events:none;animation:sacrIn .5s cubic-bezier(.2,.9,.3,1.3) both}
 .pile .sacr .sl{font:700 11px Barlow,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:#ffd9a0;background:rgba(40,4,6,.92);border:1px solid #ff7a2a;border-radius:8px;padding:1px 7px;white-space:nowrap;box-shadow:0 0 10px rgba(255,90,20,.6)}
 .pile .sacr .sv{font:400 30px/1 'Bebas Neue',sans-serif;letter-spacing:1.5px;color:#111;background:linear-gradient(180deg,#fff,#ffe6b3);border:3px solid #ffb000;border-radius:10px;padding:3px 12px 1px;box-shadow:0 0 0 2px #2a0507,0 0 18px 4px rgba(255,170,0,.85);animation:sacrPulse 1.1s ease-in-out infinite;white-space:nowrap}
 .pile .sacr .sv.red{color:#d00000}
@@ -207,6 +207,13 @@ body.nopop .seat .pop{display:none}
 #fx .stamp small{display:block;font-size:24px;letter-spacing:2px;color:#fff;-webkit-text-stroke:0;text-align:center}
 @keyframes stampIn{0%{transform:translate(-50%,-50%) scale(4) rotate(-12deg);opacity:0}14%{transform:translate(-50%,-50%) scale(.92) rotate(-6deg);opacity:1}20%{transform:translate(-50%,-50%) scale(1.04) rotate(-6deg)}85%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:0}}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
+/* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
+#ring .pile{z-index:7}
+.pile .heat{position:relative;z-index:9;display:inline-block;background:rgba(25,4,6,.9);border:1px solid rgba(255,140,60,.55);border-radius:10px;padding:1px 10px;font-size:22px;box-shadow:0 0 10px rgba(0,0,0,.6)}
+.pile .heat.on{font-size:26px;border-color:#ff7a1a}
+.pile .rotb{position:relative;z-index:9;font-size:14px;line-height:18px;box-shadow:0 0 8px rgba(0,0,0,.7)}
+.pile .sacr .sl{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:10px}
+.pile .sacr .sv{font-size:22px;padding:2px 9px 0}
 @media (prefers-reduced-motion: reduce){.pile .sacr,.pile .sacr .sv,#ring .beam{animation:none!important}}
 /* ---------- Rotatie-lichtbal (12-12) ---------- */
 #ring .orb{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;pointer-events:none;z-index:5;background:radial-gradient(circle,#fff 0 25%,#ffe9a8 45%,rgba(255,170,40,.6) 70%,transparent 72%);box-shadow:0 0 14px 6px rgba(255,200,80,.85),0 0 34px 12px rgba(255,120,30,.45);animation:orbPulse 1.2s ease-in-out infinite}
@@ -2364,7 +2371,8 @@ var HX = (function () {
   function hotOf(i) { return (G.hot && G.hot[i]) || 0; }
   function isDefC(x) { return x.r === 'A' || x.r === 'JK' || x.r === '2' || (isSp(x) && (SPEC[x.k].heat || ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'dief', 'diefp', 'god', 'devil', 'angel', 'op', 'overheat', 'cloon', 'weerkaats'].indexOf(x.k) >= 0)); }
   function memWeak(pi, x) { var m = G.mem && G.mem[pi] && G.mem[pi][x]; if (!m) return false; var h = P(x).hand; if (h.length > m.n + 2) return false; return !m.def.some(function (id) { return h.some(function (y) { return y.id === id; }); }); } // Legend: deze speler had geen verdediging toen de bot zijn hand zag
-  function pickT(pi, heatT) { var o = others(pi, heatT).map(function (x) { return x[0]; }); var ov = o.filter(function (x) { return !invis(x); }); if (ov.length) o = ov; if (G.opts.teamMode && G.capt) { var oe = o.filter(function (x) { return teamOf(x) !== teamOf(pi); }); if (oe.length) o = oe; if (lvl() === 'legend') { var ec = G.capt[1 - teamOf(pi)]; if (o.indexOf(ec) >= 0) return ec; } }
+  function pickT(pi, heatT) { var csg = lvl() !== 'easy' ? (mateSig(pi, '🎯') || mateSig(pi, '🌡️')) : null; if (csg && csg.tg != null && !isOut(csg.tg) && !invis(csg.tg) && teamOf(csg.tg) !== teamOf(pi) && others(pi, heatT).some(function (x) { return x[0] === csg.tg; })) return csg.tg; // teamgenoot: «val … aan» / «… is heet»
+    var o = others(pi, heatT).map(function (x) { return x[0]; }); var ov = o.filter(function (x) { return !invis(x); }); if (ov.length) o = ov; if (G.opts.teamMode && G.capt) { var oe = o.filter(function (x) { return teamOf(x) !== teamOf(pi); }); if (oe.length) o = oe; if (lvl() === 'legend') { var ec = G.capt[1 - teamOf(pi)]; if (o.indexOf(ec) >= 0) return ec; } }
     if (lvl() === 'easy') return o[Math.floor(Math.random() * o.length)];
     if (heatT && o.length > 1) { // Heat slim gebruiken (Ricky 06-12): weinig kaarten = afmaken (risico: hij kan goede kaarten hebben); veel kaarten = Heat laten verhogen
       var lo = o.slice().sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }), hi = lo[lo.length - 1], mine = P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat) || x.r === 'A' || (isSp(x) && x.k === 'stopheat'); }).length;
@@ -3317,8 +3325,8 @@ var HX = (function () {
   function capHeat() { var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
-  var TSIG = ['🔥', '🌋', '🛡', '🛑', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🎯', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
-  var TSIG_T = { '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'aanvallen', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
+  var TSIG = ['🏁', '👍', '👎', '🎴', '🔥', '🌋', '🧯', '🛡', '🛑', '🔄', '♻️', '🌡️', '🎯', '🔍', '💪', '🤔', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
+  var TSIG_T = { '🏁': 'ik kan winnen', '👍': 'ik heb goede kaarten', '👎': 'ik heb slechte kaarten', '🎴': 'ik heb veel speciale kaarten', '🧯': 'gooi geen Heat', '🔄': 'reset mij', '♻️': 'reset mij of zet me op 1 kaart', '🌡️': '… is heet', '🔍': 'heb je O.P?', '💪': 'heb je sterke kaarten?', '🤔': 'kan je winnen?', '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'ik heb Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'val … aan', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
   // Team Mode (Ricky 14-12): voordat de game begint mag je kaarten wisselen met je teamgenoot — en niemand mag winnen in zijn eerste zet
   function firstSet(pi) { var n = (G.turnsOf && G.turnsOf[pi]) || 0; return n === 0 || (n === 1 && G.cur === pi); }
   var TSWAP_MAX = 3; // VOORSTEL: max 3 wissels per speler
@@ -3351,10 +3359,13 @@ var HX = (function () {
   }
   function teamReveal() { return !!(G && G.opts.teamMode && G.capt && !G.pile.length && G.winner == null); } // Pre Start: teamgenoten zien elkaars kaarten
   function sigSplit(str) { var out = [], a = Array.from(String(str || '')); for (var i = 0; i < a.length; i++) { var ch = a[i]; if (a[i + 1] === '️') { ch += a[++i]; } if (a[i + 1] === '⃣') { ch += a[++i]; } if (ch.trim()) out.push(ch); } return out; }
-  function teamSignal(pi, str) {
+  var TSIG_TG = ['🌡️', '🎯']; // signalen met een speler erbij: «… is heet», «val … aan»
+  function sigText(x) { var tn = x.tg != null && P(x.tg) ? P(x.tg).name : '…'; return sigSplit(x.e).map(function (e) { return (TSIG_T[e] || '').replace('…', tn); }).filter(Boolean).join(', '); }
+  function teamSignal(pi, str, tg) {
     if (!G || !G.opts.teamMode || !G.capt || G.winner != null || !P(pi)) return false;
     var em = sigSplit(str).filter(function (x) { return TSIG.indexOf(x) >= 0; }); if (!em.length || em.length > 5) return false; // max 5 emoji's
-    G.tsig = (G.tsig || []).concat([{ pi: pi, t: teamOf(pi), e: em.join(''), n: (G.tsigN = (G.tsigN || 0) + 1), at: G.turns }]).slice(-30);
+    tg = tg != null && tg !== '' && P(+tg) && +tg !== pi ? +tg : null; if (tg == null && em.some(function (x) { return TSIG_TG.indexOf(x) >= 0; })) return false; // «… is heet» en «val … aan» hebben een speler nodig
+    G.tsig = (G.tsig || []).concat([{ pi: pi, t: teamOf(pi), e: em.join(''), tg: tg, n: (G.tsigN = (G.tsigN || 0) + 1), at: G.turns }]).slice(-30);
     if (!P(pi).bot) { say('🤝 ' + P(pi).name + ' geeft een teamsignaal (alleen zichtbaar voor team ' + (teamOf(pi) + 1) + ').'); botSigReply(pi, em.join('')); } hooks.render(); return true;
   }
   // 🤝 Bots sturen teamsignalen (Ricky 14-12): wat ze hebben, wat ze nodig hebben en wat de teamgenoot moet doen — max 5 emoji's
@@ -3365,6 +3376,7 @@ var HX = (function () {
     var foeLow = G.players.some(function (q, j) { return j !== i && !isOut(j) && teamOf(j) !== teamOf(i) && q.hand.length <= 2; });
     if (h.length <= 3) e.push(['1️⃣', '2️⃣', '3️⃣'][h.length - 1]);
     if (foeLow && !hh) e.push('🌋'); // tegenstander bijna uit en ik heb geen Heat: gooi jij Heat
+    if (foeLow && hotFoe(i) != null) e.push(hh ? '🌡️' : '🎯'); // «… is heet» / «val … aan»
     if (h.length <= 3) { var wn = h.find(function (c) { return isNormal(c); }); if (wn && SUIT_E[wn.s]) e.push(SUIT_E[wn.s]); } // dit symbool heb ik nodig
     if (has(['stopheat', 'stopheatx'])) e.push('🛑');
     if (has(['op'])) e.push('👑');
@@ -3372,8 +3384,14 @@ var HX = (function () {
     if (has(['cancel', 'cancelp'])) e.push('✋'); if (has(['dief', 'diefp'])) e.push('🖐'); if (has(['cloon', 'cloonp'])) e.push('🧬');
     if (hasAb(i, 'blitz') || has(['shine', 'supercombo'])) e.push('⚡');
     if (!hh && !df && h.length >= 6) e.push('🆘');
-    return e.filter(function (x, k) { return e.indexOf(x) === k; }).slice(0, 5).join('');
+    var nsp = h.filter(isSp).length, canW = h.length === 1 ? isWin(h[0]) : !!winChain(i); if (canW) e.splice(0, 0, '🏁');
+    if (nsp >= 3) e.push('🎴'); if (h.length >= 10) e.push('🔄'); else if (!hh && !df && h.length >= 7) e.push('♻️');
+    e.push(nsp >= 2 || (hh && df) ? '👍' : (!hh && !df ? '👎' : ''));
+    var mt = mates(i).filter(function (j) { return !isOut(j); })[0]; if (mt != null && !df && nextIdx(mt) === i && !hh) e.push('🧯'); // mijn teamgenoot zit vóór mij: gooi geen Heat
+    return e.filter(Boolean).filter(function (x, k) { return e.indexOf(x) === k; }).slice(0, 5).join('');
   }
+  function hotFoe(i) { var f = G.players.map(function (q, j) { return j; }).filter(function (j) { return !isOut(j) && !invis(j) && teamOf(j) !== teamOf(i); }).sort(function (a, b) { return P(a).hand.length - P(b).hand.length; }); return f.length && P(f[0]).hand.length <= 3 ? f[0] : null; }
+  function mateSig(pi, e, turns) { if (!G.opts.teamMode || !G.tsig) return null; var r = null; G.tsig.forEach(function (x) { if (x.pi !== pi && x.t === teamOf(pi) && x.at >= (G.turns || 0) - (turns || 4) && x.e.indexOf(e) >= 0) r = x; }); return r; } // laatste signaal van een teamgenoot met deze emoji
   function sigMates(i) { return G.players.some(function (q, j) { return j !== i && !isOut(j) && teamOf(j) === teamOf(i) && (!q.bot || G.opts.allBots); }); }
   function teamBotSig() { // elke bot met een teamgenoot: stuurt een signaal als zijn situatie verandert (of elke ronde opnieuw), urgente signalen direct
     if (!G || !G.capt || G.winner != null || G.pile.length === 0) return; G.sigLast = G.sigLast || {}; G.sigTxt = G.sigTxt || {};
@@ -3381,13 +3399,17 @@ var HX = (function () {
       var urgent = /🌋|1️⃣|🆘/.test(sg) && sg !== G.sigTxt[i], since = G.sigLast[i] == null ? 99 : G.turns - G.sigLast[i];
       if (since < 2 || (!urgent && (sg === G.sigTxt[i] ? since < G.players.length * 2 : since < G.players.length))) return;
       if (lvl() === 'easy' && Math.random() < 0.5) return;
-      G.sigLast[i] = G.turns; G.sigTxt[i] = sg; teamSignal(i, sg); });
+      var tgx = null; if (/🌡️|🎯/.test(sg)) tgx = hotFoe(i); G.sigLast[i] = G.turns; G.sigTxt[i] = sg; teamSignal(i, tgx == null ? sg.replace(/🌡️|🎯/g, '') : sg, tgx); });
   }
   function botSigReply(pi, em) { // bot-teamgenoten antwoorden op 🆘 en 👆 van een mens
-    if (!/🆘|👆/.test(em)) return; var t = teamOf(pi);
+    if (!/🆘|👆|🔍|💪|🤔/.test(em)) return; var t = teamOf(pi);
     G.players.forEach(function (p, i) { if (!p.bot || i === pi || isOut(i) || teamOf(i) !== t) return; hooks.later(function () { if (!G || G.winner != null) return;
       var h = p.hand, df = h.some(function (c) { return c.r === 'A' || (isSp(c) && ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'god'].indexOf(c.k) >= 0); }), hh = h.some(function (c) { return isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat); });
-      var r = /👆/.test(em) ? (P(i).hand.length <= 2 && G.cur === i ? '❌⏳' : '✅') : (df ? '✅🛡' : hh ? '✅🔥' : '🤷'); teamSignal(i, r); }, 600 + Math.random() * 900); });
+      var r = /👆/.test(em) ? (P(i).hand.length <= 2 && G.cur === i ? '❌⏳' : '✅') : /🆘/.test(em) ? (df ? '✅🛡' : hh ? '✅🔥' : '🤷') : '';
+      if (/🔍/.test(em)) r += h.some(function (c) { return isSp(c) && c.k === 'op'; }) ? '✅👑' : '❌';
+      if (/💪/.test(em)) r += h.filter(isSp).length >= 2 || df ? '👍' : '👎';
+      if (/🤔/.test(em)) r += (h.length === 1 ? isWin(h[0]) : !!winChain(i)) ? '🏁' : '❌';
+      teamSignal(i, sigSplit(r).slice(0, 5).join('')); }, 600 + Math.random() * 900); });
   }
   function mateSuit(pi) { if (!G.opts.teamMode || !G.tsig) return null; var m = null; G.tsig.forEach(function (x) { if (x.pi === pi || x.t !== teamOf(pi) || x.at < (G.turns || 0) - 6 || P(x.pi).hand.length > 3) return; sigSplit(x.e).forEach(function (y) { if (E_SUIT[y]) m = E_SUIT[y]; }); }); return m; } // het symbool dat je teamgenoot nodig heeft
   // ---------- 🎯 BIX HUNT MODE — Collector Mode zonder Heat (Bible Bix MOD-033) ----------
@@ -3749,10 +3771,10 @@ var HX = (function () {
       case 'symbool': a.suit = botSuit(pi); break;
       case 'reset': { // Reset Intelligence (Ricky 14-12): meestal op jezelf; op een ander alleen om de tafel te redden
         var rth = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && P(x).hand.length <= 2 && !(G.opts.teamMode && teamOf(x) === teamOf(pi)); }).sort(function (x, y) { return P(x).hand.length - P(y).hand.length; });
-        a.target = me.hand.length > 7 ? pi : rth.length ? rth[0] : me.hand.length >= 5 ? pi : t; break; }
+        a.target = me.hand.length > 7 ? pi : rth.length ? rth[0] : me.hand.length >= 5 ? pi : t; var rsm = mateSig(pi, '🔄', 6) || mateSig(pi, '♻️', 6); if (rsm && !isOut(rsm.pi) && !invis(rsm.pi) && lvl() !== 'easy') a.target = rsm.pi; break; }
       case 'snitch': (function () { var sc = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && !isOut(x); }); var mid = sc.filter(function (x) { return P(x).hand.length >= 3 && P(x).hand.length <= 7; }); t = mid.length ? mid[Math.floor(Math.random() * mid.length)] : t; })(); a.target = t; a.after = P(t).hand.length <= 2 && !G.lock ? 'joker' : 'niks'; break;
       case 'jverz': a.mode = 'joker'; break;
-      case 'onekaart': a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && (P(nextIdx(pi)).hand.length <= 2 || P(nextIdx(pi, 1, -G.dir)).hand.length === 1)) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
+      case 'onekaart': var okm = mateSig(pi, '♻️', 6); if (okm && !isOut(okm.pi) && !invis(okm.pi) && lvl() !== 'easy') { a.target = okm.pi; break; } a.target = me.hand.length > 6 ? pi : t; if (a.target === pi && (P(nextIdx(pi)).hand.length <= 2 || P(nextIdx(pi, 1, -G.dir)).hand.length === 1)) a.target = t; var pv1 = nextIdx(pi, -1); if (me.hand.length <= 3 && pv1 !== pi && !invis(pv1) && nextIdx(pv1) === pi) a.target = pv1; break;
       case 'god': a.f = heat ? (Math.random() < 0.5 ? 'stopheat' : 'cancelplus') : (me.hand.length > 8 ? 'superreset' : 'symbool'); a.suit = botSuit(pi); a.srList = srBot(pi); break;
       case 'devil': a.f = heat ? 'verz10' : (me.hand.length > 6 || G.lock ? 'onekaart' : 'verz10'); a.target = me.hand.length > 6 ? pi : pickT(pi); break;
       case 'op': if (G.heaven) { a.f = 'win'; break; } if (G.hp && !heat && me.hand.length > 1 && G.hp[pi] < 35 && Math.random() < 0.6) { a.f = 'hp40'; break; } a.f = heat ? 'stopheat' : (me.hand.length === 1 ? 'win' : '8'); if (me.hand.length === 1 && !heat) a.f = 'win'; else if (!heat && G.free) { var ops = opSpecs(pi, c).filter(function (k) { return ['supercombo', 'shine', 'superreset', 'lms', 'jshift', 'j10', 'blackhole', 'poort', 'graaf', 'del'].indexOf(k) >= 0; }); if (ops.length) { var ik = ops[Math.floor(Math.random() * ops.length)]; a = Object.assign(botChoice(pi, { r: 'SP', k: ik, id: c.id, s: '★' }), { f: 'spec', into: ik }); delete a.how; } } break;
@@ -3869,6 +3891,8 @@ var HX = (function () {
       if (G.opts.jumpIn) { var same = p.hand.filter(function (x) { return x !== c && isNormal(x) && x.s === c.s; }).length; s += Math.min(same, 5) * 3; if (same === 0) s -= 4; }
     }
     if ((isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat)) && heatCalled(pi)) s += 40;
+    if ((isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat)) && mateSig(pi, '🧯') && !G.heat) s -= 45; // teamgenoot: «gooi geen Heat»
+    if (isSp(c) && ['reset', 'onekaart', 'superreset'].indexOf(c.k) >= 0 && (mateSig(pi, '🔄', 6) || mateSig(pi, '♻️', 6))) s += 35; // teamgenoot: «reset mij»
     if (isNormal(c) && lvl() !== 'easy' && mateSuit(pi) === c.s && !(G.heat > 0)) s += 12; // help je teamgenoot met het symbool dat hij vroeg // Teamsignaal 🌋 «gooi Heat» van een teamgenoot (Ricky 14-12)
     s += learnBias(pi, c); // 🧠 speel zoals Ricky in deze situatie
     return s + Math.random() * 6;
@@ -4067,7 +4091,7 @@ var HX = (function () {
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
     moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
-    teamSignal: teamSignal, teamReveal: teamReveal, teamSwap: teamSwap, teamSwapReady: teamSwapReady, TSWAP_MAX: TSWAP_MAX, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
+    teamSignal: teamSignal, sigText: sigText, TSIG_TG: TSIG_TG, teamReveal: teamReveal, teamSwap: teamSwap, teamSwapReady: teamSwapReady, TSWAP_MAX: TSWAP_MAX, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
     state: function () { return G; }, hooks: hooks
   };
@@ -4618,7 +4642,7 @@ function render() {
   const seats = G.players.map((p, i) => {
     const d = (i - ME + N) % N, a = (90 - d * 360 / N) * Math.PI / 180 /* Ricky 06-12: Heatflow = links naar rechts, de volgende zit rechts van jou */, x = 50 + (N >= 16 ? 46 : N >= 11 ? 45 : N >= 8 ? 42 : 40) * Math.cos(a), y = 50 + (N >= 16 ? 47 : N >= 11 ? 46 : N >= 8 ? 43 : 41) * Math.sin(a), hidden = i !== ME && HX.invis(i), n = hidden ? '?' : p.hand.length, bd = badges(G, i);
     const rel = d === 0 ? 'jij' : d === 1 ? 'rechts van jou' : d === N - 1 ? 'links van jou' : 'overkant';
-    return '<div data-i="' + i + '" class="seat' + (G.blood && G.blood.indexOf(i) >= 0 ? ' bloodS' : '') + (G.cur === i ? ' now' : '') + (p.hand.length === 1 && G.winner == null ? ' last1' : '') + (d === 0 ? ' mine' : '') + ((G.capt || G.opts.teams) ? ' tm' + (i !== ME && HX.teamOf(i) === HX.teamOf(ME) ? ' mate' : '') : '') + '" style="' + ((G.capt || G.opts.teams) ? '--tc:' + HX.TEAMCOL[HX.teamOf(i) % 12] + ';' : '') + 'left:' + x + '%;top:' + y + '%">' + popHtml(p, i, hidden) + '<span class="n">' + n + '</span>' + (hidden || !n ? '' : '<span class="zn" title="' + ctz(n)[1] + '">' + ctz(n)[0] + '</span>') + '<b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + (G.opts.alliance && ALL.d && ALL.d.team ? ' ' + (ALL.d.team[p.name] === -1 ? '🦎' : TEAMC[ALL.d.team[p.name]] || '') : '') + (G.capt ? ' ' + HX.TEAMICON[HX.teamOf(i) % 12] + ((HX.teamOf(i) === HX.teamOf(ME) || G.winner != null) ? (G.capt[HX.teamOf(i)] === i ? '👑' : G.cocapt[HX.teamOf(i)] === i ? '⭐' : '') : '') : '') + (!G.capt && G.opts.teams ? ' ' + HX.TEAMICON[HX.teamOf(i) % 12] : '') + (HX.shownOf(i).length ? '<div style="font:700 11px Barlow;color:#ffd76a;max-width:120px;white-space:normal">👁 ' + HX.shownOf(i).map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (G.capt && i !== ME && HX.teamOf(i) === HX.teamOf(ME) && HX.teamReveal() && NET.mode !== 'spec' ? '<div style="font:700 11px Barlow;color:#9fe3ff;max-width:140px;white-space:normal">👁 ' + p.hand.map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (G.capt && G.tsig && (HX.teamOf(i) === HX.teamOf(ME) || WATCH.on || G.winner != null) && NET.mode !== 'spec' ? (s0 => s0 ? '<div style="font:700 15px Barlow" title="Teamsignaal">💬 ' + esc(s0.e) + '</div>' : '')(G.tsig.filter(x => x.pi === i).slice(-1)[0]) : '') + (HX.supporters(i) ? '<div class="supl" style="font:700 11px Barlow;color:#ffd76a">📣 ' + HX.supporters(i) + ' supporter' + (HX.supporters(i) > 1 ? 's' : '') + '</div>' : '') + (i !== ME && HX.knownOf(i).length ? '<div style="font:700 11px Barlow;color:#9fe3ff">🃏 bekend: ' + HX.knownOf(i).map(esc).join(', ') + '</div>' : '') + (help && G.hot && G.hot[i] >= 2 ? ' <span title="Heet: offerde sterke kaarten op">🔥</span>' : '') + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? HX.TEAMICON[HX.teamOf(i) % 12] + ' ' : '') + '❤ ' + G.hp[i] + '</div>' : '') +
+    return '<div data-i="' + i + '" class="seat' + (G.blood && G.blood.indexOf(i) >= 0 ? ' bloodS' : '') + (G.cur === i ? ' now' : '') + (p.hand.length === 1 && G.winner == null ? ' last1' : '') + (d === 0 ? ' mine' : '') + ((G.capt || G.opts.teams) ? ' tm' + (i !== ME && HX.teamOf(i) === HX.teamOf(ME) ? ' mate' : '') : '') + '" style="' + ((G.capt || G.opts.teams) ? '--tc:' + HX.TEAMCOL[HX.teamOf(i) % 12] + ';' : '') + 'left:' + x + '%;top:' + y + '%">' + popHtml(p, i, hidden) + '<span class="n">' + n + '</span>' + (hidden || !n ? '' : '<span class="zn" title="' + ctz(n)[1] + '">' + ctz(n)[0] + '</span>') + '<b>' + esc(p.name) + (p.bot ? '' : (d ? ' 📱' : '')) + (G.opts.alliance && ALL.d && ALL.d.team ? ' ' + (ALL.d.team[p.name] === -1 ? '🦎' : TEAMC[ALL.d.team[p.name]] || '') : '') + (G.capt ? ' ' + HX.TEAMICON[HX.teamOf(i) % 12] + ((HX.teamOf(i) === HX.teamOf(ME) || G.winner != null) ? (G.capt[HX.teamOf(i)] === i ? '👑' : G.cocapt[HX.teamOf(i)] === i ? '⭐' : '') : '') : '') + (!G.capt && G.opts.teams ? ' ' + HX.TEAMICON[HX.teamOf(i) % 12] : '') + (HX.shownOf(i).length ? '<div style="font:700 11px Barlow;color:#ffd76a;max-width:120px;white-space:normal">👁 ' + HX.shownOf(i).map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (G.capt && i !== ME && HX.teamOf(i) === HX.teamOf(ME) && HX.teamReveal() && NET.mode !== 'spec' ? '<div style="font:700 11px Barlow;color:#9fe3ff;max-width:140px;white-space:normal">👁 ' + p.hand.map(c => esc(HX.name(c))).join(', ') + '</div>' : '') + (G.capt && G.tsig && (HX.teamOf(i) === HX.teamOf(ME) || WATCH.on || G.winner != null) && NET.mode !== 'spec' ? (s0 => s0 ? '<div style="font:700 15px Barlow" title="' + esc(HX.sigText(s0)) + '">💬 ' + esc(s0.e) + (s0.tg != null && G.players[s0.tg] ? ' → ' + esc(G.players[s0.tg].name) : '') + '</div>' : '')(G.tsig.filter(x => x.pi === i).slice(-1)[0]) : '') + (HX.supporters(i) ? '<div class="supl" style="font:700 11px Barlow;color:#ffd76a">📣 ' + HX.supporters(i) + ' supporter' + (HX.supporters(i) > 1 ? 's' : '') + '</div>' : '') + (i !== ME && HX.knownOf(i).length ? '<div style="font:700 11px Barlow;color:#9fe3ff">🃏 bekend: ' + HX.knownOf(i).map(esc).join(', ') + '</div>' : '') + (help && G.hot && G.hot[i] >= 2 ? ' <span title="Heet: offerde sterke kaarten op">🔥</span>' : '') + '</b>' + (G.hp ? '<div style="font:700 13px Barlow;color:' + (G.hp[i] <= 20 ? '#ff6b6b' : '#7dffa1') + '">' + (G.opts.teams ? HX.TEAMICON[HX.teamOf(i) % 12] + ' ' : '') + '❤ ' + G.hp[i] + '</div>' : '') +
       (G.capt ? '<span class="tnum">T' + (HX.teamOf(i) + 1) + '</span>' : '') + (d ? '<div class="backs">' + '<i></i>'.repeat(hidden ? 3 : Math.min(n, 9)) + '</div>' : '') +
       (bd.length ? '<small class="abs">' + esc(bd.join(' · ')) + '</small>' : '') + '<small>' + (n === 1 ? (p.knocked ? '🔔 Laatste kaart!' : HX.invis(i) ? '👻 hoeft niet te kloppen' : '⚠ niet geklopt') : esc(p.last || '…')) + '</small><small class="pos">' + rel + ' · ' + p.score + ' pt</small>' + (G.cur === i && G.winner == null ? '<span class="tagb t">AAN DE BEURT</span>' : (i === nextOf && G.winner == null ? '<span class="tagb v">▶ volgende</span>' : '')) + '</div>';
   }).join('');
@@ -4712,7 +4736,7 @@ function heatVision(G, my) { // FPVS: verhoogde staat bij Heat op jou, 1 kaart o
   if (!on) return;
   const deck = G.decks.reduce((s, d) => s + d.length, 0), opp = G.players.map((p, i) => ({ i, n: p.hand.length })).filter(x => x.i !== ME && x.n > 0).sort((a, b) => a.n - b.n).slice(0, 3);
   const hot = G.players.map((p, i) => i).filter(i => i !== ME && G.hot && G.hot[i] >= 2);
-  $('hvI').textContent = (one ? '1 KAART · alle 5 lagen MAX · ' : heat ? 'HEAT ' + G.heat + ' op jou · ' : 'FSZ · ') + 'deck ' + deck + ' · ' + opp.map(x => G.players[x.i].name + ' ' + x.n).join(' · ') + (hot.length ? ' · 🔥 heet: ' + hot.map(i => G.players[i].name).join(', ') : '');
+  $('hvI').textContent = (one ? '1 KAART · alle 5 lagen MAX · ' : heat ? 'HEAT ' + G.heat + ' op jou · ' : 'FSZ · ') + (G.dir === 1 ? 'Heatflow ↺ · ' : 'HeatBack ↻ · ') + 'deck ' + deck + ' · ' + opp.map(x => G.players[x.i].name + ' ' + x.n).join(' · ') + (hot.length ? ' · 🔥 heet: ' + hot.map(i => G.players[i].name).join(', ') : '');
 }
 setInterval(() => { try { const G = HX.state(); if (!G || G.winner != null || !G.opts || !G.opts.timeMin || NET.mode === 'client') return; const el = $('rnd'); if (el) render(); if (!G.timeUp && Date.now() - G.t0 >= G.opts.timeMin * 60000) { HX.timeUp(); render(); if (NET.mode === 'host') netPush(); } } catch (e) {} }, 1000);
 let DBT = null; function darkBeat(on) { // hartslag bij 40+ Heat in Dark Mode
@@ -5893,7 +5917,7 @@ function v26(G) {
   $('bHalf').hidden = !(G.bix && live && !G.bix.half[ME] && HX.bixBest(ME).n >= 3);
   $('bSig').hidden = !(G.capt && G.opts.teamMode && live);
   // nieuwe teamsignalen van teamgenoten
-  if (G.tsig && G.tsig.length) { const nw = G.tsig.filter(x => x.n > SIG.seen); SIG.seen = Math.max(SIG.seen, ...G.tsig.map(x => x.n)); if (!spec && (G.capt)) nw.filter(x => x.pi !== ME && (x.t === HX.teamOf(ME) || WATCH.on)).slice(-2).forEach(x => { try { emoShow(G.players[x.pi].name, '🤝 ' + x.e + ' — ' + Array.from(x.e.matchAll(/(\p{Extended_Pictographic}️?|\d️?⃣)/gu)).map(m => HX.TSIG_T[m[0]] || '').filter(Boolean).join(', ')); } catch (e) {} }); }
+  if (G.tsig && G.tsig.length) { const nw = G.tsig.filter(x => x.n > SIG.seen); SIG.seen = Math.max(SIG.seen, ...G.tsig.map(x => x.n)); if (!spec && (G.capt)) nw.filter(x => x.pi !== ME && (x.t === HX.teamOf(ME) || WATCH.on)).slice(-2).forEach(x => { try { emoShow(G.players[x.pi].name, '🤝 ' + x.e + ' — ' + HX.sigText(x)); } catch (e) {} }); }
   // State-balk (STA-001: Normal, Heat, Special, Free State Zone, Bond, Trap)
   try { const st = []; const top = G.top;
     if (G.heaven) st.push(['st-hv', '☁ Heaven State · nog ' + Math.max(1, 2 - (G.heaven.turns || 0)) + ' ronde' + (2 - (G.heaven.turns || 0) > 1 ? 's' : '')]);
@@ -5924,14 +5948,18 @@ function v26post(G) {
   if (NET.mode === 'spec') { $('hand').innerHTML = '<div class="hint" style="padding:14px">👀 Je kijkt mee als toeschouwer. Je ziet geen kaarten (Coaching Regel) — wel het hele spelverloop.</div>'; ['bKnock', 'bCannot', 'bShow', 'bGiveUp'].forEach(id => { try { $(id).disabled = true; } catch (e) {} }); }
 }
 // --- teamsignaal-kiezer (max 5 emoji's) ---
-function sigOpen() { SIG.pick = []; sigDraw(); $('sigBox').classList.add('show'); }
-function sigDraw() { $('sigPal').innerHTML = HX.TSIG.map(e => '<button data-e="' + e + '" title="' + esc(HX.TSIG_T[e]) + '" style="font-size:22px;min-width:52px">' + e + '<br><small style="font-size:10px">' + esc(HX.TSIG_T[e]) + '</small></button>').join(''); $('sigCur').textContent = SIG.pick.length ? SIG.pick.join(' ') + '  (' + SIG.pick.length + '/5)' : 'Kies max 5 emoji\'s'; $('sigSend').disabled = !SIG.pick.length; }
+function sigOpen() { SIG.pick = []; SIG.tg = null; sigDraw(); $('sigBox').classList.add('show'); }
+function sigDraw() { $('sigPal').innerHTML = HX.TSIG.map(e => '<button data-e="' + e + '" title="' + esc(HX.TSIG_T[e]) + '" style="font-size:22px;min-width:52px">' + e + '<br><small style="font-size:10px">' + esc(HX.TSIG_T[e]) + '</small></button>').join(''); $('sigCur').textContent = SIG.pick.length ? SIG.pick.join(' ') + '  (' + SIG.pick.length + '/5)' + (SIG.tg != null ? ' → ' + HX.state().players[SIG.tg].name : '') : 'Kies max 5 emoji\'s'; const needT = SIG.pick.some(e => HX.TSIG_TG.indexOf(e) >= 0);
+  const G = HX.state(); let tp = $('sigTg'); if (!tp) { tp = document.createElement('div'); tp.id = 'sigTg'; tp.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:6px 0'; $('sigCur').after(tp); }
+  tp.innerHTML = needT ? '<div class="hint" style="width:100%">Welke speler?</div>' + G.players.map((p, i) => i === ME || HX.teamOf(i) === HX.teamOf(ME) ? '' : '<button data-tg="' + i + '" style="font-size:13px' + (SIG.tg === i ? ';outline:3px solid #ffd166' : '') + '">' + esc(p.name) + ' (' + p.hand.length + ')</button>').join('') : '';
+  tp.onclick = ev => { const b = ev.target.closest('button[data-tg]'); if (b) { SIG.tg = +b.dataset.tg; sigDraw(); } };
+  $('sigSend').disabled = !SIG.pick.length || (needT && SIG.tg == null); }
 setTimeout(() => { try {
   $('bSig').onclick = sigOpen;
   $('sigPal').onclick = e => { const b = e.target.closest('button'); if (!b || SIG.pick.length >= 5) return; SIG.pick.push(b.dataset.e); sigDraw(); };
   $('sigBack').onclick = () => { SIG.pick.pop(); sigDraw(); };
   $('sigX').onclick = () => $('sigBox').classList.remove('show');
-  $('sigSend').onclick = () => { if (!SIG.pick.length) return; A.teamSignal(ME, SIG.pick.join('')); $('sigBox').classList.remove('show'); try { emoShow('Jij → team', '🤝 ' + SIG.pick.join('')); } catch (e) {} };
+  $('sigSend').onclick = () => { if (!SIG.pick.length) return; A.teamSignal(ME, SIG.pick.join(''), SIG.tg); $('sigBox').classList.remove('show'); try { emoShow('Jij → team', '🤝 ' + SIG.pick.join('') + (SIG.tg != null ? ' → ' + HX.state().players[SIG.tg].name : '')); } catch (e) {} };
   $('bHalf').onclick = () => A.bixHalf(ME);
   $('g25O').onclick = e => { const b = e.target.closest('button[data-s]'); if (b) { A.guess25(ME, b.dataset.s); $('g25Box').classList.remove('show'); } };
   $('eVar').onclick = rplOpen;
@@ -6305,7 +6333,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v32d';
+const HXV = '14 dec v32f';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
