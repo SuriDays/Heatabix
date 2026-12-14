@@ -412,6 +412,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
   <label>Hulp: speelbare kaarten oplichten <input type="checkbox" id="sHelp" checked></label>
   <label>🔗 Deck Engineering: win-combo's naast elkaar <input type="checkbox" id="sDE" checked onchange="try{localStorage.setItem('hx-de',this.checked?'1':'0')}catch(e){};DE.on=this.checked;try{render()}catch(e){}"></label>
+  <label>🧠 Bots leren van mij <input type="checkbox" id="sLearn" checked onchange="try{localStorage.setItem('hx-learn-on',this.checked?'1':'0')}catch(e){}"></label>
+  <div class="hint" id="learnInfo" style="margin:-2px 0 6px"></div>
   <label>🔆 Lichtbal volgt de rotatie <input type="checkbox" id="sOrb" checked onchange="try{localStorage.setItem('hx-orb',this.checked?'1':'0')}catch(e){};ORB.on=this.checked"></label>
   <label>🧍 Zittende poppetjes aan tafel <input type="checkbox" id="sPop" checked onchange="try{localStorage.setItem('hx-pop',this.checked?'1':'0')}catch(e){};document.body.classList.toggle('nopop',!this.checked)"></label>
   <label>✨ Extra effecten (Heat-aura, banners, schudden) <input type="checkbox" id="sFX" checked onchange="try{localStorage.setItem('hx-fx',this.checked?'1':'0')}catch(e){};FX2.on=this.checked"></label>
@@ -3788,6 +3790,7 @@ var HX = (function () {
       // Jump In uitlokken (tactiek Ricky): speel het symbool waarvan je de meeste normale kaarten hebt
       if (G.opts.jumpIn) { var same = p.hand.filter(function (x) { return x !== c && isNormal(x) && x.s === c.s; }).length; s += Math.min(same, 5) * 3; if (same === 0) s -= 4; }
     }
+    s += learnBias(pi, c); // 🧠 speel zoals Ricky in deze situatie
     return s + Math.random() * 6;
   }
   // ---------- Deck Engineering (Skill #12): winnende combo-ketting zoeken, bijv. ♥K - ♥7 - ♥3 ----------
@@ -3807,6 +3810,11 @@ var HX = (function () {
   }
   function foeOf(pi, i) { return i !== pi && !isOut(i) && !(G.opts.teamMode && teamOf(i) === teamOf(pi)); }
   function flowSrc(pi) { var src = null; for (var s = 1; s < G.players.length; s++) { var i = nextIdx(pi, s); if (!invis(i) && !isOut(i)) src = i; } return src; } // Flow: jij krijgt de hand van de laatste deelnemer in de rotatie (de speler achter jou)
+  // 🧠 Leren van jou (Ricky 14-12): de bots onthouden welke soort kaart jij speelt in welke situatie en spelen die stijl na
+  function lKind(c) { return isSp(c) ? c.k : isNormal(c) ? 'N' : c.r; }
+  function lSit(pi) { var nx = P(nextIdx(pi)).hand.length, h = P(pi).hand.length; return (G.heat > 0 ? 'H' : 'N') + (nx <= 2 ? 'd' : 'n') + (h <= 2 ? 'e' : h <= 6 ? 'm' : 'b'); }
+  function learnRec(sit, c, ans) { var L = G.opts.learn; if (!L) return; L.p = L.p || {}; var o = L.p[sit] = L.p[sit] || { _n: 0 }, k = lKind(c); o._n++; o[k] = (o[k] || 0) + 1; L.n = (L.n || 0) + 1; if (isSp(c)) { if (ans && ans.how && ans.how !== 'func') L.sac = (L.sac || 0) + 1; else L.fn = (L.fn || 0) + 1; } }
+  function learnBias(pi, c) { var L = G.opts.learn; if (!L || !L.p || lvl() === 'easy') return 0; var o = L.p[lSit(pi)]; if (!o || o._n < 4) return 0; return (lvl() === 'legend' ? 22 : 14) * ((o[lKind(c)] || 0) / o._n); }
   var FSZ_PASS = ['snitch', 'supersnitch', 'vortex', 'potent', 'dark', 'abdief', 'golem', 'hacker', 'light', 'trashcan'];
   var AB_RANK = { blitz: 10, jumpinx: 9, mirror: 8, muur: 8, ghost: 8, noheat: 9, onzicht: 9, lucky: 7, explosion: 7, skip: 7, sun: 7, water: 6, net: 6, ladder: 6, star: 5, moon: 5, phoenix: 5, life: 6, aura2: 6, plus1: 4, healing: 5, doubleedge: 5, poison: 4, thiefeye: 4, reverse: 4, excuse: 5, abcancel: 6 };
   // Ricky 14-12 — bots plannen een winst via een Special Card met FSZ (Shuffle Win, Deck Win, Hacker Win, Graaf Win, Flow Win)
@@ -3940,7 +3948,8 @@ var HX = (function () {
       if (bc && legal(pi, bc)) { say('⚡ ' + P(pi).name + ' is sneller en speelt direct!'); G.cur = pi; G.free = false; G.seq++; G.startHand = P(pi).hand.length; G.drew = false; }
     }
     if (G.phase === 'symbool' && pi === G.cur) { var c = P(pi).hand.find(function (x) { return x.id === cardId; }); if (c && legal(pi, c)) { if (P(pi).hand.length === 1 && !P(pi).knocked) { give(pi, 2, 'laatste kaart gespeeld zonder te kloppen'); G.free = true; return passTurn(1); } return playSym(pi, c); } return false; }
-    return play(pi, cardId, ans);
+    var lc = G && G.opts.learn && !P(pi).bot ? P(pi).hand.find(function (x) { return x.id === cardId; }) : null, lsit = lc ? lSit(pi) : null;
+    var pr = play(pi, cardId, ans); if (pr && lc) learnRec(lsit, lc, ans); return pr;
   }
 
   return {
@@ -4466,7 +4475,13 @@ function m10Ui(G) { // Min 10 Grave — eigen animatie (Ricky 14-12)
   T(() => { if (m.won) { box.classList.add('win'); $('m10T').textContent = '🪦 MIN 10 GRAVE WIN'; $('m10S').textContent = who + ' wint · +2 punten'; try { fxStamp('MIN 10 GRAVE', who + ' · +2'); } catch (e) {} } else { $('m10T').textContent = '🪦 GRAVE VOORBIJ'; $('m10S').textContent = n >= 10 ? 'Tien normale kaarten weg' : 'Niet gelukt — ' + n + '/10'; } }, t += 800);
   T(() => { box.hidden = true; }, t + 1800);
 }
+// 🧠 Leren van jou (Ricky 14-12): jouw zetten per situatie, bewaard op dit apparaat
+const LEARN = (() => { try { return JSON.parse(localStorage.getItem('hx-learn') || '{}') || {}; } catch (e) { return {}; } })(); let learnSaved = 0;
+function learnSave() { if (Date.now() - learnSaved < 3000) return; learnSaved = Date.now(); try { localStorage.setItem('hx-learn', JSON.stringify(LEARN)); } catch (e) {} learnInfo(); }
+function learnInfo() { const el = $('learnInfo'); if (!el) return; const n = LEARN.n || 0; el.innerHTML = n ? '🧠 ' + n + ' zetten van jou geleerd — Gemiddeld- en Legend-bots spelen in dezelfde situaties zoals jij. <a href="#" onclick="if(confirm(\'Alles wat de bots van jou leerden wissen?\')){for(const k in LEARN)delete LEARN[k];localStorage.removeItem(\'hx-learn\');learnInfo();}return false">Wissen</a>' : '🧠 Nog niets geleerd — speel een potje, de bots kijken mee.'; }
+try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; } catch (e) {} learnInfo();
 function render() {
+  try { if (LEARN.n) learnSave(); } catch (e) {}
   try { dsUi(HX.state()); } catch (e) {}
   try { crevUi(HX.state()); } catch (e) {}
   try { m10Ui(HX.state()); } catch (e) {}
@@ -4695,6 +4710,7 @@ function start(keepScore) {
   if (!keepScore && G0) G0.players.forEach(p => p.score = 0);
   try { XP.maxHand = 0; XP.h50 = false; XP.h50fail = false; } catch (e) {}
   try { teamFix(opts); } catch (e) {}
+  try { delete opts.learn; if ($('sLearn').checked && NET.mode === 'local' && !WATCH.on) opts.learn = LEARN; } catch (e) {}
   HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
   try { if (TOUR.on && !opts.tiebreak) tourStageShow(); } catch (e) {}
   try { knockRitual('start'); } catch (e) {}
@@ -6180,7 +6196,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '14 dec v31x';
+const HXV = '14 dec v31y';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
