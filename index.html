@@ -2599,7 +2599,7 @@ var HX = (function () {
     var o = reactOptions0(ri, from, c, ans);
     if (reWindow(c)) return o.filter(function (x) { return (G.crevWin ? ['cancel', 'cancelplus'] : ['cancel', 'cancelplus', 'dief', 'diefplus']).indexOf(x[0]) >= 0; });
     var hc = !isSp(c) && (c.r === 'JK' || c.r === '2' || G.phase === 'heat');
-    if (ri !== from && !isOut(ri) && ((isSp(c) && c.k !== 'opdestroy') || hc) && (ri === nbr(from, 1) || ri === nbr(from, -1))) {
+    if (ri !== from && !isOut(ri) && ((isSp(c) && c.k !== 'opdestroy') || hc) && (ri === nbr(from, 1) || ri === nbr(from, -1) || targetsMe(ri, c, ans))) {
       var dd = P(ri).hand.find(function (x) { return isSp(x) && x.k === 'opdestroy'; });
       var heatHit = G.phase === 'heat' || hc || (isSp(c) && !!SPEC[c.k].heat);
       if (dd) o = o.concat([['destroy', dd.id, heatHit ? 'O.P Destroy: vernietig ' + name(c) + ' en de hele Heat' : 'O.P Destroy: vernietig ' + name(c)]]);
@@ -2609,7 +2609,7 @@ var HX = (function () {
   function reactOptions0(ri, from, c, ans) {
     if (ri === from || isOut(ri)) return [];
     if (hasAb(from, 'ghost')) return []; // Ghost: niemand kan van hem stelen, cancelen of klonen
-    var nb = ri === nbr(from, 1) || ri === nbr(from, -1) || (isSp(c) && c.k === 'poort' && targetsMe(ri, c, ans)), out = [], h = P(ri).hand;
+    var nb = ri === nbr(from, 1) || ri === nbr(from, -1) || targetsMe(ri, c, ans), out = [] /* Ricky 15-12: plekgebonden = op jezelf of je buren links/rechts — wie het doelwit is mag dus altijd reageren */, h = P(ri).hand;
     function has(k) { return h.find(function (x) { return isSp(x) && x.k === k; }); }
     var func = !isSp(c), fnc = func && !isHeatBasic(c); // functiekaart (A, 7, 8, J, K)
     var big = isSp(c) && ['lms', 'blackhole', 'superreset'].indexOf(c.k) >= 0; // tafelbrede kaarten: positieregel
@@ -4203,9 +4203,9 @@ var KU = {
   reset: ['Jezelf of iemand anders terug naar 7 kaarten.', 'Hand onderaan de maindecks, 7 nieuwe kaarten. Jezelf = direct opnieuw spelen; een ander = die speler is daarna aan de beurt.', 'Cancel, Dief, Cloon, Onzichtbaar.'],
   snitch: ['Bekijk de hand van 1 speler.', 'Daarna kies je een actie of niets. Mag ook in de Heat: na het kijken gaat de Heat door naar de volgende speler.', 'Onzichtbaar is immuun.'],
   onekaart: ['Jezelf of een ander naar 1 kaart.', 'Hand onder het maindeck, 1 kaart pakken, kloppen verplicht. Niemand speelt daarna nog een keer. Slip Setup: speel hem op de speler vóór jou — jij bent direct aan de beurt; win je dan = 1 Kaart Win (2 punten).', 'Onzichtbaar is immuun.'],
-  dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Buiten je beurt alleen als buurman; op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Nooit O.P.', 'Ghost beschermt.'],
-  cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman. Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten en geen abilities cancelen (daarvoor is er de Ability Card Ability Cancel). CANCEL REVERSAL: wordt een Cancel op een speciale kaart zelf gecanceld, dan mag de oorspronkelijke kaart alsnog — maar alleen als die speler sneller is dan de volgende speler.', 'Ghost beschermt.'],
-  cloon: ['Kopieert precies de kaart waarop hij gespeeld wordt — daarna mag je nog een keer. Mag ook op jezelf.', 'Bij een multifunctionele kaart (God, Devil, Angel…) kies jij welke functie je kloont: meer keuze = sterker. Bij een gewone speciale kaart heb je 1 keuze. Buiten je beurt alleen direct links of rechts. Niet: O.P, abilities, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
+  dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is (plekgebonden); op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Nooit O.P.', 'Ghost beschermt.'],
+  cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is (plekgebonden). Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten en geen abilities cancelen (daarvoor is er de Ability Card Ability Cancel). CANCEL REVERSAL: wordt een Cancel op een speciale kaart zelf gecanceld, dan mag de oorspronkelijke kaart alsnog — maar alleen als die speler sneller is dan de volgende speler.', 'Ghost beschermt.'],
+  cloon: ['Kopieert precies de kaart waarop hij gespeeld wordt — daarna mag je nog een keer. Mag ook op jezelf.', 'Plekgebonden: buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is. Bij een multifunctionele kaart (God, Devil, Angel…) kies jij welke functie je kloont: meer keuze = sterker. Bij een gewone speciale kaart heb je 1 keuze. Buiten je beurt alleen direct links of rechts. Niet: O.P, abilities, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
   stopheat: ['Stopt de Heat direct en jij speelt nog één keer.', 'Na Stop Heat mag je weer Heat starten. Als laatste kaart: Divine Stand (maar 1 kaart pakken). Wordt hij gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie).', 'Cancel, Cancel+, Dief; via O.P onstopbaar.'],
   jshift: ['Heat +5 naar een speler naar keuze.', 'De tijd (rotatie) blijft hetzelfde. Kan een Onzichtbare speler niet raken.', 'Stop Heat, Cancel, Dief.'],
   jas: ["Heat +5 en tijd terug.", "Kies: Joker + tijd terug, alleen Joker of alleen A's. Na een verloren Heat alleen als A's.", 'Zwak tegen Sniper.'],
@@ -4321,7 +4321,9 @@ var PW_TAGS = {
   T: ['🪤', 'Trapkaart', 'zet een toestand op tafel'],
   P: ['⭐', 'Puntenkaart', 'geeft extra punten'],
   TR: ['🔮', 'Transformatiekaart', 'verandert in een andere kaart of functie'],
-  CB: ['🔗', 'Combokaart', 'laat je meerdere kaarten achter elkaar spelen']
+  CB: ['🔗', 'Combokaart', 'laat je meerdere kaarten achter elkaar spelen'],
+  VR: ['🌐', 'Vrij — van overal', 'niet gebonden aan 1 plek: mag van elke plek aan tafel gespeeld worden'],
+  PG: ['📍', 'Plekgebonden', 'alleen te activeren op jezelf of op je buren links/rechts']
 };
 var PW = {
   op: [100, 'TR W R HD HA', '#1 — The One Above All: wordt elke kaart, niet te stelen, cancelen of klonen. Winst = 5 punten.'],
@@ -4439,6 +4441,9 @@ var PW = {
   J: [38, 'C', 'Nieuw symbool kiezen.'],
   N: [20, 'W', 'Normale kaart — de enige kaart waarmee je uitgaat.']
 };
+// Ricky 15-12: vrij (van overal) vs plekgebonden. O.P via Dief+/Cancel+/Cloon+, God via Cancel+, Devil via Dief+, Angel via Cloon+. Stop Heat X en Moon blijven van overal.
+var PW_FREE = ['diefp', 'cancelp', 'cloonp', 'freeze', 'jumpinx', 'shine', 'blitz', 'op', 'god', 'devil', 'angel', 'stopheatx', 'moon'];
+Object.keys(PW).forEach(function (k) { var t = PW[k][1].split(' ').filter(function (x) { return x !== 'VR' && x !== 'PG'; }); t.push(PW_FREE.indexOf(k) >= 0 ? 'VR' : 'PG'); PW[k][1] = t.join(' '); });
 function pwOf(c) { if (!c) return null; if (c.r === 'SP') return PW[c.k] || null; if (['3', '4', '5', '6', '9', '10', 'Q'].indexOf(c.r) >= 0) return PW.N; return PW[c.r] || null; }
 function pwTier(v) { return v >= 100 ? 'Ω' : v >= 85 ? 'S' : v >= 72 ? 'A' : v >= 60 ? 'B' : v >= 45 ? 'C' : 'D'; }
 
@@ -6588,7 +6593,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32p';
+const HXV = '15 dec v32q';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
