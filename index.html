@@ -1356,7 +1356,7 @@ var HX = (function () {
   function hackHits(pi) { return !!G.hack && (pi !== G.hack.by || G.hack.self) && G.hack.free !== pi && !invis(pi); }
   function hacked(pi, c) {
     if (!G.hack || !hackHits(pi) || (isSp(c) && c.k === 'weerkaats')) return false;
-    if (isSp(c) && G.hack.by !== pi && ['hacker', 'human', 'op'].indexOf(c.k) >= 0 && !G.hackRaw) { G.hackRaw = true; var hr = hacked(pi, c); G.hackRaw = false; if (hr) return false; } // Hacker Counter Protocol: deze kaarten mogen altijd om de Hacker uit te schakelen
+    if (isSp(c) && G.hack.by !== pi && ['hacker', 'human', 'op', 'shuffle'].indexOf(c.k) >= 0 && !G.hackRaw) { G.hackRaw = true; var hr = hacked(pi, c); G.hackRaw = false; if (hr) return false; } // Hacker Counter Protocol: deze kaarten mogen altijd om de Hacker uit te schakelen
     var m = G.hack.cmd, hh = isHeatBasic(c) || (isSp(c) && !!SPEC[c.k].heat);
     if (c.r === 'J') return true; // Boer verboden tijdens Hacker
     if (m === 'onlynormal') return !isNormal(c);
@@ -1429,7 +1429,7 @@ var HX = (function () {
   function questions0(pi, c) {
     if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "A's op een 2 Shift / Joker Shift / 10 Shift — 2 opties: waar stuur je de Heat heen?", o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + ')'], ['time', '⟲ Terug in de tijd — naar ' + P(nextIdx(pi, 1, -G.dir)).name + ' (rotatie om)']] }];
     if (!isSp(c)) return c.r === 'J' ? [{ k: 'suit', t: 'Boer — kies het nieuwe symbool', o: suitOpts() }] : [];
-    if (G.hack && G.hack.by !== pi && ['hacker', 'human', 'op'].indexOf(c.k) >= 0 && G.phase !== 'heat' && (function () { G.hackRaw = true; var r = hacked(pi, c); G.hackRaw = false; return r; })()) return [{ k: 'hk', t: '💻 Hacker Counter Protocol — ' + SPEC[c.k].n + ' opofferen om de Hacker van ' + P(G.hack.by).name + ' uit te schakelen?', o: [['off', c.k === 'op' ? '«Hacker, ik schakel jou uit.» (O.P opofferen)' : '«Hacker, ik schakel Hacker uit.» (' + SPEC[c.k].n + ' opofferen)']] }];
+    if (G.hack && G.hack.by !== pi && ['hacker', 'human', 'op', 'shuffle'].indexOf(c.k) >= 0 && G.phase !== 'heat' && (function () { G.hackRaw = true; var r = hacked(pi, c); G.hackRaw = false; return r; })()) return [{ k: 'hk', t: '💻 Hacker Counter Protocol — ' + SPEC[c.k].n + ' opofferen om de Hacker van ' + P(G.hack.by).name + ' uit te schakelen?', o: [['off', c.k === 'op' ? '«Hacker, ik schakel jou uit.» (O.P opofferen)' : '«Hacker, ik schakel Hacker uit.» (' + SPEC[c.k].n + ' opofferen)']].concat(c.k === 'shuffle' || c.k === 'op' ? [['fn', 'Speel ' + SPEC[c.k].n + ' met zijn functie — de Hacker valt ook weg']] : []) }];
     var heat = G.phase === 'heat', q = [], fo = funcOk(c, pi), oo = offerOpts(c);
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
@@ -1733,8 +1733,9 @@ var HX = (function () {
   // ---------- kaart spelen ----------
   function play(pi, cardId, ans) {
     if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.crev || G.tswap || (G.ds && G.ds.race))) return false;
+    if (G && !(ans && ans.hk === 'off') && G.hack && G.hack.by !== pi && pi === G.cur && G.winner == null) { var hf = P(pi).hand.find(function (x) { return x.id === cardId && isSp(x) && (x.k === 'shuffle' || x.k === 'op'); }); if (hf) { var hbf = G.hack.by; G.hack = null; say('💻 ' + name(hf) + ' schakelt alles uit — het Hacker-commando van ' + P(hbf).name + ' eindigt (Ricky 15-12: Shuffle en O.P mag je altijd gooien in Hacker).'); } }
     if (G && ans && ans.hk === 'off' && G.hack && G.hack.by !== pi && pi === G.cur && G.winner == null) { // Hacker Counter Protocol
-      var hp0 = P(pi), hc0 = hp0.hand.find(function (x) { return x.id === cardId && isSp(x) && ['hacker', 'human', 'op'].indexOf(x.k) >= 0; });
+      var hp0 = P(pi), hc0 = hp0.hand.find(function (x) { return x.id === cardId && isSp(x) && ['hacker', 'human', 'op', 'shuffle'].indexOf(x.k) >= 0; });
       if (hc0) { hp0.hand.splice(hp0.hand.indexOf(hc0), 1); hc0.by = pi; G.pile.splice(Math.max(0, G.pile.length - 1), 0, hc0); var hb0 = G.hack.by; G.hack = null;
         say('💻 HACKER SHUTDOWN — ' + hp0.name + ': «Hacker, ik schakel ' + (hc0.k === 'op' ? 'jou' : 'Hacker') + ' uit.» ' + name(hc0) + ' is opgeofferd. Het Hacker-commando van ' + P(hb0).name + ' eindigt — terug naar Normal State. Freeze State Zone: de volgende speler kan niet direct profiteren.');
         G.free = false; G.prevActor = pi; G.cur = nextIdx(pi); beginTurn(); return true; }
@@ -2133,6 +2134,7 @@ var HX = (function () {
         return extraTurn(pi, 'Deck');
       }
       case 'shuffle': {
+        if (G.hack) { say('💻 Shuffle: ook het Hacker-commando van ' + P(G.hack.by).name + ' is uitgeschakeld.'); G.hack = null; }
         trapsOff('Shuffle');
         var all = G.pile.filter(function (x) { return x !== c && !x.virt; });
         G.decks.forEach(function (d) { all = all.concat(d); });
@@ -6779,7 +6781,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33a';
+const HXV = '15 dec v33b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
