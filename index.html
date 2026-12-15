@@ -214,9 +214,10 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
-#lostBan{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:70;text-align:center;padding:12px 22px 10px;border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(120,10,10,.95),rgba(30,0,0,.95));border:3px solid #ff3b3b;box-shadow:0 0 40px #ff3b3baa;color:#fff;transition:transform .35s cubic-bezier(.2,1.5,.4,1),opacity .25s;max-width:92vw}
-#lostBan.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}#lostBan.me{border-color:#ffd166;box-shadow:0 0 50px #ffd166aa}
-#lostBan .lbI{font-size:40px;line-height:1;animation:lbBoom .6s both}#lostBan .lbN{font:400 30px/1.05 'Bebas Neue',sans-serif;letter-spacing:2px;color:#ffdddd}#lostBan.me .lbN{color:#ffd166}#lostBan .lbS{font-size:14px;margin-top:3px}
+#bar{position:relative}
+#lostBan{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;border-radius:inherit;background:linear-gradient(90deg,rgba(120,10,10,.97),rgba(60,0,0,.97));border:2px solid #ff3b3b;color:#fff;opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1);text-align:left}
+#lostBan.show{opacity:1;transform:none;pointer-events:auto}#lostBan.me{border-color:#ffd166;background:linear-gradient(90deg,rgba(110,60,0,.97),rgba(60,10,0,.97))}
+#lostBan .lbI{font-size:30px;line-height:1;animation:lbBoom .6s both}#lostBan .lbN{font:400 24px/1.05 'Bebas Neue',sans-serif;letter-spacing:1.5px;color:#ffdddd}#lostBan.me .lbN{color:#ffd166}#lostBan .lbS{font-size:13px;margin-top:1px}
 @keyframes lbBoom{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.4) rotate(8deg)}100%{transform:none}}
 #ring .seat.lostHeat{box-shadow:0 0 0 3px #ff3b3b,0 0 26px #ff3b3b!important;animation:lhShake .5s 2}
 @keyframes lhShake{25%{translate:-4px 0}75%{translate:4px 0}}
@@ -1375,9 +1376,7 @@ var HX = (function () {
     if (G.winner != null || G.react || G.jump || G.phase === 'poort') return false;
     if (G.blitzN === pi && !isNormal(c)) return false; // na Blitz tegen O.P: een normale kaart
     if (G.jumpX === pi && (isHeatBasic(c) || (isSp(c) && bCat(c) === 3))) return false;
-    if (G.sc === pi) { var hc0 = isHeatBasic(c) || (isSp(c) && bCat(c) === 3); // Super Combo: geen Heat, tenzij je 3x achter elkaar Heat gooit
-      if (!G.scPlays && hc0 && P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && bCat(x) === 3); }).length < 3) return false;
-      if (G.scPlays && G.scHeat === false && hc0) return false; if (G.scPlays && G.scHeat === true && !hc0) return false; } // Ricky 06-12: nooit Heat bij een Jump In (ook niet de extra kaart van Jump In X)
+    // Super Combo (Ricky 15-12): 3 sets, Heat mag ook op jezelf (Joker-Joker-Joker = 15 naar de volgende, Joker-Joker-A = 10 naar de vorige, Joker-Stop Heat-laatste kaart = Stop Heat Win). Staat er Heat, dan moet je Heat spelen.
     if (G.phase === 'normal' && !isSp(c) && G.chaos && G.chaos.r === 'any' && G.chaos.pi === pi) return true; // Chaos: deze beurt op alles
     if (noHeatRules() && G.phase === 'normal' && G.top && G.top.r === 'JK' && !isSp(c)) return true; // op een Joker mag alles (geen Heat)
     if (hacked(pi, c)) return false;
@@ -2012,7 +2011,7 @@ var HX = (function () {
       }
       case 'stopheat': case 'stopheatx':
         if (!heat) { say('Stop Heat zonder Heat — opgeofferd, geen functie.'); return fszPass(1); }
-        endHeat('STOP HEAT'); return extraTurn(pi, 'Stop Heat');
+        endHeat('STOP HEAT'); if (G.sc === pi) G.scStopBy = pi; if (G.sc === pi && G.multi && G.multi.n > 0) { say('⚡ Stop Heat binnen Super Combo — de Heat op jezelf is weg (Free State Zone).'); G.free = true; return passTurn(1); } return extraTurn(pi, 'Stop Heat');
       case 'reset': {
         var t2 = a.target != null ? a.target : pi;
         toBottom(t2); for (var x = 0; x < 7; x++) { var d = drawOne(randomDeck()); if (d) P(t2).hand.push(d); }
@@ -2316,7 +2315,7 @@ var HX = (function () {
       }
       // ---------- Fase 5 ----------
       case 'opdestroy': if (heat) { destroyHeat(P(pi).name); say('💥 ' + P(pi).name + ' speelt O.P DESTROY in de Heat — Free State Zone: hij speelt nog een keer.'); return extraTurn(pi, 'O.P Destroy'); } return passTurn(1);
-      case 'supercombo': G.multi = { pi: pi, n: 2 }; G.sc = pi; G.scPlays = 0; G.scHeat = null; say('⚡ SUPER COMBO: ' + P(pi).name + ' speelt 3x achter elkaar.'); return extraTurn(pi, 'Super Combo (1/3)');
+      case 'supercombo': G.multi = { pi: pi, n: 2 }; G.sc = pi; G.scPlays = 0; G.scHeat = null; G.scStopBy = null; say('⚡ SUPER COMBO: ' + P(pi).name + ' speelt 3x achter elkaar.'); return extraTurn(pi, 'Super Combo (1/3)');
       case 'shine': G.shineBy = pi; return extraTurn(pi, '✨ SHINE — FSZ');
       case 'absorb': {
         var da = a.deckI != null && G.decks[a.deckI] && G.decks[a.deckI].length ? +a.deckI : randomDeck(), dk = G.decks[da];
@@ -2710,6 +2709,7 @@ var HX = (function () {
         else if (!ekS && (['2', 'A', '8'].indexOf(ek.r) >= 0 || (ek.r === 'J' && !duo()))) rp *= 0.1; }
       var fzO = opts.find(function (x) { return x[0] === 'freeze'; }), ek2 = isSp(eff.c) ? eff.c.k : '';
       if (fzO && lvl() !== 'easy' && foeOf(i, eff.pi) && (P(eff.pi).hand.length <= 2 || (['min10', 'supercombo', 'shine', 'lms', 'superreset', 'symbool', 'hacker'].indexOf(ek2) >= 0 && P(eff.pi).hand.length <= 6)) && Math.random() < (lvl() === 'legend' ? 0.9 : 0.6)) { bot = { i: i, o: fzO }; return; } // Freeze Intelligence (Ricky 14-12): onderbreek wie bijna wint
+      var bzO = opts.find(function (x) { return x[0] === 'blitzop'; }); if (bzO && lvl() !== 'easy' && foeOf(i, eff.pi)) { o = bzO; rp = Math.max(rp, lvl() === 'legend' ? 0.9 : 0.55); } // ontdekte skill (Ricky 15-12): Blitz om O.P tegen te houden
       if (eff.crev && lvl() !== 'easy') { var ow = eff.crev.orig.pi; rp = ow === i || (G.opts.teamMode && teamOf(ow) === teamOf(i)) ? 0.85 : 0.05; } // Cancel Reversal: help je eigen kaart (of teamgenoot) terug
       if (Math.random() < rp) bot = { i: i, o: o };
     });
@@ -3680,7 +3680,7 @@ var HX = (function () {
     if (G.extraFor != null && G.heat === 0) { var ef = G.extraFor; G.extraFor = null; return extraTurn(ef, 'Extra beurt'); }
     if (G.blitzBy != null) { var bz = abCard(G.blitzBy, 'blitz'); if (bz) { P(G.blitzBy).ab.splice(P(G.blitzBy).ab.indexOf(bz), 1); bz.by = G.blitzBy; if (G.heat === 0) { G.pile.push(bz); G.top = bz; } else G.pile.splice(Math.max(0, G.pile.length - 1), 0, bz); } say('⚡ Blitz is gebruikt (maar 1x): de Blitz gaat op het speeldeck' + (G.heat === 0 ? ' — Free State Zone voor ' + P(nextIdx(G.blitzBy)).name + '.' : ' (onder de Heat).')); if (G.heat === 0) { if (G.blitzDir && G.dir !== G.blitzDir) { G.dir = G.blitzDir; say('⚡ Blitz verandert de rotatie niet — de richting blijft zoals hij was.'); } if ((steps || 1) !== 1) say('⚡ Na Blitz is altijd de speler ná de Blitz-speler aan de beurt.'); steps = 1; G.cur = G.blitzBy; } G.blitzBy = null; G.blitzDir = null; if (G.heat === 0) G.free = true; } // Ricky 14-12: Blitz verandert de beurt, niet de rotatie — daarna FSZ voor de speler ná de Blitz-speler
     if (G.sc != null && G.sc === G.cur) { if (!G.scPlays) G.scHeat = G.heat > 0; G.scPlays = (G.scPlays || 0) + 1; } // Super Combo: tel de zetten, eerste zet bepaalt Heat-reeks
-    if (G.multi && G.multi.pi === G.cur && G.multi.n > 0 && (G.heat === 0 || G.scHeat === true)) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — ' + P(mp).name + ' speelt nog een keer.'); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
+    if (G.multi && G.multi.pi === G.cur && G.multi.n > 0) { G.multi.n--; var mp = G.multi.pi; if (!G.multi.n) G.multi = null; say('Super Combo — set ' + (G.scPlays + 1) + ' van 3: ' + P(mp).name + ' speelt nog een keer' + (G.heat > 0 ? ' (de Heat staat op ' + G.heat + ' — op zichzelf)' : '') + (G.scPlays === 2 ? '. Alleen in deze 3e set telt een winst.' : '.')); G.cur = mp; G.prevActor = mp; beginTurn(); return true; }
     G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null;
     G.prevActor = G.cur;
     var frNow = G.opts.firstReact && !G.rotSet; if (frNow) G.rotSet = true; // Ricky 06-12: alleen ná de eerste zet van de eerste speler — daarna nooit meer in dit potje
@@ -3726,6 +3726,11 @@ var HX = (function () {
 
   function win(pi, was, c) {
     var p = P(pi), kind, base;
+    G.scWinOk = G.sc === pi && (G.scPlays || 0) >= 2 ? pi : null;
+    if (G.sc === pi && (G.scPlays || 0) < 2) { // Ricky 15-12: bij Super Combo telt een winst alleen in de 3e set
+      say('⚠ OVERTREDING — ' + p.name + ' gaat uit in set ' + ((G.scPlays || 0) + 1) + ' van Super Combo. Winnen mag alleen in de 3e set: de winst telt niet, +2 kaarten en de beurt is voorbij.');
+      give(pi, 2); p.knocked = false; G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; rtAdd(pi, 'scfout'); G.free = true; return passTurn(1);
+    }
     if (G.opts.teamMode && G.capt && firstSet(pi)) { say('🚫 EERSTE ZET — in Team Mode mag niemand winnen in zijn eerste zet, pas vanaf je 2e zet. ' + p.name + ' pakt 2 kaarten en de beurt gaat door.'); give(pi, 2); p.knocked = false; G.free = true; return passTurn(1); } // Ricky 14-12
     if (G.noWinFor === pi) { G.noWinFor = null; say('Na Delete mag je niet direct winnen — ' + p.name + ' pakt 2 kaarten en de beurt gaat door.'); give(pi, 2); G.free = true; return passTurn(1); }
     if (G.hp) {
@@ -3770,6 +3775,7 @@ var HX = (function () {
     else if (hasAb(pi, 'onzicht') && !P(pi).knocked) wsTag = '🔥 Cold Win — Onzichtbaar (Epic)';
     else if (has('jumpinx')) { wsTag = '⚡ Jump-In X Win'; wsPts = 2; }
     else if (has('mirror')) { wsTag = '⚡ Mirror Win'; wsPts = 2; }
+    if (G.scStopBy === pi && G.scWinOk === pi) { wsTag = '👑 LEGENDARISCHE Stop Heat Win uit Super Combo'; wsPts = 3; }
     else if (has('stopheat')) wsTag = '⚡ StopHeat Win';
     else if (has('poort')) wsTag = '⚡ Poortkaart Win';
     else if (has('dief')) wsTag = '⚡ Dief Win';
@@ -3982,10 +3988,45 @@ var HX = (function () {
     if (SPEC[c.k].ab) a.how = 'func';
     return a;
   }
+  // ⚡ SUPER COMBO INTELLIGENCE (Ricky 15-12): Super Combo is ook een prullenbak — set 1 en 2 lozen (A, 8, Boer, 7/K-reeksen, Heat), set 3 winnen.
+  // Heat op jezelf stapelen (Joker-Joker-Joker → 15 naar de volgende, Joker-Joker-A → 10 naar de vorige), Joker-Stop Heat-laatste kaart = legendarische Stop Heat Win.
+  function scHeatish(x) { return isHeatBasic(x) || x.r === 'A' || (isSp(x) && (x.k === 'stopheat' || (SPEC[x.k].heat && bCat(x) === 3))); }
+  function scPlanScore(pi) { // is Super Combo nu slim?
+    var h = P(pi).hand.filter(function (x) { return !(isSp(x) && x.k === 'supercombo'); }), n = h.length, nrm = h.filter(isNormal).length, trash = n - nrm;
+    var nx = nextIdx(pi), foeLow = foeOf(pi, nx) && P(nx).hand.length <= 3, heats = h.filter(scHeatish).length, stop = h.some(function (x) { return isSp(x) && x.k === 'stopheat'; });
+    if (n >= 3 && n <= 7 && nrm >= 1 && trash >= 2) return 70 + (lvl() === 'legend' ? 15 : 0); // winplan: 2 sets lozen, set 3 winnen
+    if (stop && h.some(isHeatBasic) && nrm >= 1 && n <= 4) return 85; // legendarisch: Joker - Stop Heat - laatste kaart
+    if (heats >= 3 && foeLow) return 65; // Heat-stapel naar wie bijna wint
+    return n <= 4 ? 40 : 6;
+  }
+  function scBotScore(pi, c, left) {
+    var set = (G.scPlays || 0) + 1, h = P(pi).hand, nrm = h.filter(isNormal).length, nx = nextIdx(pi);
+    if (G.heat > 0) { // Heat op jezelf
+      if (isSp(c) && c.k === 'stopheat') return set < 3 && nrm >= 1 && left - 1 <= 1 + (set === 1 ? 1 : 0) ? 120 : set === 3 ? (foeOf(pi, nx) ? -30 : 60) : 30;
+      if (set < 3) return isHeatBasic(c) ? 60 + heatValue(c) : c.r === 'A' ? 35 : 20;
+      var prv = nextIdx(pi, 1, -G.dir); // set 3: de Heat gaat weg — kies de kant met de gevaarlijkste tegenstander
+      if (c.r === 'A') return foeOf(pi, prv) && P(prv).hand.length < P(nx).hand.length ? 80 : 25;
+      return isHeatBasic(c) ? (foeOf(pi, nx) ? 70 : 10) + heatValue(c) : 30;
+    }
+    if (set < 3) {
+      if (isNormal(c) && nrm <= 1) return -80; // bewaar je laatste normale kaart voor de winst in set 3
+      if (c.r === 'A' || c.r === '8' || c.r === 'J') return 75; // prullenbak
+      if (c.r === '7' || c.r === 'K') return 70;
+      if (scHeatish(c) && isHeatBasic(c) && h.filter(scHeatish).length >= 3 - (set - 1)) return 55;
+      if (isSp(c) && SPEC[c.k].ab) return 45;
+      if (isNormal(c)) return 30 + h.filter(function (x) { return x.s === c.s; }).length * 3;
+      return isSp(c) ? 40 : 20;
+    }
+    if (left === 1) return isWin(c) ? 150 : 1;
+    if (c.r === '8') return 55; // set 3: de 8 slaat de volgende over
+    return null;
+  }
   function score(pi, c) {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
+    if (G.sc === pi && (G.scPlays || 0) < 2 && left === 1) return -500; // Super Combo: niet uitgaan vóór set 3 (overtreding)
     if (left === 1) return isWin(c) ? 100 : 1;
     if (left === 2 && isWin(c)) s -= 5;
+    if (G.sc === pi && lvl() !== 'easy') { var scS = scBotScore(pi, c, left); if (scS != null) return scS; }
     if (isSp(c) && G.players.some(function (q, i) { return i !== pi && q.hand.length === 1; }) && !p.hand.some(function (x) { return isHeatBasic(x) || x.r === 'A'; })) s += 60;
     if (isSp(c)) {
       if (c.k === 'op') return left === 1 ? 100 : -50;
@@ -3999,7 +4040,8 @@ var HX = (function () {
       if (c.k === 'shuffle' && (G.loop || G.dz || G.heaven || G.blood || G.ds || oth.filter(function (i) { return P(i).ab.length; }).length * 2 >= oth.length)) return 55; // Shuffle Intelligence: veel abilities of een actieve trap
       if (c.k === 'weerkaats' && !(G.heat > 0)) return nxt.hand.length === 1 && !p.hand.some(function (x) { return x !== c && (isHeatBasic(x) || x.r === '8'); }) ? 80 : -10; // Turn Redirection: sla de speler met 1 kaart over
       if (c.k === 'del') return left > 5 ? 50 : -5;
-      if (c.k === 'shine' || c.k === 'supercombo') return left <= 4 ? 60 : 8;
+      if (c.k === 'supercombo') return lvl() !== 'easy' ? scPlanScore(pi) : left <= 4 ? 60 : 8;
+      if (c.k === 'shine') return left <= 4 ? 60 : 8;
       if (c.k === 'min10') { var nrm10 = p.hand.filter(isNormal).length; return nrm10 >= 9 || nrm10 === left - 1 ? 95 : nrm10 >= 6 ? 60 : 15; } // Min 10 Grave is een gok: hoe meer normale kaarten, hoe beter
       if (c.k === 'angel' && left >= 11) return 95;
       if (c.k === 'symbool' || c.k === 'god') { var cnt = p.hand.filter(function (x) { return isNormal(x) && x.s === botSuit(pi); }).length; s += cnt >= left - 2 ? 80 : 5; }
@@ -4011,7 +4053,6 @@ var HX = (function () {
       else s += nxt.hand.length <= 2 ? 40 : 12;
     }
     if (c.r === '7' || c.r === 'K') s += 30;
-    if (G.sc === pi && G.scPlays < 2 && c.r === '8' && lvl() !== 'easy') s -= 70; // Super Combo Intelligence: een 8 pas als derde zet — anders sla je jezelf over
     if (lvl() === 'legend') {
       var nxt1 = nxt.hand.length <= 1, hotN = (G.hot && G.hot[nextIdx(pi)]) || 0;
       if ((isHeatBasic(c) || c.r === '8' || (isSp(c) && SPEC[c.k].heat)) && (nxt1 || hotN >= 3)) s += 45; // druk op wie bijna wint of heet is
@@ -4197,6 +4238,11 @@ var HX = (function () {
     if (G.phase === 'afterDraw') { if (cards.length) return play(pi, cards[0].id, botChoice(pi, cards[0])); return cannot(pi); }
     if (cards.length) {
       cards.sort(function (x, y) { return score(pi, y) - score(pi, x); });
+      // 🧪 Ontdekken (Ricky 15-12): Heatabix is diep — bots proberen soms bewust een andere zet om nieuwe skills te vinden (nooit als iemand bijna wint)
+      if (lvl() !== 'easy' && cards.length >= 2 && !(G.opts.noExplore) && !G.players.some(function (q, i) { return foeOf(pi, i) && q.hand.length <= 2; }) && Math.random() < (lvl() === 'legend' ? 0.05 : 0.08)) {
+        var alt = cards.slice(1, 4).filter(function (x) { return score(pi, x) > -10 && !(isSp(x) && ['op', 'god', 'angel', 'devil', 'demon', 'human'].indexOf(x.k) >= 0); });
+        if (alt.length) { var ex = alt[Math.floor(Math.random() * alt.length)]; G.explN = (G.explN || 0) + 1; say('🧪 ' + P(pi).name + ' test een nieuwe zet: ' + name(ex) + ' in plaats van ' + name(cards[0]) + '.'); rtAdd(pi, 'explore'); return play(pi, ex.id, botChoice(pi, ex)); }
+      }
       if (score(pi, cards[0]) > -10) return play(pi, cards[0].id, botChoice(pi, cards[0]));
     }
     if (lhUsed(pi)) return cannot(pi); // al Lucky Hand gepakt deze beurt: geen Extra Kaart meer
@@ -4319,7 +4365,7 @@ var KU = {
   overheat: ['Wordt elke Speciale Heatkaart.', 'Niet te stelen, cancelen, klonen of freezen. Tegen Sniper alleen als Stop Heat, Reset Heat, Shield of Verzekering.', '—'],
   jumpinx: ['Jump In + nog een kaart op symbool.', 'Mag op jezelf en op je directe buur.', '—'],
   aura2: ['+2 punten bij winst.', 'Sterk met O.P en combo\'s.', '—'],
-  supercombo: ['Speel 3x achter elkaar.', 'Speciale kaarten mogen in de Super Combo. Geen Heat — tenzij je 3x achter elkaar Heat gooit (dan moet je er minstens 3 hebben). Niemand mag een Jump In doen tijdens de Super Combo. Freeze mag alleen als er al een kaart op de Super Combo ligt.', 'Freeze (na de 1e kaart), Ladder'],
+  supercombo: ['Speel 3 sets achter elkaar — winnen alleen in set 3.', 'Een set = één beurt, ook een reeks met 7/K (♣7-♣7-♣7-♣6 = 1 set). Werkt ook als prullenbak: loos A, 8 en Boer in set 1 en 2, win in set 3 (bijv. 8 · Boer → ♣ · klop · ♣3). Speciale kaarten mogen erin (bijv. –10 als set 2, Symbool als set 3). Heat mag ook op jezelf: Joker-Joker-Joker = 15 Heat naar de volgende, Joker-Joker-A = 10 Heat naar de vorige en de tijd keert om. Joker · Stop Heat · klop · laatste kaart = legendarische Stop Heat Win (3 punten). Ga je uit in set 1 of 2, dan telt het niet: +2 kaarten en je beurt is voorbij. Geen Jump In tijdens de Super Combo; grootste gevaar: Freeze.', 'Freeze (na de 1e kaart), Ladder'],
   shine: ['FSZ + direct nog één kaart spelen.', 'Mag buiten je beurt en op jezelf, nooit tijdens Heat. Shine Win = 2 punten.', 'Dief, Cancel, Cloon.'],
   absorb: ['Bekijk een heel maindeck, pak 1 kaart en speel nog een keer.', 'Niet O.P, Overheat of O.P Ability.', '—'],
   del: ['Kies welke kaarten je houdt.', 'De rest gaat onder het maindeck, minimaal 1 kaart over. Niet direct winnen na Delete.', '—'],
@@ -4667,9 +4713,9 @@ function lostUi(G) {
   if (LOSTV.t0 !== G.t0) { LOSTV.t0 = G.t0; LOSTV.seq = G.lostEv ? G.lostEv.seq : 0; return; } if (!G.lostEv) return;
   if (G.lostEv.seq === LOSTV.seq) return; LOSTV.seq = G.lostEv.seq; const e = G.lostEv, p = G.players[e.pi]; if (!p) return;
   const me = e.pi === ME, by = e.by != null && G.players[e.by] ? G.players[e.by].name : null;
-  let d = $('lostBan'); if (!d) { d = document.createElement('div'); d.id = 'lostBan'; document.body.appendChild(d); d.onclick = () => d.classList.remove('show'); }
+  let d = $('lostBan'); if (!d) { d = document.createElement('div'); d.id = 'lostBan'; $('bar').appendChild(d); d.onclick = () => d.classList.remove('show'); }
   d.className = me ? 'me' : '';
-  d.innerHTML = '<div class="lbI">💥</div><div class="lbN">' + (me ? 'JIJ VERLIEST' : esc(p.name).toUpperCase() + ' VERLIEST') + ' DE HEAT</div><div class="lbS">pakt <b>' + e.n + '</b> kaart' + (e.n === 1 ? '' : 'en') + (by && by !== p.name ? ' · Heat van <b>' + esc(by) + '</b>' + (e.card ? ' (' + esc(e.card) + ')' : '') : '') + '</div>';
+  d.innerHTML = '<span class="lbI">💥</span><div><div class="lbN">' + (me ? 'JIJ VERLIEST' : esc(p.name).toUpperCase() + ' VERLIEST') + ' DE HEAT</div><div class="lbS">pakt <b>' + e.n + '</b> kaart' + (e.n === 1 ? '' : 'en') + (by && by !== p.name ? ' · Heat van <b>' + esc(by) + '</b>' + (e.card ? ' (' + esc(e.card) + ')' : '') : '') + '</div></div>';
   void d.offsetWidth; d.classList.add('show'); const sp = G.opts.speed || 1100; clearTimeout(LOSTV.tm); LOSTV.tm = setTimeout(() => d.classList.remove('show'), sp >= 2700 ? 4500 : sp >= 1100 ? 2800 : 1800);
   LOSTV.pi = e.pi; LOSTV.until = Date.now() + 4000;
   document.querySelectorAll('#ring .seat[data-i="' + e.pi + '"]').forEach(sd => { sd.classList.remove('lostHeat'); void sd.offsetWidth; sd.classList.add('lostHeat'); setTimeout(() => sd.classList.remove('lostHeat'), 4000); });
@@ -6723,7 +6769,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32u';
+const HXV = '15 dec v32w';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
