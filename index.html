@@ -214,6 +214,12 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
+#meFrom{margin:4px 0 6px;display:flex;flex-direction:column;gap:3px}
+#meFrom .mfR{font-size:13px;padding:4px 9px;border-radius:10px;background:rgba(40,8,60,.75);border:1px solid #c77dff88;line-height:1.25}
+#meFrom .mfR small{opacity:.7}#meFrom .mfK{opacity:.85;font-size:12px}#meFrom .mfR.nw{animation:mfIn .6s cubic-bezier(.2,1.4,.4,1) both;border-color:#ffd166;box-shadow:0 0 14px #ffd16688}
+@keyframes mfIn{from{opacity:0;transform:translateY(-8px) scale(.95)}to{opacity:1;transform:none}}
+#ring .seat.sentFrom{box-shadow:0 0 0 3px #c77dff,0 0 22px #c77dff!important}#ring .seat.sentFrom::after{content:'📨';position:absolute;right:-8px;top:-10px;font-size:18px;animation:mfIn .5s both}
+
 /* uitleg-banner bij speciale/functiekaarten */
 #fnBan{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translate(-50%,-30px);opacity:0;pointer-events:none;z-index:60;width:min(94vw,440px);padding:8px 12px 6px;border-radius:14px;background:linear-gradient(135deg,rgba(30,6,40,.96),rgba(60,10,20,.96));border:2px solid #ffd166;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 18px rgba(255,209,102,.35);color:#fff;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .3s}
 #fnBan.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
@@ -437,6 +443,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <div class="me">
     <div class="top"><div><b id="meName">Jij</b> · <span id="meCount"></span> <span id="meScore"></span> <span id="meAb" style="font-size:13px"></span> <span id="meEye" style="font-size:13px"></span></div><div class="hint" id="meHint"></div></div>
     <div id="deStrip" hidden></div>
+    <div id="meFrom" hidden></div>
     <div class="hand" id="hand"></div>
     <div class="acts">
       <button id="bKnock">Klop 3x · «Laatste kaart»</button>
@@ -1644,6 +1651,7 @@ var HX = (function () {
     if (G.poison && G.poison[G.cur] > 0 && G.heat === 0) { G.poison[G.cur]--; say('☠ Poison: ' + P(G.cur).name + ' pakt eerst 2 kaarten' + (G.poison[G.cur] ? ' (nog 1 beurt)' : ' — Poison is uitgewerkt') + '.'); give(G.cur, 2, 'Poison'); P(G.cur).knocked = false; }
     rtAll(G.cur);
     G.turns = (G.turns || 0) + 1;
+    if (G.heat > 0 && G.phase === 'heat' && G.lastHeat && G.lastHeat.by != null && G.lastHeat.by !== G.cur) { var hk = G.heat + ':' + G.lastHeat.by + ':' + G.cur; if (G.sentHk !== hk) { G.sentHk = hk; sentTo(G.cur, G.lastHeat.by, '🔥 Heat ' + G.heat + ' (' + name(G.lastHeat.c) + ')', 'heat'); } }
     if (G.skipNext && G.skipNext[G.cur] && G.heat === 0) { G.skipNext[G.cur] = false; say('⛔ ' + P(G.cur).name + ' slaat zijn beurt over (Heat Graven).'); G.prevActor = G.cur; G.cur = nextIdx(G.cur); return beginTurn(); }
     G.chaos = null; var noC = G.noChaosOnce; G.noChaosOnce = false;
     if (G.opts.dim === 'chaos' && !noC && G.heat === 0 && !G.react && !G.jump) { // Chaos Universe: elke beurt een willekeurige Chaos Regel
@@ -1940,6 +1948,7 @@ var HX = (function () {
   }
   function special(eff) {
     var pi = eff.pi, c = eff.c, a = eff.ans, was = eff.was, k = eff.k || c.k, heat = was === 'heat';
+    if (a && !eff.sentDone) { eff.sentDone = 1; [a.target, a.target2].forEach(function (t) { if (t != null && t !== pi && G.players[t]) sentTo(t, pi, name(c) + (a.f && SPEC[a.f] ? ' (' + SPEC[a.f].n + ')' : ''), k); }); if (a.srList && a.srList.length) a.srList.forEach(function (t) { if (t !== pi) sentTo(+t, pi, name(c) + ' — terug naar 7 kaarten', k); }); }
     if (!eff.lcd) { eff.lcd = 1; lcdTag(pi, c, was); }
     if (!heat && G.lock && !eff.banSeen) { eff.banSeen = 1; var lk0 = G.lock; banClear(pi); if (lk0 && !G.lock) eff.lockWas = 1; }
     if (G.heaven && (heavenHeat(k) || (a && a.f && heavenHeat(a.f)))) { say('☁ Heaven State: geen Heat — de Heat-functie van ' + name(c) + ' vervalt (FSZ).'); return fszPass(1); }
@@ -2740,11 +2749,13 @@ var HX = (function () {
     say('Heat staat op ' + G.heat + ' — ' + P(eff.pi).name + ' moet opnieuw verdedigen of de Heat pakken.');
     beginTurn(); return true;
   }
+  // 📨 Wie stuurde wat naar wie (Ricky 15-12): voor de tekst «Van X naar jou»
+  function sentTo(to, from, what, k) { if (!G || to == null || from == null || to === from) return; G.sent = G.sent || []; G.sentN = (G.sentN || 0) + 1; G.sent.push({ n: G.sentN, to: to, from: from, what: what, k: k || null, turn: G.turns || 0 }); if (G.sent.length > 40) G.sent.shift(); }
   function doReact(ri, kind, tgt, ans2) {
     if (!G.react) return false;
     var eff = G.react.eff, opt = (eff.exo ? exoReact(ri, eff.pi) : eff.abil ? abReact(ri, eff.pi) : reactOptions(ri, eff.pi, eff.c, eff.ans)).find(function (o) { return o[0] === kind && (kind !== 'weerkaats' || tgt == null || o[3] === +tgt); });
     if (!opt) return false;
-    G.react = null;
+    G.react = null; try { sentTo(eff.pi, ri, String(opt[2] || kind).replace(/ —.*$/, '') + ' op jouw ' + name(eff.c), kind); } catch (e) {}
     if (kind === 'blitzop') { var rb = P(ri), bc = abCard(ri, 'blitz'); rb.ab.splice(rb.ab.indexOf(bc), 1); bc.by = ri; G.pile.push(bc); G.top = bc; G.free = true; G.phase = 'normal'; G.blitzN = ri; G.blitzBreak = ri;
       say('⚡ «BLITZ!» — ' + rb.name + ' onderschept de O.P van ' + P(eff.pi).name + ' in de fractie van een seconde, vóór de aankondiging: de O.P-functie gaat niet af. Blitz is opgeofferd — ' + rb.name + ' speelt nu een normale kaart.');
       G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true; }
@@ -3011,7 +3022,7 @@ var HX = (function () {
     if (!canFreeze(pi)) return false;
     var c = P(pi).hand.find(function (x) { return isSp(x) && x.k === 'freeze'; }), t = G.cur;
     P(pi).hand.splice(P(pi).hand.indexOf(c), 1); c.by = pi; G.pile.push(c);
-    var fz = freezeNext(pi, t), back = fz.back; if (fz.rev) { G.dir *= -1; say('❄ Freeze tegen de tijd in: ' + P(pi).name + ' neemt de tijd mee — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.'); } // Ricky 11-12: verder vanaf de Freezer; tegen de tijd in = rotatie om
+    sentTo(t, pi, 'Freeze — je beurt is bevroren', 'freeze'); var fz = freezeNext(pi, t), back = fz.back; if (fz.rev) { G.dir *= -1; say('❄ Freeze tegen de tijd in: ' + P(pi).name + ' neemt de tijd mee — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.'); } // Ricky 11-12: verder vanaf de Freezer; tegen de tijd in = rotatie om
     say('❄ «FREEZE!» ' + P(pi).name + ' bevriest ' + P(t).name + (['symbool', 'combo', 'afterDraw'].indexOf(G.phase) >= 0 || G.sc != null || G.min10 ? ' midden in zijn actie' : ' vóór zijn zet') + ' — de beurt gaat door vanaf ' + P(pi).name + ': ' + P(back).name + ' is aan de beurt (FSZ).');
     if (G.heat === 0) G.free = true;
     if (G.sc != null) { say('❄ De Super Combo van ' + P(G.sc).name + ' is midden in de actie gestopt.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; }
@@ -3490,6 +3501,7 @@ var HX = (function () {
     var em = sigSplit(str).filter(function (x) { return TSIG.indexOf(x) >= 0; }); if (!em.length || em.length > 5) return false; // max 5 emoji's
     tg = tg != null && tg !== '' && P(+tg) && +tg !== pi ? +tg : null; if (tg == null && em.some(function (x) { return TSIG_TG.indexOf(x) >= 0; })) return false; // «… is heet» en «val … aan» hebben een speler nodig
     G.tsig = (G.tsig || []).concat([{ pi: pi, t: teamOf(pi), e: em.join(''), tg: tg, n: (G.tsigN = (G.tsigN || 0) + 1), at: G.turns }]).slice(-30);
+    G.players.forEach(function (q, i) { if (i !== pi && teamOf(i) === teamOf(pi)) sentTo(i, pi, '🤝 teamsignaal ' + em.join('') + (tg != null ? ' → ' + P(tg).name : ''), 'sig'); });
     if (!P(pi).bot) { say('🤝 ' + P(pi).name + ' geeft een teamsignaal (alleen zichtbaar voor team ' + (teamOf(pi) + 1) + ').'); botSigReply(pi, em.join('')); } hooks.render(); return true;
   }
   // 🤝 Bots sturen teamsignalen (Ricky 14-12): wat ze hebben, wat ze nodig hebben en wat de teamgenoot moet doen — max 5 emoji's
@@ -4636,6 +4648,21 @@ function fnBanner(G, c) {
   const sp0 = (G.opts && G.opts.speed) || 1100, dur = sp0 >= 4000 ? 9000 : sp0 >= 2700 ? 6500 : sp0 >= 1800 ? 5000 : sp0 >= 1100 ? 3800 : 2400;
   clearTimeout(FNB.tm); FNB.tm = setTimeout(() => b.classList.remove('show'), dur);
 }
+// ---------- 📨 «Van X naar jou» (Ricky 15-12) ----------
+const SENT = { last: 0, t0: null };
+function sentUi(G) {
+  const el = $('meFrom'); if (!el || !G) return; if (SENT.t0 !== G.t0) { SENT.t0 = G.t0; SENT.last = G.sentN || 0; }
+  const mine = (G.sent || []).filter(x => x.to === ME && (G.turns || 0) - x.turn <= 8).slice(-3);
+  if (!mine.length) { el.hidden = true; return; }
+  const ago = x => { const d = (G.turns || 0) - x.turn; return d <= 0 ? 'nu' : d === 1 ? '1 zet geleden' : d + ' zetten geleden'; };
+  el.hidden = false;
+  el.innerHTML = mine.reverse().map((x, k) => '<div class="mfR' + (k === 0 && x.n > SENT.last ? ' nw' : '') + '">📨 <b>' + esc(G.players[x.from] ? G.players[x.from].name : '?') + '</b> → <b>jou</b>: ' + esc(x.what) + (x.k && HX.SPEC[x.k] && typeof KU !== 'undefined' && KU[x.k] && x.what.indexOf(' op jouw ') < 0 ? ' <span class="mfK">— ' + esc(KU[x.k][0]) + '</span>' : '') + ' <small>· ' + ago(x) + '</small></div>').join('');
+  const fresh = (G.sent || []).filter(x => x.to === ME && x.n > SENT.last);
+  if (fresh.length) { SENT.last = Math.max(...fresh.map(x => x.n));
+    const fr = fresh[fresh.length - 1]; document.querySelectorAll('#ring .seat[data-i="' + fr.from + '"]').forEach(sd => { sd.classList.remove('sentFrom'); void sd.offsetWidth; sd.classList.add('sentFrom'); setTimeout(() => sd.classList.remove('sentFrom'), 3500); });
+    try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {} }
+  else (G.sent || []).filter(x => x.to === ME && x.turn === (G.turns || 0)).forEach(x => document.querySelectorAll('#ring .seat[data-i="' + x.from + '"]').forEach(sd => sd.classList.add('sentFrom'))); // na een nieuwe render blijft de afzender oplichten
+}
 function fxImpact(G, c) {
   if (!FX2.on || !c) return; const pile = $('ring').querySelector('.pile'), at = fxAt(pile); if (!at) return; const fx = $('fx');
   const sp = c.r === 'SP', red = /[♥♦]/.test(c.s || ''), col = sp ? magicColor(c) : c.r === 'JK' ? '#ffcf4a' : red ? '#ff3b4f' : '#7fc8ff';
@@ -4788,6 +4815,7 @@ try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; $('sSha
 function render() {
   try { if (LEARN.n) learnSave(); } catch (e) {}
   try { tempoBtn(); } catch (e) {}
+  try { sentUi(HX.state()); } catch (e) {}
   try { noJumpBtn(); const G0 = HX.state(); if (G0 && NOJ.sent !== G0.t0 + ':' + NOJ.on) { NOJ.sent = G0.t0 + ':' + NOJ.on; noJumpSync(); } } catch (e) {}
   try { dsUi(HX.state()); } catch (e) {}
   try { crevUi(HX.state()); } catch (e) {}
@@ -6670,7 +6698,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32s';
+const HXV = '15 dec v32t';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
