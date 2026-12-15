@@ -235,7 +235,7 @@ button.klopNow{animation:klopP .9s infinite;border-color:#ffd166!important;box-s
 #fnBan.show{opacity:1;transform:translate(-50%,0);pointer-events:auto;cursor:pointer}
 #fnBan .fnTop{display:flex;gap:10px;align-items:center}#fnBan .fnc{width:34px;height:48px;margin:0;flex:0 0 auto;pointer-events:none}#fnBan .fnc .r{font-size:15px}#fnBan .fnc .s{font-size:12px}#fnBan .fnc .em{font-size:14px}
 #fnBan .fnN{font:400 24px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:#ffd166}#fnBan .fnP{font:700 12px Barlow,sans-serif;color:#fff;background:#ff7a1a;border-radius:8px;padding:1px 6px;vertical-align:middle}
-#fnBan .fnBy{font-size:11.5px;opacity:.85}#fnBan .fnW{margin-top:5px;font-size:14.5px;font-weight:700;line-height:1.25}#fnBan .fnE{margin-top:3px;font-size:12.5px;opacity:.92;line-height:1.25}#fnBan .fnH{margin-top:3px;font-size:10px;opacity:.55;text-align:right}
+#fnBan .fnBy{font-size:11.5px;opacity:.85}#fnBan .fnW{margin-top:5px;font-size:14.5px;font-weight:700;line-height:1.25}#fnBan .fnE{margin-top:3px;font-size:12.5px;opacity:.92;line-height:1.25}#fnBan .fnH{margin-top:3px;font-size:10px;opacity:.55;text-align:right;padding-right:4px}#fnBan{touch-action:none}#fnBan .fnX{position:absolute;top:6px;right:6px;width:30px;height:30px;padding:0;border-radius:50%;font-size:14px;line-height:28px;background:#0007;border:1px solid #fff4;color:#fff;z-index:2}
 
 /* 📖 Heatadex + 🧩 Dagpuzzel (15-12) */
 #dexBox .box{background:radial-gradient(120% 80% at 50% 0%,#2a0a3e,#12040a 70%);border-color:#c77dff}
@@ -4711,9 +4711,10 @@ function fnBanner(G, c) {
   let eff = (i0 > 0 ? L.slice(0, i0).reverse() : []).filter(l => !/PLAYER RATING|supporter|klopt|klop klop/.test(l)).slice(0, 2).join(' · ');
   const sac = L.slice(0, Math.max(0, i0) + 1).find(l => l.indexOf(nm) >= 0 && / offert .* op als /.test(l));
   const cat = sp ? (HX.SPEC[c.k] ? HX.SPEC[c.k].tag : '') : 'FUNCTIEKAART', w = typeof pwOf === 'function' ? pwOf(c) : null;
-  let b = $('fnBan'); if (!b) { b = document.createElement('div'); b.id = 'fnBan'; document.body.appendChild(b); b.onclick = () => { b.classList.remove('show'); try { showKu(c); } catch (e) {} }; }
+  let b = $('fnBan'); if (!b) { b = document.createElement('div'); b.id = 'fnBan'; document.body.appendChild(b); fnSwipe(b); }
+  b._card = c; FNB.closed = false;
   b.innerHTML = '<div class="fnTop">' + cardHtml(c, 'fnc') + '<div><div class="fnN">' + esc(nm) + (w ? ' <span class="fnP">⚡' + w[0] + '</span>' : '') + '</div><div class="fnBy">' + (by ? esc(by) + ' · ' : '') + esc(cat || '') + (sac ? ' · <b>opgeofferd</b>' : '') + '</div></div></div>' +
-    '<div class="fnW">' + (sac ? '🔁 ' + esc(sac.replace(/^.*? offert /, '').replace(/\.$/, '')) + ' — de functie van ' + esc(nm) + ' telt níet.' : '📌 ' + esc(ku ? ku[0] : '')) + '</div>' + (eff && !sac ? '<div class="fnE">➡ ' + esc(eff.length > 170 ? eff.slice(0, 168) + '…' : eff) + '</div>' : '') + '<div class="fnH">tik voor de volledige uitleg</div>';
+    '<div class="fnW">' + (sac ? '🔁 ' + esc(sac.replace(/^.*? offert /, '').replace(/\.$/, '')) + ' — de functie van ' + esc(nm) + ' telt níet.' : '📌 ' + esc(ku ? ku[0] : '')) + '</div>' + (eff && !sac ? '<div class="fnE">➡ ' + esc(eff.length > 170 ? eff.slice(0, 168) + '…' : eff) + '</div>' : '') + '<div class="fnH">tik = volledige uitleg · veeg weg ↑ ← →</div><button class="fnX" aria-label="Sluiten">✕</button>';
   b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   const sp0 = (G.opts && G.opts.speed) || 1100, dur = sp0 >= 4000 ? 9000 : sp0 >= 2700 ? 6500 : sp0 >= 1800 ? 5000 : sp0 >= 1100 ? 3800 : 2400;
   clearTimeout(FNB.tm); FNB.tm = setTimeout(() => b.classList.remove('show'), dur);
@@ -4754,6 +4755,19 @@ function sentUi(G) {
     const fr = fresh[fresh.length - 1]; document.querySelectorAll('#ring .seat[data-i="' + fr.from + '"]').forEach(sd => { sd.classList.remove('sentFrom'); void sd.offsetWidth; sd.classList.add('sentFrom'); setTimeout(() => sd.classList.remove('sentFrom'), 3500); });
     try { if (navigator.vibrate) navigator.vibrate(18); } catch (e) {} }
   else (G.sent || []).filter(x => x.to === ME && x.turn === (G.turns || 0)).forEach(x => document.querySelectorAll('#ring .seat[data-i="' + x.from + '"]').forEach(sd => sd.classList.add('sentFrom'))); // na een nieuwe render blijft de afzender oplichten
+}
+// Uitleg-banner wegvegen (Ricky 15-12): omhoog, links of rechts vegen of ✕ — tikken opent de volledige uitleg
+function fnSwipe(b) {
+  let sx = 0, sy = 0, dx = 0, dy = 0, down = false;
+  const hide = dir => { b.style.transition = 'transform .25s, opacity .25s'; b.style.transform = dir === 'up' ? 'translate(-50%,-140%)' : 'translate(' + (dir === 'l' ? '-160%' : '60%') + ',0)'; b.style.opacity = '0'; clearTimeout(FNB.tm); setTimeout(() => { b.classList.remove('show'); b.style.transform = ''; b.style.opacity = ''; b.style.transition = ''; }, 260); };
+  b.addEventListener('pointerdown', e => { if (e.target.closest('.fnX')) return; down = true; sx = e.clientX; sy = e.clientY; dx = dy = 0; b.style.transition = 'none'; try { b.setPointerCapture(e.pointerId); } catch (x) {} });
+  b.addEventListener('pointermove', e => { if (!down) return; dx = e.clientX - sx; dy = Math.min(0, e.clientY - sy); b.style.transform = 'translate(calc(-50% + ' + dx + 'px),' + dy + 'px)'; b.style.opacity = String(Math.max(0.2, 1 - (Math.abs(dx) + Math.abs(dy)) / 260)); });
+  b.addEventListener('pointerup', e => { if (!down) return; down = false;
+    if (dy < -35) return hide('up'); if (dx < -60) return hide('l'); if (dx > 60) return hide('r');
+    b.style.transition = ''; b.style.transform = ''; b.style.opacity = '';
+    if (Math.abs(dx) < 8 && Math.abs(dy) < 8) { b.classList.remove('show'); try { showKu(b._card); } catch (x) {} } });
+  b.addEventListener('pointercancel', () => { down = false; b.style.transition = ''; b.style.transform = ''; b.style.opacity = ''; });
+  b.addEventListener('click', e => { if (e.target.closest('.fnX')) { e.stopPropagation(); hide('up'); } });
 }
 function fxImpact(G, c) {
   if (!FX2.on || !c) return; const pile = $('ring').querySelector('.pile'), at = fxAt(pile); if (!at) return; const fx = $('fx');
@@ -6799,7 +6813,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33d';
+const HXV = '15 dec v33e';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
