@@ -214,6 +214,7 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
+button.klopNow{animation:klopP .9s infinite;border-color:#ffd166!important;box-shadow:0 0 16px #ffd166;color:#ffd166!important;opacity:1!important}@keyframes klopP{0%,100%{transform:scale(1)}15%{transform:scale(1.07) rotate(-2deg)}30%{transform:scale(1)}45%{transform:scale(1.07) rotate(2deg)}60%{transform:scale(1)}}
 .pile .heat .hlv{display:block;font:700 10.5px/1.2 Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.95}.hl1{color:#ffe08a}.hl5{color:#ffb347}.hl10{color:#ff7a1a}.hl15{color:#ff3b3b}.hl20{color:#ff4df0;text-shadow:0 0 6px #ff4df0}
 #bar{position:relative}
 #lostBan{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;border-radius:inherit;background:linear-gradient(90deg,rgba(120,10,10,.97),rgba(60,0,0,.97));border:2px solid #ff3b3b;color:#fff;opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1);text-align:left}
@@ -3327,6 +3328,7 @@ var HX = (function () {
     var hl = abCard(pi, 'healing');
     if (hl && n >= 25) { hl.ch = (hl.ch == null ? 2 : hl.ch) - 1; toBottom(pi); for (var kh = 0; kh < 7; kh++) { var ch = drawOne(randomDeck()); if (ch) p.hand.push(ch); } say('💚 HEALING: ' + p.name + ' verloor 25+ Heat — hand terug naar 7 kaarten (nog ' + hl.ch + 'x).'); if (hl.ch <= 0) { p.ab.splice(p.ab.indexOf(hl), 1); G.decks[randomDeck()].unshift(hl); } }
     p.knocked = false; p.last = 'pakt ' + n;
+    if (G.hp && n === 1 && hasAb(pi, 'water')) { G.hpMuur = G.hpMuur || {}; G.hpMuur[pi] = true; } // Water mag ook 1 kaart = 1 HP (Ricky 15-12)
     G.lostEv = { pi: pi, n: n, heat: hn0, by: G.lastHeat && G.lastHeat.by != null ? G.lastHeat.by : null, card: G.lastHeat && G.lastHeat.c ? name(G.lastHeat.c) : '', seq: (G.lostSeq = (G.lostSeq || 0) + 1), turn: G.turns || 0 }; // Ricky 15-12: duidelijk tonen wie de Heat verliest
     if (G.lostEv.by != null && G.lostEv.by !== pi) sentTo(pi, G.lostEv.by, '💥 je verloor de Heat — ' + n + ' kaarten gepakt', 'lost');
     say(p.name + ' kan niet verdedigen en pakt de Heat: ' + n + ' kaarten.' + (n >= 20 ? ' (Deck Split Rule)' : '') + ' 💥 HEAT COLLAPSE.' + (czLevel(n) ? ' [' + czName(czLevel(n)) + ' LVL ' + czLevel(n) + ']' : '') + (n > CZ_REC ? ' 🏆 NIEUW RECORD: meer dan ' + CZ_REC + ' kaarten!' : '') + (n >= 30 ? ' 🧠 EINSTEIN STATE — ' + p.name + ' heeft nu ' + p.hand.length + ' kaarten: meer kaarten = meer controle, niet meer chaos. Kies drie doelen.' : '')); G.lastCollapse = pi; G.collapseBy = G.collapseBy || {}; G.collapseBy[pi] = G.lastHeat ? G.lastHeat.by : null; if (G.opts.teamMode && G.capt && G.heatStart != null && teamOf(G.heatStart) !== teamOf(pi)) assist(G.heatStart, 'heat');
@@ -4732,6 +4734,14 @@ function lostUi(G) {
   LOSTV.pi = e.pi; LOSTV.until = Date.now() + 4000;
   document.querySelectorAll('#ring .seat[data-i="' + e.pi + '"]').forEach(sd => { sd.classList.remove('lostHeat'); void sd.offsetWidth; sd.classList.add('lostHeat'); setTimeout(() => sd.classList.remove('lostHeat'), 4000); });
 }
+const KLOPR = { key: null };
+function klopRemind(G) { // jij staat op 1 kaart en hebt nog niet geklopt → klop-geluid + knop laten pulseren
+  const me = G && G.players[ME]; if (!me || G.winner != null || (typeof WATCH !== 'undefined' && WATCH.on)) return;
+  const need = me.hand.length === 1 && !me.knocked, key = G.t0 + ':' + (G.turns || 0) + ':' + me.hand.length;
+  const kb = [...document.querySelectorAll('button')].find(b => /Klop 3x/.test(b.textContent)); if (kb) kb.classList.toggle('klopNow', need);
+  if (need && KLOPR.key !== key) { KLOPR.key = key; try { sfx('klop1'); } catch (e) {} try { if (navigator.vibrate) navigator.vibrate([40, 80, 40]); } catch (e) {} }
+  if (!need) KLOPR.key = null;
+}
 function sentUi(G) {
   const el = $('meFrom'); if (!el || !G) return; if (SENT.t0 !== G.t0) { SENT.t0 = G.t0; SENT.last = G.sentN || 0; }
   const mine = (G.sent || []).filter(x => x.to === ME && (G.turns || 0) - x.turn <= 8).slice(-3);
@@ -4942,6 +4952,7 @@ function render() {
     '<div class="hint" style="font-size:12px">' + (G.top && G.top.r === 'J' ? 'Symbool: <b>' + esc(G.suit) + '</b> · ' : '') + '</div></div>';
   try { deckFit(G); } catch (e) {}
   try { sentUi(G); } catch (e) {}
+  setTimeout(() => { try { klopRemind(HX.state()); } catch (e) {} }, 0);
   try { lostUi(G); } catch (e) {}
   try { const dk = !!G.opts.dark; document.body.classList.toggle('dark', dk); document.body.classList.toggle('dheat', dk && G.heat >= 20); darkBeat(dk && G.heat >= 40 && G.winner == null); } catch (e) {}
   try { $('ring').classList.toggle('hot', !!G.heat); $('ring').style.setProperty('--hh', Math.min(60, (G.heat || 0) * 2)); heatVision(G, myTurn); tokShow(G); } catch (e) {}
@@ -5814,7 +5825,7 @@ setInterval(() => {
     const on = otOn(G), cp = G.players[G.cur], mine = G.cur === ME && G.winner == null && !WATCH.on;
     // beurtmeldingen (online)
     if ((NET.mode === 'host' || NET.mode === 'client') && !WATCH.on) {
-      if (mine && !OT.myTurn) { buzz(G.phase === 'heat' ? [200, 80, 200, 80, 200] : [80, 60, 80]); try { sfx(G.phase === 'heat' ? 'heat' : 'knock'); } catch (e) {} document.body.classList.add('myturn'); setTimeout(() => document.body.classList.remove('myturn'), 1400); }
+      if (mine && !OT.myTurn) { buzz(G.phase === 'heat' ? [200, 80, 200, 80, 200] : [80, 60, 80]); try { sfx(G.phase === 'heat' ? 'heat' : 'turn'); } catch (e) {} document.body.classList.add('myturn'); setTimeout(() => document.body.classList.remove('myturn'), 1400); }
       const jm = !!myJump(G); if (jm && !OT.jump) buzz(40); OT.jump = jm;
     }
     OT.myTurn = mine;
@@ -6254,6 +6265,12 @@ function sfx(kind) {
   else if (kind === 'luckyhit') { [784, 988, 1175, 1568, 2093].forEach((f, i) => sfxTone(f, t + i * 0.05, 0.4, 'triangle', 0.08)); sfxTone(523, t, 0.5, 'sine', 0.08); } // Raak!
   else if (kind === 'extra') { sfxNoise(t, 0.09, 0.3, 1800); sfxTone(330, t + 0.05, 0.08, 'square', 0.06, 220); sfxTone(220, t + 0.14, 0.06, 'square', 0.05); } // Extra Kaart: kaart van de stapel trekken
   else if (kind === 'godhand') { [262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => sfxTone(f, t + i * 0.06, 1.4, 'sine', 0.06)); sfxTone(2093, t + 0.5, 1.2, 'triangle', 0.04, 2093); sfxTone(65, t, 1.2, 'sine', 0.2, 60); }
+  else if (kind === 'klop' || kind === 'klop1') { // 🚪 houten klop op tafel (Ricky 15-12)
+    const n = kind === 'klop' ? 3 : 2, c = SFX.ctx;
+    for (let k = 0; k < n; k++) { const tt = t + k * 0.17, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(170, tt); o.frequency.exponentialRampToValueAtTime(70, tt + 0.09); g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(kind === 'klop' ? 0.55 : 0.3, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 0.13); o.connect(g).connect(SFX.bus); o.start(tt); o.stop(tt + 0.15);
+      const nb = c.createBufferSource(), b = c.createBuffer(1, Math.floor(c.sampleRate * 0.05), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); nb.buffer = b; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 1.4; const ng = c.createGain(); ng.gain.value = kind === 'klop' ? 0.5 : 0.28; nb.connect(bp).connect(ng).connect(SFX.bus); nb.start(tt); }
+  }
+  else if (kind === 'turn') { sfxTone(660, t, 0.12, 'sine', 0.12); sfxTone(990, t + 0.1, 0.18, 'sine', 0.1); }
   else if (kind === 'knock') { sfxTone(180, t, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.14, 0.08, 'sine', 0.3, 90); sfxTone(180, t + 0.28, 0.08, 'sine', 0.3, 90); }
 }
 // ---------- eigen geluid per speciale kaart (Ricky 15-12) ----------
@@ -6309,6 +6326,7 @@ function sfxScan(G) {
   const top = G.log[0]; if (SFX.seen === top) return;
   let i = G.log.indexOf(SFX.seen); if (i < 0 || i > 6) i = 1; SFX.seen = top;
   const news = G.log.slice(0, i).join(' | '); if (Date.now() - SFX.last < 120) return; SFX.last = Date.now();
+  if (/\*klop klop klop\*/.test(news)) { sfx('klop'); return; }
   if (/GOD HAND/.test(news)) { sfx('godhand'); return; }
   if (/pakt (een verborgen )?Lucky Hand/.test(news)) { sfx(/Raak!/.test(news) ? 'luckyhit' : 'lucky'); return; }
   if (/pakt een Extra Kaart/.test(news)) { sfx('extra'); return; }
@@ -6781,7 +6799,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33b';
+const HXV = '15 dec v33c';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
