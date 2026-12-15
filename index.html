@@ -214,6 +214,13 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
+#lostBan{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;z-index:70;text-align:center;padding:12px 22px 10px;border-radius:18px;background:radial-gradient(circle at 50% 30%,rgba(120,10,10,.95),rgba(30,0,0,.95));border:3px solid #ff3b3b;box-shadow:0 0 40px #ff3b3baa;color:#fff;transition:transform .35s cubic-bezier(.2,1.5,.4,1),opacity .25s;max-width:92vw}
+#lostBan.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}#lostBan.me{border-color:#ffd166;box-shadow:0 0 50px #ffd166aa}
+#lostBan .lbI{font-size:40px;line-height:1;animation:lbBoom .6s both}#lostBan .lbN{font:400 30px/1.05 'Bebas Neue',sans-serif;letter-spacing:2px;color:#ffdddd}#lostBan.me .lbN{color:#ffd166}#lostBan .lbS{font-size:14px;margin-top:3px}
+@keyframes lbBoom{0%{transform:scale(.2) rotate(-20deg)}60%{transform:scale(1.4) rotate(8deg)}100%{transform:none}}
+#ring .seat.lostHeat{box-shadow:0 0 0 3px #ff3b3b,0 0 26px #ff3b3b!important;animation:lhShake .5s 2}
+@keyframes lhShake{25%{translate:-4px 0}75%{translate:4px 0}}
+
 #meFrom{margin:4px 0 6px;display:flex;flex-direction:column;gap:3px}
 #meFrom .mfR{font-size:13px;padding:4px 9px;border-radius:10px;background:rgba(40,8,60,.75);border:1px solid #c77dff88;line-height:1.25}
 #meFrom .mfR small{opacity:.7}#meFrom .mfK{opacity:.85;font-size:12px}#meFrom .mfR.nw{animation:mfIn .6s cubic-bezier(.2,1.4,.4,1) both;border-color:#ffd166;box-shadow:0 0 14px #ffd16688}
@@ -3310,6 +3317,8 @@ var HX = (function () {
     var hl = abCard(pi, 'healing');
     if (hl && n >= 25) { hl.ch = (hl.ch == null ? 2 : hl.ch) - 1; toBottom(pi); for (var kh = 0; kh < 7; kh++) { var ch = drawOne(randomDeck()); if (ch) p.hand.push(ch); } say('💚 HEALING: ' + p.name + ' verloor 25+ Heat — hand terug naar 7 kaarten (nog ' + hl.ch + 'x).'); if (hl.ch <= 0) { p.ab.splice(p.ab.indexOf(hl), 1); G.decks[randomDeck()].unshift(hl); } }
     p.knocked = false; p.last = 'pakt ' + n;
+    G.lostEv = { pi: pi, n: n, heat: hn0, by: G.lastHeat && G.lastHeat.by != null ? G.lastHeat.by : null, card: G.lastHeat && G.lastHeat.c ? name(G.lastHeat.c) : '', seq: (G.lostSeq = (G.lostSeq || 0) + 1), turn: G.turns || 0 }; // Ricky 15-12: duidelijk tonen wie de Heat verliest
+    if (G.lostEv.by != null && G.lostEv.by !== pi) sentTo(pi, G.lostEv.by, '💥 je verloor de Heat — ' + n + ' kaarten gepakt', 'lost');
     say(p.name + ' kan niet verdedigen en pakt de Heat: ' + n + ' kaarten.' + (n >= 20 ? ' (Deck Split Rule)' : '') + ' 💥 HEAT COLLAPSE.' + (czLevel(n) ? ' [' + czName(czLevel(n)) + ' LVL ' + czLevel(n) + ']' : '') + (n > CZ_REC ? ' 🏆 NIEUW RECORD: meer dan ' + CZ_REC + ' kaarten!' : '') + (n >= 30 ? ' 🧠 EINSTEIN STATE — ' + p.name + ' heeft nu ' + p.hand.length + ' kaarten: meer kaarten = meer controle, niet meer chaos. Kies drie doelen.' : '')); G.lastCollapse = pi; G.collapseBy = G.collapseBy || {}; G.collapseBy[pi] = G.lastHeat ? G.lastHeat.by : null; if (G.opts.teamMode && G.capt && G.heatStart != null && teamOf(G.heatStart) !== teamOf(pi)) assist(G.heatStart, 'heat');
     if (n >= 4 && p.hand.length && Math.random() < 0.15) { // Expose Regel: tijdens het pakken van de Heat valt soms een kaart open (kans = voorstel)
       var fc = p.hand[p.hand.length - 1 - Math.floor(Math.random() * Math.min(n, p.hand.length))], pool = [name(fc)];
@@ -4551,6 +4560,7 @@ try { myLogoApply(); } catch (e) {}
 function badges(G, i) {
   const p = G.players[i], b = p.ab.map(c => (AB_ICON[c.as || c.k] || '✨') + ' ' + HX.SPEC[c.k].n + (c.as ? ' (' + HX.SPEC[c.as].n + ')' : '') + (c.ch != null ? ' ×' + c.ch : ''));
   if (G.blood && G.blood.indexOf(i) >= 0) { const bo = G.blood[0] === i ? G.blood[1] : G.blood[0]; b.push('🩸 Blood met ' + (bo === ME ? 'jou' : G.players[bo].name)); }
+  if (G.lostEv && G.lostEv.pi === i && (G.turns || 0) - G.lostEv.turn <= 3) b.push('💥 verloor Heat (+' + G.lostEv.n + ')');
   if (G.vortex[i] > 0) { const V = (G.vxRd && G.vxRd[i]) ? (G.vxR || []).find(v => v.t.includes(i)) : null; b.push(V ? '🌀 Vortex ronde ' + Math.min(2, V.trk.rounds + 1) + '/2' + (V.trk.broke ? ' (gebroken)' : '') : '🌀 Vortex ' + G.vortex[i]); }
   if (G.hack && G.hack.by === i) b.push('💻 Hacker');
   if (G.insured[i]) b.push('🛡 verzekerd'); if (G.shield[i]) b.push('🛡 shield');
@@ -4650,6 +4660,20 @@ function fnBanner(G, c) {
 }
 // ---------- 📨 «Van X naar jou» (Ricky 15-12) ----------
 const SENT = { last: 0, t0: null };
+// 💥 Wie verliest de Heat (Ricky 15-12): grote melding + stoel licht rood op
+const LOSTV = { seq: 0, t0: null };
+function lostUi(G) {
+  if (!G) return; if (LOSTV.until > Date.now()) document.querySelectorAll('#ring .seat[data-i="' + LOSTV.pi + '"]').forEach(sd => sd.classList.add('lostHeat'));
+  if (LOSTV.t0 !== G.t0) { LOSTV.t0 = G.t0; LOSTV.seq = G.lostEv ? G.lostEv.seq : 0; return; } if (!G.lostEv) return;
+  if (G.lostEv.seq === LOSTV.seq) return; LOSTV.seq = G.lostEv.seq; const e = G.lostEv, p = G.players[e.pi]; if (!p) return;
+  const me = e.pi === ME, by = e.by != null && G.players[e.by] ? G.players[e.by].name : null;
+  let d = $('lostBan'); if (!d) { d = document.createElement('div'); d.id = 'lostBan'; document.body.appendChild(d); d.onclick = () => d.classList.remove('show'); }
+  d.className = me ? 'me' : '';
+  d.innerHTML = '<div class="lbI">💥</div><div class="lbN">' + (me ? 'JIJ VERLIEST' : esc(p.name).toUpperCase() + ' VERLIEST') + ' DE HEAT</div><div class="lbS">pakt <b>' + e.n + '</b> kaart' + (e.n === 1 ? '' : 'en') + (by && by !== p.name ? ' · Heat van <b>' + esc(by) + '</b>' + (e.card ? ' (' + esc(e.card) + ')' : '') : '') + '</div>';
+  void d.offsetWidth; d.classList.add('show'); const sp = G.opts.speed || 1100; clearTimeout(LOSTV.tm); LOSTV.tm = setTimeout(() => d.classList.remove('show'), sp >= 2700 ? 4500 : sp >= 1100 ? 2800 : 1800);
+  LOSTV.pi = e.pi; LOSTV.until = Date.now() + 4000;
+  document.querySelectorAll('#ring .seat[data-i="' + e.pi + '"]').forEach(sd => { sd.classList.remove('lostHeat'); void sd.offsetWidth; sd.classList.add('lostHeat'); setTimeout(() => sd.classList.remove('lostHeat'), 4000); });
+}
 function sentUi(G) {
   const el = $('meFrom'); if (!el || !G) return; if (SENT.t0 !== G.t0) { SENT.t0 = G.t0; SENT.last = G.sentN || 0; }
   const mine = (G.sent || []).filter(x => x.to === ME && (G.turns || 0) - x.turn <= 8).slice(-3);
@@ -4815,7 +4839,6 @@ try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; $('sSha
 function render() {
   try { if (LEARN.n) learnSave(); } catch (e) {}
   try { tempoBtn(); } catch (e) {}
-  try { sentUi(HX.state()); } catch (e) {}
   try { noJumpBtn(); const G0 = HX.state(); if (G0 && NOJ.sent !== G0.t0 + ':' + NOJ.on) { NOJ.sent = G0.t0 + ':' + NOJ.on; noJumpSync(); } } catch (e) {}
   try { dsUi(HX.state()); } catch (e) {}
   try { crevUi(HX.state()); } catch (e) {}
@@ -4860,6 +4883,8 @@ function render() {
   $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat + (HX.czLevel(G.heat) ? ' <span class="czb cz' + Math.min(10, HX.czLevel(G.heat)) + '" title="' + HX.czName(HX.czLevel(G.heat)) + '">💥 CZ ' + HX.czLevel(G.heat) + '</span>' : '') : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>' + (G.heat || G.lock ? '<div class="rotb ' + (G.dir === 1 ? 'fl' : 'bk') + '">' + dirTxt + '</div>' : '')) + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
     '<div class="hint" style="font-size:12px">' + (G.top && G.top.r === 'J' ? 'Symbool: <b>' + esc(G.suit) + '</b> · ' : '') + '</div></div>';
   try { deckFit(G); } catch (e) {}
+  try { sentUi(G); } catch (e) {}
+  try { lostUi(G); } catch (e) {}
   try { const dk = !!G.opts.dark; document.body.classList.toggle('dark', dk); document.body.classList.toggle('dheat', dk && G.heat >= 20); darkBeat(dk && G.heat >= 40 && G.winner == null); } catch (e) {}
   try { $('ring').classList.toggle('hot', !!G.heat); $('ring').style.setProperty('--hh', Math.min(60, (G.heat || 0) * 2)); heatVision(G, myTurn); tokShow(G); } catch (e) {}
   const cur = G.players[G.cur];
@@ -6698,7 +6723,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32t';
+const HXV = '15 dec v32u';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
