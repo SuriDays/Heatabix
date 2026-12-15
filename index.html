@@ -6874,7 +6874,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33g';
+const HXV = '15 dec v33h';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -7271,7 +7271,9 @@ function dpShare() {
   try { navigator.clipboard.writeText(txt); netMsg('📋 Gekopieerd — plak het in WhatsApp!'); $('coachT').innerHTML = '📋 Score gekopieerd — plak hem in WhatsApp!'; $('coach').style.display = 'block'; } catch (e) {}
 }
 // koppelen aan render
-(function () { const r0 = HX.hooks.render; HX.hooks.render = () => { r0(); try { const G = HX.state(); dexSee(G); dpCheck(G); } catch (e) {} }; })();
+let RB_T = 0;
+(function () { const r0 = HX.hooks.render; HX.hooks.render = () => { r0(); try { const G = HX.state(); dexSee(G); dpCheck(G); if (G && G.opts.botMem && Date.now() - RB_T > 15000) { RB_T = Date.now(); rbSave(); } } catch (e) {} }; })();
+try { window.addEventListener('pagehide', () => { try { rbSave(); } catch (e) {} }); document.addEventListener('visibilitychange', () => { if (document.hidden) try { rbSave(); } catch (e) {} }); } catch (e) {}
 setTimeout(() => { try { $('bDex').onclick = () => dexOpen(); $('sDex').onclick = () => dexOpen(); $('dexX').onclick = () => $('dexBox').classList.remove('show'); $('sDP').onclick = dpShow; } catch (e) { console.log('dex init', e); } }, 0);
 
 // ---------- 🤖 MIJN BOTS — eigen bots opslaan, kiezen en laten leren (15-12) ----------
