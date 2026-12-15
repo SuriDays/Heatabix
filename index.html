@@ -4339,7 +4339,7 @@ var KU = {
   graaf: ['Pak 1 tot 10 kaarten van een maindeck en speel daarna nog een keer.', 'Kaarten dicht pakken, pas kijken als alles gepakt is. Geen O.P.', 'Cancel, Dief; Cloon.'],
   poort: ['Bekijk de hand van een speler, pak er 1 kaart uit en speel nog een keer.', 'Nooit O.P, Overheat of O.P Ability. De gekozen speler mag reageren met Cancel(+), Dief(+), Cloon of Freeze. Wat je zag mag je niet delen.', 'Onzichtbaar is immuun.'],
   switch: ['Handen wisselen.', 'Jij wisselt met een ander, of twee anderen wisselen. Iedereen moet minimaal 2 kaarten hebben.', 'Cancel, Dief, Cloon, Freeze; Onzichtbaar niet.'],
-  min10: ['10 acties: gooi normale kaarten weg.', 'Gooi maximaal 10 normale kaarten weg (jij kiest welke, symbool maakt niet uit). Te weinig? MIN 10 GRAVE: trek open van het maindeck tot je 10 hebt. Normale kaart = direct op het speeldeck. Functie- of speciale kaart = open in je hand, je kunt niet meer winnen, maar je trekt alles af. 10 normale kaarten en hand leeg = 2 punten. In de game met eigen animatie.', 'Cancel, Dief, Cloon, Freeze.'],
+  min10: ['10 acties: gooi normale kaarten weg.', 'Gooi maximaal 10 normale kaarten weg (jij kiest welke, symbool maakt niet uit). Te weinig? MIN 10 GRAVE: trek open van het maindeck tot je 10 hebt. Normale kaart = direct op het speeldeck. Functie- of speciale kaart = open in je hand, je kunt niet meer winnen, maar je trekt alles af. 10 normale kaarten en hand leeg = 2 punten. Een –10-winst is dus 11 kaarten: de –10 zelf + 10 normale kaarten (met 11 normale kaarten + –10 houd je er 1 over). In de game met eigen animatie.', 'Cancel, Dief, Cloon, Freeze.'],
   weerkaats: ['Stuur een effect of de Heat door naar een speler naar keuze — of kies in Normal State wie de volgende beurt krijgt (Turn Redirection).', 'Geen Heat-kaart, maakt geen nieuwe Heat. Turn Redirection: jezelf kiezen mag niet; de gekozen speler krijgt een FSZ. Ook te offeren als Joker of A\'s.', '—'],
   j8as: ["Heat +5 met keuze: A's / Joker / Joker A's / Joker + 8 / volledig.", 'Kan een Heat Loop maken.', 'Stop Heat, Cancel.'],
   j10: ['Heat +10.', 'Niet opofferen (speciale Heatkaart).', 'Stop Heat, Cancel.'],
@@ -6799,7 +6799,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33c';
+const HXV = '15 dec v33d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
