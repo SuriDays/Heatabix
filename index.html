@@ -214,6 +214,7 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
+.pile .heat .hlv{display:block;font:700 10.5px/1.2 Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.95}.hl1{color:#ffe08a}.hl5{color:#ffb347}.hl10{color:#ff7a1a}.hl15{color:#ff3b3b}.hl20{color:#ff4df0;text-shadow:0 0 6px #ff4df0}
 #bar{position:relative}
 #lostBan{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;border-radius:inherit;background:linear-gradient(90deg,rgba(120,10,10,.97),rgba(60,0,0,.97));border:2px solid #ff3b3b;color:#fff;opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1);text-align:left}
 #lostBan.show{opacity:1;transform:none;pointer-events:auto}#lostBan.me{border-color:#ffd166;background:linear-gradient(90deg,rgba(110,60,0,.97),rgba(60,10,0,.97))}
@@ -1123,6 +1124,9 @@ var HX = (function () {
       else if (r === 'broke') say('🌀 Gebroken rotatie — er is over ' + vn + ' heen gespeeld: de Vortex telt opnieuw zodra ' + vn + ' weer aan de beurt is.');
       else if (r === 'half') say('🌀 Halve rotatie (Aas) — telt niet als spelersronde voor de Vortex.'); });
   }
+  // Heat-levels (Ricky 15-12): 0 rust · 2 klein · 5 middel · 10 middelgroot · 15 groot · 20 Lvl. 0 · 30+ Collapse Zone. Namen = voorstel.
+  var HEAT_LV = [[30, '', ''], [20, 'Meltdown Heat', 'Lvl. 0 — de rand van de Collapse Zone'], [15, 'Inferno Heat', 'grote Heat'], [10, 'Blaze Heat', 'middelgrote Heat'], [5, 'Flame Heat', 'middel Heat'], [1, 'Spark Heat', 'kleine Heat'], [0, 'Rust', 'geen Heat']];
+  function heatLv(h) { h = h || 0; if (h >= 30) return { n: czName(czLevel(h)), d: 'Collapse Zone Lvl. ' + czLevel(h), lv: 'cz' }; for (var i = 1; i < HEAT_LV.length; i++) if (h >= HEAT_LV[i][0]) return { n: HEAT_LV[i][1], d: HEAT_LV[i][2], lv: HEAT_LV[i][0] }; return { n: 'Rust', d: 'geen Heat', lv: 0 }; }
   function slowW(ms) { var sp = (G && G.opts.speed) || 1100; return sp >= 2700 ? Math.round(ms * Math.min(2.5, sp / 1800)) : ms; } // Ricky 15-12: trage levels voor nieuwe spelers — ook meer tijd om te reageren
   function nbr(i, st, dir) { var n = G.players.length, x = i; for (var k = 0; k < n; k++) { x = nextIdx(x, st < 0 ? -1 : 1, dir); if (x === i || !isOut(x)) return x; } return x; } // Ricky 15-12: buren slaan spelers in de Vortex (en wie uit is) over — door Vortex krijg je een nieuwe tegenstander links/rechts
   function nextIdx(i, steps, dir) { var n = G.players.length; return (((i + (dir || G.dir) * (steps == null ? 1 : steps)) % n) + n) % n; }
@@ -1868,7 +1872,7 @@ var HX = (function () {
         }
         if (!revBlock(pi)) { G.dir *= -1; say((sr ? "🔒 A's ROTATION LOCK — " : '') + "A's — tijd terug, de Heat (" + G.heat + ') gaat de andere kant op' + (sr ? ', nooit mee met de Shift.' : '.')); } return passTurn(1);
       }
-      G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + '.'); G.sniper = false; return passTurn(1);
+      G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + ' — ' + heatLv(G.heat).n + '.'); G.sniper = false; return passTurn(1);
     }
     if (c.r === 'JK' || c.r === '2') { G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
     if ((c.r === 'A' || c.r === '8') && G.blitzBy === pi && !(G.heat > 0)) { say('⚡ Blitz verandert de beurt, niet de rotatie — de ' + (c.r === 'A' ? 'A draait niets om' : '8 slaat niemand over') + '.'); return afterPlay(pi, c, 1); } // Ricky 14-12
@@ -1958,7 +1962,7 @@ var HX = (function () {
     if (!eff.lcd) { eff.lcd = 1; lcdTag(pi, c, was); }
     if (!heat && G.lock && !eff.banSeen) { eff.banSeen = 1; var lk0 = G.lock; banClear(pi); if (lk0 && !G.lock) eff.lockWas = 1; }
     if (G.heaven && (heavenHeat(k) || (a && a.f && heavenHeat(a.f)))) { say('☁ Heaven State: geen Heat — de Heat-functie van ' + name(c) + ' vervalt (FSZ).'); return fszPass(1); }
-    function addHeat(v, who) { if (!heat) G.heatStart = pi; G.lastHeat = { c: c, v: v, by: pi }; G.heat = (heat ? G.heat : 0) + v; capHeat(); G.lock = false; G.phase = 'heat'; say((heat ? 'Heat staat op ' : 'HEAT! ') + G.heat + (heat ? '.' : ' kaarten op het spel.')); }
+    function addHeat(v, who) { if (!heat) G.heatStart = pi; G.lastHeat = { c: c, v: v, by: pi }; G.heat = (heat ? G.heat : 0) + v; capHeat(); G.lock = false; G.phase = 'heat'; say((heat ? 'Heat staat op ' : 'HEAT! ') + G.heat + (heat ? '' : ' kaarten op het spel') + (G.heat < 30 ? ' — ' + heatLv(G.heat).n : '') + '.'); }
     // Onzichtbaar gekozen als doelwit = overtreding: functie vervalt, +2 kaarten, FSZ (Heat via de rotatie mag wel)
     var tg = [a.target, a.target2].filter(function (x) { return x != null && x !== pi && invis(x); });
     var targetsUsed = TARGETED.indexOf(k) >= 0 || ['weerkaats', 'magneet', 'demon'].indexOf(k) >= 0;
@@ -4280,7 +4284,7 @@ var HX = (function () {
     cloneQs: function (ri) { if (!G || !G.react || !G.react.eff) return []; var e = G.react.eff; if (!isSp(e.c) || e.exo || e.abil) return []; try { return specQuestions(ri, { r: 'SP', k: e.c.k, id: e.c.id }, e.was === 'heat').filter(function (q) { return q.k !== 'how'; }); } catch (x) { return []; } },
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
-    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, setNoJump: setNoJump, rtNew: rtNew, rtStep: rtStep, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
+    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, heatLv: heatLv, setNoJump: setNoJump, rtNew: rtNew, rtStep: rtStep, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     czLevel: czLevel, czName: czName, CZ_REC: CZ_REC, teamSignal: teamSignal, sigText: sigText, TSIG_TG: TSIG_TG, teamReveal: teamReveal, teamSwap: teamSwap, teamSwapReady: teamSwapReady, TSWAP_MAX: TSWAP_MAX, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
@@ -4926,7 +4930,7 @@ function render() {
   }).join('');
   const nx = G.players[((G.cur + G.dir) % N + N) % N].name, dirTxt = G.dir === 1 ? 'Heatflow ↺' : 'HeatBack ↻'; // op het scherm draait Heatflow (links → rechts aan jouw kant) tegen de klok in
   $('ring').classList.toggle('many', N >= 8); $('ring').classList.toggle('huge', N >= 11); $('ring').classList.toggle('giant', N >= 16);
-  $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat + (HX.czLevel(G.heat) ? ' <span class="czb cz' + Math.min(10, HX.czLevel(G.heat)) + '" title="' + HX.czName(HX.czLevel(G.heat)) + '">💥 CZ ' + HX.czLevel(G.heat) + '</span>' : '') : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>' + (G.heat || G.lock ? '<div class="rotb ' + (G.dir === 1 ? 'fl' : 'bk') + '">' + dirTxt + '</div>' : '')) + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
+  $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat + (!HX.czLevel(G.heat) ? ' <span class="hlv hl' + HX.heatLv(G.heat).lv + '" title="' + esc(HX.heatLv(G.heat).d) + '">' + esc(HX.heatLv(G.heat).n) + '</span>' : '') + (HX.czLevel(G.heat) ? ' <span class="czb cz' + Math.min(10, HX.czLevel(G.heat)) + '" title="' + HX.czName(HX.czLevel(G.heat)) + '">💥 CZ ' + HX.czLevel(G.heat) + '</span>' : '') : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>' + (G.heat || G.lock ? '<div class="rotb ' + (G.dir === 1 ? 'fl' : 'bk') + '">' + dirTxt + '</div>' : '')) + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
     '<div class="hint" style="font-size:12px">' + (G.top && G.top.r === 'J' ? 'Symbool: <b>' + esc(G.suit) + '</b> · ' : '') + '</div></div>';
   try { deckFit(G); } catch (e) {}
   try { sentUi(G); } catch (e) {}
@@ -6769,7 +6773,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32w';
+const HXV = '15 dec v32x';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
