@@ -214,6 +214,13 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
+#rbBox .box{background:radial-gradient(120% 80% at 50% 0%,#0d1f45,#050a18 70%);border-color:#3a6ed8}.rbH{margin:0;font:400 32px 'Bebas Neue',sans-serif;letter-spacing:2px;color:#8fb8ff}
+.rbUse{display:flex;gap:8px;align-items:center;margin:8px 0;padding:8px 10px;border-radius:12px;background:#ffffff10;font-size:14px;flex-wrap:wrap}.rbUse small{opacity:.75}
+.rbAdd{display:flex;gap:6px;margin:6px 0 10px}.rbAdd input{flex:1;padding:9px 12px;border-radius:12px;border:1px solid #fff4;background:#0006;color:#fff;font-size:15px}
+.rbList{display:flex;flex-direction:column;gap:6px}.rbI{display:flex;gap:8px;align-items:center;padding:8px;border-radius:12px;background:#ffffff0b;border:1px solid #ffffff1f;animation:dexIn .3s both}.rbI.on{border-color:#3a6ed8;background:#3a6ed822}
+.rbChk input{width:22px;height:22px}.rbE{font-size:28px}.rbT{flex:1;min-width:0}.rbT b{font-size:15px}.rbT small{font-size:11px;opacity:.8}.rbS{font-size:11.5px;opacity:.85;line-height:1.35}
+.rbBar{height:5px;border-radius:3px;background:#ffffff18;margin-top:4px;overflow:hidden}.rbBar i{display:block;height:100%;background:linear-gradient(90deg,#3a6ed8,#c77dff)}
+.rbAct{display:flex;flex-direction:column;gap:2px}.rbAct button{padding:1px 5px;font-size:12px;border-radius:7px;min-height:0;line-height:1.4}.rbChk{border:0!important;padding:0!important;margin:0!important;display:block!important}.rbI{padding:6px 8px}.rbS{font-size:11px}.rbRen{width:100%;padding:4px 8px;border-radius:8px;border:1px solid #fff5;background:#0008;color:#fff}
 #hpqBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,380px);padding:14px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#5a0a1e,#1a0308);border:2px solid #ff4d6d;box-shadow:0 0 40px #ff4d6d88;color:#fff;text-align:center;animation:mfIn .4s both}#hpqBox .hqT{font:400 30px 'Bebas Neue',sans-serif;letter-spacing:1px;color:#ff8fa3}#hpqBox .hqS{font-size:14px;margin:6px 0 10px}#hpqBox .acts{display:flex;flex-direction:column;gap:6px}
 button.klopNow{animation:klopP .9s infinite;border-color:#ffd166!important;box-shadow:0 0 16px #ffd166;color:#ffd166!important;opacity:1!important}@keyframes klopP{0%,100%{transform:scale(1)}15%{transform:scale(1.07) rotate(-2deg)}30%{transform:scale(1)}45%{transform:scale(1.07) rotate(2deg)}60%{transform:scale(1)}}
 .pile .heat .hlv{display:block;font:700 10.5px/1.2 Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.95}.hl1{color:#ffe08a}.hl5{color:#ffb347}.hl10{color:#ff7a1a}.hl15{color:#ff3b3b}.hl20{color:#ff4df0;text-shadow:0 0 6px #ff4df0}
@@ -544,7 +551,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Tempo bots <select id="sSpeed"><option value="6000">🐢 Beginner (heel traag — alles uitgelegd)</option><option value="4000">🐌 Leren (traag)</option><option value="2700">Heel rustig</option><option value="1800">Rustig</option><option value="1100" selected>Normaal</option><option value="650">Snel</option><option value="300">Turbo</option><option value="120">Super turbo</option></select></label>
   <p class="hint">Zonder hulp telt een verkeerde kaart als overtreding: +2 kaarten en beurt voorbij — net als aan tafel.</p>
   <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button><button id="sProf">👤 Mijn profiel</button></div>
-  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button><button id="sDP" style="background:linear-gradient(90deg,#0b6e4f,#14a37f);color:#fff">🧩 Dagpuzzel</button><button id="sDex">📖 Heatadex</button></div>
+  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button><button id="sDP" style="background:linear-gradient(90deg,#0b6e4f,#14a37f);color:#fff">🧩 Dagpuzzel</button><button id="sDex">📖 Heatadex</button><button id="sBotsR" style="background:linear-gradient(90deg,#1b3a6e,#3a6ed8);color:#fff">🤖 Mijn bots</button></div>
   <p class="hint" id="sResumeT" hidden></p>
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
     <h3 style="margin:0 0 4px;font-size:22px">🌐 Online met vrienden</h3>
@@ -620,6 +627,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="over" id="tutBox"><div class="box" style="max-width:460px"><div id="tutBody"></div><div class="acts"><button id="tutPrev">◀ Terug</button><button id="tutNext" class="go">Verder ▶</button><button id="tutX">Sluiten</button></div></div></div>
 <div id="coach" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:92vw;width:440px;background:#1d0a0c;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:15px"><b>🎓 Coach</b> <span id="coachT"></span> <button id="coachOk" style="float:right;margin-top:6px">OK</button></div>
 <div class="over" id="dexBox" style="z-index:94"><div class="box" style="max-width:640px;max-height:94vh;overflow:auto;padding:14px"><div id="dexC"></div><div class="acts" style="margin-top:10px"><button id="dexX">Sluiten</button></div></div></div>
+<div class="over" id="rbBox" style="z-index:94"><div class="box" style="max-width:560px;max-height:94vh;overflow:auto;padding:14px"><div id="rbC"></div><div class="acts" style="margin-top:10px"><button id="rbX">Klaar</button></div></div></div>
 <div class="over" id="dpBox" style="z-index:94"><div class="box" style="max-width:440px" id="dpC"></div></div>
 <div class="over" id="kuBox" style="z-index:99"><div class="box" style="max-width:420px"><div id="kuBody"></div><div class="acts"><button id="kuClose">Sluiten</button></div></div></div>
 <div class="over" id="suitBox"><div class="box"><h2 style="font-size:30px;margin:0">Boer — kies het nieuwe symbool</h2><div class="suits" id="suits"></div></div></div>
@@ -1741,7 +1749,18 @@ var HX = (function () {
   function botKnock(pi) { var p = P(pi); if (p.bot && p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP()) knock(pi); } // Onzichtbaar: hoeft niet te kloppen (Cold Win)
 
   // ---------- kaart spelen ----------
+  // 🤖 Eigen bots (Ricky 15-12): elke bot met een eigen geheugen leert van wat hij ziet — van jou (gewicht 1) en van de andere spelers aan tafel (gewicht 0,5)
+  function memRec(M, sit, c, w, ans) { M.p = M.p || {}; var o = M.p[sit] = M.p[sit] || { _n: 0 }, k = lKind(c); o._n += w; o[k] = (o[k] || 0) + w; M.n = (M.n || 0) + w; if (isSp(c) && ans && ans.how && ans.how !== 'func') M.sac = (M.sac || 0) + w; }
   function play(pi, cardId, ans) {
+    var BM = G && G.opts.botMem, oc = BM && G.winner == null ? P(pi).hand.find(function (x) { return x.id === cardId; }) : null, osit = oc ? lSit(pi) : null;
+    var r = play0(pi, cardId, ans);
+    if (r && oc) { var hum = !P(pi).bot; G.memPlays = G.memPlays || []; if (G.memPlays.length < 600) G.memPlays.push({ pi: pi, sit: osit, k: oc, hum: hum });
+      Object.keys(BM).forEach(function (j) { if (+j === pi || !BM[j]) return; var M = BM[j]; memRec(M, osit, oc, hum ? 1 : 0.5, ans); M.from = M.from || { me: 0, bots: 0 }; if (hum) M.from.me++; else M.from.bots++; }); }
+    return r;
+  }
+  // na het potje: de zetten van de winnaar tellen extra mee voor elke bot (zo leren ze wat werkt)
+  function memLearnWin() { var BM = G && G.opts.botMem; if (!BM || G.winner == null || G.memDone) return; G.memDone = 1; (G.memPlays || []).forEach(function (x) { if (x.pi !== G.winner) return; Object.keys(BM).forEach(function (j) { if (BM[j]) memRec(BM[j], x.sit, x.k, 1, null); }); }); }
+  function play0(pi, cardId, ans) {
     if (G && G.hpq) return false; // wacht op de HP+-keuze
     if (G && (G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.crev || G.tswap || (G.ds && G.ds.race))) return false;
     if (G && !(ans && ans.hk === 'off') && G.hack && G.hack.by !== pi && pi === G.cur && G.winner == null) { var hf = P(pi).hand.find(function (x) { return x.id === cardId && isSp(x) && (x.k === 'shuffle' || x.k === 'op'); }); if (hf) { var hbf = G.hack.by; G.hack = null; say('💻 ' + name(hf) + ' schakelt alles uit — het Hacker-commando van ' + P(hbf).name + ' eindigt (Ricky 15-12: Shuffle en O.P mag je altijd gooien in Hacker).'); } }
@@ -4162,7 +4181,7 @@ var HX = (function () {
   function lKind(c) { return isSp(c) ? c.k : isNormal(c) ? 'N' : c.r; }
   function lSit(pi) { var nx = P(nextIdx(pi)).hand.length, h = P(pi).hand.length; return (G.heat > 0 ? 'H' : 'N') + (nx <= 2 ? 'd' : 'n') + (h <= 2 ? 'e' : h <= 6 ? 'm' : 'b'); }
   function learnRec(sit, c, ans) { var L = G.opts.learn; if (!L) return; L.p = L.p || {}; var o = L.p[sit] = L.p[sit] || { _n: 0 }, k = lKind(c); o._n++; o[k] = (o[k] || 0) + 1; L.n = (L.n || 0) + 1; if (isSp(c)) { if (ans && ans.how && ans.how !== 'func') L.sac = (L.sac || 0) + 1; else L.fn = (L.fn || 0) + 1; } }
-  function learnBias(pi, c) { var L = G.opts.learn; if (!L || !L.p || lvl() === 'easy') return 0; var o = L.p[lSit(pi)]; if (!o || o._n < 4) return 0; return (lvl() === 'legend' ? 22 : 14) * ((o[lKind(c)] || 0) / o._n); }
+  function learnBias(pi, c) { var L = (G.opts.botMem && G.opts.botMem[pi]) || G.opts.learn; if (!L || !L.p || lvl() === 'easy') return 0; var o = L.p[lSit(pi)]; if (!o || o._n < 4) return 0; return (lvl() === 'legend' ? 22 : 14) * ((o[lKind(c)] || 0) / o._n); }
   var FSZ_PASS = ['snitch', 'supersnitch', 'vortex', 'potent', 'dark', 'abdief', 'golem', 'hacker', 'light', 'trashcan'];
   var AB_RANK = { blitz: 10, jumpinx: 9, mirror: 8, muur: 8, ghost: 8, noheat: 9, onzicht: 9, lucky: 7, explosion: 7, skip: 7, sun: 7, water: 6, net: 6, ladder: 6, star: 5, moon: 5, phoenix: 5, life: 6, aura2: 6, plus1: 4, healing: 5, doubleedge: 5, poison: 4, thiefeye: 4, reverse: 4, excuse: 5, abcancel: 6 };
   // Ricky 14-12 — bots plannen een winst via een Special Card met FSZ (Shuffle Win, Deck Win, Hacker Win, Graaf Win, Flow Win)
@@ -4324,7 +4343,7 @@ var HX = (function () {
     cloneQs: function (ri) { if (!G || !G.react || !G.react.eff) return []; var e = G.react.eff; if (!isSp(e.c) || e.exo || e.abil) return []; try { return specQuestions(ri, { r: 'SP', k: e.c.k, id: e.c.id }, e.was === 'heat').filter(function (q) { return q.k !== 'how'; }); } catch (x) { return []; } },
     legal: legal, legalCards: legalCards, questions: questions, name: name, isWin: isWin, SUITS: SUITS, SPEC: SPEC,
     exodia: exodia, canExodia: canExodia, setAwake: function (i, c) { if (G) { G.awakeGuess = G.awakeGuess || {}; G.awakeGuess[i] = c; } },
-    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, hpPlus: hpPlusDo, heatLv: heatLv, setNoJump: setNoJump, rtNew: rtNew, rtStep: rtStep, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
+    moonJump: moonJump, dsSlam: dsSlam, moonCards: moonCards, blitz: blitz, blitzCards: blitzCards, skipTurn: skipTurn, canSkip: canSkip, shineOut: shineOut, abCard: abCard, freezeOut: freezeOut, canFreeze: canFreeze, memLearnWin: memLearnWin, hpPlus: hpPlusDo, heatLv: heatLv, setNoJump: setNoJump, rtNew: rtNew, rtStep: rtStep, canDivine: canDivine, winChain: winChain, canStopX: canStopX, stopHeatX: stopHeatX, _botAct: botAct, abCancelOpts: abCancelOpts, abCancel: abCancel, botChoice: botChoice, crevGo: crevGo, crevLate: crevLate, freeChain: freeChain, divine: divine, DIV: DIV, reverseTurn: reverseTurn, canReverse: canReverse,
     hackName: function () { return G && G.hack ? hackName() : ''; }, ladder: ladder, ladderCards: ladderCards, hasAb: hasAb, invis: invis, HACK: HACK, activateOut: activateOut, funcOk: funcOk, hackHits: hackHits,
     czLevel: czLevel, czName: czName, CZ_REC: CZ_REC, teamSignal: teamSignal, sigText: sigText, TSIG_TG: TSIG_TG, teamReveal: teamReveal, teamSwap: teamSwap, teamSwapReady: teamSwapReady, TSWAP_MAX: TSWAP_MAX, TSIG: TSIG, TSIG_T: TSIG_T, bixDraw: bixDraw, bixTake: bixTake, bixDiscard: bixDiscard, bixHalf: bixHalf, bixBest: bixBest, bixKey: bixKey, bixKeyName: bixKeyName, BIXP: BIXP,
     lhUsed: function (pi) { return lhUsed(pi); }, canShieldEscape: function (pi) { return canShieldEscape(pi); }, shieldEscape: shieldEscape, invisAnswer: invisAnswer, netPick: netPick, netCards: function (pi) { return netCards(pi); }, placementFail: placementFail, guess25: guess25,
@@ -5139,6 +5158,7 @@ function showEnd(G) {
   $('endTab').innerHTML = '<tr><th>Plaats</th><th>Speler</th><th class="n">' + (G.result.hp ? 'HP' : 'Kaarten over') + '</th><th class="n">Punten</th><th class="n">⭐ Rating</th></tr>' +
     G.result.places.map(x => '<tr><td>' + x.place + 'e</td><td>' + esc(G.players[x.i].name) + (x.i === G.winner ? ' 🏆' : '') + (x.i === G.result.slip ? ' (slip)' : '') + '</td><td class="n">' + (G.result.hp ? G.hp[x.i] : G.players[x.i].hand.length) + '</td><td class="n">' + G.players[x.i].score + '</td><td class="n" title="' + esc(((G.result.rating && G.result.rating.list[x.i]) || { why: [] }).why.join(' · ')) + '">' + (G.result.rating ? G.result.rating.list[x.i].v.toFixed(1) + (G.result.rating.mvp === x.i ? ' 🏅MVP' : '') : '—') + '</td></tr>').join('');
   if (G.result.teamPts) $('endS').textContent += ' · 👥 Teampunten: ' + G.result.teamPts.map((v, t) => HX.TEAMICON[t % 12] + ' team ' + (t + 1) + ' (' + G.players.filter((p, i) => HX.teamOf(i) === t).map(p => p.name).join(' + ') + ') ' + v).join(' — ');
+  try { rosterEnd(G); } catch (e) { console.log('ROSTER ' + e.message); }
   try { profEnd(G); } catch (e) { console.log('PROF ' + e.message); }
   scRecord(G); tourEnd(G); try { olyEnd(G); } catch (e) {} try { hpmEnd(G); } catch (e) {} watchEnd(G); try { storyEnd(G); labEnd(G); } catch (e) {} try { xpEnd(G); } catch (e) {} try { allianceEnd(G); } catch (e) {}
   try { $('eRematch').hidden = !(NET.mode === 'local' && !TOUR.on && !WATCH.on && G.winner !== ME && !G.opts.rematch && !G.opts.hp); } catch (e) {}
@@ -5281,6 +5301,7 @@ function start(keepScore) {
   try { XP.maxHand = 0; XP.h50 = false; XP.h50fail = false; } catch (e) {}
   try { teamFix(opts); } catch (e) {}
   try { delete opts.learn; if ($('sLearn').checked && NET.mode === 'local' && !WATCH.on) opts.learn = LEARN; } catch (e) {}
+  try { rbAttach(opts); } catch (e) {}
   HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
   try { if (TOUR.on && !opts.tiebreak) tourStageShow(); } catch (e) {}
   try { knockRitual('start'); } catch (e) {}
@@ -5292,7 +5313,7 @@ $('sGo').onclick = () => {
   help = $('sHelp').checked;
   const fv = +$('sF1').value, many = +$('sMany').value;
   const own = ownNames();
-  const names = BOTS.map((b, i) => own[i] || b).slice(0, n);
+  let names = BOTS.map((b, i) => own[i] || b).slice(0, n); try { const rn = rosterNames(); if (rn && NET.mode === 'local') names = rn.slice(0, 19); } catch (e) {}
   $('sOthers').value = BOTS.map((b, i) => own[i] || b).join(', ');
   opts = { names: [nm].concat(names), jumpIn: $('sJump').checked, softJump: $('sSoft').checked, speed: +$('sSpeed').value, fase1: (fv || $('sSel').checked) ? many : 0, fase: Math.max(1, fv), sel: $('sSel').checked, give: $('sGive').value || undefined };
   modeOpts(opts);
@@ -5957,7 +5978,7 @@ function rsSave() {
     try {
       if (G.winner != null) { localStorage.removeItem('hx-save'); return; }
       G.playedMs = Date.now() - G.t0;
-      localStorage.setItem('hx-save', JSON.stringify({ g: G, o: opts, h: help, t: Date.now(), tour: TOUR, watch: { on: WATCH.on, loop: WATCH.loop, vote: WATCH.vote } }));
+      localStorage.setItem('hx-save', JSON.stringify({ g: G, o: opts, h: help, t: Date.now(), tour: TOUR, watch: { on: WATCH.on, loop: WATCH.loop, vote: WATCH.vote } }, (k, v) => (k === 'botMem' || k === 'memPlays' || k === 'learn') ? undefined : v)); // geheugens van bots staan apart in «Mijn bots»
     } catch (e) {}
   }, 400);
 }
@@ -5975,6 +5996,7 @@ $('sResume').onclick = () => {
   $('setup').classList.remove('show'); $('endBox').classList.remove('show'); $('endBox').dataset.shown = '';
   if (sv.tour && sv.tour.on) Object.assign(TOUR, sv.tour); else TOUR.on = false;
   if (sv.watch) { WATCH.on = !!sv.watch.on; WATCH.loop = !!sv.watch.loop; WATCH.vote = sv.watch.vote; }
+  try { if (sv.g.opts) { if ($('sLearn').checked) sv.g.opts.learn = LEARN; rbAttach(sv.g.opts); } } catch (e) {}
   HX.resume(sv.g); render();
 };
 rsOffer();
@@ -6852,7 +6874,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v33f';
+const HXV = '15 dec v33g';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -7251,6 +7273,51 @@ function dpShare() {
 // koppelen aan render
 (function () { const r0 = HX.hooks.render; HX.hooks.render = () => { r0(); try { const G = HX.state(); dexSee(G); dpCheck(G); } catch (e) {} }; })();
 setTimeout(() => { try { $('bDex').onclick = () => dexOpen(); $('sDex').onclick = () => dexOpen(); $('dexX').onclick = () => $('dexBox').classList.remove('show'); $('sDP').onclick = dpShow; } catch (e) { console.log('dex init', e); } }, 0);
+
+// ---------- 🤖 MIJN BOTS — eigen bots opslaan, kiezen en laten leren (15-12) ----------
+const ROSTER = { bots: {}, use: false };
+try { const r = JSON.parse(localStorage.getItem('hx-roster') || 'null'); if (r) Object.assign(ROSTER, r); } catch (e) {}
+const RB_EMO = ['🦊', '🐺', '🦁', '🐯', '🐲', '🦅', '🐍', '🦈', '🐼', '🦉', '🐙', '🦄', '🐝', '🦂', '🐆', '🦍', '🐊', '🦋', '🐸', '🦖'];
+function rbSave() { try { localStorage.setItem('hx-roster', JSON.stringify(ROSTER)); } catch (e) {} }
+function rbNew(name, on) { return { name: name, emo: RB_EMO[Object.keys(ROSTER.bots).length % RB_EMO.length], on: !!on, created: Date.now(), mem: { p: {}, n: 0, from: { me: 0, bots: 0 } }, st: { g: 0, w: 0, pts: 0, place: 0, heat: 0, maxHeat: 0 } }; }
+if (!Object.keys(ROSTER.bots).length) { BOTS.forEach((b, i) => { ROSTER.bots[b] = rbNew(b, i < 3); }); rbSave(); }
+function rbPicked() { return Object.values(ROSTER.bots).filter(b => b.on).sort((a, b) => (a.ord || 0) - (b.ord || 0)); }
+function rosterNames() { if (!ROSTER.use) return null; const p = rbPicked(); return p.length ? p.map(b => b.name).slice(0, 19) : null; }
+function rbFav(b) { const t = {}; Object.values((b.mem && b.mem.p) || {}).forEach(o => Object.keys(o).forEach(k => { if (k !== '_n') t[k] = (t[k] || 0) + o[k]; })); const k = Object.keys(t).filter(x => x !== 'N').sort((a, c) => t[c] - t[a])[0]; return k ? (HX.SPEC[k] ? HX.SPEC[k].n : { JK: 'Joker', A: 'Aas', '2': 'Twee', '7': 'Zeven', '8': 'Acht', J: 'Boer', K: 'Heer' }[k] || k) : '—'; }
+function rbStyle(b) { const m = b.mem || {}, p = m.p || {}; let heat = 0, tot = 0; Object.keys(p).forEach(s => { const o = p[s]; tot += o._n; ['JK', '2'].forEach(k => heat += o[k] || 0); Object.keys(o).forEach(k => { if (HX.SPEC[k] && HX.SPEC[k].heat) heat += o[k]; }); });
+  if (tot < 15) return 'nog aan het leren'; const hr = heat / tot; return hr > 0.22 ? '🔥 aanvaller' : (m.sac || 0) / tot > 0.08 ? '🎭 tacticus (offert vaak op)' : hr < 0.08 ? '🛡 voorzichtig' : '⚖ allround'; }
+function rbOpen() { $('rbBox').classList.add('show'); rbDraw(); }
+function rbDraw() {
+  const bs = Object.values(ROSTER.bots).sort((a, b) => (b.on - a.on) || (b.st.g - a.st.g) || a.name.localeCompare(b.name)), pk = rbPicked();
+  $('rbC').innerHTML = '<h2 class="rbH">🤖 Mijn bots</h2><div class="hint">Elke bot heeft zijn eigen geheugen en statistieken. Ze leren van jou (jouw zetten tellen dubbel), van elkaar, en het meest van wie wint. Vink aan wie meedoet.</div>' +
+    '<label class="rbUse"><input type="checkbox" id="rbUse"' + (ROSTER.use ? ' checked' : '') + '> <b>Speel met mijn gekozen bots</b> <small>(' + pk.length + ' gekozen — het aantal bots volgt je keuze)</small></label>' +
+    '<div class="rbAdd"><input id="rbNm" maxlength="14" placeholder="Nieuwe bot — naam…"><button id="rbAddB" class="go">＋ Opslaan</button></div>' +
+    '<div class="rbList">' + bs.map(b => { const st = b.st, wp = st.g ? Math.round(st.w / st.g * 100) : 0, lm = Math.round((b.mem && b.mem.n) || 0), fr = (b.mem && b.mem.from) || { me: 0, bots: 0 };
+      return '<div class="rbI' + (b.on ? ' on' : '') + '" data-n="' + esc(b.name) + '"><label class="rbChk"><input type="checkbox" data-on="' + esc(b.name) + '"' + (b.on ? ' checked' : '') + '></label><div class="rbE">' + b.emo + '</div><div class="rbT"><b>' + esc(b.name) + '</b> <small>' + rbStyle(b) + '</small><div class="rbS">🎮 ' + st.g + ' · 🏆 ' + st.w + ' (' + wp + '%) · ⭐ ' + st.pts + ' pt · 🔥 max ' + st.maxHeat + '</div><div class="rbS">🧠 ' + lm + ' zetten geleerd (👤 ' + fr.me + ' van jou · 🤖 ' + fr.bots + ' van bots) · ❤ ' + esc(rbFav(b)) + '</div><div class="rbBar"><i style="width:' + Math.min(100, Math.round(lm / 4)) + '%"></i></div></div><div class="rbAct"><button data-ren="' + esc(b.name) + '" title="Naam wijzigen">✏</button><button data-rst="' + esc(b.name) + '" title="Geheugen wissen">🧽</button><button data-del="' + esc(b.name) + '" title="Verwijderen">🗑</button></div></div>'; }).join('') + '</div>';
+  $('rbUse').onchange = e => { ROSTER.use = e.target.checked; rbSave(); rbApply(); rbDraw(); };
+  const add = () => { const v = ($('rbNm').value || '').trim().slice(0, 14); if (!v || ROSTER.bots[v]) { $('rbNm').focus(); return; } ROSTER.bots[v] = rbNew(v, true); ROSTER.bots[v].ord = Date.now(); rbSave(); rbApply(); rbDraw(); };
+  $('rbAddB').onclick = add; $('rbNm').onkeydown = e => { if (e.key === 'Enter') add(); };
+  $('rbC').querySelectorAll('[data-on]').forEach(x => x.onchange = () => { const b = ROSTER.bots[x.dataset.on]; b.on = x.checked; b.ord = Date.now(); rbSave(); rbApply(); rbDraw(); });
+  $('rbC').querySelectorAll('[data-del]').forEach(x => x.onclick = () => { const n = x.dataset.del; if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = '❓'; x.title = 'Nog een keer tikken = verwijderen'; setTimeout(() => { x.dataset.sure = ''; x.textContent = '🗑'; }, 2500); return; } delete ROSTER.bots[n]; rbSave(); rbApply(); rbDraw(); });
+  $('rbC').querySelectorAll('[data-rst]').forEach(x => x.onclick = () => { const b = ROSTER.bots[x.dataset.rst]; if (x.dataset.sure !== '1') { x.dataset.sure = '1'; x.textContent = '❓'; setTimeout(() => { x.dataset.sure = ''; x.textContent = '🧽'; }, 2500); return; } b.mem = { p: {}, n: 0, from: { me: 0, bots: 0 } }; rbSave(); rbDraw(); });
+  $('rbC').querySelectorAll('[data-ren]').forEach(x => x.onclick = () => { const row = x.closest('.rbI'), old = x.dataset.ren, t = row.querySelector('.rbT b'); t.innerHTML = '<input class="rbRen" maxlength="14" value="' + esc(old) + '">'; const inp = t.querySelector('input'); inp.focus(); inp.select();
+    const done = () => { const v = (inp.value || '').trim().slice(0, 14); if (v && v !== old && !ROSTER.bots[v]) { const b = ROSTER.bots[old]; delete ROSTER.bots[old]; b.name = v; ROSTER.bots[v] = b; rbSave(); rbApply(); } rbDraw(); };
+    inp.onkeydown = e => { if (e.key === 'Enter') done(); }; inp.onblur = done; });
+}
+function rbApply() { // zet de gekozen bots in het startmenu
+  const rn = rosterNames(); if (!rn) return; try { $('sOthers').value = rn.join(', '); const sb = $('sBots'), want = String(rn.length); if ([...sb.options].some(o => o.value === want)) sb.value = want; else sb.value = sb.options[sb.options.length - 1].value; } catch (e) {}
+}
+// koppel geheugen aan de stoelen bij de start
+function rbAttach(opts) {
+  try { if (NET.mode !== 'local' || !opts || !opts.names) return; const bm = {}; opts.names.forEach((nm, i) => { if (i === 0) return; const b = ROSTER.bots[nm]; if (b) { b.mem = b.mem || { p: {}, n: 0, from: { me: 0, bots: 0 } }; bm[i] = b.mem; } }); if (Object.keys(bm).length) opts.botMem = bm; else delete opts.botMem; } catch (e) {}
+}
+function rosterEnd(G) {
+  if (!G || !G.opts.botMem || G.rbDone) return; G.rbDone = 1; try { HX.memLearnWin(); } catch (e) {}
+  const pl = (G.result && G.result.places) || [];
+  G.players.forEach((p, i) => { const b = ROSTER.bots[p.name]; if (!b || i === ME || !G.opts.botMem[i]) return; b.st.g++; if (G.winner === i) { b.st.w++; b.st.pts += (G.result && G.result.pts) || 0; } const pp = pl.find(x => x.i === i); if (pp) b.st.place += pp.place; const mh = (G.eatMax && G.eatMax[i]) || 0; if (mh > b.st.maxHeat) b.st.maxHeat = mh; });
+  rbSave();
+}
+setTimeout(() => { try { $('sBotsR').onclick = rbOpen; $('rbX').onclick = () => $('rbBox').classList.remove('show'); rbApply(); } catch (e) { console.log('roster init', e); } }, 0);
 
 // ---------- Offline spelen: de game wordt op je telefoon bewaard (alleen op de GitHub-site) ----------
 try { if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
