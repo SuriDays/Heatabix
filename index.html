@@ -214,8 +214,30 @@ body.nopop .seat .pop{display:none}
 body.nofx #fx .ftxt,body.nofx #fx .flame,body.nofx #fx .steam,body.nofx #fx .wave,body.nofx #fx .slash,body.nofx #ring .beam,body.nofx #fx .stamp{display:none!important}
 /* Ricky 14-12: Heat-stand en rotatie altijd duidelijk — nooit bedekt door de offer-badge of de maindecks */
 #ring .pile{z-index:7}
-.pile .heat{position:relative;z-index:9;display:inline-block;background:rgba(25,4,6,.9);border:1px solid rgba(255,140,60,.55);border-radius:10px;padding:1px 10px;font-size:22px;box-shadow:0 0 10px rgba(0,0,0,.6)}
+/* 📖 Heatadex + 🧩 Dagpuzzel (15-12) */
+#dexBox .box{background:radial-gradient(120% 80% at 50% 0%,#2a0a3e,#12040a 70%);border-color:#c77dff}
+.dexHead h2{margin:0;font:400 34px 'Bebas Neue',sans-serif;letter-spacing:2px;background:linear-gradient(90deg,#ffd166,#ff6b6b,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dexBar{position:relative;height:22px;border-radius:11px;background:#ffffff18;overflow:hidden;margin:6px 0}.dexBar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ff9f1c,#ff3b6b,#c77dff);transition:width 1s}.dexBar span{position:relative;display:block;text-align:center;font:700 12px/22px Barlow,sans-serif;text-shadow:0 1px 2px #000}
+#dexQ{width:100%;margin:6px 0;padding:9px 12px;border-radius:12px;border:1px solid #fff4;background:#0006;color:#fff;font-size:15px}.dexAll{display:flex;justify-content:flex-start;gap:6px;align-items:center;font-size:12px;opacity:.85}
+.dexChips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px;margin:8px 0;padding-bottom:4px;-webkit-overflow-scrolling:touch}.dexChips button{flex:0 0 auto;white-space:nowrap}.dexChips button{font-size:11.5px;padding:4px 9px;border-radius:20px;background:#ffffff14;border:1px solid #fff3}.dexChips button.on{background:#c77dff;color:#12040a;border-color:#fff}
+.dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.dexI{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 6px;border-radius:12px;background:#ffffff0d;border:1px solid #fff2;color:#fff;animation:dexIn .35s both}
+.dexI b{font-size:12px;line-height:1.1;text-align:center}.dexI small{font-size:10.5px;opacity:.8}.dexR{position:absolute;top:3px;left:5px;font:700 9.5px Barlow,sans-serif;opacity:.6}
+.dexCd .card{width:46px;height:64px;margin:0;pointer-events:none}.dexCd .card .r{font-size:20px}.dexCd .card .s{font-size:16px}.dexCd .card .em{font-size:18px}
+.dexI.lock .dexCd{filter:brightness(0) drop-shadow(0 0 4px #c77dff)}
+.dexI.tO{border-color:#fff;box-shadow:0 0 14px #ffd166}.dexI.tS{border-color:#ffd166}.dexI.tA{border-color:#ff9f1c}.dexI.tB{border-color:#4cc9f0}
+.dexI.shake{animation:dexSh .4s}
+@keyframes dexIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes dexSh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.dexT{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:120;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,#2a0a3e,#5a1a6e);border:2px solid #c77dff;box-shadow:0 8px 30px #c77dff88;color:#fff;animation:dexTin .45s cubic-bezier(.2,1.4,.4,1) both;cursor:pointer}
+.dexT span{font-size:26px}.dexT b{display:block;font-size:13px}.dexT small{font-size:12px;opacity:.9}.dexT.out{transition:.5s;opacity:0;transform:translate(-50%,-20px)}
+@keyframes dexTin{from{opacity:0;transform:translate(-50%,-30px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
+#dpBox .box{background:radial-gradient(120% 80% at 50% 0%,#0b3a2e,#06140f 70%);border-color:#14a37f}
+.dpGoal{margin:10px 0;padding:10px;border-radius:12px;background:#ffffff12;font-size:14px}.dpStat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;text-align:center}.dpStat div{background:#0005;border-radius:12px;padding:8px 4px}.dpStat b{display:block;font-size:22px}.dpStat small{font-size:11px;opacity:.85}
+
+#ring .deck{z-index:12}#ring .deck:disabled{opacity:.8;filter:saturate(.75)} /* Ricky 15-12: maindecks altijd zichtbaar — boven stoelen en emoji's */
+.pile .heat{position:relative;z-index:9;display:table;margin:4px auto 0;background:rgba(25,4,6,.9);border:1px solid rgba(255,140,60,.55);border-radius:10px;padding:1px 10px;font-size:22px;box-shadow:0 0 10px rgba(0,0,0,.6)}
 .pile .heat.on{font-size:26px;border-color:#ff7a1a}
+@media(max-width:760px){.pile .heat{font-size:19px;padding:0 7px}.pile .heat.on{font-size:22px}.pile .rotb{font-size:12px;line-height:15px}}
 .pile .rotb{position:relative;z-index:9;font-size:14px;line-height:18px;box-shadow:0 0 8px rgba(0,0,0,.7)}
 .pile .sacr .sl{max-width:150px;overflow:hidden;text-overflow:ellipsis;font-size:10px}
 .pile .sacr .sv{font-size:22px;padding:2px 9px 0}
@@ -397,7 +419,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bProf" title="Mijn spelersprofiel">👤 Profiel</button><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bProf" title="Mijn spelersprofiel">👤 Profiel</button><button id="bDex" title="Heatadex — alle kaarten">📖 Heatadex</button><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -495,7 +517,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Tempo bots <select id="sSpeed"><option value="1800">Rustig</option><option value="1100" selected>Normaal</option><option value="650">Snel</option><option value="300">Turbo</option><option value="120">Super turbo</option></select></label>
   <p class="hint">Zonder hulp telt een verkeerde kaart als overtreding: +2 kaarten en beurt voorbij — net als aan tafel.</p>
   <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button><button id="sProf">👤 Mijn profiel</button></div>
-  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button></div>
+  <div class="acts" style="margin-top:6px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button><button id="sDP" style="background:linear-gradient(90deg,#0b6e4f,#14a37f);color:#fff">🧩 Dagpuzzel</button><button id="sDex">📖 Heatadex</button></div>
   <p class="hint" id="sResumeT" hidden></p>
   <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
     <h3 style="margin:0 0 4px;font-size:22px">🌐 Online met vrienden</h3>
@@ -570,7 +592,9 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div id="talkPanel" hidden style="position:fixed;right:6px;bottom:6px;z-index:62;width:min(340px,94vw);background:#1d0a0c;border:2px solid var(--gold);border-radius:14px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.5)"><div style="display:flex;align-items:center;gap:6px"><b id="talkT" style="flex:1;font-size:14px">🔊 Tafel-voice</b><button id="talkMin" style="padding:2px 10px;min-height:0">▾</button><button id="talkX" style="padding:2px 10px;min-height:0">Verlaat</button></div><div id="talkWrap" style="margin-top:6px"></div><p class="hint" id="talkHint" style="margin:4px 0 0;font-size:12px">Tik in het venster op «Join» en geef toegang tot je microfoon. Iedereen aan deze tafel komt in dezelfde spraakkamer.</p></div>
 <div class="over" id="tutBox"><div class="box" style="max-width:460px"><div id="tutBody"></div><div class="acts"><button id="tutPrev">◀ Terug</button><button id="tutNext" class="go">Verder ▶</button><button id="tutX">Sluiten</button></div></div></div>
 <div id="coach" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:92vw;width:440px;background:#1d0a0c;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:15px"><b>🎓 Coach</b> <span id="coachT"></span> <button id="coachOk" style="float:right;margin-top:6px">OK</button></div>
-<div class="over" id="kuBox"><div class="box" style="max-width:420px"><div id="kuBody"></div><div class="acts"><button id="kuClose">Sluiten</button></div></div></div>
+<div class="over" id="dexBox" style="z-index:94"><div class="box" style="max-width:640px;max-height:94vh;overflow:auto;padding:14px"><div id="dexC"></div><div class="acts" style="margin-top:10px"><button id="dexX">Sluiten</button></div></div></div>
+<div class="over" id="dpBox" style="z-index:94"><div class="box" style="max-width:440px" id="dpC"></div></div>
+<div class="over" id="kuBox" style="z-index:99"><div class="box" style="max-width:420px"><div id="kuBody"></div><div class="acts"><button id="kuClose">Sluiten</button></div></div></div>
 <div class="over" id="suitBox"><div class="box"><h2 style="font-size:30px;margin:0">Boer — kies het nieuwe symbool</h2><div class="suits" id="suits"></div></div></div>
 <div class="over" id="askBox"><div class="box"><h2 id="askT" style="font-size:28px;margin:0 0 6px"></h2><div class="opts" id="askO"></div><div class="acts" style="margin-top:12px"><button id="askX">Annuleren</button></div></div></div>
 
@@ -4599,6 +4623,24 @@ function fxImpact(G, c) {
   try { if (sp && typeof sfxCard === 'function' && c.k) sfxCard(c.k); } catch (e) {}
   try { if (!sp && typeof sfxTone === 'function' && SFX.on) { const rk = { A: 14, K: 13, Q: 12, J: 11, JK: 15 }[c.r] || +c.r || 8; if (!sfxInit()) return; const t = SFX.ctx.currentTime; sfxTone(180 + rk * 38, t, .09, 'triangle', .06, 120 + rk * 20); } } catch (e) {}
 }
+// Maindecks altijd zichtbaar (Ricky 15-12): na elke render schuiven de decks zo dat de stapel, het Heat-label, de rotatie en de stoelen (met emoji's) ze niet bedekken. Overlappen mag alleen als een deck leeg/onzichtbaar is.
+function deckFit(G) {
+  const ring = $('ring'), ds = [...ring.querySelectorAll('.deck')]; if (!ds.length) return;
+  const rr = ring.getBoundingClientRect(); if (!rr.width || !rr.height) return;
+  const pad = 4, box = el => { const r = el.getBoundingClientRect(), cx = (r.left + r.right) / 2 - rr.left, cy = (r.top + r.bottom) / 2 - rr.top, hw = (el.offsetWidth || r.width) / 2 + pad, hh = (el.offsetHeight || r.height) / 2 + pad; return { l: cx - hw, t: cy - hh, r: cx + hw, b: cy + hh }; }; // layoutmaat (animaties tellen niet mee)
+  const obst = [...ring.querySelectorAll('.pile .card, .pile .heat, .pile .rotb, .pile .sacr, .pile .bgbar, .pile .hint, .pile .czb')].filter(e => e.offsetWidth).map(box);
+  const seatB = [...ring.querySelectorAll('.seat')].map(e => { const b = box(e); b.t -= 26; return b; }); // + emoji-poppetje boven de stoel
+  const ov = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+  const w = ds[0].offsetWidth, h = ds[0].offsetHeight + 14, n = ds.length, live = ds.map(d => +d.textContent > 0);
+  let best = null; const asp = rr.width / rr.height;
+  for (let rx = 18; rx <= 38 && !(best && best.clean); rx += 2) for (let ry = 16; ry <= 38; ry += 2) for (let k = 0; k < 8; k++) {
+    const off = k / 8; let sP = 0, sS = 0, sD = 0;
+    const pos = ds.map((d, i) => { const a = -Math.PI / 2 + (i + off) * 2 * Math.PI / n, x = 50 + rx * Math.cos(a), y = 50 + ry * Math.sin(a) * asp; return { x, y, b: { l: x / 100 * rr.width - w / 2, r: x / 100 * rr.width + w / 2, t: y / 100 * rr.height - h / 2, b: y / 100 * rr.height + h / 2 } }; });
+    pos.forEach((p, i) => { if (!live[i]) return; obst.forEach(o => sP += ov(p.b, o)); seatB.forEach(o => sS += ov(p.b, o)); if (p.b.t < 0 || p.b.l < 0 || p.b.r > rr.width || p.b.b > rr.height) sD += 1e5; for (let j = 0; j < i; j++) sD += ov(p.b, pos[j].b) * 20; });
+    const sc = sP * 40 + sS * 4 + sD + (rx + ry) * 2; if (!best || sc < best.sc) best = { sc, pos, clean: !sP && !sS && !sD };
+  }
+  if (best) ds.forEach((d, i) => { d.style.left = best.pos[i].x + '%'; d.style.top = best.pos[i].y + '%'; });
+}
 function chzCheck(G) { // 🔥 Critical Heat Zone (Skill #9, Ricky 14-12): méér dan de helft van de spelers in de game heeft 1–3 kaarten
   const low = G.winner == null ? G.players.filter((p, i) => p.hand.length >= 1 && p.hand.length <= 3 && !(HX.invis(i) && i !== ME)) : [];
   const inGame = G.players.filter(p => p.hand.length >= 1).length, on = low.length >= 2 && low.length > inGame / 2, tag = $('chzTag'); if (!tag) return;
@@ -4759,6 +4801,7 @@ function render() {
   $('ring').classList.toggle('many', N >= 8); $('ring').classList.toggle('huge', N >= 11); $('ring').classList.toggle('giant', N >= 16);
   $('ring').innerHTML = seats + decks + '<div class="pile">' + topHtml(G) + (G.bix ? bixLbl(G) : G.bingo ? bingoLbl(G) : '<div class="heat' + (G.heat ? ' on' : '') + '">' + (G.heat ? '🔥 HEAT ' + G.heat + (HX.czLevel(G.heat) ? ' <span class="czb cz' + Math.min(10, HX.czLevel(G.heat)) + '" title="' + HX.czName(HX.czLevel(G.heat)) + '">💥 CZ ' + HX.czLevel(G.heat) + '</span>' : '') : (G.lock ? 'Heat-verbod actief' : dirTxt)) + '</div>' + (G.heat || G.lock ? '<div class="rotb ' + (G.dir === 1 ? 'fl' : 'bk') + '">' + dirTxt + '</div>' : '')) + (G.heat ? '<div class="hmeter"><i style="width:' + Math.min(100, G.heat * 3) + '%"></i></div>' : '') +
     '<div class="hint" style="font-size:12px">' + (G.top && G.top.r === 'J' ? 'Symbool: <b>' + esc(G.suit) + '</b> · ' : '') + '</div></div>';
+  try { deckFit(G); } catch (e) {}
   try { const dk = !!G.opts.dark; document.body.classList.toggle('dark', dk); document.body.classList.toggle('dheat', dk && G.heat >= 20); darkBeat(dk && G.heat >= 40 && G.winner == null); } catch (e) {}
   try { $('ring').classList.toggle('hot', !!G.heat); $('ring').style.setProperty('--hh', Math.min(60, (G.heat || 0) * 2)); heatVision(G, myTurn); tokShow(G); } catch (e) {}
   const cur = G.players[G.cur];
@@ -6593,7 +6636,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '15 dec v32q';
+const HXV = '15 dec v32r';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -6888,6 +6931,111 @@ document.addEventListener('pointermove', e => { if (kuXY && Math.abs(e.clientX -
 document.addEventListener('click', e => { if (kuFired) { kuFired = false; e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('contextmenu', e => { const el = e.target.closest && e.target.closest('.card[data-id]'); if (!el) return; const c = findCard(el.dataset.id); if (c) { e.preventDefault(); showKu(c); } });
 setTimeout(() => { try { $('kuClose').onclick = () => $('kuBox').classList.remove('show'); } catch (e) {} }, 0);
+// ---------- 📖 HEATADEX — kaartencyclopedie met ontdekkingen (15-12) ----------
+const DEX = { seen: {}, all: false, q: '', f: 'all', toastQ: [] };
+try { DEX.seen = JSON.parse(localStorage.getItem('hx-dex') || '{}'); } catch (e) {}
+function dexKeyOf(c) { if (!c) return null; if (c.r === 'SP') return c.k; if (c.r === 'JK') return 'JK'; if (['2', 'A', '7', '8', 'J', 'K'].indexOf(c.r) >= 0) return c.r; return 'N'; }
+function dexCard(k) { if (HX.SPEC[k]) return { r: 'SP', s: '★', k: k, id: -1 }; if (k === 'JK') return { r: 'JK', s: '★', id: -1 }; if (k === 'N') return { r: '9', s: '♥', id: -1 }; return { r: k, s: '♠', id: -1 }; }
+function dexName(k) { return HX.SPEC[k] ? HX.SPEC[k].n : { JK: 'Joker', '2': 'Twee (2)', A: 'Aas (A)', '7': 'Zeven (7)', '8': 'Acht (8)', J: 'Boer (J)', K: 'Koning (K)', N: 'Normale kaart' }[k] || k; }
+function dexKeys() { return Object.keys(PW).filter(k => HX.SPEC[k] || ['JK', '2', 'A', '7', '8', 'J', 'K', 'N'].indexOf(k) >= 0).sort((a, b) => PW[b][0] - PW[a][0]); }
+function dexSee(G) {
+  if (!G || (typeof WATCH !== 'undefined' && WATCH.on) || Date.now() - (DP.mute || 0) < 2500) return; const me = G.players[ME]; if (!me) return;
+  const cs = [G.top, G.pile[G.pile.length - 1]].concat(me.hand, me.ab || []); let nw = [];
+  cs.forEach(c => { const k = dexKeyOf(c); if (k && PW[k] && !DEX.seen[k]) { DEX.seen[k] = Date.now(); nw.push(k); } });
+  if (!nw.length) return; try { localStorage.setItem('hx-dex', JSON.stringify(DEX.seen)); } catch (e) {}
+  if (Object.keys(DEX.seen).length > nw.length) nw.forEach(k => dexToast(k)); // niet bij de allereerste keer (dan zou alles tegelijk komen)
+}
+function dexToast(k) {
+  const n = Object.keys(DEX.seen).length, tot = dexKeys().length, d = document.createElement('div'); d.className = 'dexT';
+  d.innerHTML = '<span>📖</span><div><b>Nieuw in je Heatadex</b><small>' + esc(dexName(k)) + ' · ⚡' + PW[k][0] + ' · ' + n + '/' + tot + '</small></div>';
+  d.onclick = () => { d.remove(); dexOpen(k); };
+  document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 3200); setTimeout(() => d.remove(), 3800);
+}
+function dexOpen(focus) { $('dexBox').classList.add('show'); dexDraw(); if (focus && (DEX.seen[focus] || DEX.all)) setTimeout(() => showKu(dexCard(focus)), 60); }
+function dexDraw() {
+  const ks = dexKeys(), tot = ks.length, got = ks.filter(k => DEX.seen[k]).length, pct = Math.round(got / tot * 100);
+  const chips = [['all', 'Alles'], ['new', '❔ Nog te ontdekken'], ['Ω', 'Ω'], ['S', 'S'], ['A', 'A'], ['B', 'B'], ['C', 'C'], ['D', 'D']].concat(Object.keys(PW_TAGS).map(t => [t, PW_TAGS[t][0] + ' ' + PW_TAGS[t][1]]));
+  const q = DEX.q.toLowerCase(), f = DEX.f;
+  const list = ks.filter(k => { const w = PW[k], tier = pwTier(w[0]), tags = w[1].split(' '), nm = dexName(k).toLowerCase();
+    if (q && nm.indexOf(q) < 0 && (!DEX.seen[k] && !DEX.all || (w[2] || '').toLowerCase().indexOf(q) < 0)) return false;
+    if (f === 'all') return true; if (f === 'new') return !DEX.seen[k]; if (/^[ΩSABCD]$/.test(f)) return tier === f; return tags.indexOf(f) >= 0; });
+  $('dexC').innerHTML = '<div class="dexHead"><h2>📖 Heatadex</h2><div class="dexBar"><i style="width:' + pct + '%"></i><span>' + got + ' / ' + tot + ' kaarten ontdekt · ' + pct + '%</span></div>' +
+    '<div class="hint">Elke kaart die je in je hand krijgt of ziet vallen, komt in je Heatadex. Tik op een kaart voor de uitleg, power en categorieën.</div></div>' +
+    '<input id="dexQ" type="search" placeholder="🔎 Zoek een kaart…" value="' + esc(DEX.q) + '"><label class="dexAll"><input type="checkbox" id="dexAll"' + (DEX.all ? ' checked' : '') + '> Toon ook niet-ontdekte kaarten (spoilers)</label>' +
+    '<div class="dexChips">' + chips.map(c => '<button data-f="' + esc(c[0]) + '" class="' + (f === c[0] ? 'on' : '') + '">' + esc(c[1]) + '</button>').join('') + '</div>' +
+    '<div class="dexGrid">' + (list.length ? list.map(k => { const w = PW[k], t = pwTier(w[0]), open = DEX.seen[k] || DEX.all, rank = ks.indexOf(k) + 1;
+      return '<button class="dexI t' + (t === 'Ω' ? 'O' : t) + (open ? '' : ' lock') + (DEX.seen[k] ? '' : ' nw') + '" data-k="' + esc(k) + '"><span class="dexR">#' + rank + '</span><div class="dexCd">' + cardHtml(dexCard(k), 'dexc') + '</div><b>' + (open ? esc(dexName(k)) : '???') + '</b><small>' + (open ? '⚡' + w[0] + ' · ' + t : 'nog niet ontdekt') + '</small></button>'; }).join('') : '<p class="hint">Geen kaarten gevonden.</p>') + '</div>';
+  const qi = $('dexQ'); qi.oninput = () => { DEX.q = qi.value; const p = qi.selectionStart; dexDraw(); const q2 = $('dexQ'); q2.focus(); try { q2.setSelectionRange(p, p); } catch (e) {} };
+  $('dexAll').onchange = e => { DEX.all = e.target.checked; dexDraw(); };
+  $('dexC').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { DEX.f = b.dataset.f; dexDraw(); });
+  $('dexC').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; if (!DEX.seen[k] && !DEX.all) { b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); return; } showKu(dexCard(k)); });
+}
+
+// ---------- 🧩 DAGPUZZEL — elke dag dezelfde puzzel voor iedereen (15-12) ----------
+const DP = { cur: null, d: {} };
+try { DP.d = JSON.parse(localStorage.getItem('hx-dp') || '{}'); } catch (e) {}
+function dpToday() { const n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+function dpRng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function dpSeed(day) { let h = 2166136261; for (const ch of 'heatabix-' + day) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function dpSave() { try { localStorage.setItem('hx-dp', JSON.stringify(DP.d)); } catch (e) {} }
+function dpStreak() { let s = 0; const d = new Date(); for (let i = 0; i < 400; i++) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (DP.d[k] && DP.d[k].ok) s++; else if (i > 0) break; d.setDate(d.getDate() - 1); } return s; }
+// zoekt (met het zaadje van vandaag) een hand die in één beurt helemaal weg kan — via de echte regels van de game (HX.winChain)
+function dpMake(G, day) {
+  const R = dpRng(dpSeed(day)), S = ['♥', '♦', '♠', '♣'], N = ['3', '4', '5', '6', '9', '10', 'Q'], wd = new Date(day + 'T12:00:00').getDay(), size = 3 + (wd % 4); // ma 4 … do 3 … za 5 / zo 3
+  const pick = a => a[Math.floor(R() * a.length)];
+  for (let t = 0; t < 4000; t++) {
+    const hand = []; for (let i = 0; i < size; i++) { const combo = i < size - 1 && R() < 0.62; hand.push((combo ? pick(['7', 'K']) : pick(N)) + pick(S)); }
+    const top = pick(N) + pick(S);
+    G.players[ME].hand = hand.map(labCard); const tc = labCard(top); G.pile.push(tc); G.top = tc; G.suit = tc.s; G.free = false; G.phase = 'normal'; G.heat = 0;
+    const ch = HX.winChain(ME); G.pile.pop();
+    if (!ch || ch.length !== size) continue;
+    // moeilijkheid: niet elke volgorde mag werken — tel hoeveel eerste kaarten legaal zijn
+    const firsts = G.players[ME].hand.filter(c => (c.r === '7' || c.r === 'K') && HX.legal(ME, c)).length; G.pile.push(tc); const f2 = G.players[ME].hand.filter(c => HX.legal(ME, c)).length; G.pile.pop();
+    if (size > 3 && f2 > size - 1) continue;
+    return { hand, top, size, firsts };
+  }
+  return { hand: ['7♥', 'K♥', '5♥'], top: '9♥', size: 3 };
+}
+function dpShow() {
+  const day = dpToday(), r = DP.d[day], st = dpStreak();
+  $('dpC').innerHTML = '<h2 style="margin:0 0 4px">🧩 Dagpuzzel</h2><div class="hint">' + new Date().toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · elke dag een nieuwe puzzel — voor iedereen dezelfde, dus daag je vrienden uit!</div>' +
+    '<div class="dpGoal">🎯 <b>Win in één beurt.</b> Speel al je kaarten in de juiste volgorde (combo\'s met 7 en Heer) en eindig met een normale kaart. Vergeet niet te kloppen als je op 1 kaart staat.</div>' +
+    '<div class="dpStat"><div><b>' + (r && r.ok ? '✅' : r ? r.tries + '×' : '—') + '</b><small>' + (r && r.ok ? 'opgelost in ' + r.tries + (r.tries === 1 ? ' poging' : ' pogingen') : r ? 'pogingen vandaag' : 'nog niet gespeeld') + '</small></div><div><b>🔥 ' + st + '</b><small>dagen op rij</small></div><div><b>' + Object.values(DP.d).filter(x => x.ok).length + '</b><small>totaal opgelost</small></div></div>' +
+    '<div class="acts"><button class="go" id="dpGo">' + (r && r.ok ? '🔁 Nog een keer' : r ? '🔁 Opnieuw proberen' : '▶ Start de puzzel') + '</button>' + (r && r.ok ? '<button id="dpShare">📤 Deel je score</button>' : '') + '<button id="dpX">Sluiten</button></div>';
+  $('dpBox').classList.add('show');
+  $('dpGo').onclick = dpStart; $('dpX').onclick = () => $('dpBox').classList.remove('show'); if ($('dpShare')) $('dpShare').onclick = dpShare;
+}
+function dpStart() {
+  $('dpBox').classList.remove('show'); const day = dpToday(); DP.mute = Date.now();
+  setupFrom({ mode: 'classic', f1: '1', bots: '3', lvl: 'easy', speed: '1600' }); try { $('sSel').checked = false; $('sJump').checked = false; } catch (e) {}
+  const kr = (() => { try { return localStorage.getItem('hx-kr'); } catch (e) { return null; } })(); try { localStorage.setItem('hx-kr', '0'); } catch (e) {}
+  RIT.skipOnce = true; $('sGo').click(); try { if (kr != null) localStorage.setItem('hx-kr', kr); else localStorage.removeItem('hx-kr'); } catch (e) {}
+  setTimeout(() => {
+    const G = HX.state(); if (!G) return; const pz = dpMake(G, day);
+    LAB.on = true; LAB.sc = { id: 'dp', hand: pz.hand, top: pz.top, goal: 'Dagpuzzel: win in één beurt — ' + pz.size + ' kaarten, de juiste volgorde is alles.' }; COACH.on = false; TRS.cur = null; ACAS.cur = null;
+    labApply(); try { $('labPanel').hidden = true; } catch (e) {}
+    const G2 = HX.state(); G2.players.forEach((p, i) => { if (i !== ME) p.hand = p.hand.slice(0, 5); });
+    DP.cur = { day, t0: G2.turns || 0, seq: G2.t0 }; DP.d[day] = DP.d[day] || { tries: 0, ok: false }; DP.d[day].tries++; dpSave();
+    $('coachT').innerHTML = '🧩 <b>Dagpuzzel</b> — win in één beurt met deze ' + pz.size + ' kaarten. Bovenop ligt <b>' + esc(pz.top) + '</b>. Denk eerst na, dan spelen!'; $('coach').style.display = 'block'; clearTimeout(COACH.tm); COACH.tm = setTimeout(() => { $('coach').style.display = 'none'; }, 9000);
+    render();
+  }, 160);
+}
+function dpCheck(G) {
+  if (!DP.cur || !G || G.t0 !== DP.cur.seq) return; const day = DP.cur.day;
+  if (G.winner === ME) { DP.cur = null; const r = DP.d[day]; const first = !r.ok; r.ok = true; dpSave(); try { sfx('win'); } catch (e) {}
+    setTimeout(() => { $('coachT').innerHTML = '🧩✅ <b>Dagpuzzel opgelost' + (first ? ' in ' + r.tries + (r.tries === 1 ? ' poging' : ' pogingen') : '') + '!</b> 🔥 ' + dpStreak() + ' dag(en) op rij. <button id="dpSh2">📤 Deel</button>'; $('coach').style.display = 'block'; const b = $('dpSh2'); if (b) b.onclick = dpShare; clearTimeout(COACH.tm); COACH.tm = setTimeout(() => { $('coach').style.display = 'none'; }, 12000); }, 400); return; }
+  if (G.cur !== ME || G.winner != null || G.drew || G.phase === 'heat') { DP.cur = null; try { sfx('slip'); } catch (e) {}
+    $('coachT').innerHTML = '🧩❌ <b>Net niet!</b> Je beurt is voorbij. De volgorde moet precies kloppen. <button id="dpAgain">🔁 Opnieuw</button>'; $('coach').style.display = 'block'; const b = $('dpAgain'); if (b) b.onclick = dpStart; clearTimeout(COACH.tm); COACH.tm = setTimeout(() => { $('coach').style.display = 'none'; }, 15000); }
+}
+function dpShare() {
+  const day = dpToday(), r = DP.d[day] || { tries: 0 }, txt = '🧩 Heatabix Dagpuzzel ' + day.split('-').reverse().join('-') + '\n' + (r.ok ? '✅ opgelost in ' + r.tries + (r.tries === 1 ? ' poging' : ' pogingen') : '❌ nog niet opgelost') + ' · 🔥 ' + dpStreak() + ' dag(en) op rij\nKun jij het sneller? https://suridays.github.io/Heatabix/';
+  try { if (navigator.share) { navigator.share({ text: txt }).catch(() => {}); return; } } catch (e) {}
+  try { navigator.clipboard.writeText(txt); netMsg('📋 Gekopieerd — plak het in WhatsApp!'); $('coachT').innerHTML = '📋 Score gekopieerd — plak hem in WhatsApp!'; $('coach').style.display = 'block'; } catch (e) {}
+}
+// koppelen aan render
+(function () { const r0 = HX.hooks.render; HX.hooks.render = () => { r0(); try { const G = HX.state(); dexSee(G); dpCheck(G); } catch (e) {} }; })();
+setTimeout(() => { try { $('bDex').onclick = () => dexOpen(); $('sDex').onclick = () => dexOpen(); $('dexX').onclick = () => $('dexBox').classList.remove('show'); $('sDP').onclick = dpShow; } catch (e) { console.log('dex init', e); } }, 0);
+
 // ---------- Offline spelen: de game wordt op je telefoon bewaard (alleen op de GitHub-site) ----------
 try { if ('serviceWorker' in navigator && /github\.io$|^localhost$|^127\./.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
 function offlineNote() { try { if (navigator.onLine === false) netMsg('📴 Geen internet — je kunt gewoon spelen tegen bots of met z\'n allen op één telefoon. Online met vrienden kan weer zodra je internet hebt. · versie ' + HXV); } catch (e) {} }
