@@ -4239,6 +4239,10 @@ var HX = (function () {
     if (!(G.heat > 0) && (isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat))) s += heatTiming(pi); // Heat Intelligence: wanneer gooi je (geen) Heat
     if (c.r === 'JK' && !(G.heat > 0)) { var hc = p.hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat) || x.r === 'A'; }).length; if (hc <= 1) s -= 30; } // Heatabix-gezegde: gooi nooit een Joker alleen — 7 van de 10 keer komt hij met een A terug (Ricky 06-12)
     if (c.r === '8') s += nxt.hand.length <= 2 ? 35 : 10;
+    if (c.r === '8') { // Heatabix-kennis (Ricky 18-12): speel nooit een 8 als de speler NA de overgeslagene 1 kaart heeft — grote blufmove, ~50% slip.
+      var a8 = nextIdx(pi), b8 = nextIdx(a8); // Alleen als óók de speler direct na jou 1 kaart heeft, kies je bewust wie van de twee eerder mag.
+      if (b8 !== pi && b8 !== a8 && P(b8).hand.length === 1 && foeOf(pi, b8)) { if (P(a8).hand.length === 1 && foeOf(pi, a8)) s += (G.hot && G.hot[b8] || 0) > (G.hot && G.hot[a8] || 0) ? 5 : -5; else s -= G.heat > 0 ? 40 : 90; }
+    }
     if (c.r === 'J') s += 2;
     if (c.r === 'A') { s += 9; if (nxt.hand.length === 1) s += P(nextIdx(pi, 1, -G.dir)).hand.length > 1 ? 25 : -20; } // Reverse Defense: alleen als de nieuwe volgende speler geen 1 kaart heeft
     if (c.r === 'J' && nxt.hand.length === 1) s += 6; // Boer Setup Play = last resort
@@ -7080,7 +7084,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34i';
+const HXV = '18 dec v34j';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
