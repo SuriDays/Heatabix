@@ -894,9 +894,9 @@ var HX = (function () {
     onekaart: { n: '1 Kaart', tag: 'NAAR 1', c: 1 },
     sniper: { n: 'Sniper', tag: 'GERICHTE HEAT', c: 1, heat: 5 },
     jshield: { n: 'Joker Shield', tag: 'HEAT + SCHILD', c: 3, heat: 5 },
-    dief: { n: 'Dief', tag: 'STEEL', c: 4 },
-    cloon: { n: 'Cloon', tag: 'KOPIEER', c: 3 },
-    cancel: { n: 'Cancel', tag: 'ANNULEER', c: 4 },
+    dief: { n: 'Dief', tag: 'STEEL', c: 5 },
+    cloon: { n: 'Cloon', tag: 'KOPIEER', c: 4 },
+    cancel: { n: 'Cancel', tag: 'ANNULEER', c: 5 },
     god: { n: 'God', tag: 'MULTI', c: 1 },
     devil: { n: 'Devil', tag: 'MULTI', c: 1 },
     op: { n: 'O.P', tag: 'THE ONE ABOVE ALL', c: 1 },
@@ -2730,7 +2730,7 @@ var HX = (function () {
     function has(k) { return h.find(function (x) { return isSp(x) && x.k === k; }); }
     var func = !isSp(c), fnc = func && !isHeatBasic(c); // functiekaart (A, 7, 8, J, K)
     var big = isSp(c) && ['lms', 'blackhole', 'superreset'].indexOf(c.k) >= 0; // tafelbrede kaarten: positieregel
-    if (G.opts.opMode && isSp(c) && c.k === 'op') { var myOp = has('op'); return myOp ? [['cancelplus', myOp.id, 'Jouw O.P als Cancel+ (O.P Mode)'], ['diefplus', myOp.id, 'Jouw O.P als Dief+ — steel de O.P (O.P Mode)']] : []; } // O.P kan alleen door een andere O.P gestopt worden
+    if (G.opts.opMode && isSp(c) && c.k === 'op') { var myOp = has('op'); return myOp ? [['cancelplus', myOp.id, 'Jouw O.P als Cancel+ (O.P Mode)'], ['diefplus', myOp.id, 'Jouw O.P als Dief+ — steel de O.P (O.P Mode)'], ['cloonplus', myOp.id, 'Jouw O.P als Cloon+ — kopieer de O.P (O.P Mode)']].concat(G.heat > 0 ? [] : [['freeze', myOp.id, 'Jouw O.P als Freeze (O.P Mode)']]) : []; } // Ricky 18-12 (aantallen Cancel 5, Dief 5, Cloon 4 = Lore #21): in O.P Mode mag O.P een O.P cancelen, stelen, klonen en freezen // O.P kan alleen door een andere O.P gestopt worden
     if (isSp(c) && c.k === 'op' && hasAb(ri, 'blitz') && !G.heat) return [['blitzop', abCard(ri, 'blitz').id, '⚡ BLITZ! — onderschep de O.P vóór de aankondiging']]; // Ricky 11-12: Blitz Split-Second Intercept
     if (guarded(c)) return []; // O.P, Overheat en Rare Cards: niet te stelen, cancelen, klonen of freezen
     var heatNow = G.heat > 0 && G.phase === 'heat';
@@ -2863,7 +2863,7 @@ var HX = (function () {
       var ap = P(eff.pi); ap.hand.splice(ap.hand.indexOf(eff.c), 1);
       if (kind === 'dief' || kind === 'diefplus') {
         r.hand.push(eff.c); card.by = ri; G.pile.push(card); G.top = card;
-        say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt Devil als DIEF+') + ' en steelt de ability ' + SPEC[eff.c.k].n + ' bij de activatie.');
+        say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt ' + (card ? name(card) : 'Devil') + ' als DIEF+') + ' en steelt de ability ' + SPEC[eff.c.k].n + ' bij de activatie.');
         if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
         G.free = true; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
       }
@@ -2893,7 +2893,7 @@ var HX = (function () {
     }
     if (kind === 'cancel' || kind === 'cancelplus') {
       G.pile.push(card); G.top = card;
-      say('✋ ' + r.name + (kind === 'cancel' ? ' speelt CANCEL' : ' speelt God als CANCEL+') + ' op ' + name(eff.c) + '.');
+      say('✋ ' + r.name + (kind === 'cancel' ? ' speelt CANCEL' : ' speelt ' + (card ? name(card) : 'God') + ' als CANCEL+') + ' op ' + name(eff.c) + '.');
       if (!eff.abil && !eff.exo && !eff.crev && isSp(eff.c) && eff.was !== 'heat' && G.phase !== 'heat') { // Ricky 14-12 — Cancel Reversal: de Cancel kan zelf ook gecanceld worden
         var cre = { pi: ri, c: card, ans: {}, was: 'normal', crev: { orig: eff, kind: kind, against: against } };
         G.reWin = true; G.crevWin = true; var crr = canReact(ri, card, {}); G.reWin = false; G.crevWin = false;
@@ -2908,7 +2908,7 @@ var HX = (function () {
       G.pile.pop(); G.top = G.pile[G.pile.length - 1] || null; G.pile.push(card); G.top = card;
       if (eff.was === 'heat' && heatValue(eff.c)) say('Heat blijft op ' + G.heat + '.');
       r.hand.push(eff.c);
-      say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt Devil als DIEF+') + ' en steelt ' + name(eff.c) + '.');
+      say('🖐 ' + r.name + (kind === 'dief' ? ' speelt DIEF' : ' speelt ' + (card ? name(card) : 'Devil') + ' als DIEF+') + ' en steelt ' + name(eff.c) + '.');
       if (G.opts.teamMode && G.capt && eff.pi !== ri && teamOf(eff.pi) === teamOf(ri)) G.assistBy = { by: eff.pi, to: ri, how: (kind === 'dief' ? 'Dief' : 'Dief+') + ' op ' + name(eff.c) };
       if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
       G.free = G.heat === 0; G.prevActor = eff.pi; G.cur = ri; beginTurn(); return true;
@@ -6961,7 +6961,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34a';
+const HXV = '18 dec v34b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
