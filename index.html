@@ -225,7 +225,8 @@ body.prestart .table,body.prestart #bar,body.prestart #stateBar,body.prestart #f
 /* 📜 Game History (Ricky 18-12): klein vakje aan de zijkant */
 #ghBox{position:fixed;right:4px;top:34%;z-index:15;width:122px;max-height:42vh;overflow:hidden;border-radius:10px;background:rgba(15,5,20,.82);border:1px solid #ffffff2e;color:#fff;font-size:10.5px;line-height:1.25;box-shadow:0 4px 14px #0008;transition:width .25s}
 body:has(.over.show) #ghBox{visibility:hidden}
-#ghBox .ghH{display:flex;justify-content:space-between;align-items:center;padding:3px 6px;font:700 10px Barlow,sans-serif;letter-spacing:.5px;background:#ffffff14;cursor:pointer}
+#ghBox.drag{opacity:.85;box-shadow:0 8px 24px #000a}
+#ghBox .ghH{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;display:flex;justify-content:space-between;align-items:center;padding:3px 6px;font:700 10px Barlow,sans-serif;letter-spacing:.5px;background:#ffffff14;cursor:pointer}
 #ghBox ol{list-style:none;margin:0;padding:2px 4px 4px;overflow-y:auto;max-height:calc(42vh - 22px)}#ghBox li{padding:2px 2px;border-bottom:1px solid #ffffff12;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ghBox li:first-child{background:#ffd16622;border-radius:5px}
 #ghBox li b{font-weight:700}#ghBox li i{font-style:normal;opacity:.75}#ghBox.big{width:min(70vw,260px)}#ghBox.big li{white-space:normal}
 #hand .card.oot{box-shadow:0 0 0 2px var(--og),0 0 12px var(--og)}#hand .card.oot.off{opacity:.9;filter:none}#hand .card.oot-r{--og:#c77dff}#hand .card.oot-f{--og:#4cc9f0}#hand .card.oot-h{--og:#ff6b6b}#hand .card.oot-s{--og:#ffe066}#hand .card.ootNow{animation:ootP 1s infinite;transform:translateY(-8px)}@keyframes ootP{50%{box-shadow:0 0 0 3px var(--og),0 0 26px 6px var(--og)}}
@@ -5544,11 +5545,22 @@ function ghItems(G) { // compacte kaartgeschiedenis uit het spelverloop (nieuwst
     else if ((m = l.match(/^(\S+) pakt (?:een |1 )?[Ee]xtra [Kk]aart/))) out.push([m[1], '+1 kaart', '']); }
   return out;
 }
+// Ricky 18-12: het GESPEELD-vakje kun je verslepen (pak de kop vast); tik op de kop = groter/kleiner. Plek wordt onthouden.
+function ghPos(b) { try { const p = JSON.parse(localStorage.getItem('hx-ghpos') || 'null'); if (!p) return; const w = b.offsetWidth || 122, h = b.offsetHeight || 60; b.style.left = Math.max(0, Math.min(innerWidth - w, p.x * innerWidth)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - 30, p.y * innerHeight)) + 'px'; b.style.right = 'auto'; } catch (e) {} }
+function ghDrag(b) {
+  let d = null;
+  b.addEventListener('pointerdown', e => { if (!e.target.closest('.ghH')) return; const r = b.getBoundingClientRect(); d = { x: e.clientX, y: e.clientY, l: r.left, t: r.top, mv: false }; try { b.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault(); });
+  b.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.mv && Math.hypot(dx, dy) < 6) return; d.mv = true; b.classList.add('drag');
+    b.style.left = Math.max(0, Math.min(innerWidth - b.offsetWidth, d.l + dx)) + 'px'; b.style.top = Math.max(0, Math.min(innerHeight - 30, d.t + dy)) + 'px'; b.style.right = 'auto'; });
+  const up = () => { if (!d) return; if (d.mv) { try { localStorage.setItem('hx-ghpos', JSON.stringify({ x: parseFloat(b.style.left) / innerWidth, y: parseFloat(b.style.top) / innerHeight })); } catch (x) {} } else { GH.big = !GH.big; b.classList.toggle('big', GH.big); ghPos(b); } b.classList.remove('drag'); d = null; };
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  addEventListener('resize', () => ghPos(b)); ghPos(b);
+}
 function ghUi(G) {
   let b = $('ghBox'); if (!G || !GH.on || G.winner != null) { if (b) b.hidden = true; return; }
-  if (!b) { b = document.createElement('div'); b.id = 'ghBox'; document.body.appendChild(b); b.onclick = e => { if (e.target.closest('.ghH')) { GH.big = !GH.big; b.classList.toggle('big', GH.big); } }; }
+  if (!b) { b = document.createElement('div'); b.id = 'ghBox'; document.body.appendChild(b); ghDrag(b); }
   b.hidden = false; const it = ghItems(G);
-  b.innerHTML = '<div class="ghH">📜 GESPEELD <span>' + (GH.big ? '◂' : '▸') + '</span></div><ol>' + (it.length ? it.map(x => '<li><b>' + esc(x[0]) + '</b> ' + esc(x[1]) + (x[2] ? ' <i>' + esc(x[2]) + '</i>' : '') + '</li>').join('') : '<li><i>nog niks</i></li>') + '</ol>';
+  b.innerHTML = '<div class="ghH">✥ 📜 GESPEELD <span>' + (GH.big ? '◂' : '▸') + '</span></div><ol>' + (it.length ? it.map(x => '<li><b>' + esc(x[0]) + '</b> ' + esc(x[1]) + (x[2] ? ' <i>' + esc(x[2]) + '</i>' : '') + '</li>').join('') : '<li><i>nog niks</i></li>') + '</ol>';
 }
 function tempoBtn() { try { $('bHist').textContent = '📜 History ' + (GH.on ? 'AAN' : 'UIT'); ghUi(HX.state()); } catch (e) {} const b = $('bTempo'), G = HX.state(); if (!b) return; try { $('bPause').hidden = !G || G.winner != null || (typeof NET !== 'undefined' && NET.mode === 'client'); $('bPause').textContent = PZ.on ? '▶ Verder' : '⏸ Pauze'; } catch (e) {} b.hidden = !G || (typeof NET !== 'undefined' && NET.mode === 'client'); const sp = G ? G.opts.speed : +$('sSpeed').value, t = TEMPO.find(x => x[0] === sp) || TEMPO.reduce((a, x) => Math.abs(x[0] - sp) < Math.abs(a[0] - sp) ? x : a); b.textContent = '⏱ ' + t[1]; }
 $('bPause').onclick = () => pzStart();
@@ -7016,7 +7028,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34d';
+const HXV = '18 dec v34e';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
