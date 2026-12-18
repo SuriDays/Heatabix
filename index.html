@@ -526,6 +526,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Aantal andere spelers (online max 20 · fysiek aan tafel max 10) <select id="sBots"><option value="1">1 (1 tegen 1)</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label>
   <label>Speciale kaarten <select id="sF1"><option value="0">Uit (First Edition)</option><option value="1">Fase 1</option><option value="2">Fase 1 t/m 2</option><option value="3">Fase 1 t/m 3</option><option value="4">Fase 1 t/m 4</option><option value="5" selected>Alle fases (1 t/m 5)</option></select></label>
   <label>Hoeveel speciale kaarten <select id="sMany"><option value="1" selected>Officieel aantal</option><option value="2">Extra veel (test)</option></select></label>
+  <label title="Testregel van Busko — nog niet officieel"><input type="checkbox" id="sG20"> 🧪 Heat Grenseffect 20 (testregel Busko): op precies 20 Heat geen gewone 2/Joker — alleen A's, een special als Joker of een speciale Heatkaart</label>
   <label>Spelmodus <select id="sMode"><option value="classic">Heatabix Classics</option><option value="allin">All-in Mode (alle kaarten)</option><option value="heat100">Heatmode Tournament (100 HP)</option><option value="heat50">Heatmode Casual (50 HP)</option><option value="heat75">Heatmode Competitive (75 HP)</option><option value="teamheat">Team Heatmode (100 HP)</option><option value="heatplus">🔥 Heatmode+ (100 HP + Last Resort)</option><option value="teamheatplus">🔥 Team Heatmode+ (100 HP + Last Resort)</option><option value="team">👥 Team Mode (Captain — vanaf 4 spelers)</option><option value="firsted">🏛 First Edition Mode (zoals het begon)</option><option value="opmode">👑 O.P Mode (iedereen begint met O.P)</option><option value="blitz">⚡ Blitz Mode (geen beurten, geen Heat)</option><option value="dimension">🌌 Dimension Mode (4 universa)</option><option value="alliance">🤝 Alliance Mode (solo spelen, team winnen)</option><option value="shadow">🌑 Shadow Mode (Soft Jump In)</option><option value="special">🎴 Special Mode (start met 1 special)</option><option value="legend">⚜ Legend Mode (geen hulp, +3 straf)</option><option value="knockout">🥊 Knockout Mode (helft gaat door)</option><option value="beginner">🌱 Beginner Mode (eerste potje)</option><option value="dark">🌑 Dark Mode (alleen skill)</option><option value="storm">🌪️ HeatStorm Mode (Heat stopt nooit)</option><option value="speed">⚡ Speed Heat Mode (2 sec per beurt)</option><option value="survival">🛡️ Survival Mode (10 kaarten, grote Heat)</option><option value="hpmatch">💰 HP Match (inleg, 60/25/15)</option><option value="hpwta">💰 HP Match — Winner Takes All</option><option value="highrisk">🎲 High Risk Mode (HP ×2, side bet)</option><option value="bingo">🎱 Bingo X Pisi Pisi (categorieën, iedereen tegelijk)</option><option value="bingocasino">🎰 Bingo X Pisi Pisi — Casino Mode</option><option value="bixhunt">🎯 Bix Hunt Mode (verzamel 5 van een categorie)</option><option value="structure">🗿 Structure Mode (Golem centraal)</option><option value="custom">🛠 Custom Mode (eigen regels)</option></select></label>
   <label>Select Mode-kaarten + Rare Cards <input type="checkbox" id="sSel"></label>
   <label>📱 Samen op één telefoon <select id="sHot"><option value="0">Nee</option><option value="2">2 echte spelers</option><option value="3">3 echte spelers</option><option value="4">4 echte spelers</option><option value="5">5 echte spelers</option><option value="6">6 echte spelers</option><option value="7">7 echte spelers</option><option value="8">8 echte spelers</option><option value="9">9 echte spelers</option><option value="10">10 echte spelers</option></select></label>
@@ -1420,7 +1421,11 @@ var HX = (function () {
     return false;
   }
   function soloHeat() { if (!G || !(G.heat > 0)) return false; var act = G.players.map(function (q, i) { return i; }).filter(function (i) { return !isOut(i) && !isPlaced(i); }); return act.length === 2 && act.some(function (i) { return i !== G.cur && G.insured[i]; }); }
+  // 🧪 Testregel Busko 18-12 — Heat Grenseffect 20: sta je precies op 20 Heat, dan mag je de grens niet met een gewone 2 of Joker doorbreken.
+  // Wel: A's (Heat blijft 20), een speciale kaart opofferen als Joker, of een speciale Heatkaart. Daarna is de grens doorbroken en mag iedereen weer normaal.
+  function g20Block(c) { if (!G.opts.grens20 || isSp(c) || !(c.r === '2' || c.r === 'JK')) return false; if (G.opts.grens20 === 'streng') return G.heat <= 20 && G.heat + heatValue(c) > 20; /* vergelijkingsvariant (alleen voor tests): ook niet met een gewone kaart óver de 20 springen */ return G.heat === 20; }
   function heatLegal(c) {
+    if (g20Block(c)) return false;
     if (soloHeat()) return false; // Ricky 11-12: 1 tegen 1 + Verzekering — jij vecht alleen tegen jezelf: Heat pakken (Lucky Hand op eigen risico)
     if (G.lh && c.id !== G.lh.id) return false;
     if (G.mustHeat === G.cur) { if (isSp(c)) return (!!SPEC[c.k].heat && funcOk(c)) || offerOpts(c).indexOf('JK') >= 0; return isHeatBasic(c); }
@@ -5361,6 +5366,7 @@ try { if (!localStorage.getItem('hx-names2')) { localStorage.setItem('hx-names2'
 const ownNames = () => ($('sOthers').value || '').split(',').map(x => x.trim().slice(0, 14)).map((x, i) => (/^Speler \d+$/i.test(x) && BOTS[i] && !/^Speler \d+$/.test(BOTS[i])) ? '' : x);
 let opts = null;
 function modeOpts(o) {
+  try { if ($('sG20').checked) o.grens20 = true; else delete o.grens20; localStorage.setItem('hx-g20', $('sG20').checked ? '1' : '0'); } catch (e) {}
   try { o.lvl = $('sLvl').value || 'normal'; } catch (e) {}
   const m = $('sMode').value;
   if (m === 'allin') { o.allin = true; o.sel = true; o.fase = 5; o.fase1 = Math.max(1, +$('sMany').value || 1); }
@@ -6862,6 +6868,7 @@ $('krClap').onclick = () => { if (!KR.kind) return; try { sfx('card'); } catch (
 $('krSkip').onclick = () => { KR.kind = null; krRelease(); };
 $('eKnock').onclick = () => knockRitual('end');
 try { $('sKR').checked = krOn(); } catch (e) {}
+try { $('sG20').checked = localStorage.getItem('hx-g20') === '1'; } catch (e) {}
 try { $('sFX').checked = FX2.on; $('sOrb').checked = ORB.on; $('sDE').checked = DE.on; } catch (e) {}
 try { const po = localStorage.getItem('hx-pop') !== '0'; $('sPop').checked = po; document.body.classList.toggle('nopop', !po); } catch (e) {}
 // Card Threat Zones (Ricky 11-12): hoe gevaarlijk is iemand aan de hand van zijn kaartenaantal
@@ -7009,7 +7016,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34c';
+const HXV = '18 dec v34d';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
