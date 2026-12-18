@@ -970,7 +970,7 @@ var HX = (function () {
     human: { n: 'Human', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
     potent: { n: 'Potent', tag: 'ALLEEN JIJ HOUDT HEAT', c: 1, f: 5, sel: 1 }, // Ricky 06-12
     light: { n: 'Light', tag: 'IEDEREEN TOONT', c: 1, f: 5, sel: 1 }, // Ricky 06-12: Super Super Snitch
-    dark: { n: 'Dark', tag: 'SPECIALS HERVERDELEN', c: 1, f: 5, sel: 1 }, // Ricky 06-12
+    dark: { n: 'Dark', tag: 'SPECIALS HERVERDELEN', c: 1, f: 5, sel: 1, out: 1 }, // Ricky 06-12 · Ricky 18-12: uit de game gehaald — krijgt een nieuwe regel
     animal: { n: 'Animal', tag: 'MULTI', c: 1, f: 5, sel: 1, multi: 1 }, // Ricky 06-12: Joker 20 · Shine (Select Mode)
     lucky: { n: 'Lucky Hand', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
     explosion: { n: 'Explosion', tag: 'ABILITY · 1x', c: 1, f2: 1, ab: 1, sel: 1 }, // idee Ricky 5 dec 2026 · Ricky 18-12: naar Select Mode
@@ -1080,7 +1080,7 @@ var HX = (function () {
     var d = [], id = 0;
     for (var k = 0; k < 8; k++) SUITS.forEach(function (s) { RANKS.forEach(function (r) { d.push({ s: s, r: r, id: id++ }); }); });
     for (var j = 0; j < 16; j++) d.push({ s: '★', r: 'JK', id: id++ });
-    if (level > 0) Object.keys(SPEC).forEach(function (k) { if (SPEC[k].allin ? !allin : SPEC[k].sel ? !(sel || allin) : fase(k) > maxF) return; var n = SPEC[k].c * (level === 2 ? (fase(k) > 1 ? 3 : 4) : 1); if (ONE[k]) n = level === 2 ? 2 : 1; for (var x = 0; x < n; x++) d.push({ s: '★', r: 'SP', k: k, id: id++ }); });
+    if (level > 0) Object.keys(SPEC).forEach(function (k) { if (SPEC[k].out) return; if (SPEC[k].allin ? !allin : SPEC[k].sel ? !(sel || allin) : fase(k) > maxF) return; var n = SPEC[k].c * (level === 2 ? (fase(k) > 1 ? 3 : 4) : 1); if (ONE[k]) n = level === 2 ? 2 : 1; for (var x = 0; x < n; x++) d.push({ s: '★', r: 'SP', k: k, id: id++ }); });
     return shuffle(d);
   }
 
@@ -3650,7 +3650,7 @@ var HX = (function () {
     bg.open = null; bg.call = null; bg.seq++; hooks.render(); return true;
   }
   var OP_NO = ['op', 'opab', 'opdestroy', 'royalq', 'royal10', 'omni', 'echo'];
-  function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
+  function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.out || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
   function placementFail(pi) { // Living Deck Principle: Incorrect Placement tijdens een Jump In — een ander was correct sneller: 2 kaarten
     if (!G || G.winner != null || !P(pi) || !G.jump) return false; G.ldpN = G.ldpN || {}; var key = G.seq + ':' + pi; if (G.ldpN[key]) return false; G.ldpN[key] = 1;
     give(pi, 2, 'Incorrect Placement'); say('🃏 LIVING DECK PRINCIPLE — ' + P(pi).name + ': Incorrect Placement (kaart lag niet goed) tijdens de Jump In: 2 kaarten, de kaart gaat terug in de hand.'); hooks.render(); return true; }
@@ -4630,7 +4630,7 @@ var KU = {
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode-testkaart (voorstel).', '—'],
   potent: ['Iedereen behalve jij legt al zijn Heat onderaan het maindeck. Alleen jij houdt Heat.', 'Heat = 2, Joker en alle Speciale Heatkaarten (Overheat blijft beschermd). Niet tijdens de Heat. Wie zo op 0 kaarten komt pakt 2 kaarten. Daarna FSZ. Select Mode.', 'Cancel, Cancel+, Dief, Freeze'],
   light: ['Super Super Snitch: iedereen (ook jij) toont 3 seconden zijn hand, achter elkaar met de rotatie mee.', 'Je ziet waar iedereen staat. No Snitch Rule: wat je ziet mag je niet delen. Daarna FSZ. Onzichtbaar hoeft niet te tonen (voorstel).', 'Cancel, Cancel+, Dief, Freeze'],
-  dark: ['Alle speciale kaarten uit ieders hand worden gepakt, geschud en eerlijk verdeeld met de rotatie mee.', 'De speler na jou krijgt de eerste kaart, jij als laatste. Zijn er niet genoeg, dan krijgen de laatsten in de rotatie niets. Sterk als iedereen veel kaarten en veel speciale kaarten heeft. Niet: O.P en Overheat (beschermd). Onzichtbaar en Ghost doen niet mee (voorstel). Daarna FSZ.', 'Cancel, Cancel+, Dief, Freeze'],
+  dark: ['Alle speciale kaarten uit ieders hand worden gepakt, geschud en eerlijk verdeeld met de rotatie mee.', 'UIT DE GAME (18-12): Dark krijgt een nieuwe regel en zit nu in geen enkele mode. De speler na jou krijgt de eerste kaart, jij als laatste. Zijn er niet genoeg, dan krijgen de laatsten in de rotatie niets. Sterk als iedereen veel kaarten en veel speciale kaarten heeft. Niet: O.P en Overheat (beschermd). Onzichtbaar en Ghost doen niet mee (voorstel). Daarna FSZ.', 'Cancel, Cancel+, Dief, Freeze'],
   animal: ['Multifunctioneel: Joker 20 · Shine. Kies 1 functie en zeg hem hardop.', 'Joker 20: start of verhoogt de Heat met 20 (ook in de Heat). Shine: FSZ + direct nog één kaart, niet tijdens Heat. Select Mode. Winnen na de Shine-functie = Shine Win (2 punten).', 'Cancel+, Dief+, Stop Heat (op de Joker 20)'],
   p25: ['Kies stil 1 van de 4 symbolen (♣ ♠ ♦ ♥) en wijs een speler aan: die moet jouw symbool raden.', 'Goed geraden: jij legt al je kaarten onderaan het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt — win je dan, dan is de rader geslipt. Fout geraden: jij pakt 2 extra kaarten en de rader is aan de beurt. Eerst kies jij, daarna raadt hij.', 'Cancel, Cancel+'],
   heaven: ['Trapkaart: 2 spelersrondes Heaven State. Alle kaarten mogen, behalve Heat.', 'Geen 2, Joker, Speciale Heatkaarten of Magneet; niet opofferen; Jump In wordt Soft Jump In. Winnen in de Heaven State = 3 punten. Niet te spelen tijdens de Heat of samen met een andere trapkaart.', '—'],
@@ -7217,7 +7217,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34r';
+const HXV = '18 dec v34s';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
