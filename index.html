@@ -549,7 +549,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Speciale kaarten <select id="sF1"><option value="0">Uit (First Edition)</option><option value="1">Fase 1</option><option value="2">Fase 1 t/m 2</option><option value="3">Fase 1 t/m 3</option><option value="4">Fase 1 t/m 4</option><option value="5" selected>Alle fases (1 t/m 5)</option></select></label>
   <label>Hoeveel speciale kaarten <select id="sMany"><option value="1" selected>Officieel aantal</option><option value="2">Extra veel (test)</option></select></label>
   <label title="Testregel van Busko — nog niet officieel"><input type="checkbox" id="sG20"> 🧪 Heat Threshold System (testregel Busko): op precies 20, 30, 40… Heat geen gewone 2/Joker — alleen A's, een special als Joker of een speciale Heatkaart. Daarna weer normaal tot de volgende tientalgrens</label>
-  <label>Spelmodus <select id="sMode"><option value="classic">Heatabix Classics</option><option value="allin">All-in Mode (alle kaarten)</option><option value="heat100">Heatmode Tournament (100 HP)</option><option value="heat50">Heatmode Casual (50 HP)</option><option value="heat75">Heatmode Competitive (75 HP)</option><option value="teamheat">Team Heatmode (100 HP)</option><option value="heatplus">🔥 Heatmode+ (100 HP + Last Resort)</option><option value="teamheatplus">🔥 Team Heatmode+ (100 HP + Last Resort)</option><option value="team">👥 Team Mode (Captain — vanaf 4 spelers)</option><option value="firsted">🏛 First Edition Mode (zoals het begon)</option><option value="opmode">👑 O.P Mode (iedereen begint met O.P)</option><option value="blitz">⚡ Blitz Mode (geen beurten, geen Heat)</option><option value="dimension">🌌 Dimension Mode (4 universa)</option><option value="alliance">🤝 Alliance Mode (solo spelen, team winnen)</option><option value="shadow">🌑 Shadow Mode (Soft Jump In)</option><option value="special">🎴 Special Mode (start met 1 special)</option><option value="legend">⚜ Legend Mode (geen hulp, +3 straf)</option><option value="knockout">🥊 Knockout Mode (helft gaat door)</option><option value="beginner">🌱 Beginner Mode (eerste potje)</option><option value="dark">🌑 Dark Mode (alleen skill)</option><option value="storm">🌪️ HeatStorm Mode (Heat stopt nooit)</option><option value="speed">⚡ Speed Heat Mode (2 sec per beurt)</option><option value="survival">🛡️ Survival Mode (10 kaarten, grote Heat)</option><option value="hpmatch">💰 HP Match (inleg, 60/25/15)</option><option value="hpwta">💰 HP Match — Winner Takes All</option><option value="highrisk">🎲 High Risk Mode (HP ×2, side bet)</option><option value="bingo">🎱 Bingo X Pisi Pisi (categorieën, iedereen tegelijk)</option><option value="bingocasino">🎰 Bingo X Pisi Pisi — Casino Mode</option><option value="bixhunt">🎯 Bix Hunt Mode (verzamel 5 van een categorie)</option><option value="structure">🗿 Structure Mode (Golem centraal)</option><option value="custom">🛠 Custom Mode (eigen regels)</option></select></label>
+  <label>Spelmodus <select id="sMode"><option value="classic">Heatabix Classics</option><option value="allin">All-in Mode (alle kaarten)</option><option value="heat100">Heatmode Tournament (100 HP)</option><option value="heat50">Heatmode Casual (50 HP)</option><option value="heat75">Heatmode Competitive (75 HP)</option><option value="teamheat">Team Heatmode (100 HP)</option><option value="heatplus">🔥 Heatmode+ (100 HP + Last Resort)</option><option value="teamheatplus">🔥 Team Heatmode+ (100 HP + Last Resort)</option><option value="team">👥 Team Mode (Captain — vanaf 4 spelers)</option><option value="firsted">🏛 First Edition Mode (zoals het begon)</option><option value="opmode">👑 O.P Mode (iedereen begint met O.P)</option><option value="blitz">⚡ Blitz Mode (geen beurten, geen Heat)</option><option value="dimension">🌌 Dimension Mode (4 universa)</option><option value="alliance">🤝 Alliance Mode (solo spelen, team winnen)</option><option value="shadow">🌑 Shadow Mode (Soft Jump In)</option><option value="special">🎴 Special Mode (start met 1 special)</option><option value="legend">⚜ Legend Mode (geen hulp, +3 straf)</option><option value="knockout">🥊 Knockout Mode (toernooi: 20 → 10 → 7 → 4 → 2 → 1)</option><option value="beginner">🌱 Beginner Mode (eerste potje)</option><option value="dark">🌑 Dark Mode (alleen skill)</option><option value="storm">🌪️ HeatStorm Mode (Heat stopt nooit)</option><option value="speed">⚡ Speed Heat Mode (2 sec per beurt)</option><option value="survival">🛡️ Survival Mode (10 kaarten, grote Heat)</option><option value="hpmatch">💰 HP Match (inleg, 60/25/15)</option><option value="hpwta">💰 HP Match — Winner Takes All</option><option value="highrisk">🎲 High Risk Mode (HP ×2, side bet)</option><option value="bingo">🎱 Bingo X Pisi Pisi (categorieën, iedereen tegelijk)</option><option value="bingocasino">🎰 Bingo X Pisi Pisi — Casino Mode</option><option value="bixhunt">🎯 Bix Hunt Mode (verzamel 5 van een categorie)</option><option value="structure">🗿 Structure Mode (Golem centraal)</option><option value="custom">🛠 Custom Mode (eigen regels)</option></select></label>
   <label>Select Mode-kaarten + Rare Cards <input type="checkbox" id="sSel"></label>
   <label>📱 Samen op één telefoon <select id="sHot"><option value="0">Nee</option><option value="2">2 echte spelers</option><option value="3">3 echte spelers</option><option value="4">4 echte spelers</option><option value="5">5 echte spelers</option><option value="6">6 echte spelers</option><option value="7">7 echte spelers</option><option value="8">8 echte spelers</option><option value="9">9 echte spelers</option><option value="10">10 echte spelers</option></select></label>
   <p class="hint" style="margin:-4px 0 6px">Jij + de eerste namen uit de lijst zijn de echte spelers; de rest zijn bots. Tussen de beurten verschijnt «Geef de telefoon aan …».</p>
@@ -4056,7 +4056,7 @@ var HX = (function () {
     if (G.opts.infinity && G.round > 1) { pts += G.round - 1; kind += ' · ♾️ Infinity (rondepunten ×2)'; }
     if (G.opts.casinoMult) { var cm = 1 + Math.floor(Math.random() * 3); if (cm > 1) { pts *= cm; kind += ' · 🎰 Casino ×' + cm; } }
     if (G.opts.legend) { var LGP = { 1: 2, 2: 3, 3: 5, 5: 7, 6: 9, 8: 12 }; pts = LGP[pts] || Math.ceil(pts * 1.5); kind += ' · ⚜ Legend'; }
-    var lf = abCard(pi, 'life');
+    var lf = G.opts.knockout ? null : abCard(pi, 'life'); // Knockout: wie zich plaatst verlaat de ronde — Life laat hem niet doorspelen (Ricky 18-12)
     if (lf) {
       p.ab.splice(p.ab.indexOf(lf), 1); G.pile.splice(G.pile.length - 1, 0, lf);
       say('🏆 ' + p.name + ' WINT — ' + kind + ': +' + pts + (bonus ? ' (incl. ability-bonus)' : '') + (slipIdx != null ? ' · slip: ' + P(slipIdx).name : '') + '. ❤ LIFE: het spel gaat door — ' + p.name + ' pakt 7 kaarten, Life gaat op het speeldeck en hij speelt nog 1x (FSZ).');
@@ -5512,6 +5512,7 @@ $('sGo').onclick = () => {
   $('sOthers').value = BOTS.map((b, i) => own[i] || b).join(', ');
   opts = { names: [nm].concat(names), jumpIn: $('sJump').checked, softJump: $('sSoft').checked, speed: +$('sSpeed').value, fase1: (fv || $('sSel').checked) ? many : 0, fase: Math.max(1, fv), sel: $('sSel').checked, give: $('sGive').value || undefined };
   modeOpts(opts);
+  KO.on = !!opts.knockout && NET.mode === 'local' && !$('sTour').checked; if (KO.on) { KO.base = Object.assign({}, opts); KO.round = 1; KO.hist = []; KO.champ = null; KO.doneFor = null; KO.me = opts.names[0]; KO.watch0 = $('sWatch').checked; opts.knockout = koCount(opts.names.length); }
   TOUR.on = $('sTour').checked && opts.names.length > 4;
   if ($('sTour').checked && !TOUR.on) { $('sResumeT').hidden = false; $('sResumeT').textContent = '⚠ Voor het Out of Heat Tournament heb je minstens 5 spelers nodig — kies meer andere spelers.'; return; } TOUR.round = 1; TOUR.out = []; TOUR.pick = null; TOUR.champ = null; TOUR.alive = opts.names.slice(); TOUR.base = Object.assign({}, opts);
   setTimeout(() => { if (WATCH.on) vtShow(); }, 250);
@@ -5535,7 +5536,7 @@ $('eRematch').onclick = () => { // Rematch (casual): alleen de verliezer, direct
   start(true); delete opts.starter;
   setTimeout(() => { try { refShow('🔁 Rematch', 'Iedereen is akkoord. Zelfde spelers, kaarten opnieuw geschud. Deze rematch telt niet mee in de puntentelling.'); } catch (e) {} }, 400);
 };
-$('eNext').onclick = () => { if (NET.mode === 'client') return; delete opts.rematch; if (opts.preScores) { try { HX.state().players.forEach((p, i) => { if (opts.preScores[i] != null) p.score = opts.preScores[i]; }); } catch (e) {} delete opts.preScores; } if (TOUR.on) return tourNext(); if (OLY.on) return olyNext(); const G = HX.state(); opts.starter = G.winner; delete opts.startDir; if (G.result && G.result.slip != null) { const N = G.players.length; [1, -1].forEach(d => { if (((G.winner - d) % N + N) % N === G.result.slip) opts.startDir = d; }); } start(true); delete opts.starter; delete opts.startDir; if (NET.mode === 'host') netPush(); };
+$('eNext').onclick = () => { if (NET.mode === 'client') return; delete opts.rematch; if (opts.preScores) { try { HX.state().players.forEach((p, i) => { if (opts.preScores[i] != null) p.score = opts.preScores[i]; }); } catch (e) {} delete opts.preScores; } if (TOUR.on) return tourNext(); if (KO.on) return koGo(); if (OLY.on) return olyNext(); const G = HX.state(); opts.starter = G.winner; delete opts.startDir; if (G.result && G.result.slip != null) { const N = G.players.length; [1, -1].forEach(d => { if (((G.winner - d) % N + N) % N === G.result.slip) opts.startDir = d; }); } start(true); delete opts.starter; delete opts.startDir; if (NET.mode === 'host') netPush(); };
 $('eClose').onclick = () => { $('endBox').classList.remove('show'); resumeBtn(); };
 $('wmBox').onclick = e => { if (!e.target.closest('.wmbar')) return; WM.open = !WM.open; try { localStorage.setItem('hx-wmopen', WM.open ? '1' : '0'); } catch (x) {} try { wmDraw(HX.state()); } catch (x) {} };
 $('bWM').onclick = () => { WM.on = !WM.on; try { localStorage.setItem('hx-wm', WM.on ? '1' : '0'); } catch (e) {} try { wmDraw(HX.state()); } catch (e) {} };
@@ -6754,6 +6755,7 @@ function v26(G) {
     if (G.loop || G.dz) st.push(['st-t', '🪤 Trap State' + (G.loop ? ' (Loop)' : ' (Deathzone)')]);
     if (G.heaven) st.push(['st-t', '🪤 Trap: Heaven Realm']);
     if (TOUR.on && NET.mode === 'local') st.push(['st-n', '🏆 ' + (TOUR.curStage || tourStage(G.players.length, TOUR.round))]);
+    if (KO.on && G.opts.knockout && NET.mode === 'local') st.push(['st-n', '🥊 ' + (G.players.length === 2 ? 'Knockout FINALE' : 'Knockout ronde ' + KO.round + ' · ' + G.players.length + ' → ' + G.opts.knockout + ' door') + ' (' + Object.keys(G.placed || {}).length + '/' + G.opts.knockout + ')']);
     const h = G.bingo || G.bix ? '' : st.map(x => '<span class="' + x[0] + '">' + x[1] + '</span>').join('');
     if ($('stateBar').innerHTML !== h) $('stateBar').innerHTML = h; } catch (e) {}
   // 25%: de gekozen speler raadt het symbool
@@ -7073,7 +7075,34 @@ function olyNext() {
   opts = Object.assign({}, OLY.base, { names }, D.o); if (!D.o.hp) { delete opts.hp; delete opts.teams; }
   start(false); setTimeout(() => { try { refShow('🏅 ' + D.n, (D.o.infinity ? 'Rondepunten tellen dubbel. ' : '') + (D.o.casinoMult ? 'Elke winst krijgt een multiplier ×1 – ×3. ' : '') + (D.o.hp ? 'HeatMode: meeste HP wint (3/2/1 punten). ' : '') + (D.x > 1 ? 'DUBBELE PUNTEN! ' : '') + (D.team ? 'Teamwinst: +2 per teamlid. ' : '') + 'Dagkroontje = +5 voor de beste van de dag.'); } catch (e) {} }, 900);
 }
+// 🥊 Knockout-toernooi (Ricky 18-12): bij 20 man 20 → 10 → 7 → 4 → 2 → 1 winnaar. Elke ronde is een potje Knockout Mode.
+const KO = { on: false, round: 1, hist: [], champ: null, base: null, doneFor: null, me: null, watch0: false, alive: [] };
+const KO_STEPS = [10, 7, 4, 2, 1];
+function koCount(n) { const h = Math.ceil(n / 2), c = KO_STEPS.filter(x => x < n && x >= h); return c.length ? Math.min(...c) : Math.max(1, h); }
+function koEnd(G) {
+  if (!KO.on || !G.opts.knockout) return false;
+  if (KO.doneFor !== G.t0) { KO.doneFor = G.t0;
+    const pl = G.placed || {}, adv = Object.keys(pl).map(Number).sort((a, b) => pl[a] - pl[b]).map(i => G.players[i].name);
+    if (G.winner != null && adv.indexOf(G.players[G.winner].name) < 0) adv.push(G.players[G.winner].name);
+    KO.alive = adv; KO.hist.push({ r: KO.round, from: G.players.length, adv: adv.slice(), out: G.players.map(p => p.name).filter(n => adv.indexOf(n) < 0) });
+    if (adv.length <= 1) KO.champ = adv[0] || null; KO.round++; }
+  const H = KO.hist.map(h => '<div class="hint">Ronde ' + h.r + ': ' + h.from + ' → ' + h.adv.length + (h.adv.length > 1 ? ' door: ' + h.adv.map(esc).join(', ') : ' winnaar') + (h.out.length ? ' · eruit: ' + h.out.map(esc).join(', ') : '') + '</div>').join('');
+  if (KO.champ) { $('tourInfo').innerHTML = '<div style="font-size:20px">🥊🏆 <b>' + esc(KO.champ) + '</b> wint het Knockout-toernooi!</div>' + H; $('eNext').textContent = '🥊 Nieuw Knockout-toernooi'; try { if (KO.celebrated !== KO.doneFor) { KO.celebrated = KO.doneFor; fxConfetti(); } } catch (e) {} }
+  else { const n = KO.alive.length, k = koCount(n); $('tourInfo').innerHTML = '<div>🥊 Knockout-toernooi · door naar ronde ' + KO.round + ': <b>' + KO.alive.map(esc).join(', ') + '</b></div>' + (KO.alive.indexOf(KO.me) < 0 && !KO.watch0 ? '<div class="hint">Jij ligt eruit — je kijkt de rest van het toernooi mee.</div>' : '') + H; $('eNext').textContent = n === 2 ? '▶ FINALE (2 spelers → 1 winnaar)' : '▶ Ronde ' + KO.round + ': ' + n + ' spelers → ' + k + ' door'; }
+  return true;
+}
+function koGo() {
+  let names;
+  if (KO.champ) { names = KO.base.names.slice(); KO.round = 1; KO.hist = []; KO.champ = null; }
+  else names = KO.alive.slice();
+  const meIn = names.indexOf(KO.me) >= 0; if (meIn) names = [KO.me].concat(names.filter(n => n !== KO.me));
+  opts = Object.assign({}, KO.base, { names, knockout: koCount(names.length) }); delete opts.starter;
+  if (!meIn) { opts.allBots = true; WATCH.on = true; } else { WATCH.on = KO.watch0; if (KO.watch0) opts.allBots = true; else delete opts.allBots; }
+  ME = 0; start(false);
+  setTimeout(() => { try { refShow('🥊 ' + (names.length === 2 ? 'FINALE' : 'Knockout ronde ' + KO.round), names.length + ' spelers · ' + (names.length === 2 ? 'wie wint is kampioen' : koCount(names.length) + ' gaan door') + '.'); } catch (e) {} }, 400);
+}
 function tourEnd(G) {
+  if (!TOUR.on && koEnd(G)) return;
   if (TOUR.on && TOUR.doneFor !== G.t0) TOUR.lastStage = TOUR.curStage || tourStage(G.players.length, TOUR.round);
   $('tourInfo').innerHTML = '';
   if (!TOUR.on) { $('eNext').textContent = 'Volgend potje'; return; }
@@ -7171,7 +7200,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34n';
+const HXV = '18 dec v34o';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
