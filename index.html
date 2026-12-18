@@ -261,7 +261,7 @@ body:has(.over.show) #ghBox{visibility:hidden}
 .rbAct{display:flex;flex-direction:column;gap:2px}.rbAct button{padding:1px 5px;font-size:12px;border-radius:7px;min-height:0;line-height:1.4}.rbChk{border:0!important;padding:0!important;margin:0!important;display:block!important}.rbI{padding:6px 8px}.rbS{font-size:11px}.rbRen{width:100%;padding:4px 8px;border-radius:8px;border:1px solid #fff5;background:#0008;color:#fff}
 #hpqBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;width:min(92vw,380px);padding:14px;border-radius:16px;background:radial-gradient(circle at 50% 0%,#5a0a1e,#1a0308);border:2px solid #ff4d6d;box-shadow:0 0 40px #ff4d6d88;color:#fff;text-align:center;animation:mfIn .4s both}#hpqBox .hqT{font:400 30px 'Bebas Neue',sans-serif;letter-spacing:1px;color:#ff8fa3}#hpqBox .hqS{font-size:14px;margin:6px 0 10px}#hpqBox .acts{display:flex;flex-direction:column;gap:6px}
 button.klopNow{animation:klopP .9s infinite;border-color:#ffd166!important;box-shadow:0 0 16px #ffd166;color:#ffd166!important;opacity:1!important}@keyframes klopP{0%,100%{transform:scale(1)}15%{transform:scale(1.07) rotate(-2deg)}30%{transform:scale(1)}45%{transform:scale(1.07) rotate(2deg)}60%{transform:scale(1)}}
-.pile .heat .hlv{display:block;font:700 10.5px/1.2 Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.95}.hl1{color:#ffe08a}.hl5{color:#ffb347}.hl10{color:#ff7a1a}.hl15{color:#ff3b3b}.hl20{color:#ff4df0;text-shadow:0 0 6px #ff4df0}
+.pile .heat .hlv{display:block;font:700 10.5px/1.2 Barlow,sans-serif;letter-spacing:1px;text-transform:uppercase;opacity:.95}.hl1{color:#ffe08a}.hl5{color:#ffb347}.hl10{color:#ff7a1a}.hl15{color:#ff3b3b}.hl20{color:#ff4df0;text-shadow:0 0 6px #ff4df0}.hl30{color:#b06bff;text-shadow:0 0 8px #b06bff;animation:awkPulse 1.2s ease-in-out infinite}
 #bar{position:relative}
 #lostBan{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:10px;padding:4px 12px;border-radius:inherit;background:linear-gradient(90deg,rgba(120,10,10,.97),rgba(60,0,0,.97));border:2px solid #ff3b3b;color:#fff;opacity:0;transform:scale(.92);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,1.5,.4,1);text-align:left}
 #lostBan.show{opacity:1;transform:none;pointer-events:auto}#lostBan.me{border-color:#ffd166;background:linear-gradient(90deg,rgba(110,60,0,.97),rgba(60,10,0,.97))}
@@ -1199,8 +1199,8 @@ var HX = (function () {
       else if (r === 'half') say('🌀 Halve rotatie (Aas) — telt niet als spelersronde voor de Vortex.'); });
   }
   // Heat-levels (Ricky 15-12): 0 rust · 2 klein · 5 middel · 10 middelgroot · 15 groot · 20 Lvl. 0 · 30+ Collapse Zone. Namen = voorstel.
-  var HEAT_LV = [[30, '', ''], [20, 'Meltdown Heat', 'Lvl. 0 — de rand van de Collapse Zone'], [15, 'Inferno Heat', 'grote Heat'], [10, 'Blaze Heat', 'middelgrote Heat'], [5, 'Flame Heat', 'middel Heat'], [1, 'Spark Heat', 'kleine Heat'], [0, 'Rust', 'geen Heat']];
-  function heatLv(h) { h = h || 0; if (h >= 30) return { n: czName(czLevel(h)), d: 'Collapse Zone Lvl. ' + czLevel(h), lv: 'cz' }; for (var i = 1; i < HEAT_LV.length; i++) if (h >= HEAT_LV[i][0]) return { n: HEAT_LV[i][1], d: HEAT_LV[i][2], lv: HEAT_LV[i][0] }; return { n: 'Rust', d: 'geen Heat', lv: 0 }; }
+  var HEAT_LV = [[30, '', ''], [20, 'Meltdown Heat', 'de rand van de Critical Heat Zone'], [15, 'Inferno Heat', 'grote Heat'], [10, 'Blaze Heat', 'middelgrote Heat'], [5, 'Flame Heat', 'middel Heat'], [1, 'Spark Heat', 'kleine Heat'], [0, 'Rust', 'geen Heat']];
+  function heatLv(h) { h = h || 0; if (h >= 80) return { n: czName(czLevel(h)), d: 'Collapse Zone Lvl. ' + czLevel(h), lv: 'cz' }; if (h >= 30) return { n: 'Critical Heat', d: 'Critical Heat Zone (30–79) — de Collapse Zone begint bij 80', lv: 30 }; /* Ricky 18-12 (Bible Bix): Collapse Zone vanaf 80+ */ for (var i = 1; i < HEAT_LV.length; i++) if (h >= HEAT_LV[i][0]) return { n: HEAT_LV[i][1], d: HEAT_LV[i][2], lv: HEAT_LV[i][0] }; return { n: 'Rust', d: 'geen Heat', lv: 0 }; }
   function slowW(ms) { var sp = (G && G.opts.speed) || 1100; return sp >= 2700 ? Math.round(ms * Math.min(2.5, sp / 1800)) : ms; } // Ricky 15-12: trage levels voor nieuwe spelers — ook meer tijd om te reageren
   function nbr(i, st, dir) { var n = G.players.length, x = i; for (var k = 0; k < n; k++) { x = nextIdx(x, st < 0 ? -1 : 1, dir); if (x === i || !isOut(x)) return x; } return x; } // Ricky 15-12: buren slaan spelers in de Vortex (en wie uit is) over — door Vortex krijg je een nieuwe tegenstander links/rechts
   function nextIdx(i, steps, dir) { var n = G.players.length; return (((i + (dir || G.dir) * (steps == null ? 1 : steps)) % n) + n) % n; }
@@ -3665,12 +3665,12 @@ var HX = (function () {
   }
   // 💥 COLLAPSE ZONE (Ricky 14-12): Lvl 1 = 30+ · 2 = 40+ · 3 = 50+ · 4 = 60+ · 5 = 70+ · 6 = 80+ (Ultimate Collapse Zone) · 7 = 90+ · 8 = 100+ · 9 = 110+ (record van de game developers: 110) · 10+ = nieuw record
   var CZ_REC = 110;
-  function czLevel(h) { return h >= 30 ? Math.floor((h - 30) / 10) + 1 : 0; }
-  function czName(l) { return l >= 10 ? 'NIEUW RECORD' : l === 9 ? 'RECORD ZONE' : l === 6 ? 'ULTIMATE COLLAPSE ZONE' : 'COLLAPSE ZONE'; }
+  function czLevel(h) { return h >= 80 ? Math.floor((h - 80) / 10) + 1 : 0; } // Ricky 18-12 (Bible Bix): Collapse Zone vanaf 80+ · Lvl 1 = 80+ · 2 = 90+ · 3 = 100+ · 4 = 110+ (record)
+  function czName(l) { return l >= 5 ? 'NIEUW RECORD' : l === 4 ? 'RECORD ZONE' : l === 1 ? 'ULTIMATE COLLAPSE ZONE' : 'COLLAPSE ZONE'; }
   function czCheck() {
     if (!G) return; if (!(G.heat > 0)) { G.czLvl = 0; return; } var l = czLevel(G.heat); G.czLvl = G.czLvl || 0;
     if (l > G.czLvl) { G.czLvl = l; G.czMax = Math.max(G.czMax || 0, l); G.czSeq = (G.czSeq || 0) + 1;
-      say('💥 ' + czName(l) + ' — LVL ' + l + ' (' + G.heat + ' Heat)' + (l === 6 ? ' · de Ultimate Collapse Zone!' : '') + (G.heat > CZ_REC ? ' · 🏆 boven het record van ' + CZ_REC + ' kaarten!' : l === 9 ? ' · het record ooit is ' + CZ_REC + ' kaarten' : '')); }
+      say('💥 ' + czName(l) + ' — LVL ' + l + ' (' + G.heat + ' Heat)' + (l === 1 ? ' · de Ultimate Collapse Zone!' : '') + (G.heat > CZ_REC ? ' · 🏆 boven het record van ' + CZ_REC + ' kaarten!' : l === 4 ? ' · het record ooit is ' + CZ_REC + ' kaarten' : '')); }
   }
   function capHeat() { czCheck(); var cu = G.opts.custom; if (cu && cu.heatCap && G.heat > cu.heatCap) { G.heat = +cu.heatCap; say('🛠 Huisregel: Heat-limiet ' + cu.heatCap + ' — de Heat blijft op ' + cu.heatCap + '.'); } }
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
@@ -4578,9 +4578,9 @@ var KU = {
   noheat: ['Je doet niet mee in de Heat: de Heat gaat over je heen.', 'Alleen je eigen Heat telt. Blijft tot iemand Shuffle speelt. Pak je toch kaarten tijdens een Heat = overtreding: No Heat kwijt, +2 kaarten, jij pakt de Heat en de beurt valt terug bij wie aan de beurt was, in een FSZ met No Heat bovenop.', 'Shuffle, Ability Dief'],
   life: ['Na je winst speel je door.', 'Je pakt 7 kaarten en speelt nog 1x; je punten tellen.', '—'],
   net: ['Na een Heat 1 Heatkaart uit die Heat pakken — om de ene Heat.', 'Niet: A\'s, O.P, Overheat, Stop Heat, Reset Heat.', '—'],
-  joker30: ['Heat +30.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 30 Heat op — direct de Collapse Zone in.', 'Stop Heat, Cancel, Verzekering'],
+  joker30: ['Heat +30.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 30 Heat op — direct de Critical Heat Zone in.', 'Stop Heat, Cancel, Verzekering'],
   joker40: ['Heat +40.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 40 Heat op.', 'Stop Heat, Cancel, Verzekering'],
-  joker50: ['Heat +50.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 50 Heat op — Ultimate Collapse Zone in één klap.', 'Stop Heat, Cancel, Verzekering'],
+  joker50: ['Heat +50.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 50 Heat op — in één klap richting de Collapse Zone (80+).', 'Stop Heat, Cancel, Verzekering'],
   s20verz: ['Heat +20 en jij uit de Heat.', 'Speciale Heatkaart (Select Mode en Team HeatMode). Telt 20 Heat op en jij bent verzekerd: je doet niet meer mee in deze Heat.', 'Sniper-lock, Cancel'],
   icecold: ['Negatieve Heat: −10.', 'Speel je in de Heat: de Heat gaat 10 omlaag (5 → 0, 20 → 10). Ice Cold beëindigt de Heat níet — de volgende moet nog steeds verdedigen.', 'Joker 20+, Stop Heat'],
   freezep: ['Freeze — en jij speelt nog een keer.', 'Werkt als Freeze (op alles behalve Heat, niet op O.P en Overheat), maar na gebruik speel jij nog een keer. Select Mode.', 'Cancel, Dief'],
@@ -5041,8 +5041,8 @@ function chzCheck(G) { // 🔥 Critical Heat Zone (Skill #9, Ricky 14-12): méé
 }
 // 💥 Collapse Zone-levels (Ricky 14-12): elk level een eigen, steeds heftigere animatie
 const CZV = { seq: 0 };
-function czFx(G) { if (!G || !G.czSeq || G.czSeq === CZV.seq) return; const first = !CZV.seq && G.czSeq > 1; CZV.seq = G.czSeq; if (!first && G.czLvl) try { sfxCZ(G.czLvl); } catch (e) {} if (first || !FX2.on || !G.czLvl) return;
-  const l = G.czLvl, nm = HX.czName(l), d = document.createElement('div'); d.className = 'czFx cz' + Math.min(10, l);
+function czFx(G) { if (!G || !G.czSeq || G.czSeq === CZV.seq) return; const first = !CZV.seq && G.czSeq > 1; CZV.seq = G.czSeq; if (!first && G.czLvl) try { sfxCZ(G.czLvl + 5); } catch (e) {} /* Collapse Zone vanaf 80 = oude intensiteit Lvl 6+ */ if (first || !FX2.on || !G.czLvl) return;
+  const l = G.czLvl, nm = HX.czName(l), d = document.createElement('div'); d.className = 'czFx cz' + Math.min(10, l + 5);
   d.innerHTML = '<div class="czT">💥 ' + nm + '</div><div class="czL">LVL ' + l + '</div><div class="czH">' + G.heat + ' HEAT' + (G.heat > HX.CZ_REC ? ' · 🏆 boven het record (' + HX.CZ_REC + ')' : l === 9 ? ' · record ooit: ' + HX.CZ_REC : '') + '</div>';
   $('fx').appendChild(d); setTimeout(() => d.remove(), 2600); try { fxShake(); if (l >= 3) setTimeout(fxShake, 350); if (l >= 6) setTimeout(fxShake, 700); fxEmbers(10 + l * 6); if (l >= 6) fxFlash(); if (l >= 10) fxConfetti(); sfx(l >= 6 ? 'epic' : 'hot'); } catch (e) {} }
 function fx2(G, me) {
@@ -7200,7 +7200,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34o';
+const HXV = '18 dec v34p';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
