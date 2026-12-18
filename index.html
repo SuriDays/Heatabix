@@ -1238,18 +1238,19 @@ var HX = (function () {
   function hpCheck() {
     if (!G.hp || G.winner != null) return false;
     hpSync();
+    // Ricky 18-12 (Bible Bix): eerst Last Resort van de speler zelf, daarna pas Team Revive
+    if (G.opts.lastResort) G.players.forEach(function (q, i) { // 🔥 LAST RESORT (Ricky 15-12, HeatMode+ en Team HeatMode+): 1x terug van 0 HP → 20 HP en 7 nieuwe kaarten
+      G.lrUsed = G.lrUsed || {}; if (G.hp[i] > 0 || G.lrUsed[i]) return; G.lrUsed[i] = true;
+      q.hand.forEach(function (c) { G.decks[randomDeck()].unshift(c); }); q.hand = []; for (var k = 0; k < 7; k++) { var d = drawOne(randomDeck()); if (d) q.hand.push(d); }
+      q.knocked = false; G.hp[i] = 20; G.hpLast[i] = q.hand.length; rtAdd(i, 'lastresort');
+      say('🔥 LAST RESORT — ' + q.name + ' is op 0 HP, maar gebruikt Last Resort: terug met 20 HP en 7 nieuwe kaarten! (1x per game)');
+    });
     if (G.opts.teams) G.players.forEach(function (q, i) {
       if (G.hp[i] > 0 || G.revUsed[teamOf(i)]) return;
       var mate = G.players.map(function (x, j) { return j; }).filter(function (j) { return j !== i && teamOf(j) === teamOf(i) && G.hp[j] >= 30; }) /* Heat Revival: levende teamgenoot minimaal 30 HP */.sort(function (x, y) { return G.hp[y] - G.hp[x]; })[0];
       if (mate == null) return;
       var gv = Math.floor(G.hp[mate] / 2); G.hp[mate] -= gv; G.hp[i] = gv; G.revUsed[teamOf(i)] = true;
       say('💞 TEAM REVIVE — ' + P(mate).name + ' geeft de helft van zijn HP (' + gv + ') aan ' + q.name + '. (1x per team per game)');
-    });
-    if (G.opts.lastResort) G.players.forEach(function (q, i) { // 🔥 LAST RESORT (Ricky 15-12, HeatMode+ en Team HeatMode+): 1x terug van 0 HP → 20 HP en 7 nieuwe kaarten
-      G.lrUsed = G.lrUsed || {}; if (G.hp[i] > 0 || G.lrUsed[i]) return; G.lrUsed[i] = true;
-      q.hand.forEach(function (c) { G.decks[randomDeck()].unshift(c); }); q.hand = []; for (var k = 0; k < 7; k++) { var d = drawOne(randomDeck()); if (d) q.hand.push(d); }
-      q.knocked = false; G.hp[i] = 20; G.hpLast[i] = q.hand.length; rtAdd(i, 'lastresort');
-      say('🔥 LAST RESORT — ' + q.name + ' is op 0 HP, maar gebruikt Last Resort: terug met 20 HP en 7 nieuwe kaarten! (1x per game)');
     });
     var down = G.hp.some(function (h) { return h <= 0; }), over = G.hp.findIndex(function (h) { return h >= 200; });
     if (!down && over < 0) return false;
@@ -3382,9 +3383,17 @@ var HX = (function () {
     var ex = abCard(pi, 'explosion'); p.ab.splice(p.ab.indexOf(ex), 1);
     var add = 5 + rest.reduce(function (s, c) { return s + heatValue(c); }, 0); // Explosion telt als Joker (+5)
     rest.forEach(function (c) { p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); });
+    // Ricky 18-12 (Bible Bix): bij Explosion telt ALLES — ook de functies van de andere kaarten. Bescherming en verzekering gaan voor jou af,
+    // A's-functies draaien de tijd terug. Doel en richting (Shift, Sniper) bepaalt de bovenste kaart, want de Heat kan maar naar één speler (voorstel).
+    var fx = [];
+    rest.forEach(function (c) { if (!isSp(c)) return; var k = c.k, nm = SPEC[k] ? SPEC[k].n : k;
+      if (k === 'jshield' || k === 's10shield') { G.shield[pi] = 1; fx.push(nm + ': Shield'); }
+      else if (k === 'jverz' || k === 's10verz' || k === 's20verz') { G.insured[pi] = true; fx.push(nm + ': verzekerd'); }
+      else if (/A's/.test(nm)) { G.dir *= -1; fx.push(nm + ': tijd terug'); } });
+    if (fx.length) say('💥 Explosion — ook deze functies tellen: ' + fx.join(' · ') + '.');
     if (G.phase !== 'heat') { G.phase = 'heat'; G.heat = 0; }
     G.heat += add; G.lastHeat = { c: top, v: add, by: pi }; G.lock = false;
-    say('💥 EXPLOSION — ' + p.name + ' gooit ' + (rest.length + 1) + ' Heat-kaarten tegelijk + Explosion (als Joker): +' + add + ' → ' + name(top) + ' bovenop (alleen die functie telt).');
+    say('💥 EXPLOSION — ' + p.name + ' gooit ' + (rest.length + 1) + ' Heat-kaarten tegelijk + Explosion (als Joker): +' + add + ' → ' + name(top) + ' bovenop bepaalt doel en richting.');
     ex.by = pi; G.pile.push(ex); G.expl = { by: pi, id: ex.id };
     G.explForce = top.id; var ok = play(pi, top.id, ans || botChoice(pi, top, 'heat')); G.explForce = null; // de bovenste Explosion-kaart is altijd geldig (hij hoort bij de Explosion)
     explTarget();
@@ -3516,8 +3525,10 @@ var HX = (function () {
       if (de.ch <= 0) { p.ab.splice(p.ab.indexOf(de), 1); de.by = pi; G.pile.push(de); G.top = de; }
     }
     var nPre = n; if (hasAb(pi, 'water') && hn0 > 0) { var wTot = Math.floor(hn0 / 2), wlh = hn0 - n, wn = Math.max(0, wTot - wlh); say('💧 WATER — ' + p.name + ' pakt maar de helft van de Heat: ' + hn0 + ' → ' + wTot + ' kaarten' + (wlh > 0 ? ' (waarvan ' + wlh + ' al via Lucky Hand, nog ' + wn + ')' : '') + '. Water does not stop the Heat. Water reduces its impact.'); n = wn; }
+    // Ricky 18-12 (Bible Bix): Blood in HeatMode — de Bond-partners verdelen de Heat (en dus de HP-schade): jij de bovenste helft, je partner de onderste
+    var bSplit = null; if (G.hp && G.blood && G.blood.indexOf(pi) >= 0 && !isOut(G.blood[0] === pi ? G.blood[1] : G.blood[0]) && n >= 2) { bSplit = Math.floor(n / 2); n -= bSplit; }
     for (var k = 0; k < n; k++) { var c = drawOne(randomDeck()); if (c) p.hand.push(c); }
-    if (G.blood && G.blood.indexOf(pi) >= 0 && !isOut(G.blood[0] === pi ? G.blood[1] : G.blood[0])) { var bp = G.blood[0] === pi ? G.blood[1] : G.blood[0], nB = hasAb(bp, 'water') ? Math.floor(nPre / 2) : nPre; for (var kb = 0; kb < nB; kb++) { var cb = drawOne(randomDeck()); if (cb) P(bp).hand.push(cb); } P(bp).knocked = false; say('🩸 Blood: ' + P(bp).name + ' is verbonden en pakt ook ' + nB + ' kaarten' + (nB !== nPre ? ' (💧 Water: de helft)' : '') + '.'); }
+    if (G.blood && G.blood.indexOf(pi) >= 0 && !isOut(G.blood[0] === pi ? G.blood[1] : G.blood[0])) { var bp = G.blood[0] === pi ? G.blood[1] : G.blood[0], nB = bSplit != null ? bSplit : hasAb(bp, 'water') ? Math.floor(nPre / 2) : nPre; for (var kb = 0; kb < nB; kb++) { var cb = drawOne(randomDeck()); if (cb) P(bp).hand.push(cb); } P(bp).knocked = false; say('🩸 Blood: ' + P(bp).name + ' is verbonden en pakt ' + (bSplit != null ? 'de helft: ' : 'ook ') + nB + ' kaarten' + (nB !== nPre ? ' (💧 Water: de helft)' : '') + '.'); }
     var hl = abCard(pi, 'healing');
     if (hl && n >= 25) { hl.ch = (hl.ch == null ? 2 : hl.ch) - 1; toBottom(pi); for (var kh = 0; kh < 7; kh++) { var ch = drawOne(randomDeck()); if (ch) p.hand.push(ch); } say('💚 HEALING: ' + p.name + ' verloor 25+ Heat — hand terug naar 7 kaarten (nog ' + hl.ch + 'x).'); if (hl.ch <= 0) { p.ab.splice(p.ab.indexOf(hl), 1); G.decks[randomDeck()].unshift(hl); } }
     p.knocked = false; p.last = 'pakt ' + n;
@@ -7200,7 +7211,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34p';
+const HXV = '18 dec v34q';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
