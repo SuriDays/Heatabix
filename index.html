@@ -1911,6 +1911,9 @@ var HX = (function () {
   function activateOut(pi, cardId, ans) {
     if (!G || G.winner != null || G.react || G.jump || G.heat > 0 || pi === G.cur) return false;
     var c = P(pi).hand.find(function (x) { return x.id === cardId; });
+    // Ricky 18-12 (Bible Bix): Deathzone activeer je als een ability — ook buiten je beurt (niet in de Heat), ook al is het een trapkaart.
+    // De activator neemt de beurt over: iedereen naar 1 kaart, zijn Boer op het speeldeck, de speler vóór hem kiest het symbool, daarna is hij aan de beurt.
+    if (c && isSp(c) && c.k === 'deathzone') { if (G.phase !== 'normal' || G.mustHeat || !funcOk(c, pi)) return false; say('☠ ' + P(pi).name + ': «Ik activeer Deathzone!» (buiten zijn beurt)'); G.cur = pi; G.prevActor = pi; G.drew = false; return play(pi, c.id, ans || {}); }
     if (!c || !isSp(c) || !SPEC[c.k].ab || !funcOk(c, pi)) return false;
     return activate(pi, c, ans || {});
   }
@@ -5145,14 +5148,16 @@ function m10Ui(G) { // Min 10 Grave — eigen animatie (Ricky 14-12)
   const m = G.m10, box = $('m10Box'); if (!box || !m || M10.seq === m.seq) return; M10.seq = m.seq; M10.tm.forEach(clearTimeout); M10.tm = [];
   if (!FX2.on) return;
   const who = G.players[m.by] ? G.players[m.by].name : '', T = (f, d) => M10.tm.push(setTimeout(f, d)); let t = 0, n = m.had;
+  M10.hold = true; M10.q = M10.q || []; clearTimeout(M10.safe); M10.safe = setTimeout(m10Release, 30000); // Ricky 18-12: tijdens –10 staat het spel stil tot het klaar is
   box.hidden = false; box.classList.remove('win'); $('m10R').innerHTML = ''; $('m10T').textContent = '➖ MIN 10'; $('m10S').textContent = who + ' activeert Min 10'; $('m10C').textContent = '';
   try { sfx('trap'); } catch (e) {}
   T(() => { $('m10T').textContent = '✊ KLOP · LAST CARD'; $('m10S').textContent = n + ' normale kaart' + (n === 1 ? '' : 'en') + ' gespeeld — nog ' + (10 - n) + ' te gaan'; $('m10C').textContent = n + '/10'; try { sfx('chain'); } catch (e) {} }, t += 1000);
   T(() => { $('m10T').textContent = '🪦 MIN 10 GRAVE'; $('m10S').textContent = 'Kaarten open van de Main Deck…'; }, t += 1000);
   m.draws.forEach((d, k) => { T(() => { if (d.ok) n++; const w = document.createElement('span'); w.className = 'm10c'; w.innerHTML = cardHtml(d.k ? { r: 'SP', k: d.k, s: '★', id: 'm' + k } : { r: d.r, s: d.s, id: 'm' + k }, 'kuc') + '<i>' + (d.ok ? '✅' : '❌') + '</i>'; $('m10R').appendChild(w); $('m10S').textContent = d.ok ? 'Normale kaart — gespeeld!' : 'Geen normale kaart — Grave mislukt'; $('m10C').textContent = n + '/10'; try { sfx(d.ok ? 'card' : 'hot'); } catch (e) {} }, t += 650); });
   T(() => { if (m.won) { box.classList.add('win'); $('m10T').textContent = '🪦 MIN 10 GRAVE WIN'; $('m10S').textContent = who + ' wint · +2 punten'; try { fxStamp('MIN 10 GRAVE', who + ' · +2'); } catch (e) {} } else { $('m10T').textContent = '🪦 GRAVE VOORBIJ'; $('m10S').textContent = n >= 10 ? 'Tien normale kaarten weg' : 'Niet gelukt — ' + n + '/10'; } }, t += 800);
-  T(() => { box.hidden = true; }, t + 1800);
+  T(() => { box.hidden = true; m10Release(); }, t + 1800);
 }
+function m10Release() { clearTimeout(M10.safe); if (!M10.hold) return; M10.hold = false; const q = M10.q || []; M10.q = []; q.forEach(f => setTimeout(f, 0)); try { render(); } catch (e) {} }
 // 🧠 Leren van jou (Ricky 14-12): jouw zetten per situatie, bewaard op dit apparaat
 const LEARN = (() => { try { return JSON.parse(localStorage.getItem('hx-learn') || '{}') || {}; } catch (e) { return {}; } })(); let learnSaved = 0;
 function learnSave() { if (Date.now() - learnSaved < 3000) return; learnSaved = Date.now(); try { localStorage.setItem('hx-learn', JSON.stringify(LEARN)); } catch (e) {} learnInfo(); }
@@ -5447,7 +5452,7 @@ function profReplay(id) { const g = PROF.d.games.find(x => x.id === id); if (!g 
 function profAgain(id) { const g = PROF.d.games.find(x => x.id === id); if (!g) return; $('profBox').classList.remove('show'); try { $('endBox').classList.remove('show'); } catch (e) {} const o = Object.assign({}, g.opts); delete o.learn; delete o.rematch; try { if ($('sLearn').checked) o.learn = LEARN; } catch (e) {} RPL.ghost = null; HX.newGame(o); try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {} try { $('setup').classList.remove('show'); } catch (e) {} render(); try { emoShow('🔁 Opnieuw spelen', g.mode + ' · ' + g.n + ' spelers'); } catch (e) {} }
 
 const PZ = { on: false, q: [], t: null, end: 0 }; // ⏸ Pauze 20 s (Ricky 18-12): rustig teruglezen wat er gebeurde
-HX.hooks.later = (f, ms) => setTimeout(() => { if (KR.hold) KR.q.push(f); else if (PZ.on) PZ.q.push(f); else f(); }, ms); // Knock Ritual houdt de bots even vast
+HX.hooks.later = (f, ms) => setTimeout(() => { if (KR.hold) KR.q.push(f); else if (PZ.on) PZ.q.push(f); else if (M10.hold) M10.q.push(f); else f(); }, ms); // Knock Ritual houdt de bots even vast
 function pzStop() { if (!PZ.on) return; PZ.on = false; clearInterval(PZ.t); const b = $('pzBan'); if (b) b.classList.remove('show'); const q = PZ.q; PZ.q = []; q.forEach(f => setTimeout(f, 0)); try { render(); } catch (e) {} }
 function pzStart() {
   const G = HX.state(); if (!G || G.winner != null || (typeof NET !== 'undefined' && NET.mode === 'client')) return; if (PZ.on) return pzStop();
@@ -5604,6 +5609,7 @@ $('hand').onclick = e => {
     if (HX.moonCards(ME).some(x => x.id === ac.id)) { const mq = HX.questions(ME, ac); return mq.length ? ask(mq, ans => A.moonJump(ME, ac.id, ans)) : A.moonJump(ME, ac.id, {}); }
     if (HX.blitzCards(ME).some(x => x.id === ac.id)) { if (ac.r === 'J') return ask(HX.questions(ME, ac), ans => A.blitz(ME, ac.id, ans)); return A.blitz(ME, ac.id, {}); }
     if (ac.r === 'SP' && (ac.k === 'shine' || ac.k === 'animal')) return A.shineOut(ME, ac.id); // Ricky 07-12: Shine (ook Animal als Shine) buiten je beurt, niet tijdens Heat
+    if (ac.r === 'SP' && ac.k === 'deathzone') return A.activateOut(ME, ac.id); // Ricky 18-12: Deathzone activeer je als een ability, ook buiten je beurt
     if (ac.r === 'SP' && HX.SPEC[ac.k].ab) { if (ac.k === 'opab') return ask(HX.questions(ME, ac).filter(q => q.k === 'as'), ans => A.activateOut(ME, ac.id, ans)); A.activateOut(ME, ac.id); return; }
   }
   if (HX.ladderCards(ME).some(x => x.id === +el.dataset.id)) { const lc = G.players[ME].hand.find(x => x.id === +el.dataset.id); if (lc.r === 'J') return ask(HX.questions(ME, lc), ans => A.ladder(ME, lc.id, ans)); return A.ladder(ME, lc.id, {}); }
@@ -7211,7 +7217,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v34q';
+const HXV = '18 dec v34r';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
