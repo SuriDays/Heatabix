@@ -812,6 +812,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>⛏ <b>Graven (v35b)</b>: per gespeelde 7 of K mag je precies 1 extra kaart pakken — 5 keer 7/K = maximaal 5 extra kaarten. Na één keer graven moet je eerst weer een 7 of K spelen. · 🔥 <b>Opoffering</b> heeft nu een eigen geluid (offer-gong met opstijgend vuur).</li>
     <li>📈 <b>Alle Heatabix-stats (v35)</b>: je profiel heeft nu tabs 🗺 Heatmap en 📈 Alle stats + een filter per dag/week/maand/jaar. Per kaart: gepakt, gespeeld, gewonnen, verloren, onderschept, geblokkeerd en succes; per categorie; O.P-blok. Heat: gestart/gewonnen/verloren/winrate, verdedigd, overleefd 20+/50+/80+, hoogste overleefd, doelwit, Stop Heat, Heatloops. Beurten, zetten, gemiste beurten, langste combo, graven, Rotation IQ. Exodia-pogingen, Divine Stand, Save The Table, assists, revenge, MVP. Zijkant/Overkant Slips, Collapse Chains, rivalen. CRS, Heataskills-rang, Player Powerscaling, Heat DNA, titels, Heatmode-titels en carrière-rating (formules en grenzen zijn voorstel). Tik een naam bij 📊 Punten voor de Heatmap van die speler.</li>
     <li>🚫 <b>Geen Jump In met speciale kaarten (v34n)</b>: Royal Queen en Royal 10 kunnen niet meer inspringen — buiten je beurt ingrijpen met een special kan alleen via Blitz.</li>
     <li>💥 <b>Explosion → Select Mode (v34m)</b>: Explosion zit alleen nog in Select Mode (en All-in).</li>
@@ -903,7 +904,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>Iedereen 7 kaarten, 7 maindecks, geen beginkaart: de eerste speler mag alles.</li>
     <li>Speel op hetzelfde symbool of hetzelfde nummer. De <b>Boer</b> mag op alles, behalve tijdens Heat. De <b>Joker</b> mag ook op alles (niet direct na een verloren Heat).</li>
     <li><b>A</b> draait de rotatie om (Heatflow ↔ HeatBack). In Heat: defense — tijd terug, de Heat gaat de andere kant op.</li>
-    <li><b>8</b> volgende speler slaat over · <b>Boer</b> kies symbool · <b>7 / K</b> combo: nog een 7/K (cijfer of symbool moet passen, bijv. 7♥ → 7♠ of K♥), afsluiten met een passende kaart, graven (max 5x) of stoppen — na «Stop combo» mag je nog één passende kaart spelen. Ook Abyss als 7 of K geeft een combo.</li>
+    <li><b>8</b> volgende speler slaat over · <b>Boer</b> kies symbool · <b>7 / K</b> combo: nog een 7/K (cijfer of symbool moet passen, bijv. 7♥ → 7♠ of K♥), afsluiten met een passende kaart, 1 kaart graven per gespeelde 7/K (max 5 per beurt) of stoppen — na «Stop combo» mag je nog één passende kaart spelen. Ook Abyss als 7 of K geeft een combo.</li>
     <li><b>2</b> = Heat +2 · <b>Joker</b> = Heat +5. Verdedigen met 2, Joker of A. Kun je niet? Lucky Hand: tik een maindeck, de kaart wordt getoond. 2/Joker/A = direct spelen, anders pak je de hele Heat.</li>
     <li>Heat verloren? Dan pak je de Heat en mag je nog een keer spelen — met Heat op Heat verbod: alles behalve een 2, Joker of andere Heat. Het verbod gaat door naar de volgende speler tot er een niet-Heat kaart ligt.</li>
     <li>Niet kunnen (of willen) spelen: eerst een Extra Kaart pakken (geheim). Daarna mag je nog steeds elke passende kaart uit je hand spelen; «Ik kan niet» zeg je alleen als je echt niet kunt of niet wilt. Direct «Ik kan niet» zonder te pakken = +2.</li>
@@ -1769,7 +1770,7 @@ var HX = (function () {
       if (cr[0] === 'extra') give(cp, 1);
     }
     var p = P(G.cur);
-    G.drew = false; G.drawn = null; G.graaf = 0; G.startHand = p.hand.length; G.lh = null; G.lhHidden = 0;
+    G.drew = false; G.drawn = null; G.graaf = 0; G.ck = 0; G.graafAt = 0; G.startHand = p.hand.length; G.lh = null; G.lhHidden = 0;
     G.phase = G.heat > 0 || G.mustHeat === G.cur ? 'heat' : 'normal';
     G.seq++;
     hooks.render();
@@ -2004,6 +2005,7 @@ var HX = (function () {
       G.phase = 'chooseSuit'; hooks.render(); return true;
     }
     if (c.r === '7' || c.r === 'K') {
+      G.ck = (G.ck || 0) + 1; // Ricky 21-12: elke 7 of K geeft recht op precies 1 extra kaart (graven)
       G.phase = 'combo'; G.free = false; G.seq++; hooks.render(); // Ricky 13-12: in een combo moet elke kaart op symbool en/of cijfer matchen (♥K-♠K-♠7-♥7), ook als je in een Free State begon
       if (G.players.some(function (q, i) { return i !== pi && q.bot && hasAb(i, 'ladder'); })) hooks.later(botLadder.bind(null, G.seq), G.opts.speed * 0.3);
       if (p.bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed * 0.8);
@@ -3110,7 +3112,7 @@ var HX = (function () {
     var back = pi === nbr(G.cur, -1);
     say('🪜 LADDER! ' + P(pi).name + ' doorbreekt ' + (G.phase === 'symbool' ? 'het Symbool' : 'de combo') + ' van ' + P(G.cur).name + (back ? ' — van achteren: tijd terug.' : '.'));
     if (back) G.dir *= -1;
-    G.cur = pi; G.phase = 'normal'; G.free = false; G.drew = false; G.graaf = 0; G.startHand = P(pi).hand.length; G.seq++;
+    G.cur = pi; G.phase = 'normal'; G.free = false; G.drew = false; G.graaf = 0; G.ck = 0; G.graafAt = 0; G.startHand = P(pi).hand.length; G.seq++;
     return play(pi, cardId, ans || (P(pi).bot ? botChoice(pi, c) : {}));
   }
   function botLadder(s) {
@@ -3306,6 +3308,7 @@ var HX = (function () {
   }
 
   // ---------- pakken ----------
+  function graafOk() { return G.graaf < 5 && (G.ck || 0) > (G.graafAt || 0); } // Ricky 21-12: 1 extra kaart per 7/K, max 5 per beurt
   function drawExtra(pi, deckIdx) {
     if (G && G.m10d) return G.m10d.pi === pi ? m10Draw(pi, deckIdx) : false; // –10 (Ricky 18-12): zelf uit de maindecks pakken
     if (G && G.hpq) return false; // wacht op de HP+-keuze
@@ -3315,9 +3318,10 @@ var HX = (function () {
     var p = P(pi);
     if (G.phase === 'heat') { if (G.lh) return; if (G.hp) { G.heatSeqN = G.heatSeqN || 1; if (!G.lhTrack || G.lhTrack.seq !== G.heatSeqN) G.lhTrack = { seq: G.heatSeqN, hp: {}, n: {} }; if (G.lhTrack.hp[pi] == null) { hpSync(); G.lhTrack.hp[pi] = G.hp[pi]; G.lhTrack.n[pi] = P(pi).hand.length; } } return luckyHand(pi, deckIdx); }
     if (G.phase === 'combo') {
-      if (G.graaf >= 5) { if (!p.bot) say('Graaf-limiet: maximaal 5x graven per combo.'); return; }
+      if (G.graaf >= 5) { if (!p.bot) say('Graaf-limiet: maximaal 5x graven per beurt.'); return; }
+      if (!graafOk()) { if (!p.bot) say('Graven: per 7 of K mag je maar 1 extra kaart pakken. Speel eerst weer een 7 of K.'); return; }
       if (G.sc === pi && G.scPlays >= 1) { give(pi, 2, 'Super Combo graaf'); say('⚠ OVERTREDING — graven mag bij Super Combo alleen in set 1. ' + p.name + ' pakt +2, Super Combo deactiveert, beurt voorbij.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; G.phase = 'normal'; G.free = false; G.prevActor = pi; G.cur = nextIdx(pi); beginTurn(); return true; } // Heataskills Super Combo F5 #1
-      checkKnocks(pi); var g = drawOne(deckIdx); if (g) p.hand.push(g); G.graaf++; p.knocked = false;
+      checkKnocks(pi); var g = drawOne(deckIdx); if (g) p.hand.push(g); G.graaf++; G.graafAt = G.ck || 0; p.knocked = false;
       hs(pi, 'graaf'); say(p.name + ' graaft (' + G.graaf + '/5).'); hooks.render(); return;
     }
     var ddOk = hasAb(pi, 'doubledraw') && G.drew && G.phase === 'afterDraw' && (G.drewN || 1) < 2; // Double Draw (Ricky 18-12): max 2 extra kaarten per beurt
@@ -4493,7 +4497,7 @@ var HX = (function () {
       if (combo.length && p.hand.length > 1) return play(pi, combo[0].id);
       var fin = cards.filter(isNormal);
       if (fin.length) return play(pi, fin[0].id);
-      if (G.graaf < 2 && !(G.sc === pi && G.scPlays >= 1) && Math.random() < 0.6) { drawExtra(pi, Math.floor(Math.random() * 7)); G.seq++; var s2 = G.seq; return hooks.later(function () { botAct(s2); }, G.opts.speed * 0.6); }
+      if (G.graaf < 2 && graafOk() && !(G.sc === pi && G.scPlays >= 1) && Math.random() < 0.6) { drawExtra(pi, Math.floor(Math.random() * 7)); G.seq++; var s2 = G.seq; return hooks.later(function () { botAct(s2); }, G.opts.speed * 0.6); }
       if (cards.length) return play(pi, cards[0].id, botChoice(pi, cards[0]));
       return cannot(pi);
     }
@@ -4557,10 +4561,10 @@ var KU = {
   JK: ['Heat +5.', 'Start de Heat of verhoogt hem met 5. Mag op alles (niet direct na een verloren Heat). Wie de Heat verliest pakt alle Heat-kaarten.', "A's, 2, Joker, Stop Heat, Cancel."],
   '2': ['Heat +2.', 'Start de Heat of verhoogt hem met 2; stapelt met andere Heat. Op hetzelfde symbool of op een 2.', "A's, Joker, Stop Heat."],
   A: ['Rotatie om (Heatflow ↔ HeatBack).', 'Normaal: de speelrichting draait om. In Heat: verdediging — tijd terug, de Heat gaat de andere kant op zonder er iets bij te tellen. Mag direct na een verloren Heat. Niet tegen Sniper.', 'Reverse (ability) kan dit blokkeren.'],
-  '7': ['Combo- en graafkaart.', 'Na een 7 mag je nog een 7/K spelen, afsluiten met een passende kaart, graven (max 5x per beurt) of stoppen. Niet mee uitgaan.', "Ladder doorbreekt combo's. Cancel mag niet op een combo."],
+  '7': ['Combo- en graafkaart.', 'Na een 7 mag je nog een 7/K spelen, afsluiten met een passende kaart, 1 kaart graven per gespeelde 7/K (max 5 per beurt) of stoppen. Niet mee uitgaan.', "Ladder doorbreekt combo's. Cancel mag niet op een combo."],
   '8': ['Volgende speler slaat over.', 'De speler na jou slaat zijn beurt over. Joker Shield kan een 8 blokkeren. Mag direct na een verloren Heat.', 'Joker Shield.'],
   J: ['Nieuw symbool kiezen.', 'Mag op elk symbool en cijfer, behalve tijdens Heat. Je kiest het nieuwe actieve symbool. Niet mee uitgaan. Verboden tijdens een actieve Hacker.', 'Hacker.'],
-  K: ['Combo- en graafkaart.', 'Zelfde als de 7: combo, graven (max 5x), stoppen. Niet mee uitgaan.', 'Ladder.'],
+  K: ['Combo- en graafkaart.', 'Zelfde als de 7: combo, 1 kaart graven per 7/K (max 5 per beurt), stoppen. Niet mee uitgaan.', 'Ladder.'],
   abyss: ['Wildcard: verandert in A, Joker, 2, 7, 8, K of Boer.', 'De eerste speciale kaart ooit. Symboolgebonden: K, 7 en 8 — noem het symbool. Niet symboolgebonden: 2, Joker, Boer (J) en A — geen symbool, daarna Free State (2 en Joker starten Heat). A en 2 alleen buiten Heat.', 'Cancel, Dief; sterk met Cloon.'],
   symbool: ['Kies een symbool en speel al je normale kaarten van dat symbool.', 'Zeg «Symbool» + het symbool. Alleen 3, 4, 5, 6, 9, 10 en Q, onbeperkt. Winst = 2 punten.', 'Dief, Cancel, Cloon, Freeze (grootste vijand), Ladder.'],
   reset: ['Jezelf of iemand anders terug naar 7 kaarten.', 'Hand onderaan de maindecks, 7 nieuwe kaarten. Jezelf = direct opnieuw spelen; een ander = die speler is daarna aan de beurt.', 'Cancel, Dief, Cloon, Onzichtbaar.'],
@@ -4931,7 +4935,7 @@ function fxStamp(txt, sub) { if (!FX2.on) return; const d = document.createEleme
 function fxBeam(G) { const ring = $('ring'); if (!ring || !FX2.on || G.winner != null) return; const seat = ring.querySelectorAll('.seat')[G.cur]; if (!seat) return; const rr = ring.getBoundingClientRect(), c = fxAt(seat); const dx = c.x - (rr.left + rr.width / 2), dy = c.y - (rr.top + rr.height / 2); const b = document.createElement('div'); b.className = 'beam'; b.style.width = Math.max(10, Math.hypot(dx, dy) - 30) + 'px'; b.style.transform = 'rotate(' + Math.atan2(dy, dx) + 'rad)'; ring.appendChild(b); }
 function fx3(G, news) {
   const ring = $('ring'), pile = ring.querySelector('.pile'), seats = ring.querySelectorAll('.seat'), nameIdx = re => G.players.findIndex(p => re(p.name));
-  if (/offert .* op als/.test(news)) { const m = /offert (.+?) op als ([^.|]+)/.exec(news); fxFlames(pile, 16); try { sfx('hot'); } catch (e) {} const pc = pile && pile.querySelector('.card'); if (pc) { pc.classList.remove('burnIn'); void pc.offsetWidth; pc.classList.add('burnIn'); } if (m) fxTxt(pile, '🔥 ' + m[1].replace(/ ✦/, '') + ' → ' + m[2].trim().toUpperCase(), '#ff7a2a', 26); }
+  if (/offert .* op als/.test(news)) { const m = /offert (.+?) op als ([^.|]+)/.exec(news); fxFlames(pile, 16); try { sfx('offer'); SFX.offerAt = Date.now(); } catch (e) {} const pc = pile && pile.querySelector('.card'); if (pc) { pc.classList.remove('burnIn'); void pc.offsetWidth; pc.classList.add('burnIn'); } if (m) fxTxt(pile, '🔥 ' + m[1].replace(/ ✦/, '') + ' → ' + m[2].trim().toUpperCase(), '#ff7a2a', 26); }
   const hm = /HEAT! (\d+) kaart|Heat staat op (\d+)/.exec(news); if (hm) { const v = +(hm[1] || hm[2]); if (v && v !== FX2.lastHeatTxt) { FX2.lastHeatTxt = v; setTimeout(() => fxTxt(pile, '🔥 ' + v + ' HEAT', v >= 30 ? '#ff2a00' : '#ff8c1a', v >= 30 ? 40 : 32), /offert/.test(news) ? 650 : 0); } }
   const tk = nameIdx(n => news.indexOf(n + ' pakt de Heat') >= 0); if (tk >= 0 && seats[tk]) { const n = Math.min(12, Math.max(3, FX2.heat2 || 5)); for (let k = 0; k < n; k++) setTimeout(() => fxFly(pile, seats[tk], '#ff5a1f'), k * 55); setTimeout(() => fxTxt(seats[tk], '+' + (FX2.heat2 || '') + ' 🔥', '#ff3b1f', 34), 300); FX2.lastHeatTxt = 0; }
   if (/STOP HEAT|Stop Heat/.test(news)) { fxSteam(pile); fxTxt(pile, '💧 STOP HEAT', '#7fd3ff', 34); FX2.lastHeatTxt = 0; }
@@ -5362,7 +5366,7 @@ function phaseText(G, my) {
   if (G.phase === 'symbool') return my ? 'Symbool ' + G.symSuit + ': speel al je normale ' + G.symSuit + '-kaarten (klop vóór de laatste), of stop.' : 'Symbool bezig…';
   if (G.phase === 'heat' && my && G.lh) return 'Lucky Hand raak — speel ' + HX.name(G.lh) + ' nu.';
   if (G.phase === 'heat' && my && G.sniper) return 'SNIPER — alleen Stop Heat, Cancel, Dief, Cloon, Verzekering, Shield, God of O.P. Anders Lucky Hand.';
-  if (G.phase === 'combo') return my ? 'Combo! Volgende kaart moet passen op ' + (G.top && !G.top.virt && G.top.r !== 'SP' ? G.top.r + G.suit + ' (symbool ' + G.suit + ' óf cijfer ' + G.top.r + ')' : 'het symbool ' + G.suit) + '. Nog een 7/K, sluit af met een passende kaart, graaf (' + G.graaf + '/5) of stop — daarna mag je nog één kaart.' : 'Combo bezig…';
+  if (G.phase === 'combo') return my ? 'Combo! Volgende kaart moet passen op ' + (G.top && !G.top.virt && G.top.r !== 'SP' ? G.top.r + G.suit + ' (symbool ' + G.suit + ' óf cijfer ' + G.top.r + ')' : 'het symbool ' + G.suit) + '. Nog een 7/K, sluit af met een passende kaart, ' + (G.graaf < 5 && (G.ck || 0) > (G.graafAt || 0) ? 'graaf 1 kaart (' + G.graaf + '/5)' : 'graven kan pas weer na een nieuwe 7/K (' + G.graaf + '/5)') + ' of stop — daarna mag je nog één kaart.' : 'Combo bezig…';
   if (G.phase === 'afterDraw') return my ? 'Je mag nog één passende kaart spelen — of «Ik kan niet» als je niet kunt of niet wilt.' : '';
   if (G.phase === 'chooseSuit') return 'Kies het symbool.';
   if (G.m10d) return G.m10d.pi === ME ? '–10: tik een maindeck — nog ' + (10 - G.m10d.acts) + ' kaart(en) pakken (normale kaart = weg).' : G.players[G.m10d.pi].name + ' pakt voor –10 uit de maindecks… (' + G.m10d.acts + '/10)';
@@ -6799,6 +6803,10 @@ function sfx(kind) {
   else if (kind === 'slip') { [660, 520, 390, 260].forEach((f, i) => sfxTone(f, t + i * 0.09, 0.2, 'square', 0.07)); }
   else if (kind === 'win') { [523, 659, 784, 1047, 1319].forEach((f, i) => sfxTone(f, t + i * 0.09, 0.5, 'triangle', 0.13)); }
   else if (kind === 'special') { sfxTone(880, t, 0.3, 'sine', 0.08, 1760); sfxTone(1320, t + 0.05, 0.3, 'sine', 0.05, 2200); }
+  else if (kind === 'offer') { // 🔥 Opoffering (Ricky 21-12): eigen geluid — diepe offer-gong, opstijgend vuur en knetterende vonken
+    [110, 164.8, 220, 277.2].forEach((f, i) => sfxTone(f, t, 1.5 - i * 0.2, 'sine', 0.1 - i * 0.018, f * 0.985));
+    sfxTone(180, t + 0.18, 0.75, 'sawtooth', 0.04, 760); sfxNoise(t + 0.15, 0.8, 0.13, 700); sfxNoise(t + 0.45, 0.5, 0.09, 2600);
+    for (let i = 0; i < 7; i++) sfxNoise(t + 0.55 + i * 0.07 + Math.random() * 0.03, 0.025, 0.14, 4200); }
   else if (kind === 'hot') { sfxNoise(t, 0.5, 0.15, 3000); sfxTone(200, t, 0.4, 'sawtooth', 0.05, 120); }
   else if (kind === 'shield') { [1200, 1800, 2400].forEach((f, i) => sfxTone(f, t + i * 0.015, 0.6, 'triangle', 0.07, f * 0.98)); sfxNoise(t, 0.08, 0.15, 4000); }
   else if (kind === 'freeze') { sfxTone(2400, t, 0.5, 'sine', 0.07, 700); sfxNoise(t, 0.5, 0.12, 6000); [3136, 2637, 2093].forEach((f, i) => sfxTone(f, t + 0.08 * i, 0.25, 'sine', 0.04)); }
@@ -6896,7 +6904,7 @@ function sfxScan(G) {
   if (/pakt een Extra Kaart/.test(news)) { sfx('extra'); return; }
   const k0 = /EXODIA/.test(news) ? 'epic' : /«Ik kan niet/.test(news) && !/HEATLOOP|SLIP|slipt|WINT/.test(news) ? 'cannot' : /HEATLOOP/.test(news) ? 'loop' : /Hita la Heat/.test(news) ? 'chant' : /FREEZE/i.test(news) ? 'freeze' : /SHIELD/.test(news) ? 'shield' : /BLITZ/.test(news) ? 'blitz' : /MOPA CHAIN/.test(news) ? 'chain' : /DIEF:|steelt/.test(news) ? 'steal' : /CANCEL|Cancel —/.test(news) ? 'cancel' : /CLOON/.test(news) ? 'clone' : /Ik activeer/.test(news) ? 'ability' : /DEATHZONE|DEADLY|LOOP —|HEAVEN|BLOOD|Blood/.test(news) ? 'trap' : /O\.P/.test(news) && /✦/.test(news) ? 'op' : /Rotatie om|HEAT ROTATION/.test(news) ? 'rotate' : /slaat .*over|overgeslagen/.test(news) ? 'skip' : null;
   if (k0 && !(/wint|WINT/.test(news) && G.winner != null)) { if (Date.now() - (SFX.cardAt || 0) < 400 && k0 !== 'epic') return; sfx(k0); return; }
-  const k = /wint|WINT|EXODIA|Overflow|OVERFLOW/.test(news) && G.winner != null ? 'win' : /slipt|SLIP/.test(news) ? 'slip' : /STOP HEAT|Stop Heat|vervalt, niemand pakt|vernietigd/.test(news) ? 'stop' : /pakt de Heat/.test(news) ? 'take' : /HEET/.test(news) ? 'hot' : /HEAT!|Heat staat op/.test(news) ? 'heat' : /JUMP IN/.test(news) ? 'jump' : /klopt/.test(news) ? 'knock'  : /✦/.test(news) && Date.now() - (SFX.cardAt || 0) > 400 ? 'special' : /speelt/.test(news) ? 'card' : null;
+  const k = /wint|WINT|EXODIA|Overflow|OVERFLOW/.test(news) && G.winner != null ? 'win' : /slipt|SLIP/.test(news) ? 'slip' : /STOP HEAT|Stop Heat|vervalt, niemand pakt|vernietigd/.test(news) ? 'stop' : /pakt de Heat/.test(news) ? 'take' : /offert .* op als/.test(news) || Date.now() - (SFX.offerAt || 0) < 900 ? null : /HEET/.test(news) ? 'hot' : /HEAT!|Heat staat op/.test(news) ? 'heat' : /JUMP IN/.test(news) ? 'jump' : /klopt/.test(news) ? 'knock'  : /✦/.test(news) && Date.now() - (SFX.cardAt || 0) > 400 ? 'special' : /speelt/.test(news) ? 'card' : null;
   if (k) sfx(k);
 }
 function sfxSet(on) { SFX.on = on; try { localStorage.setItem('hx-sfx', on ? '1' : '0'); } catch (e) {} $('bSfx').textContent = on ? '🔈 Geluid' : '🔇 Geluid'; if (on) sfx('card'); }
@@ -7405,7 +7413,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '18 dec v35';
+const HXV = '21 dec v35b';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
