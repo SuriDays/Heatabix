@@ -584,7 +584,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   </div>
   <div class="acts" style="margin-top:12px"><button class="go" id="sResume" hidden>▶ Hervat potje</button><button class="go" id="sGo">Start — Klop Klop</button><button id="sProf">👤 Mijn profiel</button></div>
   <p class="hint" id="sResumeT" hidden></p>
-  <div class="acts homeGrid" style="margin-top:8px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button><button id="sDP" style="background:linear-gradient(90deg,#0b6e4f,#14a37f);color:#fff">🧩 Dagpuzzel</button><button id="sDex">📖 Heatadex</button><button id="sZoek">📚 Kaartbibliotheek</button><button id="sPoolB">👑 Pool-stand</button><button id="sBotsR" style="background:linear-gradient(90deg,#1b3a6e,#3a6ed8);color:#fff">🤖 Mijn bots</button></div>
+  <div class="acts homeGrid" style="margin-top:8px"><button id="sTut">📘 Uitleg + oefenpotje</button><button id="sStory">📖 Story Mode</button><button id="sLab">🧪 Experience Mode</button><button id="sAca">🎓 Heatabix Academy</button><button id="sTrain">🏋️ Training Mode</button><button id="sDP" style="background:linear-gradient(90deg,#0b6e4f,#14a37f);color:#fff">🧩 Dagpuzzel</button><button id="sDex">📖 Heatadex</button><button id="sZoek">📚 Kaartbibliotheek</button><button id="sPoolB">👑 Pool-stand</button><button id="sSlot">🎰 Slot Games</button><button id="sBotsR" style="background:linear-gradient(90deg,#1b3a6e,#3a6ed8);color:#fff">🤖 Mijn bots</button></div>
   <details class="homeSec" id="hdRules"><summary>⚙ Spelregels & bots</summary>
   <label style="display:block">Namen van de andere spelers <small class="hint" style="display:block">gescheiden door komma's, in volgorde links → rechts</small><input type="text" id="sOthers" style="max-width:100%;width:100%;margin-top:6px" value="Surez, Mopa, Yeto, WP, RK, Jerra, Gado, Dibrie, Sheva, Nevi, Raylo, Odje, ShadowMe, Shy, Bayram, Achraf, Johan, Rancy, Rika"></label>
   <label>Hoeveel speciale kaarten <select id="sMany"><option value="1" selected>Officieel aantal</option><option value="2">Extra veel (test)</option></select></label>
@@ -705,6 +705,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 <div id="talkPanel" hidden style="position:fixed;right:6px;bottom:6px;z-index:62;width:min(340px,94vw);background:#1d0a0c;border:2px solid var(--gold);border-radius:14px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.5)"><div style="display:flex;align-items:center;gap:6px"><b id="talkT" style="flex:1;font-size:14px">🔊 Tafel-voice</b><button id="talkMin" style="padding:2px 10px;min-height:0">▾</button><button id="talkX" style="padding:2px 10px;min-height:0">Verlaat</button></div><div id="talkWrap" style="margin-top:6px"></div><p class="hint" id="talkHint" style="margin:4px 0 0;font-size:12px">Tik in het venster op «Join» en geef toegang tot je microfoon. Iedereen aan deze tafel komt in dezelfde spraakkamer.</p></div>
 <div class="over" id="tutBox"><div class="box" style="max-width:460px"><div id="tutBody"></div><div class="acts"><button id="tutPrev">◀ Terug</button><button id="tutNext" class="go">Verder ▶</button><button id="tutX">Sluiten</button></div></div></div>
 <div id="coach" style="display:none;position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:60;max-width:92vw;width:440px;background:#1d0a0c;border:2px solid var(--gold);border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);font-size:15px"><b>🎓 Coach</b> <span id="coachT"></span> <button id="coachOk" style="float:right;margin-top:6px">OK</button></div>
+<div class="over" id="slotBox" style="z-index:95"><div class="box" style="max-width:520px;max-height:94vh;overflow:auto;padding:14px"><div id="slotC"></div><div class="acts" style="margin-top:10px"><button id="slotX">Sluiten</button></div></div></div>
 <div class="over" id="dexBox" style="z-index:94"><div class="box" style="max-width:640px;max-height:94vh;overflow:auto;padding:14px"><div id="dexC"></div><div class="acts" style="margin-top:10px"><button id="dexX">Sluiten</button></div></div></div>
 <div class="over" id="rbBox" style="z-index:94"><div class="box" style="max-width:560px;max-height:94vh;overflow:auto;padding:14px"><div id="rbC"></div><div class="acts" style="margin-top:10px"><button id="rbX">Klaar</button></div></div></div>
 <div class="over" id="dpBox" style="z-index:94"><div class="box" style="max-width:440px" id="dpC"></div></div>
@@ -842,6 +843,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🎰 <b>Slot Games (v42)</b>: knop 🎰 Slot Games op het startscherm. Voorspel de volgende kaart uit het maindeck: symbool ×2, cijfer ×8 of kaarttype ×3 t/m ×20 (hoe zeldzamer, hoe hoger — de kans staat erbij). Inzet laag/midden/hoog (10/25/50 HP). Streak: 2 op rij ×2, 3 ×3, 4 ×5, 5 ×10, 6+ ×25 HEAT JACKPOT; mis = streak 0. Elke 5 rondes een verplichte Heat Ronde: raad of de volgende kaart Heat is — goed = streak blijft + bonus, fout = streak 0. Speelt met je HP-saldo van HeataCino.</li>
     <li>👑 <b>Pool Solo (v41)</b>: zet bij 🎮 Samen spelen & toernooien «Pool Solo aan» en kies 8, 16 of 31 potjes. Elk solo-potje telt mee in de Pool-tabel: winst = + de punten van het potje, slip = − dezelfde punten. De tabel toont punten, potjes, wins, slips en gemiddelde, plus de lijst van alle potjes («X slipt op Y met …»). Na het laatste potje krijgt de nummer 1 het 👑 kroontje; alle kroontjes blijven bewaard. Bekijk de stand via 👑 Pool-stand op het startscherm of in het eindscherm. De pool blijft bewaard op dit toestel, ook als je de app sluit.</li>
     <li>🏠 <b>Homepage efficiënter (v40)</b>: bovenaan staat nu «Snel starten» (spelmodus met zijn eigen opties, aantal spelers, speciale kaarten, niveau bots) met direct de Start-knop eronder. De menuknoppen staan compact in een raster. Alle andere instellingen zitten in inklapbare blokken: ⚙ Spelregels & bots · 🎮 Samen spelen & toernooien · 🎨 Scherm & effecten · 🌐 Online met vrienden. De game onthoudt welke blokken jij open hebt staan.</li>
     <li>🔥 <b>Rising Flame Mode (v40)</b>: iedereen start op Spark ×1. Winst = je winpunten × je Flame Level, daarna +1 level (Ember ×2, Blaze ×3, Inferno ×4, Wildfire ×5, Eternal Flame ×6). Slip je zelf: −1 level (minimum Spark). Slip je door de Heat van een ander: Flame Reset naar Spark en die speler +1 level. Je level staat bij je naam en blijft staan bij «Volgend potje»; je punten blijven altijd.</li>
@@ -6556,6 +6558,61 @@ function poolShow() {
   $('poolNew').onclick = () => { const bt = $('poolNew'); if (!bt.dataset.sure) { bt.dataset.sure = '1'; bt.textContent = '⚠ Zeker? De stand verdwijnt (kroontjes blijven) — tik nog een keer'; return; } Object.assign(POOL, { on: false, done: false, st: {}, log: [], g: 0, crown: null }); poolSave(); poolShow(); };
 }
 setTimeout(() => { try { $('sPoolB').onclick = poolShow; $('ePool').onclick = poolShow; if (POOL.on && !POOL.done) { $('sPoolOn').checked = true; if ($('sPool')) $('sPool').value = String(POOL.n); } } catch (e) {} }, 400);
+// 🎰 SLOT GAMES (MOD-021, Ricky 12-12): voorspel de volgende kaart uit het maindeck — symbool ×2 · cijfer ×8 · kaarttype ×3–×20 · streak ×2/×3/×5/×10/×25 (Heat Jackpot) · elke 5 rondes een verplichte Heat Ronde
+const SLOT = (() => { try { return JSON.parse(localStorage.getItem('hx-slot') || 'null'); } catch (e) { return null; } })() || { r: 0, streak: 0, best: 0, won: 0, lost: 0, jack: 0 };
+SLOT.stake = SLOT.stake || 25; SLOT.pick = null; SLOT.last = null;
+const SLOT_STAKES = [['Laag', 10], ['Midden', 25], ['Hoog', 50]]; // voorstel (HP)
+const SLOT_STREAK = n => n >= 6 ? 25 : n === 5 ? 10 : n === 4 ? 5 : n === 3 ? 3 : n === 2 ? 2 : 1;
+const SLOT_FN = { A: 1, '2': 1, '7': 1, '8': 1, J: 1, K: 1 };
+function slotType(c) { const S = HX.SPEC[c.k] || {}; if (c.r === 'SP') return S.rare ? 'rare' : S.ab ? 'ab' : S.heat ? 'heat' : 'sp'; if (c.r === 'JK' || c.r === '2') return 'heat'; return SLOT_FN[c.r] ? 'fn' : 'nor'; }
+const SLOT_TYPES = [['nor', '🂠 Normale kaart'], ['fn', '⚙ Functiekaart'], ['heat', '🔥 Heatkaart (2, Joker, Heat-special)'], ['sp', '✦ Speciale kaart'], ['ab', '💠 Ability'], ['rare', '💎 Rare Card']];
+let SLOT_DECK = null;
+function slotDeckBuild() { // één volledig spel zoals bij Alle fases: 8 sets normale kaarten, 16 Jokers en elke speciale kaart in zijn officiële aantal
+  const d = []; let id = 50000; for (let k = 0; k < 8; k++) (HX.SUITS || ['♠', '♥', '♦', '♣']).forEach(su => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].forEach(r => d.push({ s: su, r: r, id: id++ })));
+  for (let j = 0; j < 16; j++) d.push({ s: '★', r: 'JK', id: id++ });
+  Object.keys(HX.SPEC).forEach(k => { const S = HX.SPEC[k]; if (S.out || S.hpOnly || S.allin) return; const n = HX.ONE[k] ? 1 : (S.c || 1); for (let x = 0; x < n; x++) d.push({ s: '★', r: 'SP', k: k, id: id++ }); });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d;
+}
+function slotOdds() { const full = slotDeckBuild(), o = {}; full.forEach(c => { const t = slotType(c); o[t] = (o[t] || 0) + 1; }); Object.keys(o).forEach(k => o[k] = o[k] / full.length); return o; }
+let SLOT_ODDS = null;
+function slotPay(t) { const p = (SLOT_ODDS || (SLOT_ODDS = slotOdds()))[t] || 0.01; return Math.max(3, Math.min(20, Math.round(0.6 / p))); } // voorstel: hoe zeldzamer, hoe hoger (×3 t/m ×20)
+function slotSave() { try { localStorage.setItem('hx-slot', JSON.stringify({ r: SLOT.r, streak: SLOT.streak, best: SLOT.best, won: SLOT.won, lost: SLOT.lost, jack: SLOT.jack, stake: SLOT.stake })); } catch (e) {} }
+function slotOpen() { $('slotBox').classList.add('show'); slotDraw(); }
+function slotHeatRound() { return SLOT.r > 0 && SLOT.r % 5 === 0 && !SLOT.heatDone; }
+function slotDraw() {
+  const hr = slotHeatRound(), pk = SLOT.pick, L = SLOT.last;
+  const btn = (v, t, sel) => '<button data-sp="' + v + '" style="margin:3px;' + (sel ? 'background:#ffd166;color:#111;font-weight:800' : '') + '">' + t + '</button>';
+  let h = '<h2 style="margin:0">🎰 Slot Games</h2><p class="hint" style="margin:2px 0 8px">Voorspel de volgende kaart uit het maindeck. Saldo <b>' + WAL.hp + ' HP</b> · ronde ' + (SLOT.r + 1) + ' · streak <b>' + SLOT.streak + '</b> (×' + SLOT_STREAK(SLOT.streak + 1) + ' bij de volgende goede) · beste streak ' + SLOT.best + '</p>';
+  if (L) h += '<div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px;padding:8px;border-radius:12px;background:' + (L.ok ? 'rgba(46,204,113,.15)' : 'rgba(231,76,60,.15)') + '">' + cardHtml(L.c, 'kuc') + '<div><b>' + esc(HX.name(L.c)) + '</b><br>' + esc(L.txt) + '</div></div>';
+  h += '<div style="margin:4px 0"><b>Inzet:</b> ' + SLOT_STAKES.map(x => '<button data-st="' + x[1] + '" style="margin:3px;' + (SLOT.stake === x[1] ? 'background:#ffd166;color:#111;font-weight:800' : '') + '">' + x[0] + ' ' + x[1] + ' HP</button>').join('') + '</div>';
+  if (hr) h += '<div style="margin:8px 0;padding:8px;border:2px solid #e63946;border-radius:12px"><b>🔥 VERPLICHTE HEAT RONDE</b> — je kunt niet passen. Is de volgende kaart een Heatkaart (2, Joker of Heat-special)? Goed: je streak blijft staan + bonus. Fout: je streak gaat naar 0.<div style="margin-top:6px">' + btn('H:1', '🔥 Ja, Heat', pk === 'H:1') + btn('H:0', '❄ Geen Heat', pk === 'H:0') + '</div></div>';
+  else h += '<div style="margin:6px 0"><b>Symbool ×2</b><br>' + ['♠', '♥', '♦', '♣'].map(x => btn('S:' + x, x, pk === 'S:' + x)).join('') + '</div><div style="margin:6px 0"><b>Cijfer ×8</b><br>' + ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map(x => btn('R:' + x, x === 'J' ? 'B' : x === 'K' ? 'H' : x, pk === 'R:' + x)).join('') + '</div><div style="margin:6px 0"><b>Kaarttype ×3 – ×20</b><br>' + SLOT_TYPES.map(x => btn('T:' + x[0], x[1] + ' ×' + slotPay(x[0]) + ' <small>(' + Math.round((SLOT_ODDS[x[0]] || 0) * 100) + '%)</small>', pk === 'T:' + x[0])).join('') + '</div>';
+  h += '<div class="acts" style="margin-top:8px"><button class="go" id="slotGo"' + (pk ? '' : ' disabled') + '>🎰 Trek de kaart (' + SLOT.stake + ' HP)</button></div><p class="hint" style="font-size:12px">Streak: 2 op rij ×2 · 3 ×3 · 4 ×5 · 5 ×10 · 6+ ×25 HEAT JACKPOT. Mis = streak 0. Totaal gewonnen ' + SLOT.won + ' HP · verloren ' + SLOT.lost + ' HP · jackpots ' + SLOT.jack + '. Speelgeld (HP), geen echt geld.</p>';
+  $('slotC').innerHTML = h;
+  $('slotC').querySelectorAll('[data-sp]').forEach(b => b.onclick = () => { SLOT.pick = b.dataset.sp; slotDraw(); });
+  $('slotC').querySelectorAll('[data-st]').forEach(b => b.onclick = () => { SLOT.stake = +b.dataset.st; slotSave(); slotDraw(); });
+  $('slotGo').onclick = slotSpin;
+}
+function slotSpin() {
+  const pk = SLOT.pick; if (!pk) return; if (WAL.hp < SLOT.stake) { WAL.hp = 1000; refShow('💰 Saldo bijgevuld', 'Je HP was op: je saldo is weer 1000 HP (speelgeld).'); }
+  if (!SLOT_DECK || SLOT_DECK.length < 5) SLOT_DECK = slotDeckBuild();
+  const c = SLOT_DECK.pop(), [kind, val] = pk.split(':'), st = SLOT.stake, hr = kind === 'H';
+  let ok = false, base = 1;
+  if (kind === 'S') { ok = c.s === val && c.r !== 'JK' && c.r !== 'SP'; base = 2; }
+  else if (kind === 'R') { ok = c.r === val; base = 8; }
+  else if (kind === 'T') { ok = slotType(c) === val; base = slotPay(val); }
+  else if (hr) { ok = (slotType(c) === 'heat') === (val === '1'); base = 2; } // Heat Ronde: bonus = inzet ×2 (voorstel)
+  WAL.hp -= st; let txt;
+  if (ok) {
+    if (!hr) SLOT.streak++; const m = hr ? 1 : SLOT_STREAK(SLOT.streak), win = st * base * m; WAL.hp += win; SLOT.won += win - st; SLOT.best = Math.max(SLOT.best, SLOT.streak); if (m === 25) SLOT.jack++;
+    txt = (hr ? '🔥 Heat Ronde goed! Streak blijft ' + SLOT.streak + ' · ' : '✅ Goed! ') + '+' + win + ' HP (' + st + ' × ' + base + (m > 1 ? ' × streak ' + m : '') + ')' + (m === 25 ? ' · 🏆 HEAT JACKPOT!' : '');
+  } else { SLOT.lost += st; txt = '❌ Mis — −' + st + ' HP' + (SLOT.streak ? ' · streak ' + SLOT.streak + ' → 0' : ''); SLOT.streak = 0; }
+  if (hr) SLOT.heatDone = true; else { SLOT.r++; SLOT.heatDone = false; }
+  SLOT.last = { c: c, ok: ok, txt: txt }; SLOT.pick = null; walSave(); slotSave();
+  try { sfx(ok ? 'special' : 'slip'); } catch (e) {}
+  slotDraw();
+}
+setTimeout(() => { try { $('sSlot').onclick = slotOpen; $('slotX').onclick = () => $('slotBox').classList.remove('show'); } catch (e) {} }, 400);
 function casEnd(G) {
   if (!G || !G.opts.heatacino || !G.dealers || WATCH.on || G.casDone === G.t0) return; G.casDone = G.t0;
   const H = G.opts.heatacino, tableN = G.players.length - G.dealers.length, pot = H.stake * tableN, comm = Math.round(pot * H.comm / 100), winners = Object.keys(G.casPlace || {}).map(Number), share = winners.length ? Math.floor((pot - comm) / winners.length) : 0;
@@ -7632,7 +7689,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v41';
+const HXV = '25 dec v42';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
