@@ -843,6 +843,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🙌 <b>Divine Hand (v47)</b>: zit niet meer in Classics, alleen nog in Select Mode (besluit Ricky 25-12).</li>
     <li>👑 <b>Pool Solo opnieuw gebouwd (v46)</b> zoals in je Sheet (GM006 / Season 1): jij speelt voor álle genummerde spelers (Speler 1 t/m 8/16/32/40) in een knockout-toernooi, standaard 1 tegen 1 (of 3–4 per potje). De winnaar gaat door, de rest ligt eruit. Winst = + de punten van het potje, slip = − dezelfde punten; vanaf knockout-ronde 2 +1P, ronde 3 +2P enz. De laatste over krijgt het 👑 kroontje. Start via 👑 Pool-stand → Nieuwe pool; na elk potje: ▶ Volgende pool-potje. Je geeft de telefoon door tussen de beurten (Samen op één telefoon).</li>
     <li>🤖 <b>Bots spelen met de mode mee (v45)</b>: in HeataCino werken de Dealers samen en valt de tafel vooral de Dealers aan (en andersom); in Rising Flame sturen bots Heat naar wie het hoogste Flame Level heeft; in Infinity proberen ze de puntenleider te stoppen. Dark heeft nu een eigen Power-tekst voor Dark Steal.</li>
     <li>🌑 <b>Dark is terug (v44) — Dark Steal</b>: nieuwe regel van Ricky (25-12). Speel Dark en trek blind 1 kaart uit de hand van een speler naar keuze; daarna geef je hem 1 kaart van jou terug (die kies jij). Fase 5 · Select Mode. Heb je geen andere kaart, dan geef je niets terug. Een O.P geef je niet weg.</li>
@@ -1048,7 +1049,7 @@ var HX = (function () {
     bunker: { n: 'Bunker', tag: 'ABILITY · NIET TE TARGETEN', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
     doubledraw: { n: 'Double Draw', tag: 'ABILITY · 2 EXTRA KAARTEN', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
     hpplus: { n: 'HP+', tag: 'ABILITY · HEATMODE', c: 1, f: 1, ab: 1, hpOnly: 1 }, // Ricky 15-12: alleen (Team) HeatMode — 1x: de Heat gaat naar je HP in plaats van kaarten
-    divinehand: { n: 'Divine Hand', tag: 'ABILITY · FAST FINISH', c: 1, f: 3, ab: 1 }, // Ricky 15-12: Fast Finish-straf 2 → 1
+    divinehand: { n: 'Divine Hand', tag: 'ABILITY · FAST FINISH', c: 1, f: 3, ab: 1, sel: 1 }, // Ricky 15-12: Fast Finish-straf 2 → 1 · Ricky 25-12: niet in Classics (Select Mode)
     opab: { n: 'O.P Ability', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     // Fase 4
     freeze: { n: 'Freeze', tag: 'BEVRIES', c: 1, f: 4 },
@@ -7764,7 +7765,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v46';
+const HXV = '25 dec v47';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
