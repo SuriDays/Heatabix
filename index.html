@@ -844,6 +844,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🤖 <b>Bots spelen met de mode mee (v45)</b>: in HeataCino werken de Dealers samen en valt de tafel vooral de Dealers aan (en andersom); in Rising Flame sturen bots Heat naar wie het hoogste Flame Level heeft; in Infinity proberen ze de puntenleider te stoppen. Dark heeft nu een eigen Power-tekst voor Dark Steal.</li>
     <li>🌑 <b>Dark is terug (v44) — Dark Steal</b>: nieuwe regel van Ricky (25-12). Speel Dark en trek blind 1 kaart uit de hand van een speler naar keuze; daarna geef je hem 1 kaart van jou terug (die kies jij). Fase 5 · Select Mode. Heb je geen andere kaart, dan geef je niets terug. Een O.P geef je niet weg.</li>
     <li>🃏 <b>Troef Call (v43)</b>: in Casino (HeataCino, High Risk), Toernooi (Knockout, Out of Heat Tournament) en Select Mode moet je bij het kloppen op 1 kaart zeggen «Ik troef op [symbool]». Je kiest het symbool zelf — liegen mag, niemand mag eisen dat het klopt. Je call staat bij je naam aan tafel tot je niet meer op 1 kaart staat. Bots bluffen soms (Legend vaker). Uitzetten kan bij ⚙ Spelregels.</li>
     <li>🎰 <b>Slot Games (v42)</b>: knop 🎰 Slot Games op het startscherm. Voorspel de volgende kaart uit het maindeck: symbool ×2, cijfer ×8 of kaarttype ×3 t/m ×20 (hoe zeldzamer, hoe hoger — de kans staat erbij). Inzet laag/midden/hoog (10/25/50 HP). Streak: 2 op rij ×2, 3 ×3, 4 ×5, 5 ×10, 6+ ×25 HEAT JACKPOT; mis = streak 0. Elke 5 rondes een verplichte Heat Ronde: raad of de volgende kaart Heat is — goed = streak blijft + bonus, fout = streak 0. Speelt met je HP-saldo van HeataCino.</li>
@@ -2735,6 +2736,7 @@ var HX = (function () {
   function pickT(pi, heatT) { var csg = lvl() !== 'easy' ? (mateSig(pi, '🎯') || mateSig(pi, '🌡️')) : null; if (csg && csg.tg != null && !isOut(csg.tg) && !invis(csg.tg) && teamOf(csg.tg) !== teamOf(pi) && others(pi, heatT).some(function (x) { return x[0] === csg.tg; })) return csg.tg; // teamgenoot: «val … aan» / «… is heet»
     var o = others(pi, heatT).map(function (x) { return x[0]; }); var ov = o.filter(function (x) { return !invis(x) && !hasAb(x, 'bunker'); }); if (ov.length) o = ov; if (G.opts.teamMode && G.capt) { var oe = o.filter(function (x) { return teamOf(x) !== teamOf(pi); }); if (oe.length) o = oe; if (lvl() === 'legend') { var ec = G.capt[1 - teamOf(pi)]; if (o.indexOf(ec) >= 0) return ec; } }
     if (lvl() === 'easy') return o[Math.floor(Math.random() * o.length)];
+    var mt = modeTarget(pi, o, heatT); if (mt != null) return mt;
     if (heatT && o.length > 1) { // Heat slim gebruiken (Ricky 06-12): weinig kaarten = afmaken (risico: hij kan goede kaarten hebben); veel kaarten = Heat laten verhogen
       var lo = o.slice().sort(function (x, y) { return P(x).hand.length - P(y).hand.length; }), hi = lo[lo.length - 1], mine = P(pi).hand.filter(function (x) { return isHeatBasic(x) || (isSp(x) && SPEC[x.k].heat) || x.r === 'A' || (isSp(x) && x.k === 'stopheat'); }).length;
       var chain = []; for (var ck = 1; ck < G.players.length; ck++) { var ci = nextIdx(pi, ck); if (ci === pi) break; if (isOut(ci)) continue; if (P(ci).hand.length === 1 && o.indexOf(ci) >= 0) chain.push(ci); else break; }
@@ -2744,6 +2746,22 @@ var HX = (function () {
       if (mine >= 2 && P(hi).hand.length >= P(pi).hand.length + 4 && Math.random() < 0.5) return hi;
     }
     o.sort(function (x, y) { return (P(x).hand.length - 2 * Math.min(hotOf(x), 6)) - (P(y).hand.length - 2 * Math.min(hotOf(y), 6)); }); return o[0]; }
+  function modeTarget(pi, o, heatT) { // Mode-tactiek (25-12): bots spelen mee met de regels van de mode
+    if (G.opts.noModeTac || o.length < 2) return null;
+    if (G.dealers && G.dealers.length) { // HeataCino: tafel tegen de Dealers — de tafel valt de Dealers aan, de Dealers vallen de tafel aan (nooit elkaar)
+      var amD = G.dealers.indexOf(pi) >= 0, side = o.filter(function (x) { return amD ? G.dealers.indexOf(x) < 0 : G.dealers.indexOf(x) >= 0; });
+      if (side.length && Math.random() < (lvl() === 'legend' ? 0.85 : 0.65)) return side.sort(function (x, y) { return P(x).hand.length - P(y).hand.length; })[0];
+    }
+    if (G.opts.risingFlame && G.flame && heatT) { // Rising Flame: een hoge vlam is het grootste doelwit — Heat naar wie het hoogst staat (Flame Reset)
+      var hf = o.slice().sort(function (x, y) { return (G.flame[y] - G.flame[x]) || (P(x).hand.length - P(y).hand.length); })[0];
+      if (G.flame[hf] >= 3 && G.flame[hf] > G.flame[pi] && P(hf).hand.length <= 10 && Math.random() < 0.6) return hf;
+    }
+    if (G.opts.infMode && G.infPts) { // Infinity: stop wie het dichtst bij de puntenlimiet zit
+      var lim = G.opts.infMode.pts || 20, ld = o.slice().sort(function (x, y) { return G.infPts[y] - G.infPts[x]; })[0];
+      if (G.infPts[ld] >= lim * 0.6 && G.infPts[ld] > G.infPts[pi] && Math.random() < 0.6) return ld;
+    }
+    return null;
+  }
   function addHeatTo(pi, c, v) { G.lastHeat = { c: c, v: v, by: pi }; var was = G.heat > 0; G.heat = (was ? G.heat : 0) + v; capHeat(); G.lock = false; G.phase = 'heat'; say((was ? 'Heat staat op ' : 'HEAT! ') + G.heat + (was ? '.' : ' kaarten op het spel.')); }
   function doSniper10(pi, c, t, heat) {
     if (!heat) G.heat = 0;
@@ -4520,7 +4538,7 @@ var HX = (function () {
     })([], cards.slice());
     return best;
   }
-  function foeOf(pi, i) { return i !== pi && !isOut(i) && !(G.opts.teamMode && teamOf(i) === teamOf(pi)); }
+  function foeOf(pi, i) { return i !== pi && !isOut(i) && !(G.opts.teamMode && teamOf(i) === teamOf(pi)) && !(G.dealers && !G.opts.noModeTac && G.dealers.indexOf(pi) >= 0 && G.dealers.indexOf(i) >= 0); } // HeataCino: Dealers werken samen
   function flowSrc(pi) { var src = null; for (var s = 1; s < G.players.length; s++) { var i = nextIdx(pi, s); if (!invis(i) && !isOut(i)) src = i; } return src; } // Flow: jij krijgt de hand van de laatste deelnemer in de rotatie (de speler achter jou)
   // 🧠 Leren van jou (Ricky 14-12): de bots onthouden welke soort kaart jij speelt in welke situatie en spelen die stijl na
   // Team Mode (Ricky 14-12): wint de Captain, dan is het potje direct voorbij — wint de Co-Captain, dan gaat het door. Snel en minder punten, of lang en veel punten.
@@ -4819,7 +4837,7 @@ var KU = {
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode (officieel sinds 25-12-2026).', '—'],
   potent: ['Iedereen behalve jij legt al zijn Heat onderaan het maindeck. Alleen jij houdt Heat.', 'Heat = 2, Joker en alle Speciale Heatkaarten (Overheat blijft beschermd). Niet tijdens de Heat. Wie zo op 0 kaarten komt pakt 2 kaarten. Daarna FSZ. Select Mode.', 'Cancel, Cancel+, Dief, Freeze'],
   light: ['Super Super Snitch: iedereen (ook jij) toont 3 seconden zijn hand, achter elkaar met de rotatie mee.', 'Je ziet waar iedereen staat. No Snitch Rule: wat je ziet mag je niet delen. Daarna FSZ. Onzichtbaar hoeft niet te tonen (voorstel).', 'Cancel, Cancel+, Dief, Freeze'],
-  dark: ['Dark Steal: trek blind 1 kaart uit de hand van een speler naar keuze en geef hem daarna 1 kaart van jou terug.', 'NIEUWE REGEL (Ricky 25-12-2026). Fase 5 · Select Mode. Je kiest de speler; de kaart die je pakt is blind (willekeurig). De kaart die je teruggeeft kies jij zelf — handig: geef iemand die bijna wint een kaart waarmee hij niet kan uitgaan. Hij moet daarna opnieuw kloppen als hij weer op 1 kaart staat. Heb je geen andere kaart meer, dan geef je niets terug (voorstel). Een O.P geef je niet weg. Onzichtbare spelers kun je niet kiezen.', 'Ghost en Ability Cancel stoppen Dark niet (Dark is geen ability) · Cancel/Cancel+ als reactie volgens de normale regels'],
+  dark: ['Dark Steal: trek blind 1 kaart uit de hand van een speler naar keuze en geef hem daarna 1 kaart van jou terug.', 'NIEUWE REGEL (Ricky 25-12-2026). Fase 5 · Select Mode. Je kiest de speler; de kaart die je pakt is blind (willekeurig). De kaart die je teruggeeft kies jij zelf — handig: geef iemand die bijna wint een kaart waarmee hij niet kan uitgaan. Hij moet daarna opnieuw kloppen als hij weer op 1 kaart staat. Heb je geen andere kaart meer, dan geef je niets terug (besluit Ricky 25-12). Een O.P geef je niet weg. Onzichtbare spelers kun je niet kiezen.', 'Ghost en Ability Cancel stoppen Dark niet (Dark is geen ability) · Cancel/Cancel+ als reactie volgens de normale regels'],
   animal: ['Multifunctioneel: Joker 20 · Shine. Kies 1 functie en zeg hem hardop.', 'Joker 20: start of verhoogt de Heat met 20 (ook in de Heat). Shine: FSZ + direct nog één kaart, niet tijdens Heat. Select Mode. Winnen na de Shine-functie = Shine Win (2 punten).', 'Cancel+, Dief+, Stop Heat (op de Joker 20)'],
   p25: ['Kies stil 1 van de 4 symbolen (♣ ♠ ♦ ♥) en wijs een speler aan: die moet jouw symbool raden.', 'Goed geraden: jij legt al je kaarten onderaan het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt — win je dan, dan is de rader geslipt. Fout geraden: jij pakt 2 extra kaarten en de rader is aan de beurt. Eerst kies jij, daarna raadt hij.', 'Cancel, Cancel+'],
   heaven: ['Trapkaart: 2 spelersrondes Heaven State. Alle kaarten mogen, behalve Heat.', 'Geen 2, Joker, Speciale Heatkaarten of Magneet; niet opofferen; Jump In wordt Soft Jump In. Winnen in de Heaven State = 3 punten. Niet te spelen tijdens de Heat of samen met een andere trapkaart.', '—'],
@@ -4924,7 +4942,7 @@ var PW = {
   opdestroy: [84, 'R HD WV', 'Vernietigt een speciale kaart én schakelt de Heat uit.'],
   potent: [70, 'WV HA', 'Iedereen behalve jij legt al zijn Heat weg.'],
   light: [58, 'INF', 'Iedereen toont 3 seconden zijn hand.'],
-  dark: [71, 'WV KV', 'Alle speciale kaarten opnieuw verdeeld.'],
+  dark: [66, 'KV C VR', 'Dark Steal: blind 1 kaart stelen en zelf kiezen wat je teruggeeft — saboteert wie bijna wint (Power = voorstel).'],
   animal: [83, 'HA W I', 'Joker 20 of Shine.'],
   golem: [55, 'WV', 'History Eraser: kaarten onder Golem naar de Burn Zone.'],
   p25: [52, 'C', 'Raad mijn symbool — goed: jij naar 2 kaarten, fout: jij +2.'],
@@ -7716,7 +7734,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v44';
+const HXV = '25 dec v45';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
