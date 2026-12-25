@@ -4301,6 +4301,9 @@ var HX = (function () {
   function selfDump(pi, c) { var sp = P(pi).hand.filter(function (x) { return x !== c && isSp(x); }); if (sp.some(function (x) { return x.k === 'op' || (PWV(x) >= 80); })) return true; return sp.filter(function (x) { return PWV(x) >= 68; }).length >= 2; }
   function PWV(x) { var t = { op: 100, god: 97, angel: 95, devil: 93, demon: 91, human: 89, stopheatx: 88, stopheat: 87, overheat: 86, cancelp: 85, supercombo: 84, opdestroy: 84, lms: 82, blackhole: 81, superreset: 80, shine: 80, flow: 79, diefp: 79, blitz: 78, freeze: 78, freezep: 81, joker50: 86, joker40: 82, joker30: 79 }; return t[x.k] || 60; }
   // Dead End Awareness (Ricky 25-12): kies wat handig is, niet alleen wat mag — speel geen kaart als je daarna alleen een kaart overhoudt waarmee je niet kunt eindigen (bijv. ♠K + ♥Q op ♥: niet de Q gooien)
+  // 🧪 Bot-tactieken die met A/B-tests (sims) gemeten worden — TAC = wat standaard aan staat
+  var TAC = { cheapHeat: false, dumpFirst: false, suitKeep: false };
+  function tac(pi, k) { var t = G.opts.tacOn; if (t) return !!(t[pi] && t[pi][k]); return !!TAC[k]; }
   function deadAfter(pi, c) { if (G.opts.abOff && G.opts.abOff[pi]) return false; /* alleen voor A/B-tests */ var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
   function score(pi, c) {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
@@ -4336,6 +4339,8 @@ var HX = (function () {
       else s += nxt.hand.length <= 2 ? 40 : 12;
     }
     if (c.r === '7' || c.r === 'K') s += 30;
+    if (tac(pi, 'dumpFirst') && left > 3 && !isWin(c) && !(isSp(c) && ['op', 'god', 'angel', 'devil', 'demon', 'human', 'stopheat', 'stopheatx', 'cancel', 'cancelp', 'dief', 'diefp'].indexOf(c.k) >= 0)) s += 15; // eerst kwijtraken wat niet kan eindigen
+    if (tac(pi, 'suitKeep') && isNormal(c)) { var nS = p.hand.filter(function (x) { return x !== c && isNormal(x) && x.s === c.s; }).length; s += nS * 4; } // speel het symbool waar je er meer van hebt: houdt je hand flexibel
     if (lvl() === 'legend') {
       var nxt1 = nxt.hand.length <= 1, hotN = (G.hot && G.hot[nextIdx(pi)]) || 0;
       if ((isHeatBasic(c) || c.r === '8' || (isSp(c) && SPEC[c.k].heat)) && (nxt1 || hotN >= 3)) s += 45; // druk op wie bijna wint of heet is
@@ -4508,6 +4513,7 @@ var HX = (function () {
       var nx1 = nextIdx(pi), oneDanger = lvl() !== 'easy' && P(nx1).hand.length === 1 && !isOut(nx1) && !(G.opts.teamMode && teamOf(nx1) === teamOf(pi)); // Cancel Trap (Ricky 14-12): normale Cancel nooit als de speler na jou 1 kaart heeft
       var pref = function (c) { if (oneDanger && isSp(c) && c.k === 'cancel') return -1; if (isHeatBasic(c)) return 10 - heatValue(c); if (c.r === 'A') return 6; if (isSp(c)) return { stopheat: G.heat >= 8 ? 20 : 2, stopheatx: G.heat >= 8 ? 19 : 2, jverz: 12, jshield: 11, jshift: 9, jas: 9, sniper: 8, abyss: 7, cancel: G.heat >= 10 ? 15 : 1, dief: G.heat >= 6 ? 14 : 3, cloon: 7, god: G.heat >= 12 ? 16 : 0, devil: G.heat >= 12 ? 14 : 0, op: G.heat >= 15 ? 13 : -1, j8as: 10, j10: 9, overheat: 10, joker20: 9, resetheat: G.heat >= 8 ? 19 : 3, cancelp: G.heat >= 10 ? 16 : 2, diefp: 14, s10shift: 9, s10verz: 13, s10shield: 12, s10as: 10, s10sniper: 9, magneet: 8, weerkaats: 12, angel: G.heat >= 12 ? 15 : 0, demon: G.heat >= 12 ? 14 : 0 }[c.k] || 0; return 0; };
       cards.sort(function (x, y) { return pref(y) - pref(x); });
+      if (tac(pi, 'cheapHeat') && cards.length && G.heat <= 4 && p.hand.length >= 3 && isSp(cards[0]) && ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'god', 'devil', 'diefp', 'op', 'jverz', 'jshield'].indexOf(cards[0].k) >= 0 && !cards.some(function (c) { return isHeatBasic(c) || c.r === 'A'; })) return luckyHand(pi, Math.floor(Math.random() * 7)); // kleine Heat: pak hem liever dan een topkaart te verspillen
       if (cards.length && pref(cards[0]) >= 0 && (pref(cards[0]) > 0 || !hasAb(pi, 'lucky') || G.lhHidden >= 3)) return play(pi, cards[0].id, botChoice(pi, cards[0], 'heat'));
       if (canSkip(pi) && G.heat >= 6) return skipTurn(pi);
       return luckyHand(pi, Math.floor(Math.random() * 7));
