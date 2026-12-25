@@ -5666,7 +5666,7 @@ function pfCat(k) { // officiële kaartcategorieën
   const s = HX.SPEC[k]; if (!s) return 'Overig'; if (k === 'op') return 'O.P'; if (s.rare) return 'Rare Cards'; if (s.trap) return 'Trapkaarten'; if (s.ab) return 'Ability kaarten'; if (s.multi || s.tag === 'MULTI') return 'Multifunctionele kaarten'; if (s.heat) return 'Speciale Heatkaarten'; return 'Speciale kaarten';
 }
 const PF_CATS = ['Normale kaarten', 'Functiekaarten', 'Speciale kaarten', 'Speciale Heatkaarten', 'Ability kaarten', 'Trapkaarten', 'Multifunctionele kaarten', 'O.P', 'Rare Cards'];
-const PF_RANKS = [[0, '🌱', 'Beginner'], [10, '🛡', 'Survivor'], [25, '♟', 'Strategist'], [40, '⚔️', 'Elite'], [55, '👑', 'Legend']]; // CRS-grenzen = voorstel · Chosen is nooit automatisch (Bible Bix)
+const PF_RANKS = [[0, '🌱', 'Beginner'], [10, '🛡', 'Survivor'], [25, '♟', 'Strategist'], [40, '⚔️', 'Elite'], [55, '👑', 'Legend']]; // CRS-grenzen officieel (Ricky 25-12) · Chosen is nooit automatisch (Bible Bix)
 function profMore(g) {
   const M = { h: {}, c: {}, cat: {}, beurt: 0, earned: 0, given: 0, dow: {}, mon: {}, slipOn: {}, slipBy: {}, beatBy: {}, heatFrom: {}, zij: 0, over: 0, overMax: 0, revenge: 0, mvp: 0, rtS: 0, rtN: 0, rtBest: 0, hassist: 0, sas: 0, spec: 0, silent: 0, lossCur: 0, lossBest: 0, slipCur: 0, slipBest: 0, chains: 0, car: 1000, carH: [], winCard: {}, opLost: 0, lateWins: 0 };
   let lastSlipW = null;
@@ -5689,7 +5689,7 @@ function profMore(g) {
     if (x.won && x.hs && !x.hs.hStart) M.silent++;
     if (x.won) M.lossCur = 0; else { M.lossCur++; M.lossBest = Math.max(M.lossBest, M.lossCur); }
     if (x.slip) { M.slipCur++; M.slipBest = Math.max(M.slipBest, M.slipCur); if (M.slipCur === 5) M.chains++; } else M.slipCur = 0;
-    const dl = x.won ? 10 + 5 * Math.max(1, x.pts || 0) : x.slip ? -(5 + 5 * Math.abs(x.pts || 0)) : (x.place && x.place <= 2 ? 2 : -2); M.car += dl; M.carH.push(dl); // voorstel: carrière-rating start 1000
+    const dl = x.won ? 10 + 5 * Math.max(1, x.pts || 0) : x.slip ? -(5 + 5 * Math.abs(x.pts || 0)) : (x.place && x.place <= 2 ? 2 : -2); M.car += dl; M.carH.push(dl); // carrière-rating start 1000 (officieel, Ricky 25-12)
   });
   Object.keys(M.c).forEach(k => { const cat = pfCat(k), r = M.cat[cat] = M.cat[cat] || { p: 0, g: 0, w: 0, o: 0, b: 0, ok: 0 }, c = M.c[k]; r.p += c.p; r.g += c.g; r.o += c.o; r.b += c.b; r.ok += c.ok; });
   Object.keys(M.winCard).forEach(k => { const cat = pfCat(k); M.cat[cat] = M.cat[cat] || { p: 0, g: 0, w: 0, o: 0, b: 0, ok: 0 }; M.cat[cat].w += M.winCard[k]; });
@@ -5759,7 +5759,7 @@ function profAll(M, T) {
   out += '<h4>⚡ Player Powerscaling</h4><div class="pfHb">' + bar('🧠 Mental', M.pw.mental) + bar('⚔️ Combat', M.pw.combat) + bar('🤝 Social', M.pw.social) + bar('🌟 Legendary', M.pw.legend) + bar('🔄 Rotation IQ', M.rotIQ) + '</div><p class="hint">Mental = discipline (weinig straffen en slips) · Combat = Heat overleven/winnen · Social = Jump Ins, Save The Table, assists, reacties · Legendary = speciale wins, Exodia, Divine Stand, 80+ Heat. Formules = voorstel.</p>';
   out += '<h4>🧬 Heat DNA & titels</h4><div class="pfTags">' + (M.dna.length ? M.dna.map(x => '<span>' + x + '</span>').join('') : '<span>Nog geen duidelijke stijl</span>') + M.titles.map(x => '<span style="border-color:#ffd166">🏷 ' + x + '</span>').join('') + '</div>';
   out += '<h4>🔥 Heatmode-titels</h4><table class="pfTbl">' + M.hmt.map(x => pfRow(x[0] + ' <small>(' + x[1] + ')</small>', PF_LV[x[2]])).join('') + pfRow('🏛 Heat Architect (Legendary — 5 titels op Gold)', M.architect ? '✅' : '—') + '</table><p class="hint">Grenzen per niveau zijn een voorstel.</p>';
-  out += sec('📈 Rating', [['Carrière-rating (start 1000, voorstel)', M.car], ['Pool Momentum (laatste 5 potjes)', (M.mom > 0 ? '+' : '') + M.mom], ['Gemiddelde match-rating', M.rtN ? (M.rtS / M.rtN).toFixed(1) : '—'], ['Beste match-rating', M.rtBest ? M.rtBest.toFixed(1) : '—']]);
+  out += sec('📈 Rating', [['Carrière-rating (start 1000)', M.car], ['Pool Momentum (laatste 5 potjes)', (M.mom > 0 ? '+' : '') + M.mom], ['Gemiddelde match-rating', M.rtN ? (M.rtS / M.rtN).toFixed(1) : '—'], ['Beste match-rating', M.rtBest ? M.rtBest.toFixed(1) : '—']]);
   return out;
 }
 
