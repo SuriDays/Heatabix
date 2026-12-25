@@ -844,6 +844,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🌑 <b>Dark is terug (v44) — Dark Steal</b>: nieuwe regel van Ricky (25-12). Speel Dark en trek blind 1 kaart uit de hand van een speler naar keuze; daarna geef je hem 1 kaart van jou terug (die kies jij). Fase 5 · Select Mode. Heb je geen andere kaart, dan geef je niets terug. Een O.P geef je niet weg.</li>
     <li>🃏 <b>Troef Call (v43)</b>: in Casino (HeataCino, High Risk), Toernooi (Knockout, Out of Heat Tournament) en Select Mode moet je bij het kloppen op 1 kaart zeggen «Ik troef op [symbool]». Je kiest het symbool zelf — liegen mag, niemand mag eisen dat het klopt. Je call staat bij je naam aan tafel tot je niet meer op 1 kaart staat. Bots bluffen soms (Legend vaker). Uitzetten kan bij ⚙ Spelregels.</li>
     <li>🎰 <b>Slot Games (v42)</b>: knop 🎰 Slot Games op het startscherm. Voorspel de volgende kaart uit het maindeck: symbool ×2, cijfer ×8 of kaarttype ×3 t/m ×20 (hoe zeldzamer, hoe hoger — de kans staat erbij). Inzet laag/midden/hoog (10/25/50 HP). Streak: 2 op rij ×2, 3 ×3, 4 ×5, 5 ×10, 6+ ×25 HEAT JACKPOT; mis = streak 0. Elke 5 rondes een verplichte Heat Ronde: raad of de volgende kaart Heat is — goed = streak blijft + bonus, fout = streak 0. Speelt met je HP-saldo van HeataCino.</li>
     <li>👑 <b>Pool Solo (v41)</b>: zet bij 🎮 Samen spelen & toernooien «Pool Solo aan» en kies 8, 16 of 31 potjes. Elk solo-potje telt mee in de Pool-tabel: winst = + de punten van het potje, slip = − dezelfde punten. De tabel toont punten, potjes, wins, slips en gemiddelde, plus de lijst van alle potjes («X slipt op Y met …»). Na het laatste potje krijgt de nummer 1 het 👑 kroontje; alle kroontjes blijven bewaard. Bekijk de stand via 👑 Pool-stand op het startscherm of in het eindscherm. De pool blijft bewaard op dit toestel, ook als je de app sluit.</li>
@@ -1016,7 +1017,7 @@ var HX = (function () {
     human: { n: 'Human', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
     potent: { n: 'Potent', tag: 'ALLEEN JIJ HOUDT HEAT', c: 1, f: 5, sel: 1 }, // Ricky 06-12
     light: { n: 'Light', tag: 'IEDEREEN TOONT', c: 1, f: 5, sel: 1 }, // Ricky 06-12: Super Super Snitch
-    dark: { n: 'Dark', tag: 'SPECIALS HERVERDELEN', c: 1, f: 5, sel: 1, out: 1 }, // Ricky 06-12 · Ricky 18-12: uit de game gehaald — krijgt een nieuwe regel
+    dark: { n: 'Dark', tag: 'DARK STEAL', c: 1, f: 5, sel: 1 }, // Ricky 06-12 · 18-12 uit de game · 25-12 nieuwe regel: Dark Steal (blind 1 kaart stelen, 1 kaart teruggeven)
     animal: { n: 'Animal', tag: 'MULTI', c: 1, f: 5, sel: 1, multi: 1 }, // Ricky 06-12: Joker 20 · Shine (Select Mode)
     lucky: { n: 'Lucky Hand', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
     explosion: { n: 'Explosion', tag: 'ABILITY · 1x', c: 1, f2: 1, ab: 1, sel: 1 }, // idee Ricky 5 dec 2026 · Ricky 18-12: naar Select Mode
@@ -1646,6 +1647,8 @@ var HX = (function () {
         q.push({ k: 'n', t: 'Graaf — hoeveel kaarten (eerst pakken, dan kijken)?', o: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return [n, n + '']; }) });
         break;
       case 'poort': q.push({ k: 'target', t: 'Poort — van wie bekijk je de hand (je pakt er 1 kaart uit)?', o: others(pi) }); break;
+      case 'dark': { var dko = others(pi).filter(function (x) { return !invis(x[0]) && P(x[0]).hand.length; }); if (dko.length) q.push({ k: 'target', t: '🌑 Dark Steal — van wie trek je blind 1 kaart?', o: dko });
+        var dkg = P(pi).hand.filter(function (x) { return x.id !== c.id && x.k !== 'op'; }).map(function (x) { return [x.id, name(x)]; }); if (dkg.length) q.push({ k: 'give', t: '🌑 Dark Steal — welke kaart geef je hem terug?', o: dkg }); break; }
       case 'switch':
         q.push({ k: 'target', t: 'Switch — eerste speler', o: everyone(pi).filter(function (x) { return P(x[0]).hand.length !== 1; }) });
         q.push({ k: 'target2', t: 'Switch — wisselt met (deze speler is daarna aan de beurt)', o: everyone(pi).filter(function (x) { return P(x[0]).hand.length !== 1; }) });
@@ -2439,14 +2442,16 @@ var HX = (function () {
         say('💪 POTENT — ' + P(pi).name + ' laat iedereen zijn Heat inleveren: ' + pn + ' Heat-kaarten gaan onderaan het maindeck' + (pw.length ? ' (' + pw.join(' · ') + ')' : '') + '. Alleen ' + P(pi).name + ' houdt zijn Heat.');
         return fszPass(1);
       }
-      case 'dark': { // alle speciale kaarten in de handen worden gepakt, geschud en eerlijk verdeeld met de rotatie mee (de Dark-speler als laatste)
-        var dp = [], dpool = [];
-        for (var ds = 1; ds <= G.players.length; ds++) { var di = nextIdx(pi, ds); if (dp.indexOf(di) < 0 && !isOut(di) && !(di !== pi && invis(di)) && !hasAb(di, 'ghost')) dp.push(di); }
-        dp.forEach(function (i) { var h = P(i).hand; for (var x = h.length - 1; x >= 0; x--) if (isSp(h[x]) && ['op', 'overheat'].indexOf(h[x].k) < 0) dpool.push(h.splice(x, 1)[0]); });
-        for (var sx = dpool.length - 1; sx > 0; sx--) { var rx = Math.floor(Math.random() * (sx + 1)), tx = dpool[sx]; dpool[sx] = dpool[rx]; dpool[rx] = tx; }
-        var got = {}; dpool.forEach(function (x, k) { var to = dp[k % dp.length]; P(to).hand.push(x); got[to] = (got[to] || 0) + 1; });
-        dp.forEach(function (i) { P(i).knocked = false; });
-        say('🌑 DARK — ' + dpool.length + ' speciale kaarten worden geschud en eerlijk verdeeld met de rotatie mee: ' + dp.map(function (i) { return P(i).name + ' ' + (got[i] || 0); }).join(' · ') + '.' + (G.players.some(function (q, i) { return dp.indexOf(i) < 0 && !isOut(i); }) ? ' (Onzichtbaar en Ghost doen niet mee.)' : ''));
+      case 'dark': { // 🌑 DARK STEAL (Ricky 25-12): trek blind 1 kaart uit de hand van een speler naar keuze en geef hem 1 kaart van jou terug
+        var dt = a.target, dpo = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && P(x).hand.length; });
+        if (dt == null || dpo.indexOf(+dt) < 0) dt = dpo.length ? dpo[Math.floor(Math.random() * dpo.length)] : null;
+        if (dt == null) { say('🌑 DARK STEAL — er is niemand met kaarten om van te stelen.'); return fszPass(1); }
+        dt = +dt; var dh = P(dt).hand, dsx = dh.splice(Math.floor(Math.random() * dh.length), 1)[0], me2 = P(pi);
+        var dgv = a.give != null ? me2.hand.find(function (x) { return x.id === a.give; }) : null;
+        if (!dgv && me2.hand.length) dgv = me2.hand.slice().sort(function (x, y) { return (isWin(x) ? 1 : 0) - (isWin(y) ? 1 : 0); })[0];
+        if (dgv) { me2.hand.splice(me2.hand.indexOf(dgv), 1); dh.push(dgv); }
+        me2.hand.push(dsx); P(dt).knocked = false; me2.knocked = false;
+        say('🌑 DARK STEAL — ' + me2.name + ' trekt blind 1 kaart uit de hand van ' + P(dt).name + (dgv ? ' en geeft hem 1 kaart terug.' : '. Hij heeft geen kaart om terug te geven.'));
         return fszPass(1);
       }
       case 'animal': {
@@ -4354,6 +4359,10 @@ var HX = (function () {
       case 'cancel': if (!heat) { var co = cancelOpts(pi); if (co.length) a.cx = (co.find(function (x) { return x[0] === 'hack'; }) || co[0])[0]; } break;
       case 'graaf': (function () { a.deckI = randomDeck(); var nrm = me.hand.filter(isNormal).length, rh = me.hand.length - 1; // Graaf Intelligence (Ricky 14-12): weinig normale kaarten = meer graven
         a.n = rh <= 1 ? 1 : nrm === 0 ? 4 + Math.floor(Math.random() * 3) : nrm <= 1 ? 3 : 1 + Math.floor(Math.random() * 2); })(); break;
+      case 'dark': (function () { // Dark Steal: steel bij wie bijna wint en geef een kaart terug waarmee hij niet kan winnen
+        var dc = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && P(x).hand.length; });
+        if (dc.length) a.target = dc.sort(function (x, y) { return (P(x).hand.length - P(y).hand.length) + (foeOf(pi, x) ? 0 : 50) - (foeOf(pi, y) ? 0 : 50); })[0];
+        var gv = me.hand.filter(function (x) { return x.id !== c.id && x.k !== 'op'; }).sort(function (x, y) { return (isWin(x) ? 1 : 0) - (isWin(y) ? 1 : 0); })[0]; if (gv) a.give = gv.id; })(); break;
       case 'poort': (function () { // Poortkaart Intelligence (Ricky 14-12): ideaal doelwit 3–10 kaarten, voorzichtig bij 20+
         var po = others(pi).map(function (x) { return x[0]; }).filter(function (x) { return !invis(x) && P(x).hand.some(poortOk); });
         var w = function (x) { var n = P(x).hand.length; return (n >= 3 && n <= 10 ? 30 : n < 3 ? 12 : n < 20 ? 14 : n <= 30 ? 6 : 2) + (foeOf(pi, x) ? 5 : -20) + Math.random() * 4; };
@@ -4810,7 +4819,7 @@ var KU = {
   superboer: ['Symbool kiezen + direct nog een kaart.', 'Select Mode (officieel sinds 25-12-2026).', '—'],
   potent: ['Iedereen behalve jij legt al zijn Heat onderaan het maindeck. Alleen jij houdt Heat.', 'Heat = 2, Joker en alle Speciale Heatkaarten (Overheat blijft beschermd). Niet tijdens de Heat. Wie zo op 0 kaarten komt pakt 2 kaarten. Daarna FSZ. Select Mode.', 'Cancel, Cancel+, Dief, Freeze'],
   light: ['Super Super Snitch: iedereen (ook jij) toont 3 seconden zijn hand, achter elkaar met de rotatie mee.', 'Je ziet waar iedereen staat. No Snitch Rule: wat je ziet mag je niet delen. Daarna FSZ. Onzichtbaar hoeft niet te tonen (voorstel).', 'Cancel, Cancel+, Dief, Freeze'],
-  dark: ['Alle speciale kaarten uit ieders hand worden gepakt, geschud en eerlijk verdeeld met de rotatie mee.', 'UIT DE GAME (18-12): Dark krijgt een nieuwe regel en zit nu in geen enkele mode. De speler na jou krijgt de eerste kaart, jij als laatste. Zijn er niet genoeg, dan krijgen de laatsten in de rotatie niets. Sterk als iedereen veel kaarten en veel speciale kaarten heeft. Niet: O.P en Overheat (beschermd). Onzichtbaar en Ghost doen niet mee (voorstel). Daarna FSZ.', 'Cancel, Cancel+, Dief, Freeze'],
+  dark: ['Dark Steal: trek blind 1 kaart uit de hand van een speler naar keuze en geef hem daarna 1 kaart van jou terug.', 'NIEUWE REGEL (Ricky 25-12-2026). Fase 5 · Select Mode. Je kiest de speler; de kaart die je pakt is blind (willekeurig). De kaart die je teruggeeft kies jij zelf — handig: geef iemand die bijna wint een kaart waarmee hij niet kan uitgaan. Hij moet daarna opnieuw kloppen als hij weer op 1 kaart staat. Heb je geen andere kaart meer, dan geef je niets terug (voorstel). Een O.P geef je niet weg. Onzichtbare spelers kun je niet kiezen.', 'Ghost en Ability Cancel stoppen Dark niet (Dark is geen ability) · Cancel/Cancel+ als reactie volgens de normale regels'],
   animal: ['Multifunctioneel: Joker 20 · Shine. Kies 1 functie en zeg hem hardop.', 'Joker 20: start of verhoogt de Heat met 20 (ook in de Heat). Shine: FSZ + direct nog één kaart, niet tijdens Heat. Select Mode. Winnen na de Shine-functie = Shine Win (2 punten).', 'Cancel+, Dief+, Stop Heat (op de Joker 20)'],
   p25: ['Kies stil 1 van de 4 symbolen (♣ ♠ ♦ ♥) en wijs een speler aan: die moet jouw symbool raden.', 'Goed geraden: jij legt al je kaarten onderaan het maindeck, pakt 2 nieuwe kaarten en bent aan de beurt — win je dan, dan is de rader geslipt. Fout geraden: jij pakt 2 extra kaarten en de rader is aan de beurt. Eerst kies jij, daarna raadt hij.', 'Cancel, Cancel+'],
   heaven: ['Trapkaart: 2 spelersrondes Heaven State. Alle kaarten mogen, behalve Heat.', 'Geen 2, Joker, Speciale Heatkaarten of Magneet; niet opofferen; Jump In wordt Soft Jump In. Winnen in de Heaven State = 3 punten. Niet te spelen tijdens de Heat of samen met een andere trapkaart.', '—'],
@@ -7707,7 +7716,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v43';
+const HXV = '25 dec v44';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
