@@ -610,8 +610,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <p class="hint" style="margin:-4px 0 6px">Jij + de eerste namen uit de lijst zijn de echte spelers; de rest zijn bots. Tussen de beurten verschijnt «Geef de telefoon aan …».</p>
   <label>👀 Alleen kijken — ik ben ook een bot <input type="checkbox" id="sWatch"></label>
   <label>🔁 Doorlopend kijken (volgend potje start vanzelf) <input type="checkbox" id="sLoop"></label>
-  <label>👑 Pool Solo — een seizoen met Pool-tabel en kroontje <select id="sPool"><option value="0">Uit</option><option value="8">8 potjes</option><option value="16">16 potjes</option><option value="31" selected>31 potjes (zoals een echte pool)</option></select></label>
-  <label>👑 Pool Solo aan <input type="checkbox" id="sPoolOn"></label>
+  <p class="hint">👑 Pool Solo (jij speelt voor alle genummerde spelers, knockout) start je via de knop 👑 Pool-stand.</p>
   <label>🏅 Heatabix Olympics: 7 dagen, 7 disciplines, punten + kroontjes (1 potje per dag) <input type="checkbox" id="sOly"></label>
   <label>🏆 Out of Heat Tournament: na elk potje vallen de laatste 4 af tot er 2 over zijn — wie de finale (1 tegen 1) wint, wint het toernooi <input type="checkbox" id="sTour"></label>
   </details>
@@ -844,6 +843,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>👑 <b>Pool Solo opnieuw gebouwd (v46)</b> zoals in je Sheet (GM006 / Season 1): jij speelt voor álle genummerde spelers (Speler 1 t/m 8/16/32/40) in een knockout-toernooi, standaard 1 tegen 1 (of 3–4 per potje). De winnaar gaat door, de rest ligt eruit. Winst = + de punten van het potje, slip = − dezelfde punten; vanaf knockout-ronde 2 +1P, ronde 3 +2P enz. De laatste over krijgt het 👑 kroontje. Start via 👑 Pool-stand → Nieuwe pool; na elk potje: ▶ Volgende pool-potje. Je geeft de telefoon door tussen de beurten (Samen op één telefoon).</li>
     <li>🤖 <b>Bots spelen met de mode mee (v45)</b>: in HeataCino werken de Dealers samen en valt de tafel vooral de Dealers aan (en andersom); in Rising Flame sturen bots Heat naar wie het hoogste Flame Level heeft; in Infinity proberen ze de puntenleider te stoppen. Dark heeft nu een eigen Power-tekst voor Dark Steal.</li>
     <li>🌑 <b>Dark is terug (v44) — Dark Steal</b>: nieuwe regel van Ricky (25-12). Speel Dark en trek blind 1 kaart uit de hand van een speler naar keuze; daarna geef je hem 1 kaart van jou terug (die kies jij). Fase 5 · Select Mode. Heb je geen andere kaart, dan geef je niets terug. Een O.P geef je niet weg.</li>
     <li>🃏 <b>Troef Call (v43)</b>: in Casino (HeataCino, High Risk), Toernooi (Knockout, Out of Heat Tournament) en Select Mode moet je bij het kloppen op 1 kaart zeggen «Ik troef op [symbool]». Je kiest het symbool zelf — liegen mag, niemand mag eisen dat het klopt. Je call staat bij je naam aan tafel tot je niet meer op 1 kaart staat. Bots bluffen soms (Legend vaker). Uitzetten kan bij ⚙ Spelregels.</li>
@@ -6567,42 +6567,72 @@ function casBetOk(G, k) {
     case 'exodia': return !!pl && ((h.exoOk || 0) + (h.miniOk || 0)) > 0; case 'divine': return !!pl && (h.divine || 0) > 0; case 'h80': return (h.surv80 || 0) > 0; case 'savior': return (h.stt || 0) > 0; case 'dealer': return G.casDealer != null;
   } return false;
 }
-// 👑 POOL SOLO (v41): een seizoen van 8/16/31 potjes met een Pool-tabel (de bron van waarheid) en een kroontje voor de winnaar — bewaard op dit toestel
-const POOL = (() => { try { return JSON.parse(localStorage.getItem('hx-pool') || 'null'); } catch (e) { return null; } })() || { on: false };
-function poolSave() { try { localStorage.setItem('hx-pool', JSON.stringify(POOL)); } catch (e) {} }
-function poolArm() { // bij Start: zet een pool aan als het vinkje aan staat
-  const on = $('sPoolOn') && $('sPoolOn').checked, n = +($('sPool') || {}).value || 0;
-  if (!on || !n) return;
-  if (!POOL.on || POOL.done) { Object.assign(POOL, { on: true, done: false, n: n, g: 0, t0: Date.now(), st: {}, log: [], crown: null, nr: (POOL.nr || 0) + 1 }); poolSave(); }
-  setTimeout(() => { try { refShow('👑 Pool ' + POOL.nr + ' — potje ' + (POOL.g + 1) + '/' + POOL.n, 'Elk potje telt mee in de Pool-tabel. Wie na ' + POOL.n + ' potjes de meeste punten heeft, wint het kroontje.'); } catch (e) {} }, 1200);
+// 👑 POOL SOLO (v46, volgens de Game Modes-tab GM006 + Season 1): jij speelt voor ALLE genummerde spelers (Speler 1 t/m N) in een knockout-toernooi · winst = + de punten van het potje, slip = − dezelfde punten · knockout-ronde 2 +1P, ronde 3 +2P (enz.) · de laatste over krijgt het kroontje — bewaard op dit toestel
+const POOL = (() => { try { const x = JSON.parse(localStorage.getItem('hx-pool2') || 'null'); return x; } catch (e) { return null; } })() || { on: false, hist: [] };
+function poolSave() { try { localStorage.setItem('hx-pool2', JSON.stringify(POOL)); } catch (e) {} }
+function poolArm() {} // (oude seizoen-versie v41 vervangen)
+function poolShuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function poolDraw() { // nieuwe knockout-ronde: de overgebleven spelers in potjes van POOL.size; wie overblijft krijgt een vrije doorgang (voorstel)
+  const al = poolShuffle(POOL.alive), m = []; let bye = [];
+  while (al.length >= POOL.size) m.push(al.splice(0, POOL.size));
+  if (al.length === 1) bye = al; else if (al.length > 1) m.push(al);
+  POOL.matches = m; POOL.mi = 0; POOL.next = bye.slice(); POOL.byes = bye.slice();
+  POOL.log.unshift('— Ronde ' + POOL.round + ': ' + m.length + ' potje(s)' + (bye.length ? ' · vrije doorgang: ' + bye.join(', ') : '') + ' —');
+}
+function poolNew(n, size, all) {
+  const pl = Array.from({ length: n }, (_, i) => 'Speler ' + (i + 1));
+  Object.assign(POOL, { on: true, done: false, nr: (POOL.nr || 0) + 1, n: n, size: size, all: all, players: pl, alive: pl.slice(), round: 1, g: 0, st: {}, log: [], crown: null, t0: Date.now() });
+  pl.forEach(x => POOL.st[x] = { p: 0, g: 0, w: 0, s: 0, best: 0, out: 0 });
+  poolDraw(); poolSave();
+}
+function poolNext() { // start het volgende potje van de pool
+  if (!POOL.on || POOL.done || !POOL.matches || POOL.mi >= POOL.matches.length) return poolShow();
+  const names = POOL.matches[POOL.mi];
+  const fv = +$('sF1').value, many = +$('sMany').value;
+  opts = { names: names.slice(), jumpIn: $('sJump').checked, softJump: $('sSoft').checked, speed: +$('sSpeed').value, fase1: (fv || $('sSel').checked) ? many : 0, fase: Math.max(1, fv), sel: $('sSel').checked, lvl: $('sLvl') ? $('sLvl').value : undefined, poolMatch: { nr: POOL.nr, round: POOL.round, mi: POOL.mi } };
+  if (POOL.all) { opts.hotseat = true; opts.humans = names.map((_, i) => i); HOT.n = names.length; } else { HOT.n = 0; }
+  try { $('dexBox').classList.remove('show'); $('setup').classList.remove('show'); } catch (e) {}
+  if (NET.mode !== 'local') { try { netLeave(); } catch (e) {} }
+  WATCH.on = false; start(false);
+  setTimeout(() => { try { refShow('👑 Pool ' + POOL.nr + ' · ronde ' + POOL.round + ' · potje ' + (POOL.mi + 1) + '/' + POOL.matches.length, names.join(' tegen ') + (POOL.all ? ' — jij speelt voor allemaal (doorgeven tussen de beurten).' : '.')); } catch (e) {} }, 900);
 }
 function poolEnd(G) {
-  if (!POOL.on || POOL.done || !G || G.winner == null || !G.result || WATCH.on || POOL.last === G.t0 || !($('sPoolOn') && $('sPoolOn').checked)) return;
-  if (G.opts.bingo || G.opts.bixhunt || G.opts.teamMode || G.opts.teams || G.opts.tutorial) return; // Pool Solo = alleen solo-potjes
+  const PM = G && G.opts && G.opts.poolMatch;
+  if (!PM || !POOL.on || POOL.done || PM.nr !== POOL.nr || PM.round !== POOL.round || PM.mi !== POOL.mi || G.winner == null || !G.result || POOL.last === G.t0) return;
   POOL.last = G.t0; POOL.g++;
-  const R = G.result, st = POOL.st, row = n => st[n] = st[n] || { p: 0, g: 0, w: 0, s: 0, best: 0 };
-  G.players.forEach(q => row(q.name).g++);
-  const W = G.players[G.winner].name, rw = row(W); rw.p += R.pts; rw.w++; rw.best = Math.max(rw.best, R.pts);
-  let line = W + ' wint · ' + (R.kind || '').split(' · ')[0] + ' (+' + R.pts + ')';
-  if (R.slip != null && R.slip !== G.winner) { const S = G.players[R.slip].name, rs = row(S); rs.p -= R.pts; rs.s++; line = S + ' slipt op ' + W + ' met ' + (R.kind || '').split(' · ')[0] + ' (' + R.pts + ')'; }
-  POOL.log.unshift('#' + POOL.g + ' ' + line + ' · ' + Math.max(1, Math.round((R.ms || 0) / 60000)) + ' min'); POOL.log = POOL.log.slice(0, 60);
-  if (POOL.g >= POOL.n) { const top = poolRank()[0]; POOL.done = true; POOL.crown = top ? top[0] : null; POOL.hist = (POOL.hist || []).concat([{ nr: POOL.nr, n: POOL.n, crown: POOL.crown, p: top ? top[1].p : 0, t: Date.now() }]).slice(-20); }
-  poolSave();
-  try { $('ePool').hidden = false; } catch (e) {}
-  setTimeout(() => { try { refShow(POOL.done ? '👑 KROONTJE — ' + POOL.crown : '👑 Pool ' + POOL.nr + ' · potje ' + POOL.g + '/' + POOL.n, POOL.done ? POOL.crown + ' wint Pool ' + POOL.nr + ' met ' + st[POOL.crown].p + ' punten. Bekijk de Pool-stand voor de eindtabel.' : line + ' — tik op 👑 Pool-stand voor de tabel.'); } catch (e) {} }, 3400);
+  const R = G.result, st = POOL.st, names = G.players.map(q => q.name), W = names[G.winner], bonus = POOL.round - 1;
+  names.forEach(n => { st[n].g++; });
+  const gain = R.pts + bonus; st[W].p += gain; st[W].w++; st[W].best = Math.max(st[W].best, gain);
+  let line = W + ' wint · ' + (R.kind || '').split(' · ')[0] + ' (+' + R.pts + (bonus ? ' +' + bonus + ' ronde-bonus' : '') + ')';
+  if (R.slip != null && R.slip !== G.winner) { const S = names[R.slip]; st[S].p -= R.pts; st[S].s++; line = S + ' slipt op ' + W + ' met ' + (R.kind || '').split(' · ')[0] + ' (' + R.pts + (bonus ? ' +' + bonus : '') + ')'; }
+  names.forEach(n => { if (n !== W) st[n].out = POOL.round; });
+  POOL.log.unshift('#' + POOL.g + ' ' + line + ' · ' + Math.max(1, Math.round((R.ms || 0) / 60000)) + ' min');
+  POOL.next.push(W); POOL.mi++;
+  let msg = line;
+  if (POOL.mi >= POOL.matches.length) {
+    POOL.alive = POOL.next.slice();
+    if (POOL.alive.length <= 1) { POOL.done = true; POOL.crown = POOL.alive[0] || W; POOL.hist = (POOL.hist || []).concat([{ nr: POOL.nr, n: POOL.n, crown: POOL.crown, p: st[POOL.crown].p, games: POOL.g, t: Date.now() }]).slice(-20); msg = '👑 ' + POOL.crown + ' wint Pool ' + POOL.nr + ' en krijgt het kroontje!'; POOL.log.unshift('👑 KROONTJE: ' + POOL.crown + ' (' + st[POOL.crown].p + ' punten)'); }
+    else { POOL.round++; poolDraw(); msg += ' · Ronde ' + POOL.round + ' begint (' + POOL.alive.length + ' spelers over).'; }
+  }
+  POOL.log = POOL.log.slice(0, 120); poolSave();
+  try { $('ePool').hidden = false; $('ePool').textContent = POOL.done ? '👑 Pool-eindstand' : '▶ Volgende pool-potje'; $('ePool').onclick = POOL.done ? poolShow : poolNext; } catch (e) {}
+  setTimeout(() => { try { refShow(POOL.done ? '👑 KROONTJE — ' + POOL.crown : '👑 Pool ' + POOL.nr + ' · potje ' + POOL.g, msg); } catch (e) {} }, 3400);
 }
 function poolRank() { return Object.entries(POOL.st || {}).sort((a, b) => (b[1].p - a[1].p) || (b[1].w - a[1].w) || (a[1].s - b[1].s)); }
 function poolShow() {
-  const rk = poolRank(), b = $('dexBox'); if (!b) return;
-  const tbl = rk.length ? '<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="color:#ffd166;text-align:left"><th>#</th><th>Speler</th><th>Punten</th><th>Potjes</th><th>Wins</th><th>Slips</th><th title="punten gedeeld door potjes">Gem.</th></tr>' + rk.map((r, k) => '<tr style="border-top:1px solid rgba(255,255,255,.12)"><td>' + (k + 1) + '</td><td>' + (POOL.crown === r[0] ? '👑 ' : '') + esc(r[0]) + '</td><td><b>' + (r[1].p > 0 ? '+' : '') + r[1].p + '</b></td><td>' + r[1].g + '</td><td>' + r[1].w + '</td><td>' + r[1].s + '</td><td>' + (r[1].g ? (r[1].p / r[1].g).toFixed(1) : '0') + '</td></tr>').join('') + '</table>' : '<p class="hint">Nog geen potjes in deze pool. Zet «👑 Pool Solo aan» bij 🎮 Samen spelen & toernooien en start een potje.</p>';
-  $('dexC').innerHTML = '<h2 style="margin:0">👑 Pool Solo' + (POOL.nr ? ' — Pool ' + POOL.nr : '') + '</h2><p class="hint" style="margin:2px 0 8px">' + (POOL.on ? (POOL.done ? 'Afgelopen · kroontje: <b>' + esc(POOL.crown || '—') + '</b>' : 'Potje ' + POOL.g + ' van ' + POOL.n) : 'Geen pool bezig') + ' · De Pool-tabel is de bron van waarheid. Winst = + punten van het potje, slip = − dezelfde punten.</p>' + tbl +
-    (POOL.log && POOL.log.length ? '<h3 style="margin:12px 0 4px;font-size:18px">Potjes</h3><div style="font-size:13px;line-height:1.6;max-height:220px;overflow:auto">' + POOL.log.map(esc).join('<br>') + '</div>' : '') +
-    (POOL.hist && POOL.hist.length ? '<h3 style="margin:12px 0 4px;font-size:18px">Kroontjes</h3><div style="font-size:13px">' + POOL.hist.map(h => '👑 Pool ' + h.nr + ' (' + h.n + ' potjes): ' + esc(h.crown || '—') + ' · ' + h.p + ' pt').join('<br>') + '</div>' : '') +
-    '<div class="acts" style="margin-top:10px"><button id="poolNew">🆕 Nieuwe pool beginnen</button></div>';
+  const b = $('dexBox'); if (!b) return; const rk = poolRank().filter(r => r[1].g || POOL.alive && POOL.alive.indexOf(r[0]) >= 0);
+  const nextM = POOL.on && !POOL.done && POOL.matches && POOL.matches[POOL.mi];
+  const tbl = rk.length ? '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#ffd166;text-align:left"><th>#</th><th>Speler</th><th>Punten</th><th>Potjes</th><th>Wins</th><th>Slips</th><th title="punten gedeeld door potjes">Gem.</th><th>Status</th></tr>' + rk.map((r, k) => '<tr style="border-top:1px solid rgba(255,255,255,.12)"><td>' + (k + 1) + '</td><td>' + (POOL.crown === r[0] ? '👑 ' : '') + esc(r[0]) + '</td><td><b>' + (r[1].p > 0 ? '+' : '') + r[1].p + '</b></td><td>' + r[1].g + '</td><td>' + r[1].w + '</td><td>' + r[1].s + '</td><td>' + (r[1].g ? (r[1].p / r[1].g).toFixed(1) : '0') + '</td><td>' + (POOL.crown === r[0] ? 'Kampioen' : r[1].out ? 'uit (r' + r[1].out + ')' : 'nog in') + '</td></tr>').join('') + '</table>' : '';
+  $('dexC').innerHTML = '<h2 style="margin:0">👑 Pool Solo' + (POOL.nr ? ' — Pool ' + POOL.nr : '') + '</h2><p class="hint" style="margin:2px 0 8px">Jij speelt voor alle genummerde spelers in een knockout-toernooi. Winst = + de punten van het potje (vanaf ronde 2 +1, ronde 3 +2 …), slip = − dezelfde punten. De Pool-tabel is de bron van waarheid.</p>' +
+    (POOL.on && !POOL.done ? '<p style="margin:4px 0"><b>Ronde ' + POOL.round + '</b> · potje ' + (POOL.mi + 1) + ' van ' + POOL.matches.length + ' · ' + POOL.alive.length + ' spelers in deze ronde · ' + POOL.g + ' potjes gespeeld</p>' + (nextM ? '<div class="acts"><button class="go" id="poolGo">▶ Speel: ' + esc(nextM.join(' tegen ')) + '</button></div>' : '') : POOL.done ? '<p>Afgelopen · kroontje: <b>' + esc(POOL.crown) + '</b> · ' + POOL.g + ' potjes</p>' : '<p class="hint">Nog geen pool bezig.</p>') +
+    tbl + (POOL.log && POOL.log.length ? '<h3 style="margin:12px 0 4px;font-size:18px">Potjes</h3><div style="font-size:13px;line-height:1.6;max-height:220px;overflow:auto">' + POOL.log.map(esc).join('<br>') + '</div>' : '') +
+    (POOL.hist && POOL.hist.length ? '<h3 style="margin:12px 0 4px;font-size:18px">Kroontjes</h3><div style="font-size:13px">' + POOL.hist.map(h => '👑 Pool ' + h.nr + ' (' + h.n + ' spelers, ' + (h.games || '?') + ' potjes): ' + esc(h.crown || '—') + ' · ' + h.p + ' pt').join('<br>') + '</div>' : '') +
+    '<h3 style="margin:14px 0 4px;font-size:18px">🆕 Nieuwe pool</h3><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px">Spelers <select id="poolN"><option>8</option><option>16</option><option selected>32</option><option>40</option></select> Per potje <select id="poolS"><option value="2" selected>2 (1 tegen 1)</option><option value="3">3</option><option value="4">4</option></select> <label style="display:flex;gap:4px;align-items:center"><input type="checkbox" id="poolAll" checked> Ik speel voor iedereen</label></div><div class="acts" style="margin-top:6px"><button id="poolNew">🆕 Start nieuwe pool</button></div>';
   b.classList.add('show');
-  $('poolNew').onclick = () => { const bt = $('poolNew'); if (!bt.dataset.sure) { bt.dataset.sure = '1'; bt.textContent = '⚠ Zeker? De stand verdwijnt (kroontjes blijven) — tik nog een keer'; return; } Object.assign(POOL, { on: false, done: false, st: {}, log: [], g: 0, crown: null }); poolSave(); poolShow(); };
+  try { $('poolGo').onclick = poolNext; } catch (e) {}
+  $('poolNew').onclick = () => { const bt = $('poolNew'); if (POOL.on && !POOL.done && !bt.dataset.sure) { bt.dataset.sure = '1'; bt.textContent = '⚠ Er loopt nog een pool — tik nog een keer om opnieuw te beginnen (kroontjes blijven)'; return; } poolNew(+$('poolN').value, +$('poolS').value, $('poolAll').checked); poolShow(); };
 }
-setTimeout(() => { try { $('sPoolB').onclick = poolShow; $('ePool').onclick = poolShow; if (POOL.on && !POOL.done) { $('sPoolOn').checked = true; if ($('sPool')) $('sPool').value = String(POOL.n); } } catch (e) {} }, 400);
+setTimeout(() => { try { $('sPoolB').onclick = poolShow; $('ePool').onclick = poolShow; } catch (e) {} }, 400);
 // 🎰 SLOT GAMES (MOD-021, Ricky 12-12): voorspel de volgende kaart uit het maindeck — symbool ×2 · cijfer ×8 · kaarttype ×3–×20 · streak ×2/×3/×5/×10/×25 (Heat Jackpot) · elke 5 rondes een verplichte Heat Ronde
 const SLOT = (() => { try { return JSON.parse(localStorage.getItem('hx-slot') || 'null'); } catch (e) { return null; } })() || { r: 0, streak: 0, best: 0, won: 0, lost: 0, jack: 0 };
 SLOT.stake = SLOT.stake || 25; SLOT.pick = null; SLOT.last = null;
@@ -7734,7 +7764,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v45';
+const HXV = '25 dec v46';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
