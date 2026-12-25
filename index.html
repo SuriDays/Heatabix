@@ -590,6 +590,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
   <label>Hoeveel speciale kaarten <select id="sMany"><option value="1" selected>Officieel aantal</option><option value="2">Extra veel (test)</option></select></label>
   <label>Select Mode-kaarten + Rare Cards <input type="checkbox" id="sSel"></label>
   <label>Jump In aan <input type="checkbox" id="sJump" checked></label>
+  <label>🃏 Troef Call (Advanced) — in Casino, Toernooi en Select Mode zeg je op 1 kaart «Ik troef op [symbool]» <input type="checkbox" id="sTroef" checked></label>
   <label>🌑 Soft Jump In (rotatie verandert niet — werkt in alle modes) <input type="checkbox" id="sSoft"></label>
   <label>Eerste Reactieregel (alleen na de eerste zet van het potje: de buren racen om de rotatie) <input type="checkbox" id="sFR"></label>
   <label>⏰ Time Mode <select id="sTime"><option value="0">Uit</option><option value="5">5 min (snel testen)</option><option value="15">15 min — Sprint</option><option value="30">30 min — Standard</option><option value="45">45 min — Extended</option><option value="60">1 uur — Marathon</option></select></label>
@@ -843,6 +844,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🃏 <b>Troef Call (v43)</b>: in Casino (HeataCino, High Risk), Toernooi (Knockout, Out of Heat Tournament) en Select Mode moet je bij het kloppen op 1 kaart zeggen «Ik troef op [symbool]». Je kiest het symbool zelf — liegen mag, niemand mag eisen dat het klopt. Je call staat bij je naam aan tafel tot je niet meer op 1 kaart staat. Bots bluffen soms (Legend vaker). Uitzetten kan bij ⚙ Spelregels.</li>
     <li>🎰 <b>Slot Games (v42)</b>: knop 🎰 Slot Games op het startscherm. Voorspel de volgende kaart uit het maindeck: symbool ×2, cijfer ×8 of kaarttype ×3 t/m ×20 (hoe zeldzamer, hoe hoger — de kans staat erbij). Inzet laag/midden/hoog (10/25/50 HP). Streak: 2 op rij ×2, 3 ×3, 4 ×5, 5 ×10, 6+ ×25 HEAT JACKPOT; mis = streak 0. Elke 5 rondes een verplichte Heat Ronde: raad of de volgende kaart Heat is — goed = streak blijft + bonus, fout = streak 0. Speelt met je HP-saldo van HeataCino.</li>
     <li>👑 <b>Pool Solo (v41)</b>: zet bij 🎮 Samen spelen & toernooien «Pool Solo aan» en kies 8, 16 of 31 potjes. Elk solo-potje telt mee in de Pool-tabel: winst = + de punten van het potje, slip = − dezelfde punten. De tabel toont punten, potjes, wins, slips en gemiddelde, plus de lijst van alle potjes («X slipt op Y met …»). Na het laatste potje krijgt de nummer 1 het 👑 kroontje; alle kroontjes blijven bewaard. Bekijk de stand via 👑 Pool-stand op het startscherm of in het eindscherm. De pool blijft bewaard op dit toestel, ook als je de app sluit.</li>
     <li>🏠 <b>Homepage efficiënter (v40)</b>: bovenaan staat nu «Snel starten» (spelmodus met zijn eigen opties, aantal spelers, speciale kaarten, niveau bots) met direct de Start-knop eronder. De menuknoppen staan compact in een raster. Alle andere instellingen zitten in inklapbare blokken: ⚙ Spelregels & bots · 🎮 Samen spelen & toernooien · 🎨 Scherm & effecten · 🌐 Online met vrienden. De game onthoudt welke blokken jij open hebt staan.</li>
@@ -1825,6 +1827,7 @@ var HX = (function () {
     var p = P(G.cur);
     G.drew = false; G.drawn = null; G.graaf = 0; G.ck = 0; G.graafAt = 0; G.startHand = p.hand.length; G.lh = null; G.lhHidden = 0;
     G.phase = G.heat > 0 || G.mustHeat === G.cur ? 'heat' : 'normal';
+    if (G.troef) Object.keys(G.troef).forEach(function (k) { if (!P(k) || P(k).hand.length !== 1 || !P(k).knocked) delete G.troef[k]; }); // Troef Call vervalt zodra je niet meer op 1 kaart staat
     if (G.opts.infMode && G.opts.infMode.min && G.infPts && G.winner == null && Date.now() - G.t0 >= G.opts.infMode.min * 60000) return infFinish('tijd', G.infLast ? G.infLast.pi : null, null); // ♾️ tijd op: stand telt (pas na minstens één winst)
     if (G.opts.zeroStart && G.zs1 && G.turnsOf && G.players.every(function (q, i) { return (G.turnsOf[i] || 0) >= 1 || isOut(i); }) && (G.turnsOf[G.cur] || 0) >= 2) { G.zs1 = false; say('0️⃣ SPELERSRONDE 2 — iedereen heeft één keer gespeeld: vanaf nu mag iedereen winnen.'); }
     if (G.opts.zeroStart && !p.hand.length && G.zsForce == null) { var zc = drawOne(randomDeck()); // Zero Hand: met 0 kaarten aan de beurt = 1 kaart pakken, daarna spelen of houden
@@ -1874,13 +1877,22 @@ var HX = (function () {
     G.prevActor = heatHit; G.cur = nextIdx(heatHit); beginTurn();
     return true;
   }
-  function knock(pi) {
+  function knock(pi, sym) {
     var p = P(pi);
     if (p.hand.length !== 1) { if (!p.bot) { give(pi, 2, 'kloppen zonder op 1 kaart te staan is valse informatie'); if (pi === G.cur && G.winner == null && G.phase === 'heat' && G.heat > 0 && !G.react && !G.jump) { say('Klopregel: vals geklopt in de Heat — ' + p.name + ' pakt ook de Heat en de beurt is voorbij.'); loseHeat(pi); if (G.cur === pi && G.winner == null) passTurn(1); } else if (pi === G.cur && G.winner == null) passTurn(1); else hooks.render(); } return; }
     if (p.knocked) return;
-    p.knocked = true; p.last = 'klop klop klop';
-    say(p.name + ': *klop klop klop* — «Laatste kaart!»');
+    var tc = null;
+    if (G.opts.troef) { // 🃏 TROEF CALL (MOD-037, Advanced): op 1 kaart verplicht «Ik troef op [symbool]» — liegen mag, niemand mag eisen dat het klopt
+      if (SUITS.indexOf(sym) < 0) { if (!p.bot) { say('🃏 Troef Call: ' + p.name + ' moet bij het kloppen zeggen op welk symbool hij troeft.'); hooks.render(); return; } sym = botTroef(pi); }
+      tc = sym; G.troef = G.troef || {}; G.troef[pi] = sym;
+    }
+    p.knocked = true; p.last = tc ? 'troeft op ' + tc : 'klop klop klop';
+    say(p.name + ': *klop klop klop* — «Laatste kaart!»' + (tc ? ' «Ik troef op ' + tc + '.»' : ''));
     hooks.render();
+  }
+  function botTroef(pi) { // bots: meestal de waarheid, soms bluf (Legend bluft vaker) — voorstel
+    var c = P(pi).hand[0], real = c && SUITS.indexOf(c.s) >= 0 ? c.s : null, lie = Math.random() < (lvl() === 'legend' ? 0.45 : lvl() === 'easy' ? 0.1 : 0.3);
+    if (real && !lie) return real; var o = SUITS.filter(function (x) { return x !== real; }); return o[Math.floor(Math.random() * o.length)];
   }
   // Bot-niveau: 'easy' (Makkelijk), 'normal' (Normaal), 'legend' (Legend — speelt met de Heataskills)
   function lvl() { return (G && G.opts && G.opts.lvl) || 'normal'; }
@@ -5028,6 +5040,7 @@ function myLogoSave() { try { localStorage.setItem('hx-mylogo', JSON.stringify(M
 try { myLogoApply(); } catch (e) {}
 function badges(G, i) {
   const p = G.players[i], b = p.ab.map(c => (AB_ICON[c.as || c.k] || '✨') + ' ' + HX.SPEC[c.k].n + (c.as ? ' (' + HX.SPEC[c.as].n + ')' : '') + (c.ch != null ? ' ×' + c.ch : ''));
+  if (G.troef && G.troef[i]) b.push('🃏 troeft op ' + G.troef[i]);
   if (G.blood && G.blood.indexOf(i) >= 0) { const bo = G.blood[0] === i ? G.blood[1] : G.blood[0]; b.push('🩸 Blood met ' + (bo === ME ? 'jou' : G.players[bo].name)); }
   if (G.lostEv && G.lostEv.pi === i && (G.turns || 0) - G.lostEv.turn <= 3) b.push('💥 verloor Heat (+' + G.lostEv.n + ')');
   if (G.vortex[i] > 0) { const V = (G.vxRd && G.vxRd[i]) ? (G.vxR || []).find(v => v.t.includes(i)) : null; const vb = V ? V.by : (G.vxBy && G.vxBy[i]); b.push((V ? '🌀 Vortex ronde ' + Math.min(2, V.trk.rounds + 1) + '/2' + (V.trk.broke ? ' (gebroken)' : '') : '🌀 Vortex ' + G.vortex[i]) + (vb != null && G.players[vb] ? ' · door ' + (vb === ME ? 'jou' : G.players[vb].name) : '')); }
@@ -5785,6 +5798,7 @@ function modeOpts(o) {
   if (m === 'special') o.specialMode = true;
   if (m === 'zerostart') o.zeroStart = true;
   if (m === 'rising') o.risingFlame = true;
+  try { if ($('sTroef').checked && (m === 'heatacino' || m === 'bingocasino' || m === 'highrisk' || m === 'knockout' || o.sel || o.allin || (typeof TOUR !== 'undefined' && TOUR.on) || $('sTour').checked)) o.troef = true; } catch (e) {} // Troef Call alleen in Casino / Toernooi / Select Mode
   if (m === 'infinity') o.infMode = { pts: +($('sInfPts') || {}).value || 20, min: +($('sInfMin') || {}).value || 30 };
   if (m === 'legend') { o.legend = true; o.lvl = 'legend'; }
   if (m === 'knockout') o.knockout = true;
@@ -5938,7 +5952,11 @@ $('bDivine').onclick = () => { const ok = HX.canDivine(ME) || []; if (!ok.length
 $('bExo').onclick = () => A.exodia(ME, false);
 $('bMini').onclick = () => A.exodia(ME, true);
 $('sAwake').onchange = () => A.setAwake(ME, $('sAwake').value);
-$('bKnock').onclick = () => A.knock(ME);
+$('bKnock').onclick = () => knockUI();
+function knockUI() { // Troef Call: eerst je symbool zeggen (liegen mag)
+  const G = HX.state(); if (!G || !G.opts.troef || !G.players[ME] || G.players[ME].hand.length !== 1 || G.players[ME].knocked) return A.knock(ME);
+  ask([{ k: 's', t: '🃏 Troef Call — «Ik troef op …» Kies een symbool. Liegen mag; niemand mag eisen dat het klopt.', o: (HX.SUITS || ['♠', '♥', '♦', '♣']).map(x => [x, 'Ik troef op ' + x]) }], a => { if (a.s) A.knock(ME, a.s); });
+}
 const NOJ = { on: (() => { try { return localStorage.getItem('hx-nojump') === '1'; } catch (e) { return false; } })() }; // Ricky 15-12: Jump In als knop — per speler uit te zetten
 function noJumpSync() { const G = HX.state(); if (!G || WATCH.on) return; if (!!(G.noJump && G.noJump[ME]) !== NOJ.on) A.setNoJump(ME, NOJ.on); }
 function noJumpBtn() { const b = $('bNoJump'), G = HX.state(); if (!b) return; b.hidden = !G || !G.opts.jumpIn || WATCH.on; b.textContent = '🦘 Jump In: ' + (NOJ.on ? 'UIT' : 'aan'); b.classList.toggle('off', NOJ.on); }
@@ -6111,7 +6129,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, kl = k.length === 1 ? k.toLowerCase() : k;
   if (k === '?' ) { $('keysBox').classList.toggle('show'); e.preventDefault(); return; }
-  if ((kl === 'k') && !KB.on) { A.knock(ME); return; }
+  if ((kl === 'k') && !KB.on) { knockUI(); return; }
   if (!KB.on) return;
   if (k === 'W' && e.shiftKey) { $('bWM').click(); e.preventDefault(); return; }
   if (k === 'T' && e.shiftKey) { tvSet(!TV.on); e.preventDefault(); return; }
@@ -7689,7 +7707,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '25 dec v42';
+const HXV = '25 dec v43';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
