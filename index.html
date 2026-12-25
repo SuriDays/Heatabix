@@ -4301,7 +4301,7 @@ var HX = (function () {
   function selfDump(pi, c) { var sp = P(pi).hand.filter(function (x) { return x !== c && isSp(x); }); if (sp.some(function (x) { return x.k === 'op' || (PWV(x) >= 80); })) return true; return sp.filter(function (x) { return PWV(x) >= 68; }).length >= 2; }
   function PWV(x) { var t = { op: 100, god: 97, angel: 95, devil: 93, demon: 91, human: 89, stopheatx: 88, stopheat: 87, overheat: 86, cancelp: 85, supercombo: 84, opdestroy: 84, lms: 82, blackhole: 81, superreset: 80, shine: 80, flow: 79, diefp: 79, blitz: 78, freeze: 78, freezep: 81, joker50: 86, joker40: 82, joker30: 79 }; return t[x.k] || 60; }
   // Dead End Awareness (Ricky 25-12): kies wat handig is, niet alleen wat mag — speel geen kaart als je daarna alleen een kaart overhoudt waarmee je niet kunt eindigen (bijv. ♠K + ♥Q op ♥: niet de Q gooien)
-  function deadAfter(pi, c) { var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
+  function deadAfter(pi, c) { if (G.opts.abOff && G.opts.abOff[pi]) return false; /* alleen voor A/B-tests */ var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
   function score(pi, c) {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
     if (G.sc === pi && (G.scPlays || 0) < 2 && left === 1) return -500; // Super Combo: niet uitgaan vóór set 3 (overtreding)
