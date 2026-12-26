@@ -880,6 +880,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🕸 <b>Net aangepast (v56)</b>: Ricky 26-12 — met Net krijg je niet de hele Heat, alleen de kaart die je kiest: een 2, een Joker of een Speciale Heatkaart (nu ook Stop Heat en Reset Heat). Niet: Overheat en kaarten die zijn opgeofferd.</li>
     <li>🗑 <b>Troef Call verwijderd (v55)</b>: Ricky 26-12 — Troef Call hoort niet in Heatabix. De optie, de vraag bij het kloppen en het label aan tafel zijn weg; kloppen werkt weer gewoon («Laatste kaart!»).</li>
     <li>📤 <b>Potjes Log (v54)</b>: elk gespeeld potje (lokaal of als host online) wordt klaargezet voor de tab 🎮 Potjes Log in je Google Sheet: datum, mode, spelers, winnaar, wintype, punten, slip, beurten, duur en hoogste Heat. Zolang de koppeling nog niet actief is, bewaart de game de potjes op je apparaat en stuurt ze later mee.</li>
     <li>⏱ <b>Laadscherm langer (v53)</b>: het laadscherm blijft nu ongeveer 4,5 seconden staan, zodat iedereen het logo goed kan bekijken (tikken slaat nog steeds over).</li>
@@ -2001,7 +2002,7 @@ var HX = (function () {
     G.glassPrev = { top: G.top, free: G.free, suit: G.suit };
     if (G.setBy !== pi) { G.setBy = pi; G.setSp = 0; }
     if (isSp(c) && !SPEC[c.k].ab) { G.setSp = (G.setSp || 0) + 1; if (G.setSp === 3) say('⛓️ MOPA CHAIN — ' + p.name + ' speelt 3 speciale kaarten achter elkaar: chaos voor de tafel, controle voor zichzelf.'); } // Lore #3
-    c.by = pi; G.pile.push(c); G.top = c; G.free = false; if (!isSp(c) && c.s !== '★') G.suit = c.s;
+    c.by = pi; c.sacr = false; G.pile.push(c); G.top = c; G.free = false; if (!isSp(c) && c.s !== '★') G.suit = c.s;
     if (G.phase === 'heat' || isHeatBasic(c) || (isSp(c) && SPEC[c.k].heat)) G.heatCards.push(c);
     p.last = name(c); G.lh = null;
     if (p.hand.length === 1) p.knocked = false;
@@ -2055,6 +2056,7 @@ var HX = (function () {
       else { say('🎭 FALSE FINISH — ' + name(c) + ' is geen winkaart. ' + p.name + ' pakt 2 kaarten en speelt door. Geen overtreding: een situatie of tactiek — lijkt hij nu kwetsbaar, of kan hij nog verdedigen en aanvallen?'); G.ff = G.ff || {}; G.ff[pi] = (G.ff[pi] || 0) + 1; give(pi, 2); }
     }
     if (isSp(c) && eff.ans.how && eff.ans.how !== 'func') {
+      c.sacr = true; // Ricky 26-12: opgeofferde kaarten mag Net niet pakken
       var off = virtual(c, eff.ans.how, eff.ans.how === 'A' || eff.ans.how === 'JK' ? null : (G.suit || SUITS[0])); G.top = off; // Ricky 14-12: opgeofferd als A's of Joker = zonder symbool — de A is er alleen voor dat moment
       say(p.name + ' offert ' + name(c) + ' op als ' + (eff.ans.how === 'JK' ? 'Joker' : "A's") + '.'); sttSay(pi);
       if (c.k === 'op') say('💡 TIP: gooi O.P nooit als A of Joker — dat is de grootste verspilling in Heatabix (amateurzet).');
@@ -2170,7 +2172,8 @@ var HX = (function () {
     G.x2done = false; G.shAce = {}; G.hitaChant = false;
     G.heatNo++;
     G.players.forEach(function (q, i) { var st = abCard(i, 'star'); if (st && (st.ch || 0) < 3) { st.ch = (st.ch || 0) + 1; if (st.ch === 3) say('⭐ Star van ' + q.name + ' is vol geladen (3/3): de volgende Heat die hij verliest keert terug.'); } });
-    var pool = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && (x.r === '2' || x.r === 'JK' || (isSp(x) && SPEC[x.k].heat && ['overheat', 'stopheat', 'resetheat'].indexOf(x.k) < 0)); });
+    // NET (Ricky 26-12): je krijgt niet de hele Heat, alleen de kaart die je kiest — een 2, een Joker of een Speciale Heatkaart, behalve Overheat en behalve opgeofferde kaarten
+    var pool = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && !x.virt && !x.sacr && (x.r === '2' || x.r === 'JK' || (isSp(x) && bCat(x) === 3 && x.k !== 'overheat')); });
     G.heatCards = [];
     G.players.forEach(function (q, i) {
       if (!hasAb(i, 'net') || !pool.length || G.netLast[i] === G.heatNo - 1 || isOut(i)) return;
@@ -4836,7 +4839,7 @@ var KU = {
   skip: ['Om de beurt je eigen beurt overslaan, ook in de Heat.', '2x achter elkaar = +2, beurt voorbij, Skip weg.', '—'],
   noheat: ['Je doet niet mee in de Heat: de Heat gaat over je heen.', 'Alleen je eigen Heat telt. Blijft tot iemand Shuffle speelt. Pak je toch kaarten tijdens een Heat = overtreding: No Heat kwijt, +2 kaarten, jij pakt de Heat en de beurt valt terug bij wie aan de beurt was, in een FSZ met No Heat bovenop.', 'Shuffle, Ability Dief'],
   life: ['Na je winst speel je door.', 'Je pakt 7 kaarten en speelt nog 1x; je punten tellen.', '—'],
-  net: ['Na een Heat 1 Heatkaart uit die Heat pakken — om de ene Heat.', 'Niet: A\'s, O.P, Overheat, Stop Heat, Reset Heat.', '—'],
+  net: ['Na een Heat pak je 1 kaart naar keuze uit die Heat — niet de hele Heat, alleen die kaart (om de ene Heat).', 'Mag: een 2, een Joker of een Speciale Heatkaart. Niet: Overheat, A\'s, O.P en kaarten die zijn opgeofferd (zoals speciale kaarten gespeeld als Joker of A\'s). Je mag ook niets pakken. (Ricky 26-12)', '—'],
   joker30: ['Heat +30.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 30 Heat op — direct de Critical Heat Zone in.', 'Stop Heat, Cancel, Verzekering'],
   joker40: ['Heat +40.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 40 Heat op.', 'Stop Heat, Cancel, Verzekering'],
   joker50: ['Heat +50.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 50 Heat op — in één klap richting de Collapse Zone (80+).', 'Stop Heat, Cancel, Verzekering'],
@@ -7833,7 +7836,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '26 dec v55';
+const HXV = '26 dec v56';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
