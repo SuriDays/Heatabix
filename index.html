@@ -880,6 +880,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>💤 <b>Net rust 1 beurt (v57)</b>: Ricky 27-12 — net als Skip, tegen snowballing: heb je Net gebruikt, dan werkt hij je eerstvolgende eigen beurt niet (rustbeurt). Daarna werkt hij weer. Bij je naam zie je 💤 zolang Net rust.</li>
     <li>🕸 <b>Net aangepast (v56)</b>: Ricky 26-12 — met Net krijg je niet de hele Heat, alleen de kaart die je kiest: een 2, een Joker of een Speciale Heatkaart (nu ook Stop Heat en Reset Heat). Niet: Overheat en kaarten die zijn opgeofferd.</li>
     <li>🗑 <b>Troef Call verwijderd (v55)</b>: Ricky 26-12 — Troef Call hoort niet in Heatabix. De optie, de vraag bij het kloppen en het label aan tafel zijn weg; kloppen werkt weer gewoon («Laatste kaart!»).</li>
     <li>📤 <b>Potjes Log (v54)</b>: elk gespeeld potje (lokaal of als host online) wordt klaargezet voor de tab 🎮 Potjes Log in je Google Sheet: datum, mode, spelers, winnaar, wintype, punten, slip, beurten, duur en hoogste Heat. Zolang de koppeling nog niet actief is, bewaart de game de potjes op je apparaat en stuurt ze later mee.</li>
@@ -1809,6 +1810,7 @@ var HX = (function () {
   function beginTurn() {
     czCheck();
     try { hsScan(); hsHeatCheck(); } catch (e) {}
+    if (G && G.lastTurnPi !== G.cur) { netRestTick(G.cur); }
     if (G && G.lastTurnPi !== G.cur) { G.lastTurnPi = G.cur; G.turnsOf = G.turnsOf || {}; G.turnsOf[G.cur] = (G.turnsOf[G.cur] || 0) + 1; try { G.hsZ = { pi: G.cur, n: 0 }; if (G.phase === 'heat' && G.heat > 0) hs(G.cur, 'hTgt'); if (G.shTheft != null && G.shTheft !== G.cur) G.shTheft = null; } catch (e) {} } // telt de zetten (sets) per speler
     if (G.lock && G.heatBan == null && G.phase !== 'heat') G.heatBan = G.cur; else if (G.heatBan != null && G.cur !== G.heatBan && G.banPlayed) { G.heatBan = null; G.banPlayed = false; if (G.phase !== 'heat') G.lock = false; } // Ricky 14-12 — Heat Prohibition Window: het verbod blijft tot iemand een geldige kaart heeft gespeeld
     if (!G.heat && G.phase !== 'heat') G.x2done = false;
@@ -2176,11 +2178,11 @@ var HX = (function () {
     var pool = G.heatCards.filter(function (x, ix, arr) { return arr.indexOf(x) === ix && G.pile.indexOf(x) >= 0 && !x.virt && !x.sacr && (x.r === '2' || x.r === 'JK' || (isSp(x) && bCat(x) === 3 && x.k !== 'overheat')); });
     G.heatCards = [];
     G.players.forEach(function (q, i) {
-      if (!hasAb(i, 'net') || !pool.length || G.netLast[i] === G.heatNo - 1 || isOut(i)) return;
+      if (!hasAb(i, 'net') || !pool.length || (G.netRest && G.netRest[i]) || isOut(i)) return;
       pool.sort(function (x, y) { return heatValue(y) - heatValue(x); });
       if (!q.bot) { G.netOffer = G.netOffer || {}; G.netOffer[i] = { ids: pool.map(function (x) { return x.id; }), heatNo: G.heatNo }; say('🕸 NET: ' + q.name + ' mag zelf kiezen welke Heat-kaart hij uit deze Heat pakt — of niets.'); return; } // Ricky 06-12: zelf kiezen, ook niets pakken mag
       if (q.hand.length > 5) { say('🕸 NET: ' + q.name + ' pakt bewust niets uit deze Heat.'); return; }
-      var x = pool.shift(); G.pile.splice(G.pile.indexOf(x), 1); q.hand.push(x); q.knocked = false; G.netLast[i] = G.heatNo;
+      var x = pool.shift(); G.pile.splice(G.pile.indexOf(x), 1); q.hand.push(x); q.knocked = false; G.netLast[i] = G.heatNo; netUsed(i);
       say('🕸 NET: ' + q.name + ' pakt ' + name(x) + ' uit deze Heat van het speeldeck.');
     });
   }
@@ -3320,13 +3322,16 @@ var HX = (function () {
     if (iq.pend.length) { hooks.render(); return true; }
     G.invisQ = null; special(iq.eff); hooks.render(); return true;
   }
+  // Net rust (Ricky 27-12, zoals Skip — tegen snowballing): na Net is je eerstvolgende eigen beurt een rustbeurt; pas daarna werkt Net weer.
+  function netRestTick(cur) { G.netRest = G.netRest || {}; Object.keys(G.netRest).forEach(function (k) { var i = +k; if (G.netRest[i] === 2 && i !== cur) { delete G.netRest[i]; if (G.players[i]) say('🕸 NET van ' + G.players[i].name + ' is weer actief.'); } else if (G.netRest[i] === 1 && i === cur) G.netRest[i] = 2; }); }
+  function netUsed(i) { G.netRest = G.netRest || {}; G.netRest[i] = 1; }
   function netPick(pi, id) { // Net: de speler kiest zelf welke Heat-kaart (of niets)
     var o = G && G.netOffer && G.netOffer[pi]; if (!o) return false;
     delete G.netOffer[pi];
     if (id == null) { say('🕸 NET: ' + P(pi).name + ' pakt niets uit deze Heat.'); hooks.render(); return true; }
     var x = G.pile.find(function (c) { return c.id === id; });
     if (!x || o.ids.indexOf(id) < 0) { say('🕸 NET: die kaart ligt niet meer op het speeldeck.'); hooks.render(); return true; }
-    G.pile.splice(G.pile.indexOf(x), 1); P(pi).hand.push(x); P(pi).knocked = false; G.netLast[pi] = o.heatNo;
+    G.pile.splice(G.pile.indexOf(x), 1); P(pi).hand.push(x); P(pi).knocked = false; G.netLast[pi] = o.heatNo; netUsed(pi);
     if (G.top === x) G.top = G.pile[G.pile.length - 1];
     say('🕸 NET: ' + P(pi).name + ' pakt ' + name(x) + ' uit deze Heat van het speeldeck.'); hooks.render(); return true;
   }
@@ -4839,7 +4844,7 @@ var KU = {
   skip: ['Om de beurt je eigen beurt overslaan, ook in de Heat.', '2x achter elkaar = +2, beurt voorbij, Skip weg.', '—'],
   noheat: ['Je doet niet mee in de Heat: de Heat gaat over je heen.', 'Alleen je eigen Heat telt. Blijft tot iemand Shuffle speelt. Pak je toch kaarten tijdens een Heat = overtreding: No Heat kwijt, +2 kaarten, jij pakt de Heat en de beurt valt terug bij wie aan de beurt was, in een FSZ met No Heat bovenop.', 'Shuffle, Ability Dief'],
   life: ['Na je winst speel je door.', 'Je pakt 7 kaarten en speelt nog 1x; je punten tellen.', '—'],
-  net: ['Na een Heat pak je 1 kaart naar keuze uit die Heat — niet de hele Heat, alleen die kaart (om de ene Heat).', 'Mag: een 2, een Joker of een Speciale Heatkaart. Niet: Overheat, A\'s, O.P en kaarten die zijn opgeofferd (zoals speciale kaarten gespeeld als Joker of A\'s). Je mag ook niets pakken. (Ricky 26-12)', '—'],
+  net: ['Na een Heat pak je 1 kaart naar keuze uit die Heat — niet de hele Heat, alleen die kaart. Daarna 1 beurt rust.', 'Mag: een 2, een Joker of een Speciale Heatkaart. Niet: Overheat, A\'s, O.P en kaarten die zijn opgeofferd (zoals speciale kaarten gespeeld als Joker of A\'s). Je mag ook niets pakken. Na gebruik rust Net 1 beurt: je eerstvolgende eigen beurt werkt hij niet, daarna weer wel (net als Skip, tegen snowballing). (Ricky 26/27-12)', '—'],
   joker30: ['Heat +30.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 30 Heat op — direct de Critical Heat Zone in.', 'Stop Heat, Cancel, Verzekering'],
   joker40: ['Heat +40.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 40 Heat op.', 'Stop Heat, Cancel, Verzekering'],
   joker50: ['Heat +50.', 'Speciale Heatkaart voor Select Mode, HeatMode en Team HeatMode. Telt 50 Heat op — in één klap richting de Collapse Zone (80+).', 'Stop Heat, Cancel, Verzekering'],
@@ -5121,6 +5126,7 @@ try { myLogoApply(); } catch (e) {}
 function badges(G, i) {
   const p = G.players[i], b = p.ab.map(c => (AB_ICON[c.as || c.k] || '✨') + ' ' + HX.SPEC[c.k].n + (c.as ? ' (' + HX.SPEC[c.as].n + ')' : '') + (c.ch != null ? ' ×' + c.ch : ''));
   if (G.flow === i) b.push('🌀 FlowState');
+  if (G.netRest && G.netRest[i]) b.push('💤 Net rust');
   if (G.blood && G.blood.indexOf(i) >= 0) { const bo = G.blood[0] === i ? G.blood[1] : G.blood[0]; b.push('🩸 Blood met ' + (bo === ME ? 'jou' : G.players[bo].name)); }
   if (G.lostEv && G.lostEv.pi === i && (G.turns || 0) - G.lostEv.turn <= 3) b.push('💥 verloor Heat (+' + G.lostEv.n + ')');
   if (G.vortex[i] > 0) { const V = (G.vxRd && G.vxRd[i]) ? (G.vxR || []).find(v => v.t.includes(i)) : null; const vb = V ? V.by : (G.vxBy && G.vxBy[i]); b.push((V ? '🌀 Vortex ronde ' + Math.min(2, V.trk.rounds + 1) + '/2' + (V.trk.broke ? ' (gebroken)' : '') : '🌀 Vortex ' + G.vortex[i]) + (vb != null && G.players[vb] ? ' · door ' + (vb === ME ? 'jou' : G.players[vb].name) : '')); }
@@ -7836,7 +7842,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '26 dec v56';
+const HXV = '27 dec v57';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
