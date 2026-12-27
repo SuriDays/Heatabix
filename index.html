@@ -598,7 +598,7 @@ setTimeout(done,9000);})();
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
   <button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
-  <label>Jouw naam <input type="text" id="sName" value="Ricky" maxlength="14"></label>
+  <div id="nameBar" style="display:flex;align-items:center;gap:8px;background:#2a0c10;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">👤</span><label style="flex:1;margin:0;display:block;font:800 14px Barlow,system-ui;color:#ffd76a">Jouw naam<input type="text" id="sName" value="" placeholder="Typ hier je naam" maxlength="14" autocomplete="nickname" style="display:block;width:100%;max-width:none;box-sizing:border-box;font:800 20px Barlow,system-ui;margin-top:2px"></label><span id="nameOk" style="font-size:13px;color:#7dffa1;min-width:70px"></span></div>
   <p class="hint" id="xpLine" style="margin:2px 0 6px"></p>
   <div class="homeQuick"><div class="hqT">⚡ Snel starten</div>
   <label>Spelmodus <select id="sMode"><option value="classic">Heatabix Classics</option><option value="allin">All-in Mode (alle kaarten)</option><option value="heat100">Heatmode Tournament (100 HP)</option><option value="heat50">Heatmode Casual (50 HP)</option><option value="heat75">Heatmode Competitive (75 HP)</option><option value="teamheat">Team Heatmode (100 HP)</option><option value="heatplus">🔥 Heatmode+ (100 HP + Last Resort)</option><option value="teamheatplus">🔥 Team Heatmode+ (100 HP + Last Resort)</option><option value="team">👥 Team Mode (Captain — vanaf 4 spelers)</option><option value="firsted">🏛 First Edition Mode (zoals het begon)</option><option value="opmode">👑 O.P Mode (iedereen begint met O.P)</option><option value="blitz">⚡ Blitz Mode (geen beurten, geen Heat)</option><option value="dimension">🌌 Dimension Mode (4 universa)</option><option value="alliance">🤝 Alliance Mode (solo spelen, team winnen)</option><option value="shadow">🌑 Shadow Mode (Soft Jump In)</option><option value="rising">🔥 Rising Flame Mode (Flame Level ×1 t/m ×6)</option>
@@ -684,6 +684,7 @@ setTimeout(done,9000);})();
   </div></details>
 </div></div>
 <div id="plInv" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;width:min(92vw,400px);background:#0c1f14;border:2px solid #3ddc84;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.6)"><b id="plInvT" style="font:800 18px Barlow,system-ui"></b><div class="hint" id="plInvS" style="margin:4px 0 8px"></div><div class="acts" style="margin:0"><button class="go" id="plInvY">✅ Meedoen</button><button id="plInvN">Nee, bedankt</button></div></div>
+<div class="over" id="nameAsk" style="z-index:97"><div class="box" style="max-width:380px;text-align:center"><h2 style="margin:0;font-size:30px">👋 Hoe heet je?</h2><p class="hint" style="margin:4px 0 10px">Je naam zie je aan tafel, en je vrienden zien hem in «Wie is online».</p><input type="text" id="nameAskI" maxlength="14" placeholder="Jouw naam" autocomplete="nickname" style="width:100%;font:800 22px Barlow,system-ui;text-align:center"><div class="acts" style="justify-content:center"><button class="go" id="nameAskB">✅ Opslaan</button></div></div></div>
 <div class="over" id="netBox"><div class="box"><div class="acts" style="justify-content:flex-end;margin:0"><button id="netTalk">🔊 Voice-chat aan</button></div>
   <div style="font:800 13px Barlow,system-ui;letter-spacing:.18em;color:#ffd76a;text-transform:uppercase">🏙 The HeataStreets</div>
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
@@ -887,6 +888,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>👤 <b>Eigen naam (v61)</b>: Ricky 27-12 — er staat niet meer standaard «Ricky». Bovenaan het menu typ je je eigen naam; die wordt op je eigen telefoon bewaard. Nieuwe spelers krijgen bij de eerste keer de vraag «Hoe heet je?».</li>
     <li>🟢 <b>Wie is online (v60)</b>: Ricky 27-12 — in «Online met vrienden» zie je wie er nu online is en wat ze doen (menu, tegen bots, aan tafel, online potje). Tik op 📨 Uitnodigen: je tafel gaat vanzelf open en je vriend krijgt meteen een melding met «Meedoen». Open tafels kun je ook zelf aanschuiven. Wil je onzichtbaar zijn? Zet «Zichtbaar» uit.</li>
     <li>🖐 <b>Abilities niet te stelen met Dief (v59)</b>: Ricky 27-12 — met Dief, Dief+ of Devil kan niemand jouw ability stelen; dat kan alleen Ability Dief. Ligt een ability-kaart zonder functie op het speeldeck, dan mag Dief hem wel pakken.</li>
     <li>🏠 <b>Menu-pauze (v58)</b>: open je het hoofdmenu tijdens een potje, dan staat het potje stil en verdwijnt de tafel (kaarten, Heat-pijl, kaartinfo) achter het menu. Met ▶ Hervat potje of door het menu te sluiten gaat het verder. Online potjes lopen door voor de andere spelers.</li>
@@ -6839,7 +6841,7 @@ setInterval(() => {
 const HOUSE = { d: { av: '🔥', poster: 'Bijlmer' } }; try { HOUSE.d = Object.assign(HOUSE.d, JSON.parse(localStorage.getItem('hx-house') || '{}')); } catch (e) {}
 const AVS = ['🔥', '😎', '🦁', '🐺', '🐉', '👑', '🦅', '🃏', '💎', '🌙', '⚡', '🧠'];
 function houseSave() { try { localStorage.setItem('hx-house', JSON.stringify(HOUSE.d)); } catch (e) {} }
-function myName() { return ($('sName').value || 'Ricky').trim(); }
+function myName() { return ($('sName').value || 'Jij').trim(); }
 function titleOf() { const b = XP.d.b || {}, t = tierOf(XP.d.bxp); try { if (localStorage.getItem('hx-oly-gold')) return 'OLYMPIC CHAMPION'; } catch (e) {} if (b.exodia) return 'EXODIA BEARER'; if (b.story) return 'CHOSEN — Universal Heat Award'; if (t[1].indexOf('Legend') >= 0) return 'LEGEND'; if (b.savetable) return 'TABLE SAVER'; return t[1].replace(/^\S+ /, '').toUpperCase(); }
 function cityMe() { const t = tierOf(XP.d.bxp); $('cityMe').innerHTML = '<div style="display:flex;align-items:center;gap:12px"><span class="aura" style="--ac:' + t[2] + '">' + HOUSE.d.av + '</span><div><div style="font:400 12px Barlow;letter-spacing:.2em;color:' + t[2] + '">' + esc(titleOf()) + '</div><div style="font:400 26px \'Bebas Neue\'">' + esc(myName()) + '</div><div class="hint" style="margin:0">' + t[1] + ' · ' + (XP.d.bxp || 0) + ' BXP · ⭐ Level ' + xpLevel(XP.d.xp) + ' · 💰 ' + WAL.hp + ' HP</div></div></div>'; }
 function cityShow() { cityMe(); $('cityHome').hidden = true; $('setup').classList.remove('show'); $('city').classList.add('show'); }
@@ -7860,7 +7862,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '27 dec v60';
+const HXV = '27 dec v61';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -7886,6 +7888,14 @@ try { const jm = location.search.match(/[?&]join=([A-Za-z]{4})/); if (jm) sessio
 try { if (/[?&](v|join)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update of uitnodiging
 setTimeout(() => { try { const jc = sessionStorage.getItem('hx-join'); if (!jc) return; sessionStorage.removeItem('hx-join'); $('setup').classList.add('show'); $('nCode').value = jc; try { emoShow('📨 Uitnodiging', 'Je schuift aan bij tafel ' + jc + '…'); } catch (e) {} $('nJoin').click(); } catch (e) {} }, 2200);
 
+// 👤 Eigen naam per apparaat (Ricky 27-12): niet meer standaard «Ricky» — elke speler kiest zijn naam, bewaard op zijn eigen telefoon
+const NAME = { k: 'hx-myname' };
+function nameSet(v, quiet) { v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!v) return false; $('sName').value = v; try { localStorage.setItem(NAME.k, v); const sv = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (sv) { sv.nm = v; localStorage.setItem('hx-test', JSON.stringify(sv)); } } catch (e) {} if (!quiet) { $('nameOk').textContent = '✅ opgeslagen'; clearTimeout(NAME.t); NAME.t = setTimeout(() => { $('nameOk').textContent = ''; }, 2000); } try { plPush(); } catch (e) {} try { const G = HX.state(); if (G && G.winner == null && NET.mode === 'local' && G.players[0] && !G.players[0].bot && HX.rename(0, v)) render(); } catch (e) {} return true; }
+(function () { let v = null; try { v = localStorage.getItem(NAME.k); if (!v) { const s = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (s && s.nm) v = s.nm; } } catch (e) {} if (v) { $('sName').value = v; try { localStorage.setItem(NAME.k, v); } catch (e) {} } })();
+$('sName').addEventListener('change', () => { if (!nameSet($('sName').value)) { try { $('sName').value = localStorage.getItem(NAME.k) || ''; } catch (e) {} } });
+$('nameAskB').onclick = () => { if (nameSet($('nameAskI').value, true)) $('nameAsk').classList.remove('show'); else $('nameAskI').focus(); };
+$('nameAskI').addEventListener('keydown', e => { if (e.key === 'Enter') $('nameAskB').click(); });
+setTimeout(() => { try { if (!($('sName').value || '').trim() && !/[?&]nonameask/.test(location.search)) { $('nameAsk').classList.add('show'); setTimeout(() => { try { $('nameAskI').focus(); } catch (e) {} }, 100); } } catch (e) {} }, 4200);
 // 🟢 Wie is online + uitnodigen (Ricky 27-12, voorstel): iedereen met de game ziet wie er online is en kan elkaar aan tafel uitnodigen
 const PL = { r: null, on: false, pid: null, n: 0, list: [], inv: null, seenInv: {}, sent: {}, ansN: 0 };
 try { PL.pid = localStorage.getItem('hx-pid'); if (!PL.pid) { PL.pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('hx-pid', PL.pid); } } catch (e) { PL.pid = Math.random().toString(36).slice(2, 10); }
@@ -7936,7 +7946,6 @@ function plAnswer(yes) { const iv = PL.inv; $('plInv').style.display = 'none'; i
   $('setup').classList.add('show'); try { $('hdOnline').open = true; } catch (e) {} $('nVia').value = 'relay'; $('nCode').value = iv.code; $('nJoin').click(); }
 $('plInvY').onclick = () => plAnswer(true); $('plInvN').onclick = () => plAnswer(false);
 $('plVis').onchange = () => { try { localStorage.setItem('hx-plvis', $('plVis').checked ? '1' : '0'); } catch (e) {} if ($('plVis').checked) plStart(); else plStop(); };
-$('sName').addEventListener('change', () => plPush());
 setInterval(() => { if (PL.on) { const s = plState(), k = s.st + (s.code || ''); if (k !== PL.lastK) { PL.lastK = k; plPush(); } } }, 2000);
 setTimeout(() => { try { plStart(); } catch (e) {} }, 4500);
 setTimeout(() => { try {
