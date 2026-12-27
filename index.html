@@ -666,8 +666,13 @@ setTimeout(done,9000);})();
   <label>🧍 Zittende poppetjes aan tafel <input type="checkbox" id="sPop" checked onchange="try{localStorage.setItem('hx-pop',this.checked?'1':'0')}catch(e){};document.body.classList.toggle('nopop',!this.checked)"></label>
   <label>✨ Extra effecten (Heat-aura, banners, schudden) <input type="checkbox" id="sFX" checked onchange="try{localStorage.setItem('hx-fx',this.checked?'1':'0')}catch(e){};FX2.on=this.checked"></label>
   </details>
-  <details class="homeSec" id="hdOnline"><summary>🌐 Online met vrienden</summary><div>
+  <details class="homeSec" id="hdOnline"><summary>🌐 Online met vrienden <span id="plBadge" style="color:#3ddc84;font-weight:800"></span></summary><div>
     <p class="hint" style="margin:0 0 8px">Iedereen op zijn eigen telefoon. Eén speler maakt een tafel en deelt de code; de anderen doen mee met die code. Lege plekken vullen bots (aantal hierboven).</p>
+    <div id="plBox" style="border:2px solid #3ddc84;border-radius:12px;padding:8px 10px;margin:0 0 10px;background:#0c1f14">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="font:800 18px Barlow,system-ui">🟢 Wie is online</b><label style="font-size:13px;margin:0">Zichtbaar <input type="checkbox" id="plVis" checked></label></div>
+      <div class="hint" id="plS" style="margin:2px 0 6px;font-size:13px">Verbinden…</div>
+      <ul id="plL" style="list-style:none;padding:0;margin:0;font-size:16px"></ul>
+    </div>
     <label>Verbinding <select id="nVia"><option value="relay">🌍 Internet — iedereen met de link (werkt op elk netwerk)</option><option value="p2p">📡 Internet direct (oude manier)</option><option value="claude">Claude — alleen uitgenodigde mensen</option></select></label>
     <div class="acts"><button id="nHost">Online tafel maken</button></div>
     <label style="margin-top:8px">Code van een tafel <input type="text" id="nCode" maxlength="4" style="text-transform:uppercase;max-width:110px" autocomplete="off"></label>
@@ -678,6 +683,7 @@ setTimeout(done,9000);})();
     <div id="nTestOut" class="hint" style="white-space:pre-line;font-size:14px"></div>
   </div></details>
 </div></div>
+<div id="plInv" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;width:min(92vw,400px);background:#0c1f14;border:2px solid #3ddc84;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.6)"><b id="plInvT" style="font:800 18px Barlow,system-ui"></b><div class="hint" id="plInvS" style="margin:4px 0 8px"></div><div class="acts" style="margin:0"><button class="go" id="plInvY">✅ Meedoen</button><button id="plInvN">Nee, bedankt</button></div></div>
 <div class="over" id="netBox"><div class="box"><div class="acts" style="justify-content:flex-end;margin:0"><button id="netTalk">🔊 Voice-chat aan</button></div>
   <div style="font:800 13px Barlow,system-ui;letter-spacing:.18em;color:#ffd76a;text-transform:uppercase">🏙 The HeataStreets</div>
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
@@ -881,6 +887,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🟢 <b>Wie is online (v60)</b>: Ricky 27-12 — in «Online met vrienden» zie je wie er nu online is en wat ze doen (menu, tegen bots, aan tafel, online potje). Tik op 📨 Uitnodigen: je tafel gaat vanzelf open en je vriend krijgt meteen een melding met «Meedoen». Open tafels kun je ook zelf aanschuiven. Wil je onzichtbaar zijn? Zet «Zichtbaar» uit.</li>
     <li>🖐 <b>Abilities niet te stelen met Dief (v59)</b>: Ricky 27-12 — met Dief, Dief+ of Devil kan niemand jouw ability stelen; dat kan alleen Ability Dief. Ligt een ability-kaart zonder functie op het speeldeck, dan mag Dief hem wel pakken.</li>
     <li>🏠 <b>Menu-pauze (v58)</b>: open je het hoofdmenu tijdens een potje, dan staat het potje stil en verdwijnt de tafel (kaarten, Heat-pijl, kaartinfo) achter het menu. Met ▶ Hervat potje of door het menu te sluiten gaat het verder. Online potjes lopen door voor de andere spelers.</li>
     <li>💤 <b>Net rust 1 beurt (v57)</b>: Ricky 27-12 — net als Skip, tegen snowballing: heb je Net gebruikt, dan werkt hij je eerstvolgende eigen beurt niet (rustbeurt). Daarna werkt hij weer. Bij je naam zie je 💤 zolang Net rust.</li>
@@ -7853,7 +7860,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '27 dec v59';
+const HXV = '27 dec v60';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -7878,6 +7885,60 @@ function updGo(v) { v = typeof v === 'string' ? v : UPD.v; try { rsSave(); } cat
 try { const jm = location.search.match(/[?&]join=([A-Za-z]{4})/); if (jm) sessionStorage.setItem('hx-join', jm[1].toUpperCase()); } catch (e) {}
 try { if (/[?&](v|join)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update of uitnodiging
 setTimeout(() => { try { const jc = sessionStorage.getItem('hx-join'); if (!jc) return; sessionStorage.removeItem('hx-join'); $('setup').classList.add('show'); $('nCode').value = jc; try { emoShow('📨 Uitnodiging', 'Je schuift aan bij tafel ' + jc + '…'); } catch (e) {} $('nJoin').click(); } catch (e) {} }, 2200);
+
+// 🟢 Wie is online + uitnodigen (Ricky 27-12, voorstel): iedereen met de game ziet wie er online is en kan elkaar aan tafel uitnodigen
+const PL = { r: null, on: false, pid: null, n: 0, list: [], inv: null, seenInv: {}, sent: {}, ansN: 0 };
+try { PL.pid = localStorage.getItem('hx-pid'); if (!PL.pid) { PL.pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('hx-pid', PL.pid); } } catch (e) { PL.pid = Math.random().toString(36).slice(2, 10); }
+try { $('plVis').checked = localStorage.getItem('hx-plvis') !== '0'; } catch (e) {}
+function plState() { try { if (NET.mode === 'hostLobby') return { st: 'tafel', code: NET.code }; if (NET.mode === 'clientLobby') return { st: 'tafel', code: null }; if (NET.mode === 'host' || NET.mode === 'client' || NET.mode === 'spec') return { st: 'online', code: null }; const G = HX.state(); if (G && G.winner == null && !$('setup').classList.contains('show')) return { st: 'spel', code: null }; } catch (e) {} return { st: 'menu', code: null }; }
+function plPush(extra) { if (!PL.r || !PL.on) return; const s = plState(); PL.r.presence(Object.assign({ g: 'PLEIN', pid: PL.pid, name: netName(), st: s.st, code: s.code, v: HXV }, extra || {})).catch(() => {}); }
+function plStart() {
+  if (PL.r || !$('plVis').checked) return; if (typeof WebSocket === 'undefined' || navigator.onLine === false) { $('plS').textContent = '📴 Geen internet — online lijst is uit.'; return; }
+  let hn = ''; try { hn = location.hostname; } catch (e) {} if (!/github\.io$|^localhost$|^127\./.test(hn)) { $('plS').innerHTML = 'De online lijst werkt op <a href="https://suridays.github.io/Heatabix/" target="_blank" rel="noopener" style="color:#ffd76a">suridays.github.io/Heatabix</a>.'; return; }
+  try { PL.r = makeRelay().room; } catch (e) { return; }
+  PL.on = true; PL.r.onPeers(ch => plPeers(ch.peers), () => { $('plS').textContent = '⚠ Geen verbinding met de online lijst. Check je internet.'; });
+  plPush(); $('plS').textContent = 'Verbinden…';
+}
+function plStop() { if (!PL.r) return; try { PL.r.presence({ g: null }); } catch (e) {} PL.r = null; PL.on = false; PL.list = []; plDraw(); $('plS').textContent = 'Je bent onzichtbaar. Zet «Zichtbaar» aan om te zien wie er online is.'; }
+function plPeers(peers) {
+  const now = Date.now(), seen = new Set(); PL.list = [];
+  peers.forEach(p => { const pr = p.presence || {}; if (p.isMe || pr.g !== 'PLEIN' || !pr.pid || pr.pid === PL.pid || seen.has(pr.pid) || now - p.updatedAt > 25000) return; seen.add(pr.pid); PL.list.push({ pid: String(pr.pid).slice(0, 12), name: String(pr.name || 'Speler').slice(0, 14), st: pr.st, code: /^[A-Z]{4}$/.test(pr.code || '') ? pr.code : null, inv: pr.inv, ans: pr.ans, v: pr.v });
+    // uitnodiging voor mij?
+    const iv = pr.inv; if (iv && iv.to === PL.pid && /^[A-Z]{4}$/.test(iv.code || '') && now - (iv.t || 0) < 60000 && (PL.seenInv[pr.pid] || 0) < iv.n) { PL.seenInv[pr.pid] = iv.n; plInvShow(String(pr.name || 'Een speler').slice(0, 14), iv.code, pr.pid, iv.n); }
+    // antwoord op mijn uitnodiging?
+    const an = pr.ans; if (an && an.to === PL.pid && PL.sent[pr.pid] && PL.sent[pr.pid].n === an.n && !PL.sent[pr.pid].done) { PL.sent[pr.pid].done = true; try { emoShow('📨 ' + String(pr.name || 'Speler').slice(0, 14), an.yes ? 'komt eraan! ✅' : 'kan nu niet 🙅'); } catch (e) {} }
+  });
+  PL.list.sort((a, b) => a.name.localeCompare(b.name)); plDraw();
+}
+const PLST = { menu: '🟢 In het menu', spel: '🃏 Speelt tegen bots', tafel: '🪑 Aan een online tafel', online: '🔥 Speelt online' };
+function plDraw() {
+  const n = PL.list.length; $('plBadge').textContent = PL.on ? '· 🟢 ' + n + ' online' : '';
+  if (!PL.on) { $('plL').innerHTML = ''; return; }
+  $('plS').textContent = n ? n + ' speler' + (n === 1 ? '' : 's') + ' online. Tik op «Uitnodigen» en je vriend krijgt meteen een melding.' : 'Nu nog niemand anders online. Je staat zelf in de lijst als «' + netName() + '».';
+  $('plL').innerHTML = PL.list.map(p => { const busy = p.st === 'online'; const open = p.st === 'tafel' && p.code; return '<li style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #1f3a29"><span><b>' + esc(p.name) + '</b><br><small style="color:#9fe3b5">' + (PLST[p.st] || PLST.menu) + (open ? ' · tafel ' + p.code : '') + '</small></span><span style="display:flex;gap:4px">' + (open ? '<button data-pj="' + p.code + '" style="padding:4px 8px">🪑 Aanschuiven</button>' : '') + (busy ? '' : '<button class="go" data-pi="' + p.pid + '" style="padding:4px 8px">📨 Uitnodigen</button>') + '</span></li>'; }).join('');
+}
+$('plL').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pj) { $('nVia').value = 'relay'; $('nCode').value = b.dataset.pj; $('nJoin').click(); return; }
+  const pid = b.dataset.pi; if (!pid) return; const who = PL.list.find(p => p.pid === pid);
+  if (NET.mode !== 'hostLobby') { if (NET.mode !== 'local') return; $('nVia').value = 'relay'; await $('nHost').onclick(); if (NET.mode !== 'hostLobby') return; }
+  PL.n++; PL.sent[pid] = { n: PL.n, done: false }; plPush({ inv: { to: pid, code: NET.code, n: PL.n, t: Date.now() } });
+  try { emoShow('📨 Uitnodiging', 'verstuurd naar ' + (who ? who.name : 'je vriend') + ' — tafel ' + NET.code); } catch (e) {}
+};
+function plInvShow(name, code, from, n) {
+  PL.inv = { name, code, from, n }; $('plInvT').textContent = '📨 ' + name + ' nodigt je uit!';
+  const G = HX.state(), busy = G && G.winner == null && NET.mode === 'local' && !$('setup').classList.contains('show');
+  $('plInvS').textContent = 'Tafel ' + code + ' in The HeataStreets.' + (busy ? ' Let op: je potje tegen de bots stopt als je meedoet.' : '');
+  $('plInv').style.display = 'block'; try { buzz([120, 60, 120]); } catch (e) {}
+  clearTimeout(PL.invTo); PL.invTo = setTimeout(() => { $('plInv').style.display = 'none'; }, 45000);
+}
+function plAnswer(yes) { const iv = PL.inv; $('plInv').style.display = 'none'; if (!iv) return; PL.inv = null; plPush({ ans: { to: iv.from, n: iv.n, yes: !!yes } });
+  if (!yes) return; if (NET.mode !== 'local') { try { netLeave(); } catch (e) {} }
+  $('setup').classList.add('show'); try { $('hdOnline').open = true; } catch (e) {} $('nVia').value = 'relay'; $('nCode').value = iv.code; $('nJoin').click(); }
+$('plInvY').onclick = () => plAnswer(true); $('plInvN').onclick = () => plAnswer(false);
+$('plVis').onchange = () => { try { localStorage.setItem('hx-plvis', $('plVis').checked ? '1' : '0'); } catch (e) {} if ($('plVis').checked) plStart(); else plStop(); };
+$('sName').addEventListener('change', () => plPush());
+setInterval(() => { if (PL.on) { const s = plState(), k = s.st + (s.code || ''); if (k !== PL.lastK) { PL.lastK = k; plPush(); } } }, 2000);
+setTimeout(() => { try { plStart(); } catch (e) {} }, 4500);
 setTimeout(() => { try {
   $('updBar').onclick = updGo;
   updCheck(true); setInterval(() => updCheck(UPD.pending ? true : false), 30000);
