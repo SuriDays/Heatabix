@@ -465,7 +465,7 @@ body.dark.dheat .ring::before{box-shadow:0 0 60px rgba(255,0,0,.55);border-color
 .card.jumpme{box-shadow:0 0 0 3px #ffe600,0 0 22px #ffb000!important;animation:hvPulse .5s infinite;transform:translateY(-8px)}
 .card.blitzme{box-shadow:0 0 0 3px #00e5ff,0 0 16px #7df9ff,0 0 32px rgba(0,229,255,.55)!important;animation:blzF .32s steps(2) infinite!important;transform:translateY(-8px);outline:2px dashed rgba(255,255,255,.85);outline-offset:3px}
 @keyframes blzF{0%{filter:brightness(1.25) saturate(1.3)}50%{filter:brightness(.95)}}
-.cityMap{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);grid-template-areas:"a b c" "d e f" "g h i";background:radial-gradient(circle at 50% 50%,rgba(255,120,40,.18),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 38px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 38px);padding:10px;border-radius:14px;border:1px solid rgba(255,200,80,.25)}
+.cityMap{display:grid;gap:8px;grid-template-columns:repeat(3,1fr);grid-template-areas:"a b c" "d e f" "g h i" "j j j";background:radial-gradient(circle at 50% 50%,rgba(255,120,40,.18),transparent 70%),repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 2px,transparent 2px 38px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 2px,transparent 2px 38px);padding:10px;border-radius:14px;border:1px solid rgba(255,200,80,.25)}
 .cityMap button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:30px;padding:10px 4px;border-radius:12px;background:linear-gradient(180deg,#3b0d12,#1d0507);border:1px solid rgba(255,200,80,.35);transition:transform .15s}
 .cityMap button:hover{transform:translateY(-3px);box-shadow:0 8px 20px -6px #ff6a1f}
 .cityMap button b{font:400 17px 'Bebas Neue',sans-serif;letter-spacing:1px}.cityMap button small{font-size:11px;opacity:.7}
@@ -685,6 +685,12 @@ setTimeout(done,9000);})();
 </div></div>
 <div id="plInv" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;width:min(92vw,400px);background:#0c1f14;border:2px solid #3ddc84;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.6)"><b id="plInvT" style="font:800 18px Barlow,system-ui"></b><div class="hint" id="plInvS" style="margin:4px 0 8px"></div><div class="acts" style="margin:0"><button class="go" id="plInvY">✅ Meedoen</button><button id="plInvN">Nee, bedankt</button></div></div>
 <div class="over" id="nameAsk" style="z-index:97"><div class="box" style="max-width:380px;text-align:center"><h2 style="margin:0;font-size:30px">👋 Hoe heet je?</h2><p class="hint" style="margin:4px 0 10px">Je naam zie je aan tafel, en je vrienden zien hem in «Wie is online».</p><input type="text" id="nameAskI" maxlength="14" placeholder="Jouw naam" autocomplete="nickname" style="width:100%;font:800 22px Barlow,system-ui;text-align:center"><div class="acts" style="justify-content:center"><button class="go" id="nameAskB">✅ Opslaan</button></div></div></div>
+<div class="over" id="legBox" style="z-index:60"><div class="box" style="max-width:640px;width:100%;max-height:92vh;overflow:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:32px;margin:0">👑 Hall of Legends</h2><button id="legX">✕</button></div>
+  <p class="hint" style="margin:2px 0 8px">De geschiedenis van de mensen en momenten die Heatabix groot maakten — uit de Legends Archive.</p>
+  <div class="acts" id="legTabs" style="margin:0 0 8px;flex-wrap:wrap"></div>
+  <div id="legC"></div>
+</div></div>
 <div class="over" id="netBox"><div class="box"><div class="acts" style="justify-content:flex-end;margin:0"><button id="netTalk">🔊 Voice-chat aan</button></div>
   <div style="font:800 13px Barlow,system-ui;letter-spacing:.18em;color:#ffd76a;text-transform:uppercase">🏙 The HeataStreets</div>
   <h2 id="netT" style="font-size:30px;margin:0"></h2>
@@ -801,6 +807,7 @@ setTimeout(done,9000);})();
     <button data-z="oly" style="grid-area:g">🏅<b>Olympisch Park</b><small>7 dagen, 7 disciplines</small></button>
     <button data-z="story" style="grid-area:h">📖<b>Story Tower</b><small>Story Mode</small></button>
     <button data-z="lore" style="grid-area:i">📜<b>Archief</b><small>Lore, regels, Heataskills</small></button>
+    <button data-z="legends" style="grid-area:j;background:linear-gradient(180deg,#5a4300,#2a1600)">👑<b>Hall of Legends</b><small>Kroontjes, legendes, era’s, records, Exodia</small></button>
   </div>
   <div id="cityHome" hidden></div>
 </div></div>
@@ -888,6 +895,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>👑 <b>Hall of Legends (v63)</b>: Ricky 27-12 — nieuw gebouw in 🏙 Heat City. De Legends Archive in de game: legendes, kroontjes, era’s, records, de 4 Exodia’s, legendarische potjes, speelstijlen en Chosen.</li>
     <li>📤 <b>Potjes Log aan (v62)</b>: Ricky 27-12 — elk afgelopen potje (lokaal of als host online) gaat nu vanzelf naar het tabblad 🎮 Potjes Log in je Google Sheet. Geen internet? Dan wacht het potje en gaat het mee met de volgende keer.</li>
     <li>👤 <b>Eigen naam (v61)</b>: Ricky 27-12 — er staat niet meer standaard «Ricky». Bovenaan het menu typ je je eigen naam; die wordt op je eigen telefoon bewaard. Nieuwe spelers krijgen bij de eerste keer de vraag «Hoe heet je?».</li>
     <li>🟢 <b>Wie is online (v60)</b>: Ricky 27-12 — in «Online met vrienden» zie je wie er nu online is en wat ze doen (menu, tegen bots, aan tafel, online potje). Tik op 📨 Uitnodigen: je tafel gaat vanzelf open en je vriend krijgt meteen een melding met «Meedoen». Open tafels kun je ook zelf aanschuiven. Wil je onzichtbaar zijn? Zet «Zichtbaar» uit.</li>
@@ -6872,6 +6880,7 @@ $('cityX').onclick = () => { $('city').classList.remove('show'); $('setup').clas
   if (z === 'lab') { back(); return $('sLab').click(); }
   if (z === 'story') { back(); return $('sStory').click(); }
   if (z === 'hall') { $('city').classList.remove('show'); return scShow(); }
+  if (z === 'legends') { $('city').classList.remove('show'); return legShow(); }
   if (z === 'lore') { $('city').classList.remove('show'); return $('rulesBox').classList.add('show'); }
 };
 
@@ -7863,7 +7872,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '27 dec v62';
+const HXV = '27 dec v63';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -7889,6 +7898,41 @@ try { const jm = location.search.match(/[?&]join=([A-Za-z]{4})/); if (jm) sessio
 try { if (/[?&](v|join)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {} // nette link na een update of uitnodiging
 setTimeout(() => { try { const jc = sessionStorage.getItem('hx-join'); if (!jc) return; sessionStorage.removeItem('hx-join'); $('setup').classList.add('show'); $('nCode').value = jc; try { emoShow('📨 Uitnodiging', 'Je schuift aan bij tafel ' + jc + '…'); } catch (e) {} $('nJoin').click(); } catch (e) {} }, 2200);
 
+// 👑 HALL OF LEGENDS (Ricky 27-12): de Legends Archive in de game — kroontjes, legendes, era's, records, Exodia's, speelstijlen, Chosen
+const LEG = {
+  crowns: [['Vekk', 3, ''], ['Boesko', 1, 'de eerste kroondrager ooit'], ['Mopa', 1, ''], ['Ricky', 1, 'betwist — de Lost Crown Era'], ['WP, RK, Yeto', 0, '']],
+  legends: [['Vekk', 'De Oorsprong', 'Pleegbroertje en beste vriend. Won ~25 keer op rij met Pesten — de reden dat Heatabix bestaat. Gezien als sterkste speler: weinig fouten, clutch. Maker van Poortkaart, Switch en de Verkeerde Uitspraak Regel. Drievoudig kroonhouder.', 'Kom naast me zitten.'],
+    ['Boesko', 'Master Manipulator', 'Speelt mensen, niet kaarten. Bedenker van de Jump In-regel, grondlegger van Godhand en het Volg-effect. Door hem ontstonden Valse Informatie, Slip Setup en Lucky Hand. Koning van de Collapse Zone, eerste kroondrager, Legend van Fase 1.', ''],
+    ['Mopa', 'De Blitzmeister', 'Begon met veel verliezen, ging het systeem zien en groeide razendsnel. Vond loopholes en glitches, waardoor de regels scherper werden. Inspiratie voor Blitz.', 'Kom, ga Heatabix.'],
+    ['WP', 'De Onzichtbare', 'Bedacht de namen HEATABIX en EXODIA. Rustig, observerend, gevaarlijker op zijn laatste kaart; combo-specialist. Inspiratie voor Onzichtbaar en voor een instapversie van ~80 kaarten.', ''],
+    ['RK', 'The Silent Combo Specialist', 'Kwam in 2019 via het ROC. Lange combo-ketens. Ladder en Onzichtbaar ontstonden mede om hem te stoppen. Titel: Heatabix Lord.', 'Graven heeft limieten, combo’s niet.'],
+    ['Yeto', 'The Hype Legend', 'Wan Carto Masta (Master of One Card), onvoorspelbaar, hypeman en The Observer. Inspiratie voor Onzichtbaar, 1 Kaart en Blitz; mede-grondlegger van de Expose-regel.', 'Kom dan.'],
+    ['J-R', 'The Heat Reaper', 'Geen co-developer, speciale vermelding. Speelde ~8 maanden mee en koos altijd voor Heat.', 'Als ik moet branden, dan branden jullie met mij.']],
+  eras: [['Manipulation Era', 'Boesko domineert met 200+ punten, ongeveer 2 jaar lang.'], ['Lost Crown Era', 'Ricky 98/100 tegen Vekk 92 — het iPhone-incident; de kroon is betwist.'], ['Glitch Era', 'Mopa vindt de gaten in het systeem (eindeloos graven); daarna komen de graaflimieten.'], ['Vekk Domination Era', 'Vekk pakt 3 kronen; Yeto is bijna zijn eerste kroon.'], ['The Dark Era’s', 'Twee periodes met weinig potjes: tussen Fase 1 en 2, en tijdens Fase 4 (2024 – eind 2025).'], ['Pool 2025/26', 'Lopend — Vekk staat bovenaan (stand 27-12).']],
+  records: [['Hoogste Heat ooit', '110 kaarten — Boesko → Vekk (de enige keer 100+)'], ['Meeste punten in één potje', 'Vekk — 10 punten (Exodia)'], ['Meeste punten in één pool', 'Boesko — 200+'], ['Meeste punten in een gedocumenteerde pool', '101 punten (46 wins)'], ['Grootste slip', 'Boesko — −10 (op de Heat van 110)'], ['Meeste slips in één poolperiode', '56'], ['Langste slipstreak', 'Boesko op Yeto 5× · Ricky op Vekk 4×'], ['Slechtste gemiddelde', 'Ricky — −96 («slechtste jaar op papier, leerzaamste jaar»)'], ['Minste punten in één pool', 'Boesko — 0'], ['Langste potje', 'Eind 2019: ~6 uur, van 12:00 tot 06:00'], ['Nieuwe winconditie', 'Blood Win — voor het eerst in Pool 17 (2026)'], ['Miracle Ten', 'Winnen via –10 met Blind Draw: minder dan 10 keer in de hele geschiedenis']],
+  exodia: [['1 🥇', 'Vekk (Boesko slipt)', '110', 'De eerste Exodia ooit, direct na de grootste Heat ooit', 'Fase 1'], ['2 🥈', 'Ricky (Mopa slipt)', '92', 'Een echte, natuurlijke Exodia vanuit extreme Heat', 'Fase 1'], ['3 🥉', 'Mopa', '—', 'Via eindeloos graven met 7 en K', 'Glitch Era'], ['4', 'Mopa (Yeto slipt 2×)', '—', 'Opnieuw via graven', 'Glitch Era']],
+  styles: [['Godhand', 'Boesko', 'Overleven wanneer je allang had moeten verliezen: met 1 kaart en een grote Heat telkens een goede Lucky Hand pakken.'], ['Heat Reaper', 'J-R', 'Alles op Heat zetten: als aanval, verdediging, drukmiddel en psychologisch wapen.'], ['Wan Carto Masta', 'Yeto', 'Juist sterker worden op 1 kaart: Heat uitlokken, tegenstanders hun verdediging laten verspillen en later opnieuw op 1 kaart komen.']],
+  games: [['Het Langste Potje (eind 2019)', '6 spelers, van 12:00 tot 06:00, één potje. Geen speciale kaarten, geen Stop Heat, geen Jump In. Ontdekking: het deck had 60–65% Heat. Deze avond leidde tot Fase 1: Stop Heat, Reset, O.P en Jump In.'], ['De Legendarische Gameavond', 'Het eerste toernooi, met 8 spelers. De snelste win ooit: Heat tot 50+, iemand speelde Cancel maar lette niet op de volgende speler met 1 kaart — die won direct.'], ['De eerste Stop Heat Win', 'Heat van 50, jij hebt nog 2 kaarten — Stop Heat, nog één keer spelen, laatste kaart. Sindsdien winnen mensen vanuit verloren posities.']],
+  tab: 'legends'
+};
+const LEGT = [['legends', '🌟 Legendes'], ['crowns', '👑 Kroontjes'], ['eras', '🕰 Era’s'], ['records', '📈 Records'], ['exodia', '🐉 Exodia'], ['games', '🎬 Potjes'], ['styles', '🧠 Speelstijlen'], ['chosen', '✨ Chosen']];
+function legCard(t, s, body, q) { return '<div style="border:1px solid rgba(255,200,80,.35);border-radius:12px;padding:8px 10px;margin:0 0 8px;background:linear-gradient(180deg,#3b0d12,#1d0507)"><b style="font:400 22px \'Bebas Neue\',sans-serif;letter-spacing:1px;color:#ffd76a">' + esc(t) + '</b>' + (s ? ' <small style="color:#ffb37a">· ' + esc(s) + '</small>' : '') + '<div style="font-size:14px;margin-top:2px">' + esc(body) + '</div>' + (q ? '<div style="font-style:italic;color:#ffd76a;margin-top:3px">«' + esc(q) + '»</div>' : '') + '</div>'; }
+function legShow(tab) {
+  if (tab) LEG.tab = tab; const t = LEG.tab;
+  $('legTabs').innerHTML = LEGT.map(x => '<button data-lt="' + x[0] + '"' + (x[0] === t ? ' class="go"' : '') + ' style="padding:4px 8px;font-size:13px">' + x[1] + '</button>').join('');
+  let h = '';
+  if (t === 'legends') h = LEG.legends.map(x => legCard(x[0], x[1], x[2], x[3])).join('');
+  else if (t === 'crowns') h = '<p class="hint" style="margin:0 0 6px">De winnaar van een pool krijgt een kroontje. In 8 jaar zijn er maar 6 kronen uitgereikt.</p>' + LEG.crowns.map(x => legCard(x[0], x[1] ? '👑'.repeat(x[1]) + ' (' + x[1] + ')' : '0', x[2] || (x[1] ? '' : 'Nog geen kroon'))).join('') + '<p class="hint">Season 1 van de Pool Solo (2026, 42 spelers): kampioen speler #2 met 38 punten.</p>';
+  else if (t === 'eras') h = '<p class="hint" style="margin:0 0 6px">Pools bestaan pas sinds Fase 1 (maart 2020).</p>' + LEG.eras.map(x => legCard(x[0], '', x[1])).join('');
+  else if (t === 'records') h = LEG.records.map(x => legCard(x[0], '', x[1])).join('');
+  else if (t === 'exodia') h = LEG.exodia.map(x => legCard('Exodia #' + x[0] + ' — ' + x[1], 'Heat ' + x[2] + ' · ' + x[4], x[3])).join('') + legCard('De Exodia-herwerking', '', 'Na de vierde Exodia werd Exodia fundamenteel veranderd: limieten op graven, een strengere volgorde en vaste kaarten (Stop Heat → Human → Demon → Devil → Angel → God → O.P).', 'Niet geforceerd. Verdiend.');
+  else if (t === 'games') h = LEG.games.map(x => legCard(x[0], '', x[1])).join('');
+  else if (t === 'styles') h = '<p class="hint" style="margin:0 0 6px">Speelstijlen die een officiële Heataskill werden, vernoemd naar wie ze uitvond.</p>' + LEG.styles.map(x => legCard(x[0], 'vernoemd naar ' + x[1], x[2])).join('') + legCard('Heat Twinning', 'Captain Mode', 'Captain en Co-Captain winnen allebei in dezelfde Gameronde. Zeer zeldzaam: maximale punten plus een bonus.');
+  else if (t === 'chosen') h = legCard('Chosen', 'geen rank', 'Chosen is geen rank, geen getal en geen formule — het is een staat van bewustzijn. Een erkenning door de tafel, bereikt via FlowState, zichtbaar in hoe je speelt. Niet automatisch, niet te kopen of te grinden.') + legCard('The Manipulator', 'het enige Chosen-spelertype', 'Gebaseerd op Boesko (de Master Manipulator), die zijn eigen speelstijl tot een type maakte.');
+  $('legC').innerHTML = h; $('legBox').classList.add('show');
+}
+$('legTabs').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.lt) legShow(b.dataset.lt); };
+$('legX').onclick = () => $('legBox').classList.remove('show');
 // 👤 Eigen naam per apparaat (Ricky 27-12): niet meer standaard «Ricky» — elke speler kiest zijn naam, bewaard op zijn eigen telefoon
 const NAME = { k: 'hx-myname' };
 function nameSet(v, quiet) { v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 14); if (!v) return false; $('sName').value = v; try { localStorage.setItem(NAME.k, v); const sv = JSON.parse(localStorage.getItem('hx-test') || 'null'); if (sv) { sv.nm = v; localStorage.setItem('hx-test', JSON.stringify(sv)); } } catch (e) {} if (!quiet) { $('nameOk').textContent = '✅ opgeslagen'; clearTimeout(NAME.t); NAME.t = setTimeout(() => { $('nameOk').textContent = ''; }, 2000); } try { plPush(); } catch (e) {} try { const G = HX.state(); if (G && G.winner == null && NET.mode === 'local' && G.players[0] && !G.players[0].bot && HX.rename(0, v)) render(); } catch (e) {} return true; }
