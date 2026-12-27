@@ -881,6 +881,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🖐 <b>Abilities niet te stelen met Dief (v59)</b>: Ricky 27-12 — met Dief, Dief+ of Devil kan niemand jouw ability stelen; dat kan alleen Ability Dief. Ligt een ability-kaart zonder functie op het speeldeck, dan mag Dief hem wel pakken.</li>
     <li>🏠 <b>Menu-pauze (v58)</b>: open je het hoofdmenu tijdens een potje, dan staat het potje stil en verdwijnt de tafel (kaarten, Heat-pijl, kaartinfo) achter het menu. Met ▶ Hervat potje of door het menu te sluiten gaat het verder. Online potjes lopen door voor de andere spelers.</li>
     <li>💤 <b>Net rust 1 beurt (v57)</b>: Ricky 27-12 — net als Skip, tegen snowballing: heb je Net gebruikt, dan werkt hij je eerstvolgende eigen beurt niet (rustbeurt). Daarna werkt hij weer. Bij je naam zie je 💤 zolang Net rust.</li>
     <li>🕸 <b>Net aangepast (v56)</b>: Ricky 26-12 — met Net krijg je niet de hele Heat, alleen de kaart die je kiest: een 2, een Joker of een Speciale Heatkaart (nu ook Stop Heat en Reset Heat). Niet: Overheat en kaarten die zijn opgeofferd.</li>
@@ -2081,13 +2082,11 @@ var HX = (function () {
     var h = P(ri).hand, o = [], nb = ri === nbr(from, 1) || ri === nbr(from, -1);
     var cc = h.find(function (x) { return isSp(x) && x.k === 'cancel'; }), gg = h.find(function (x) { return isSp(x) && x.k === 'god'; });
     var dd = h.find(function (x) { return isSp(x) && x.k === 'dief'; }), dv = h.find(function (x) { return isSp(x) && x.k === 'devil'; });
+    // Ricky 27-12: met Dief, Dief+ of Devil kan niemand een ability stelen — alleen Ability Dief kan dat. Ligt een ability-kaart zonder functie op het speeldeck, dan mag Dief hem wel pakken (stealSrc).
     // Ricky 14-12: normale Cancel kan geen ability cancelen — alleen speciale kaarten en Heat. Daarvoor bestaat de Ability Card «Ability Cancel».
     if (gg) o.push(['cancelplus', gg.id, 'God: Cancel+']);
-    if (nb && dd) o.push(['dief', dd.id, 'Dief']);
-    if (dv) o.push(['diefplus', dv.id, 'Devil: Dief+']);
     var cp = h.find(function (x) { return isSp(x) && x.k === 'cancelp'; }), dp = h.find(function (x) { return isSp(x) && x.k === 'diefp'; });
     if (cp) o.push(['cancelplus', cp.id, 'Cancel+']);
-    if (dp) o.push(['diefplus', dp.id, 'Dief+']);
     return o;
   }
 
@@ -4794,7 +4793,7 @@ var KU = {
   reset: ['Jezelf of iemand anders terug naar 7 kaarten.', 'Hand onderaan de maindecks, 7 nieuwe kaarten. Jezelf = direct opnieuw spelen; een ander = die speler is daarna aan de beurt.', 'Cancel, Dief, Cloon, Onzichtbaar.'],
   snitch: ['Bekijk de hand van 1 speler.', 'Daarna kies je een actie of niets. Mag ook in de Heat: na het kijken gaat de Heat door naar de volgende speler.', 'Onzichtbaar is immuun.'],
   onekaart: ['Jezelf of een ander naar 1 kaart.', 'Hand onder het maindeck, 1 kaart pakken, kloppen verplicht. Niemand speelt daarna nog een keer. Slip Setup: speel hem op de speler vóór jou — jij bent direct aan de beurt; win je dan = 1 Kaart Win (2 punten).', 'Onzichtbaar is immuun.'],
-  dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is (plekgebonden); op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Stopheat Theft Win: kies «steel de Stop Heat en gebruik hem zelf» — jij stopt dezelfde Heat met de gestolen Stop Heat, speelt nog een keer, klopt en gaat uit met je laatste normale kaart. Nooit O.P.', 'Ghost beschermt.'],
+  dief: ['Steel de speciale kaart of functiekaart die net gespeeld is — ook je eigen kaart mag.', 'Een ability kun je met Dief niet stelen (alleen met Ability Dief), behalve als de ability-kaart zonder functie op het speeldeck ligt. Buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is (plekgebonden); op je eigen beurt mag ook. In de Heat: steel de laatste Heat-kaart, ook als jij die zelf gooide. Steel je een Stop Heat of Cancel die de Heat stopte, dan is de Heat weer actief (Heat Reactivatie). Stopheat Theft Win: kies «steel de Stop Heat en gebruik hem zelf» — jij stopt dezelfde Heat met de gestolen Stop Heat, speelt nog een keer, klopt en gaat uit met je laatste normale kaart. Nooit O.P.', 'Ghost beschermt.'],
   cancel: ['Stop een speciale kaart of de hele Heat.', 'Buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is (plekgebonden). Sluit altijd de hele Heat af — maar wordt jouw Cancel gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Kan geen functiekaarten en geen abilities cancelen (daarvoor is er de Ability Card Ability Cancel). CANCEL REVERSAL: wordt een Cancel op een speciale kaart zelf gecanceld, dan mag de oorspronkelijke kaart alsnog — maar alleen als die speler sneller is dan de volgende speler.', 'Ghost beschermt.'],
   cloon: ['Kopieert precies de kaart waarop hij gespeeld wordt — daarna mag je nog een keer. Mag ook op jezelf.', 'Plekgebonden: buiten je beurt alleen als buurman (links/rechts) of als de kaart op jou gericht is. Bij een multifunctionele kaart (God, Devil, Angel…) kies jij welke functie je kloont: meer keuze = sterker. Bij een gewone speciale kaart heb je 1 keuze. Buiten je beurt alleen direct links of rechts. Niet: O.P, abilities, trapkaarten, Black Hole, LMS, Cloon op Cloon. Niet tijdens actieve Heat.', 'Ghost beschermt.'],
   stopheat: ['Stopt de Heat direct en jij speelt nog één keer.', 'Na Stop Heat mag je weer Heat starten. Als laatste kaart: Divine Stand (maar 1 kaart pakken). Wordt hij gecanceld of gestolen, dan is de Heat weer actief (Heat Reactivatie). Let op de Stopheat Theft: met Dief (buren) of Dief+ (overal) kan een ander jouw Stop Heat stelen en hem zelf op dezelfde Heat gebruiken.', 'Cancel, Cancel+, Dief; via O.P onstopbaar.'],
@@ -4861,7 +4860,7 @@ var KU = {
   opab: ['Verandert in elke andere ability.', 'Niet te stelen door Ability Dief; alleen Shuffle deactiveert hem.', 'Shuffle.'],
   freeze: ['Blokkeer de speler die aan de beurt is — ook op normale kaarten (de enige die dat kan).', 'Werkt niet tijdens Heat (Heat Intelligence) — in de Heat alleen als offer (Joker of A\'s). Op beide momenten, daarom sterker dan Cancel, Dief en Cloon. Freeze steelt je beurt niet, maar blokkeert hem: de beurt gaat door ná de Freezer, de Freezer speelt zelf niet nog een keer. Midden in de actie is Freeze de enige kaart die nog op een speciale kaart mag (bijv. Super Combo: pas als er al een kaart op ligt). De beurt gaat verder vanaf de Freezer (8 spelers: speler 5 freezet speler 3 → speler 6). Tegen de tijd in (jij zit vóór de bevroren speler) neem je de tijd mee: rotatie om (speler 1 freezet speler 3 → HeatBack, speler 8). Let op wie na jou komt met 1–3 kaarten. Daarna FSZ. Niet op jezelf, niet tijdens O.P.', '—'],
   cancelp: ['Cancel van overal aan tafel + extra beurt.', 'Stopt alles wat Cancel stopt, ook LMS, Black Hole en Super Reset. Niet O.P.', 'Ghost.'],
-  diefp: ['Dief van overal aan tafel + extra beurt.', 'Steelt ook abilities. Stopheat Theft vanaf elke plek: steel een Stop Heat en gebruik hem zelf op dezelfde Heat.', 'Ghost.'],
+  diefp: ['Dief van overal aan tafel + extra beurt.', 'Steelt géén abilities (dat kan alleen Ability Dief). Stopheat Theft vanaf elke plek: steel een Stop Heat en gebruik hem zelf op dezelfde Heat.', 'Ghost.'],
   overheat: ['Wordt elke Speciale Heatkaart.', 'Niet te stelen, cancelen, klonen of freezen. Tegen Sniper alleen als Stop Heat, Reset Heat, Shield of Verzekering.', '—'],
   jumpinx: ['Jump In + nog een kaart op symbool.', 'Mag op jezelf en op je directe buur.', '—'],
   aura2: ['+2 punten bij winst.', 'Sterk met O.P en combo\'s.', '—'],
@@ -7854,7 +7853,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '27 dec v58';
+const HXV = '27 dec v59';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
