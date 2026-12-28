@@ -895,6 +895,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🗣 <b>Heatanees-zinnen + Valse Informatie (v67)</b>: Ricky 28-12 — in de emote-balk (😀 ▾) staan vaste zinnen. ✔-zinnen («Ik heb geen Heat», «Ik heb geen A», «Ik heb geen Stop Heat», «Ik heb geen speciale kaarten», «Ik kan niet spelen») controleert de game: klopt het niet, dan krijg je +2 voor Valse Informatie (wet 7). 💬-zinnen zijn een mening en worden niet gecontroleerd. Bluffen met stilte, tempo of kaarten tonen mag altijd.</li>
     <li>💻 <b>Hacker (v66)</b>: Ricky 28-12 — tijdens een Hacker-commando (bijvoorbeeld alleen ♥) mogen alleen de Hacker-speler en een speler met Onzichtbaar iets anders spelen. Weerkaats kaatst het commando niet meer terug. Hacker, Human, O.P en Shuffle mogen nog wel altijd om de Hacker uit te schakelen.</li>
     <li>🍀 <b>Lucky Hand blijft (v65)</b>: Ricky 28-12 — de Lucky Hand-ability geeft 3 verborgen Lucky Hands per Heat en gaat daarna niet meer weg. Niets bruikbaars na 3x? Dan pak je de Heat, en bij de volgende Heat heb je weer 3x. Lucky Hand verdwijnt pas bij Shuffle of een nieuwe Kaartenronde.</li>
     <li>🔥 <b>Heat, nooit Hit (v64)</b>: Ricky 28-12 — «Hit Defense» heet nu <b>Heat Defense</b> en het gezang bij grote Heat is «♫ Heata la Heat ♫». Hit = Heat, Hitabix = Heatabix.</li>
@@ -3846,6 +3847,23 @@ var HX = (function () {
   }
   var OP_NO = ['op', 'opab', 'opdestroy', 'royalq', 'royal10', 'omni', 'echo'];
   function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.out || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
+  // 🗣 Heatanees-zinnen (Ricky 28-12): vaste zinnen online; de game weet de waarheid — een feitelijke zin die niet klopt = Valse Informatie (+2)
+  var TALK = { noheat: 'Ik heb geen Heat', noace: 'Ik heb geen A', nostop: 'Ik heb geen Stop Heat', cant: 'Ik kan niet spelen', nospec: 'Ik heb geen speciale kaarten' };
+  function talkTrue(pi, key) {
+    var h = P(pi).hand;
+    if (key === 'noheat') return !h.some(function (c) { return isHeatBasic(c) || (isSp(c) && !!SPEC[c.k].heat); });
+    if (key === 'noace') return !h.some(function (c) { return c.r === 'A'; });
+    if (key === 'nostop') return !h.some(function (c) { return isSp(c) && (c.k === 'stopheat' || c.k === 'stopheatx'); });
+    if (key === 'nospec') return !h.some(function (c) { return isSp(c); });
+    if (key === 'cant') return G.cur !== pi ? true : !legalCards(pi).length; // alleen op je eigen beurt te controleren
+    return true;
+  }
+  function talk(pi, key) {
+    if (!G || G.winner != null || !P(pi) || !TALK[key] || isOut(pi)) return null;
+    var ok = talkTrue(pi, key);
+    if (!ok) { penalty(pi, 2, 'Valse Informatie'); say('🤥 VALSE INFORMATIE — ' + P(pi).name + ' zei «' + TALK[key] + '», maar dat klopt niet: +2 kaarten (wet 7).'); G.seq++; hooks.render(); }
+    return ok;
+  }
   function placementFail(pi) { // Living Deck Principle: Incorrect Placement tijdens een Jump In — een ander was correct sneller: 2 kaarten
     if (!G || G.winner != null || !P(pi) || !G.jump) return false; G.ldpN = G.ldpN || {}; var key = G.seq + ':' + pi; if (G.ldpN[key]) return false; G.ldpN[key] = 1;
     give(pi, 2, 'Incorrect Placement'); say('🃏 LIVING DECK PRINCIPLE — ' + P(pi).name + ': Incorrect Placement (kaart lag niet goed) tijdens de Jump In: 2 kaarten, de kaart gaat terug in de hand.'); hooks.render(); return true; }
@@ -4775,6 +4793,7 @@ var HX = (function () {
   }
 
   return {
+    talk: talk, TALK: TALK,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },
     load: function (s) { G = s; },
@@ -6331,7 +6350,7 @@ async function netReady() {
 function netName() { return ($('sName').value || 'Speler').trim().slice(0, 14); }
 function netPeers(peers) {
   // snelle emoji's van andere spelers
-  peers.forEach(p => { const pr = p.presence || {}; if (!pr.emo || pr.g !== NET.code || pr.cid === NET.cid) return; NET.emoSeen = NET.emoSeen || {}; if ((NET.emoSeen[pr.cid] || 0) >= pr.emo.n) return; const first = NET.emoSeen[pr.cid] == null; NET.emoSeen[pr.cid] = pr.emo.n; if (!first || Date.now() - pr.emo.t < 15000) emoShow(String(pr.name || 'Vriend').slice(0, 14), String(pr.emo.x).slice(0, 40)); });
+  peers.forEach(p => { const pr = p.presence || {}; if (!pr.emo || pr.g !== NET.code || pr.cid === NET.cid) return; NET.emoSeen = NET.emoSeen || {}; if ((NET.emoSeen[pr.cid] || 0) >= pr.emo.n) return; const first = NET.emoSeen[pr.cid] == null; NET.emoSeen[pr.cid] = pr.emo.n; if (!first || Date.now() - pr.emo.t < 15000) { emoShow(String(pr.name || 'Vriend').slice(0, 14), String(pr.emo.x).slice(0, 40)); if (NET.mode === 'host' && String(pr.emo.x).charAt(0) === '¶') talkCheck(NET.seats ? NET.seats[String(pr.cid || '')] : null, pr.emo.x); } });
   if (NET.mode === 'clientLobby' && peers.some(p => p.presence && p.presence.g === NET.code && p.presence.host)) $('netS').textContent = '✅ Je bent binnen in The HeataStreets, bij tafel ' + NET.code + '. Wachten tot de host het potje start… (druk zelf NIET op Start)';
   if (NET.mode === 'hostLobby') {
     const seen = new Set(), list = [];
@@ -6367,11 +6386,14 @@ function netPeers(peers) {
 }
 // ---------- Snelle emoji's / chat ----------
 const EMOS = ['🔥 HEET!', '😂', '😱', '👏', '😤 Slip!', '🫡 GG', '🧊 Koud', '⏳ Opschieten', '🤷 Ik weet het niet', '🙅 Nee · ik kan niet', '✋ Wacht', '👆 Mag ik spelen?', '🤚 Ik denk na (1x tik)', '🖐️ Geef me tijd (2x tik)']; // laatste 6 = de 6 officiële gebaren (Ricky 06-12)
+const TALKF = ['Hij gaat slippen', 'Kom dan', 'Doe iets', 'Pas op']; // Heatanees zonder controle: mening of voorspelling (Ricky 28-12)
+function talkTxt(x) { if (String(x).charAt(0) !== '¶') return null; const k = String(x).slice(1); if (HX.TALK[k]) return '🗣 «' + HX.TALK[k] + '»'; const i = +k.replace('f', ''); return /^f\d+$/.test(k) && TALKF[i] ? '🗣 «' + TALKF[i] + '»' : null; }
+function talkCheck(seat, x) { const k = String(x).slice(1); if (!HX.TALK[k] || seat == null) return; const ok = HX.talk(seat, k); if (ok === false) { try { render(); } catch (e) {} try { if (NET.mode === 'host') netPush(); } catch (e) {} } }
 const CODES = [['Alpha', 'Focus op Captain'], ['Bravo', 'Start Heat'], ['Charlie', 'Verdedig Co-Captain'], ['Delta', 'Save The Table'], ['Omega', 'Alles op alles']]; // Captain Codes (voorbeelden uit Captain Mode v2)
 function codeTxt(x, mine) { const c = CODES.find(k => '§' + k[0] === x); return mine && c ? '🔐 Code ' + c[0] + ' — ' + c[1] : '🔐 geheime teamcode'; }
-function emoShow(who, x) { if (String(x).charAt(0) === '§') { const G = HX.state(); let mine = who === 'Jij'; try { const si = G.players.findIndex(p => p.name.slice(0, 14) === who); if (si >= 0) mine = HX.teamOf(si) === HX.teamOf(ME); } catch (e) {} x = codeTxt(x, mine); } const d = document.createElement('div'); d.className = 'emoPop'; d.textContent = who + ': ' + x; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
-function emoSend(x) { NET.emoN = (NET.emoN || 0) + 1; emoShow('Jij', x); if (NET.room) NET.room.presence({ emo: { n: NET.emoN, x, t: Date.now() } }).catch(() => {}); }
-function emoBar() { const G0 = HX.state(); const on = (NET.mode === 'host' || NET.mode === 'client') && !(G0 && G0.opts && (G0.opts.dim === 'silent' || G0.opts.dark)); const b = $('emoBar'); if (!b) return; b.hidden = !on; const tk = G0 && G0.opts && G0.opts.teamMode ? 't' : 'n'; if (on && b.dataset.ok !== tk) { b.dataset.ok = tk; b.innerHTML = '<button class="emoT" title="Emotes en gebaren">😀 ▾</button>' + (G0 && G0.opts && G0.opts.teamMode ? CODES.map(k => '<button data-c="§' + k[0] + '" title="' + k[1] + '">🔐 ' + k[0] + '</button>').join('') : '') + EMOS.map((x, i) => '<button data-e="' + i + '">' + x + '</button>').join(''); b.onclick = e => { if (e.target.classList && e.target.classList.contains('emoT')) { b.classList.toggle('open'); return; } const cd = e.target.dataset && e.target.dataset.c; if (cd) { emoSend(cd); b.classList.remove('open'); return; } const i = e.target.dataset && e.target.dataset.e; if (i != null) { emoSend(EMOS[+i]); b.classList.remove('open'); } }; } }
+function emoShow(who, x) { const tt = talkTxt(x); if (tt) x = tt; if (String(x).charAt(0) === '§') { const G = HX.state(); let mine = who === 'Jij'; try { const si = G.players.findIndex(p => p.name.slice(0, 14) === who); if (si >= 0) mine = HX.teamOf(si) === HX.teamOf(ME); } catch (e) {} x = codeTxt(x, mine); } const d = document.createElement('div'); d.className = 'emoPop'; d.textContent = who + ': ' + x; document.body.appendChild(d); setTimeout(() => d.remove(), 3500); }
+function emoSend(x) { NET.emoN = (NET.emoN || 0) + 1; emoShow('Jij', x); if (String(x).charAt(0) === '¶' && (NET.mode === 'host' || NET.mode === 'local')) talkCheck(ME, x); if (NET.room) NET.room.presence({ emo: { n: NET.emoN, x, t: Date.now() } }).catch(() => {}); }
+function emoBar() { const G0 = HX.state(); const on = (NET.mode === 'host' || NET.mode === 'client' || (NET.mode === 'local' && G0 && G0.winner == null && !$('setup').classList.contains('show'))) && !(G0 && G0.opts && (G0.opts.dim === 'silent' || G0.opts.dark)); const b = $('emoBar'); if (!b) return; b.hidden = !on; const tk = G0 && G0.opts && G0.opts.teamMode ? 't' : 'n'; if (on && b.dataset.ok !== tk) { b.dataset.ok = tk; b.innerHTML = '<button class="emoT" title="Emotes en gebaren">😀 ▾</button>' + (G0 && G0.opts && G0.opts.teamMode ? CODES.map(k => '<button data-c="§' + k[0] + '" title="' + k[1] + '">🔐 ' + k[0] + '</button>').join('') : '') + '<b style="display:block;width:100%;font-size:12px;color:#ffd76a;margin:4px 0 2px">🗣 Heatanees — de game controleert ✔-zinnen: klopt het niet, dan +2</b>' + Object.keys(HX.TALK).map(k => '<button data-t="¶' + k + '">✔ ' + HX.TALK[k] + '</button>').join('') + TALKF.map((x, i) => '<button data-t="¶f' + i + '">💬 ' + x + '</button>').join('') + '<b style="display:block;width:100%;font-size:12px;color:#ffd76a;margin:4px 0 2px">😀 Emotes en gebaren</b>' + EMOS.map((x, i) => '<button data-e="' + i + '">' + x + '</button>').join(''); b.onclick = e => { if (e.target.classList && e.target.classList.contains('emoT')) { b.classList.toggle('open'); return; } const tq = e.target.dataset && e.target.dataset.t; if (tq) { emoSend(tq); b.classList.remove('open'); return; } const cd = e.target.dataset && e.target.dataset.c; if (cd) { emoSend(cd); b.classList.remove('open'); return; } const i = e.target.dataset && e.target.dataset.e; if (i != null) { emoSend(EMOS[+i]); b.classList.remove('open'); } }; } }
 // ---------- 💤 AFK-bot (Ricky 18-12): speelt een speler te lang niet of is hij van het scherm, dan speelt een bot voor hem tot hij terug is ----------
 const AFK = { hideMs: 8000, goneMs: 30000 }; // voorstel: 8 s van het scherm of 30 s geen verbinding = bot neemt over
 function afkPresence() { try { if (NET.room && NET.mode === 'client') NET.room.presence({ vis: !document.hidden, vt: Date.now() }).catch(() => {}); } catch (e) {} }
@@ -7877,7 +7899,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v66';
+const HXV = '28 dec v67';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
