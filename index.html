@@ -895,6 +895,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🍀 <b>Lucky Hand blijft (v65)</b>: Ricky 28-12 — de Lucky Hand-ability geeft 3 verborgen Lucky Hands per Heat en gaat daarna niet meer weg. Niets bruikbaars na 3x? Dan pak je de Heat, en bij de volgende Heat heb je weer 3x. Lucky Hand verdwijnt pas bij Shuffle of een nieuwe Kaartenronde.</li>
     <li>🔥 <b>Heat, nooit Hit (v64)</b>: Ricky 28-12 — «Hit Defense» heet nu <b>Heat Defense</b> en het gezang bij grote Heat is «♫ Heata la Heat ♫». Hit = Heat, Hitabix = Heatabix.</li>
     <li>👑 <b>Hall of Legends (v63)</b>: Ricky 27-12 — nieuw gebouw in 🏙 Heat City. De Legends Archive in de game: legendes, kroontjes, era’s, records, de 4 Exodia’s, legendarische potjes, speelstijlen en Chosen.</li>
     <li>📤 <b>Potjes Log aan (v62)</b>: Ricky 27-12 — elk afgelopen potje (lokaal of als host online) gaat nu vanzelf naar het tabblad 🎮 Potjes Log in je Google Sheet. Geen internet? Dan wacht het potje en gaat het mee met de volgende keer.</li>
@@ -2192,6 +2193,7 @@ var HX = (function () {
     try { hsHeatEnd(); } catch (e) {}
     G.heatSeqN = (G.heatSeqN || 1) + 1;
     G.x2done = false; G.shAce = {}; G.heataChant = false;
+    G.players.forEach(function (q) { (q.ab || []).forEach(function (x) { if (x.k === 'lucky') x.ch = 3; }); }); // Ricky 28-12: Lucky Hand weer 3x na elke Heat
     G.heatNo++;
     G.players.forEach(function (q, i) { var st = abCard(i, 'star'); if (st && (st.ch || 0) < 3) { st.ch = (st.ch || 0) + 1; if (st.ch === 3) say('⭐ Star van ' + q.name + ' is vol geladen (3/3): de volgende Heat die hij verliest keert terug.'); } });
     // NET (Ricky 26-12): je krijgt niet de hele Heat, alleen de kaart die je kiest — een 2, een Joker of een Speciale Heatkaart, behalve Overheat en behalve opgeofferde kaarten
@@ -3517,12 +3519,13 @@ var HX = (function () {
     var p = P(pi); if (checkKnocks(pi)) return;
     G.lhBy = { pi: pi, t: G.turns };
     if (G.lhHidden > 0 && !hasAb(pi, 'lucky')) return loseHeat(pi); // max 3 Lucky Hands: daarna verdedigen of de Heat pakken
+    var la0 = abCard(pi, 'lucky'); if (la0 && la0.ch != null && la0.ch <= 0) return loseHeat(pi); // Ricky 28-12: 3x per Heat; de 4e keer niets = Heat pakken
     var c = drawOne(deckIdx); if (!c) return;
     var la = abCard(pi, 'lucky');
     if (la) {
       p.hand.push(c); p.knocked = false; G.lhHidden++; la.ch = (la.ch == null ? 3 : la.ch) - 1;
       say('🍀 ' + p.name + ' pakt een verborgen Lucky Hand (' + (3 - la.ch) + '/3) — niet getoond.');
-      if (la.ch <= 0) { p.ab.splice(p.ab.indexOf(la), 1); G.decks[randomDeck()].unshift(la); say('Lucky Hand Ability is uitgewerkt (3x gebruikt).'); }
+      if (la.ch <= 0) say('Lucky Hand is voor deze Heat op (3/3). ' + p.name + ' houdt de ability: na de Heat weer 3x.'); // Ricky 28-12: Lucky Hand blijft tot Shuffle of een nieuwe Kaartenronde
       G.seq++; hooks.render();
       if (p.bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed * 0.5);
       return;
@@ -4728,7 +4731,7 @@ var HX = (function () {
       var pref = function (c) { if (oneDanger && isSp(c) && c.k === 'cancel') return -1; if (isHeatBasic(c)) return 10 - heatValue(c); if (c.r === 'A') return 6; if (isSp(c)) return { stopheat: G.heat >= 8 ? 20 : 2, stopheatx: G.heat >= 8 ? 19 : 2, jverz: 12, jshield: 11, jshift: 9, jas: 9, sniper: 8, abyss: 7, cancel: G.heat >= 10 ? 15 : 1, dief: G.heat >= 6 ? 14 : 3, cloon: 7, god: G.heat >= 12 ? 16 : 0, devil: G.heat >= 12 ? 14 : 0, op: G.heat >= 15 ? 13 : -1, j8as: 10, j10: 9, overheat: 10, joker20: 9, resetheat: G.heat >= 8 ? 19 : 3, cancelp: G.heat >= 10 ? 16 : 2, diefp: 14, s10shift: 9, s10verz: 13, s10shield: 12, s10as: 10, s10sniper: 9, magneet: 8, weerkaats: 12, angel: G.heat >= 12 ? 15 : 0, demon: G.heat >= 12 ? 14 : 0 }[c.k] || 0; return 0; };
       cards.sort(function (x, y) { return pref(y) - pref(x); });
       if (tac(pi, 'cheapHeat') && cards.length && G.heat <= 4 && p.hand.length >= 3 && isSp(cards[0]) && ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'god', 'devil', 'diefp', 'op', 'jverz', 'jshield'].indexOf(cards[0].k) >= 0 && !cards.some(function (c) { return isHeatBasic(c) || c.r === 'A'; })) return luckyHand(pi, Math.floor(Math.random() * 7)); // kleine Heat: pak hem liever dan een topkaart te verspillen
-      if (cards.length && pref(cards[0]) >= 0 && (pref(cards[0]) > 0 || !hasAb(pi, 'lucky') || G.lhHidden >= 3)) return play(pi, cards[0].id, botChoice(pi, cards[0], 'heat'));
+      if (cards.length && pref(cards[0]) >= 0 && (pref(cards[0]) > 0 || !hasAb(pi, 'lucky') || (abCard(pi, 'lucky').ch != null && abCard(pi, 'lucky').ch <= 0))) return play(pi, cards[0].id, botChoice(pi, cards[0], 'heat'));
       if (canSkip(pi) && G.heat >= 6) return skipTurn(pi);
       return luckyHand(pi, Math.floor(Math.random() * 7));
     }
@@ -4849,7 +4852,7 @@ var KU = {
   demon: ['Magneet · 10 Shift · 10 Sniper.', '#5 sterkste kaart. Exodia #2.', 'Cancel+, Dief+.'],
   human: ['Graaf · Hacker.', '#6 sterkste kaart. Exodia #1.', 'Cancel+, Dief+.'],
   explosion: ['Gooi al je Heat in één keer + Explosion (telt als Joker).', 'Select Mode (sinds 18-12). Ability, 1x. Op je beurt in de Heat (of als je Heat start) leg je al je Jokers, 2\'s en speciale Heatkaarten tegelijk neer + Explosion (+5). Alleen de BOVENSTE kaart gebruikt zijn functie — een Joker Shift bovenop stuurt dus álle Heat naar wie jij kiest. Pakt het doelwit de Heat direct: de beurt komt terug bij jou, Explosion gaat op het speeldeck = Free State Zone en je speelt wat je wil. Win je dan, dan is hij geslipt. Verdedigt hij: Explosion is uitgewerkt.', 'Stop Heat, Cancel (op de Heat), Shield/Verzekering laten de Heat over iemand heen gaan.'],
-  lucky: ['Tot 3 verborgen Lucky Hands in de Heat.', 'Activeer vóór de Heat. In de Heat pak je tot 3 Lucky Hands zonder te tonen; ze tellen mee tegen de Heat.', 'Ability Dief, Shuffle.'],
+  lucky: ['3 verborgen Lucky Hands per Heat — je houdt hem.', 'Activeer vóór de Heat. In de Heat pak je tot 3 Lucky Hands zonder te tonen; ze tellen mee tegen de Heat. Niets bruikbaars na 3x? Dan pak je de Heat. Je houdt Lucky Hand: na elke Heat weer 3x. Hij gaat pas weg bij Shuffle of een nieuwe Kaartenronde.', 'Ability Dief, Shuffle, nieuwe Kaartenronde.'],
   ladder: ['Doorbreek de combo van je buurman.', 'Alleen van links of rechts: combo, Symbool-stack of Jump Storm doorbreken. Telt als jouw beurt.', 'Cancel kan Ladder stoppen.'],
   onzicht: ['Niet te targeten, kaartaantal geheim.', 'Immuun voor Hacker, Switch, Trashcan, Super Reset, Reset, Snitch, Vortex, Freeze, 1 Kaart, Poort, Flow en gerichte Heat. Hoeft niet te kloppen bij je laatste kaart (geen Knock Pressure, geen straf) — zo blijft je kaartaantal geheim.', 'Ability Dief, Shuffle, trapkaarten.'],
   trashcan: ['Iedereen behalve jij gooit bepaalde kaarten weg.', 'Commando: alle 8\'s · combo\'s · Heatkaarten · A\'s · Boeren · Speciale Heatkaarten · 1 speciale kaart · 1 symbool. Sinds 11-12 alleen in Select Mode.', 'Onzichtbaar is immuun.'],
@@ -7873,7 +7876,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v64';
+const HXV = '28 dec v65';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
