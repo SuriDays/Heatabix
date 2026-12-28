@@ -895,6 +895,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>💻 <b>Hacker (v66)</b>: Ricky 28-12 — tijdens een Hacker-commando (bijvoorbeeld alleen ♥) mogen alleen de Hacker-speler en een speler met Onzichtbaar iets anders spelen. Weerkaats kaatst het commando niet meer terug. Hacker, Human, O.P en Shuffle mogen nog wel altijd om de Hacker uit te schakelen.</li>
     <li>🍀 <b>Lucky Hand blijft (v65)</b>: Ricky 28-12 — de Lucky Hand-ability geeft 3 verborgen Lucky Hands per Heat en gaat daarna niet meer weg. Niets bruikbaars na 3x? Dan pak je de Heat, en bij de volgende Heat heb je weer 3x. Lucky Hand verdwijnt pas bij Shuffle of een nieuwe Kaartenronde.</li>
     <li>🔥 <b>Heat, nooit Hit (v64)</b>: Ricky 28-12 — «Hit Defense» heet nu <b>Heat Defense</b> en het gezang bij grote Heat is «♫ Heata la Heat ♫». Hit = Heat, Hitabix = Heatabix.</li>
     <li>👑 <b>Hall of Legends (v63)</b>: Ricky 27-12 — nieuw gebouw in 🏙 Heat City. De Legends Archive in de game: legendes, kroontjes, era’s, records, de 4 Exodia’s, legendarische potjes, speelstijlen en Chosen.</li>
@@ -1572,7 +1573,7 @@ var HX = (function () {
   // Hacker geldt voor iedereen behalve de Hacker zelf (en Onzichtbaar), tot de Hacker weer aan de beurt is
   function hackHits(pi) { return !!G.hack && (pi !== G.hack.by || G.hack.self) && G.hack.free !== pi && !invis(pi); }
   function hacked(pi, c) {
-    if (!G.hack || !hackHits(pi) || (isSp(c) && c.k === 'weerkaats')) return false;
+    if (!G.hack || !hackHits(pi)) return false; // Ricky 28-12: alleen de Hacker-speler en Onzichtbaar zijn vrij; Weerkaats kaatst de Hacker niet meer terug
     if (isSp(c) && G.hack.by !== pi && ['hacker', 'human', 'op', 'shuffle'].indexOf(c.k) >= 0 && !G.hackRaw) { G.hackRaw = true; var hr = hacked(pi, c); G.hackRaw = false; if (hr) return false; } // Hacker Counter Protocol: deze kaarten mogen altijd om de Hacker uit te schakelen
     var m = G.hack.cmd, hh = isHeatBasic(c) || (isSp(c) && !!SPEC[c.k].heat);
     if (c.r === 'J') return true; // Boer verboden tijdens Hacker
@@ -2431,7 +2432,7 @@ var HX = (function () {
       }
       case 'min10': return doMin10(pi, c, a.pick10);
       case 'weerkaats': {
-        if (!heat) { if (G.hack && hackHits(pi)) { G.hack.free = pi; G.hack.self = true; say('↪ WEERKAATS: het Hacker-commando geldt niet meer voor ' + P(pi).name + ' en geldt nu ook voor ' + P(G.hack.by).name + ' zelf.'); }
+        if (!heat) {
           var tr = a.target != null && a.target !== pi && !isOut(a.target) && !invis(a.target) ? +a.target : null; if (tr == null) return fszPass(1);
           say('↪ WEERKAATS — TURN REDIRECTION: ' + P(pi).name + ' stuurt de beurt naar ' + P(tr).name + ' (FSZ).'); // Ricky 14-12
           G.free = true; G.prevActor = pi; G.cur = tr; beginTurn(); return true; }
@@ -4834,7 +4835,7 @@ var KU = {
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Een volledige spelersronde = de speler die de Vortex/Hacker speelde komt terug met dezelfde rotatie. Jump In kan een ronde versnellen; gaat er iemand over hem heen (Jump In, 8) dan is het een gebroken rotatie en telt de ronde niet; een Aas maakt er een halve rotatie van (telt niet). Naast een speler in de Vortex krijg je een nieuwe tegenstander links/rechts. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
   deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
   shuffle: ['Schudt alles door elkaar.', 'Alle abilities verdwijnen en alle trapkaarten werken uit (Blood, Deathzone, Loop, Heaven Realm); nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
-  hacker: ['Commando voor iedereen behalve jou, 2 volledige rondes. Daarna speelt de volgende speler.', '7 commando\'s: alleen normale kaarten · geen normale kaarten · alleen Heat · geen Heat · alleen speciale kaarten · geen speciale kaarten · alleen symbool X. Boer verboden. Symbol Command is het sterkst: na het uitspreken kan niemand het nog cancelen. Een volledige spelersronde = de speler die de Hacker speelde komt terug met dezelfde rotatie. Jump In kan een ronde versnellen; gaat er iemand over hem heen (Jump In, 8) dan is het een gebroken rotatie en telt de ronde niet; een Aas maakt er een halve rotatie van (telt niet). Aas is de slechtste kaart als je wilt dat Hacker snel afloopt.', 'Cancel, Cloon, Dief vóór het commando actief is; Onzichtbaar is vrijgesteld.'],
+  hacker: ['Commando voor iedereen behalve jou, 2 volledige rondes. Daarna speelt de volgende speler.', 'Alleen jij (de Hacker-speler) en een speler met Onzichtbaar mogen buiten het commando spelen. Hacker, Human, O.P en Shuffle mag iedereen altijd spelen om de Hacker uit te schakelen. 7 commando\'s: alleen normale kaarten · geen normale kaarten · alleen Heat · geen Heat · alleen speciale kaarten · geen speciale kaarten · alleen symbool X. Boer verboden. Symbol Command is het sterkst: na het uitspreken kan niemand het nog cancelen. Een volledige spelersronde = de speler die de Hacker speelde komt terug met dezelfde rotatie. Jump In kan een ronde versnellen; gaat er iemand over hem heen (Jump In, 8) dan is het een gebroken rotatie en telt de ronde niet; een Aas maakt er een halve rotatie van (telt niet). Aas is de slechtste kaart als je wilt dat Hacker snel afloopt.', 'Cancel, Cloon, Dief vóór het commando actief is; Onzichtbaar is vrijgesteld.'],
   graaf: ['Pak 1 tot 10 kaarten van een maindeck en speel daarna nog een keer.', 'Kaarten dicht pakken, pas kijken als alles gepakt is. Geen O.P.', 'Cancel, Dief; Cloon.'],
   poort: ['Bekijk de hand van een speler, pak er 1 kaart uit en speel nog een keer.', 'Nooit O.P, Overheat of O.P Ability. De gekozen speler mag reageren met Cancel(+), Dief(+), Cloon of Freeze. Wat je zag mag je niet delen.', 'Onzichtbaar is immuun.'],
   switch: ['Handen wisselen.', 'Jij wisselt met een ander, of twee anderen wisselen. Iedereen moet minimaal 2 kaarten hebben.', 'Cancel, Dief, Cloon, Freeze; Onzichtbaar niet.'],
@@ -7876,7 +7877,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v65';
+const HXV = '28 dec v66';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
