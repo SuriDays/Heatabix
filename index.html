@@ -510,7 +510,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #setup details.homeSec[open]{padding-bottom:8px}
 #setup [hidden]{display:none!important}
 #setup .homeQuick label{flex-wrap:wrap;gap:6px}
-.seat.dealerS{box-shadow:0 0 0 3px #ffd166,0 0 14px rgba(255,209,102,.7);border-radius:14px}.seat .dlrT{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ffd166,#e1a52c);color:#2a1a00;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:3;letter-spacing:.5px}
+.seat.dealerS{box-shadow:0 0 0 3px #ffd166,0 0 14px rgba(255,209,102,.7);border-radius:14px}#casTbl{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);overflow:auto;padding:10px}#casTbl.show{display:block}#casTbl .ctIn{max-width:760px;margin:0 auto;background:#14100a;border:2px solid #c9a227;border-radius:18px;padding:10px;color:#f5ecd0;font-size:13px}#casTbl .ctHead{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}#casTbl .ctHead b{font-size:18px;letter-spacing:2px;color:#ffd166}#casTbl .ctFelt{background:radial-gradient(ellipse at center,#1f7a45 0%,#0d4a28 70%,#08341c 100%);border:6px solid #6b3b12;border-radius:120px/60px;padding:14px 18px;text-align:center;box-shadow:inset 0 0 30px rgba(0,0,0,.6)}#casTbl .ctDl{font-weight:800;color:#ffd166}#casTbl .ctDl small{display:block;font-weight:400;color:#d8f0d8}.ctBank{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}.ctBank span{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:2px 7px}.ctBank span.me{border-color:#ffd166}.ctBank span.out{opacity:.4;text-decoration:line-through}#casTbl .ctPot{color:#fff;margin:4px 0}#casTbl .ctChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px}#casTbl .chip{width:46px;height:46px;font-size:12px;padding:0;border-radius:50%;border:4px dashed #fff;font-weight:800;color:#fff;cursor:pointer}#casTbl .chip.c10{background:#2f6fd6}#casTbl .chip.c25{background:#1f9d55}#casTbl .chip.c50{background:#d63b3b}#casTbl .chip.c100{background:#222}#casTbl .chip.on{outline:3px solid #ffd166;transform:scale(1.12)}#casTbl .ctChips span{flex-basis:100%;font-size:12px}#casTbl .ctBets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}#casTbl .ctB{background:#1c1710;border:1px solid #4a3a1a;border-radius:12px;padding:7px;cursor:pointer}#casTbl .ctB.on{border-color:#ffd166;background:#2b220f;box-shadow:0 0 10px rgba(255,209,102,.4)}#casTbl .ctBt{display:flex;gap:6px;align-items:baseline}#casTbl .ctBt span{font-size:10px;text-transform:uppercase}#casTbl .ctBt b{flex:1}#casTbl .ctBt em{color:#ffd166;font-style:normal;font-weight:800}#casTbl .ctBw,#casTbl .ctBy{font-size:12px;margin-top:3px}#casTbl .ctBy{opacity:.75}#casTbl .ctBp{margin-top:4px;font-size:12px;color:#ffd166}#casTbl .ctAct{display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:0;background:#14100a;padding:6px 0}#casTbl .ctAct button{padding:10px 14px;font-size:14px}.seat .dlrT{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ffd166,#e1a52c);color:#2a1a00;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:3;letter-spacing:.5px}
 </style>
 </head>
 <body>
@@ -616,7 +616,7 @@ setTimeout(done,9000);})();
     <label>Eigen huisregel (tekst, iedereen ziet hem bij de start) <input type="text" id="cuRule" maxlength="80" placeholder="bv. wie slipt, deelt de volgende ronde"></label>
     <p class="hint">Fase en Select Mode-kaarten kies je hierboven zoals altijd.</p></div>
   <label id="lInf" hidden>Infinity <select id="sInfPts"><option value="10">Tot 10 punten</option><option value="20" selected>Tot 20 punten</option><option value="30">Tot 30 punten</option><option value="50">Tot 50 punten</option></select> <select id="sInfMin"><option value="10">of 10 minuten</option><option value="30" selected>of 30 minuten</option><option value="60">of 1 uur</option></select></label>
-  <label id="lCas" hidden>HeataCino <select id="sCasVar"><option value="1">Variant 1: Dealers starten met 1 speciale kaart</option><option value="2">Variant 2: Dealers zonder startkaart (pure skill)</option></select> <select id="sCasStake"><option value="25">Inzet 25 BXP</option><option value="50" selected>Inzet 50 BXP</option><option value="100">Inzet 100 BXP</option><option value="200">Inzet 200 BXP</option></select> <select id="sCasComm"><option value="5">Commissie 5%</option><option value="10" selected>Commissie 10%</option><option value="15">Commissie 15%</option></select> <select id="sCasTrn"><option value="">Los potje (geen toernooi)</option><option value="sng">🏆 Sit &amp; Go (4–10, top 3 = 50/30/20%)</option><option value="bounty">🎯 Bounty Night (10% premie per speler)</option><option value="rebuy">🔁 Rebuy Rush (1 uur rebuy, dan freeze-out)</option><option value="mtc">🏟 Multi-Table Championship (24 spelers)</option><option value="dealer">🃏 Dealer Showdown (10 potjes tegen de Dealer)</option></select> <small class="hint">Min. 4 spelers: de laatste 2 stoelen zijn de Dealers. Verdeling van de pot = voorstel.</small></label>
+  <label id="lCas" hidden>🎰 HeataCino <select id="sCasVar"><option value="1">Dealer 1: O.P + 6 kaarten · Dealer 2: 7 random</option><option value="2">Iedereen 7 random kaarten</option></select> <select id="sCasStart"><option value="500">Startfiches 500</option><option value="1000" selected>Startfiches 1.000</option><option value="2500">Startfiches 2.500</option><option value="5000">Startfiches 5.000</option></select> <select id="sCasStake"><option value="25">Inzet per potje 25</option><option value="50" selected>Inzet per potje 50</option><option value="100">Inzet per potje 100</option><option value="200">Inzet per potje 200</option></select> <select id="sCasComm"><option value="0" selected>Geen huiscommissie</option><option value="5">Huis 5%</option><option value="10">Huis 10%</option></select> <select id="sCasTrn"><option value="">Los potje (geen toernooi)</option><option value="sng">🏆 Sit &amp; Go (4–10, top 3 = 50/30/20%)</option><option value="bounty">🎯 Bounty Night (10% premie per speler)</option><option value="rebuy">🔁 Rebuy Rush (1 uur rebuy, dan freeze-out)</option><option value="mtc">🏟 Multi-Table Championship (24 spelers)</option><option value="dealer">🃏 Dealer Showdown (10 potjes tegen de Dealer)</option></select> <small class="hint">Nepgeld (fiches), geen echt geld. Min. 4 spelers: de laatste 2 stoelen zijn de Dealers en spelen samen tegen de tafel. Je speelt door tot jouw fiches op zijn of die van de rest. De winnaar pakt de hele pot.</small></label>
   <label id="lAll" hidden>Teamgrootte (Alliance) <select id="sAll"><option value="2">2 per team</option><option value="3" selected>3 per team</option><option value="4">4 per team</option><option value="5">5 per team</option></select></label>
   <label>Andere spelers <small class="hint">(online max 20 · aan tafel max 10)</small> <select id="sBots"><option value="1">1 (1 tegen 1)</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label>
   <label>Speciale kaarten <select id="sF1"><option value="0">Uit (First Edition)</option><option value="1">Fase 1</option><option value="2">Fase 1 t/m 2</option><option value="3">Fase 1 t/m 3</option><option value="4">Fase 1 t/m 4</option><option value="5" selected>Alle fases (1 t/m 5)</option></select></label>
@@ -896,6 +896,8 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🎰 <b>HeataCino als echt casino (v71)</b> — je speelt met fiches (nepgeld): kies vooraf met hoeveel iedereen begint en de inzet per potje. Voor elk potje kom je aan de side-bet-tafel: per side bet zie je wat hij doet, waarom hij zoveel betaalt en wat je terugkrijgt. Max 3 side bets, zelf je fiches kiezen (10/25/50/100); pas na 'Deal' of 'Geen side bet' begint het potje. De winnaar pakt de hele pot, wint een Dealer dan pakt het huis hem. Wie op 0 staat, is eruit; de sessie loopt tot jouw fiches op zijn of die van de rest. Dealer 1 begint met O.P + 6 kaarten, Dealer 2 met 7 random — of iedereen 7 random.</li>
+    <li>🔒 <b>Deck en Absorb (v71)</b> — O.P, Overheat en O.P Ability mag je nooit pakken. Je ziet ze wel liggen, zodat je weet wat er is of gespeeld is.</li>
     <li>🎩 <b>Dealers zichtbaar (v70)</b> — in HeataCino hebben de Dealers een gouden rand en een 🎩 DEALER-label boven hun naam, en bij de start van het potje zie je wie de Dealers zijn.</li>
     <li>🎁 <b>Starter Pack-mode (v69)</b> — nieuwe mode met 80 kaarten voor nieuwe spelers: 44 normale kaarten, 24 functiekaarten, 4 Jokers en 8 speciale kaarten (Stop Heat, Reset, Dief, Cancel, Cloon, Abyss, Joker Shift, One Kaart).</li>
     <li>🧠 <b>Heat IQ + rivalen (v69)</b> — profiel-tab 🧠: 5 IQ-scores per potje (Heat, Rotatie, Verbal Precision, Survival, Table Awareness) en je seizoens-IQ over de laatste 20 potjes. Jouw top 3 rivalen (na 5 potjes samen) en de titel Rivalry Breaker.</li>
@@ -1262,9 +1264,12 @@ var HX = (function () {
     if (opts.heatacino && players.length >= 3) { // 🎰 HeataCino (Casino Mode, Ricky 25-12): altijd 2 Dealers die tegen de tafel spelen (de laatste twee stoelen)
       var HC = opts.heatacino, nD = players.length >= 4 ? 2 : 1; G.dealers = [];
       for (var di = players.length - nD; di < players.length; di++) { G.dealers.push(di); players[di].dealer = true; if (players[di].name.indexOf('🎩') < 0) players[di].name = '🎩 ' + players[di].name; }
-      if (HC.variant !== 2 && !HC.bonus) G.dealers.forEach(function (di) { // Variant 1: elke Dealer start met 1 random speciale kaart, ability of speciale heatkaart (kan O.P zijn)
-        for (var dk = 0; dk < 7; dk++) { var dd = decks[(di + dk) % 7], ix = -1; for (var z = dd.length - 1; z >= 0; z--) if (dd[z].r === 'SP') { ix = z; break; } if (ix >= 0) { var sp0 = dd.splice(ix, 1)[0], back = players[di].hand.findIndex(function (x) { return x.r !== 'SP'; }); if (back >= 0) dd.unshift(players[di].hand.splice(back, 1, sp0)[0]); else players[di].hand.push(sp0); break; } } });
-      say('🎰 HEATACINO — ' + G.dealers.map(function (di) { return players[di].name; }).join(' en ') + (G.dealers.length > 1 ? ' zijn de Dealers' : ' is de Dealer') + (HC.bonus ? ' · ⭐ BONUSRONDE: de Dealers beginnen zonder startkaart.' : HC.variant === 2 ? ' · Variant 2: geen startkaart (pure skill).' : ' · Variant 1: elke Dealer start met 1 random speciale kaart.') + ' Win vóór een Dealer!');
+      if (HC.variant !== 2 && !HC.bonus) { // Ricky 28-12: Dealer 1 begint met O.P + 6 random kaarten, Dealer 2 met 7 random kaarten
+        var d1 = players[G.dealers[0]], opc = null; for (var dq = 0; dq < 7 && !opc; dq++) { var dd2 = decks[dq], oi = dd2.findIndex(function (x) { return x.r === 'SP' && x.k === 'op'; }); if (oi >= 0) opc = dd2.splice(oi, 1)[0]; }
+        if (!opc) { opc = { s: '★', r: 'SP', k: 'op', id: 97900 }; G.total++; } else G.total += 0;
+        var bk = d1.hand.findIndex(function (x) { return x.r !== 'SP'; }); if (bk < 0) bk = 0; var old = d1.hand.splice(bk, 1, opc)[0]; if (old && opc.id !== 97900) decks[0].unshift(old); else if (old) { decks[0].unshift(old); }
+      }
+      say('🎰 HEATACINO — ' + G.dealers.map(function (di) { return players[di].name; }).join(' en ') + (G.dealers.length > 1 ? ' zijn de Dealers' : ' is de Dealer') + (HC.bonus ? ' · ⭐ BONUSRONDE: de Dealers beginnen zonder startkaart.' : HC.variant === 2 ? ' · Iedereen begint met 7 random kaarten.' : ' · ' + players[G.dealers[0]].name + ' begint met O.P + 6 kaarten, ' + (G.dealers[1] != null ? players[G.dealers[1]].name + ' met 7 random kaarten.' : '') ) + ' Win vóór een Dealer!');
     }
     if (opts.specialMode) { // Special Mode (Toernooi Mode #7): iedereen begint met precies 1 speciale/ability kaart uit de maindecks — geen O.P, geen dubbele
       var usedK = {}; players.forEach(function (p) {
@@ -1720,7 +1725,7 @@ var HX = (function () {
         q.push({ k: 'target', t: 'Vortex — eerste speler die 2 rondes overslaat', o: vxo.length ? vxo : others(pi) });
         if (vxo.length > 1) q.push({ k: 'target2', t: 'Vortex — tweede speler (een andere dan de eerste — max 1 Vortex per speler)', o: vxo, nx: 'target' });
         break;
-      case 'deck': q.push({ k: 'pick', t: 'Deck — welke kaart pak je uit het speeldeck?', o: pileOpts() }); break;
+      case 'deck': q.push({ k: 'pick', t: 'Deck — welke kaart pak je uit het speeldeck?' + lockedTxt(G.pile), o: pileOpts() }); break;
       case 'hacker': q.push({ k: 'cmd', t: 'Hacker — welk commando voor iedereen behalve jou (2 volledige rondes)?', o: HACK }); q.push({ k: 'hsuit', t: 'Hacker — welk symbool?', o: suitOpts(), w: function (a) { return a.cmd === 'onlysuit'; } }); break;
       case 'sniper': q.push({ k: 'target', t: 'Sniper — naar wie stuur je de Heat (+5)?', o: others(pi, true) }); break;
       case 'joker20': break;
@@ -1789,7 +1794,7 @@ var HX = (function () {
       case 'opab': q.push({ k: 'as', t: 'O.P Ability — in welke ability verander je?', o: Object.keys(SPEC).filter(function (x) { return SPEC[x].ab && x !== 'opab' && fase(x) <= G.maxF && !hasAb(pi, x); }).map(function (x) { return [x, SPEC[x].n]; }) }); break;
       case 'absorb':
         q.push({ k: 'deckI', t: 'Absorb — welk maindeck bekijk je?', o: G.decks.map(function (d, i) { return [i, 'Maindeck ' + (i + 1) + ' (' + d.length + ')']; }).filter(function (x) { return G.decks[x[0]].length; }) });
-        q.push({ k: 'pick', t: 'Absorb — je ziet het hele maindeck: welke kaart pak je? (daarna schudden en nog een keer spelen)', w: function (a) { absAns = a; return true; }, get o() { var d = G.decks[absAns.deckI != null ? absAns.deckI : 0] || [], seen = {}, r = []; d.slice().reverse().forEach(function (x) { if (absorbOk(x) && !seen[name(x)]) { seen[name(x)] = 1; r.push([x.id, name(x)]); } }); return r.length ? r : [[-1, 'Niks']]; } });
+        q.push({ k: 'pick', t: 'Absorb — je ziet het hele maindeck: welke kaart pak je? (daarna schudden en nog een keer spelen)', w: function (a) { absAns = a; this.t = 'Absorb — je ziet het hele maindeck: welke kaart pak je? (daarna schudden en nog een keer spelen)' + lockedTxt(G.decks[a.deckI != null ? a.deckI : 0] || []); return true; }, get o() { var d = G.decks[absAns.deckI != null ? absAns.deckI : 0] || [], seen = {}, r = []; d.slice().reverse().forEach(function (x) { if (absorbOk(x) && !seen[name(x)]) { seen[name(x)] = 1; r.push([x.id, name(x)]); } }); return r.length ? r : [[-1, 'Niks']]; } });
         break;
       case 'del':
         for (var di = 0; di < 7; di++) (function (n) { q.push({ k: 'keep' + n, t: 'Delete — welke kaart houd je? (' + (n + 1) + ', minimaal 1)', w: function (a) { delAns = a; for (var j = 0; j < n; j++) if (a['keep' + j] === 'klaar') return false; return true; }, get o() { var chosen = []; for (var j = 0; j < n; j++) chosen.push(delAns['keep' + j]); var r = P(pi).hand.filter(function (x) { return x !== c && chosen.indexOf(x.id) < 0; }).map(function (x) { return [x.id, name(x)]; }); return (n > 0 ? [['klaar', '✓ Klaar — de rest gaat weg']] : []).concat(r); } }); })(di);
@@ -1825,6 +1830,7 @@ var HX = (function () {
   var absAns = {}, delAns = {}, srAns = {};
   var TRASH = [['8', 'Alle Achten'], ['combo', 'Alle combo-kaarten (7 en K)'], ['heat', 'Alle Heatkaarten (Joker en 2)'], ['A', "Alle A's"], ['J', 'Alle Boeren (J)'], ['spheat', 'Alle Speciale Heatkaarten'], ['spec1', 'Precies 1 speciale kaart'], ['suit', 'Alle kaarten van 1 symbool']];
   var OVER = ['jshift', 'jas', 'jverz', 'sniper', 'jshield', 'stopheat', 'j8as', 'j10', 's10shift', 's10verz', 's10shield', 's10as', 's10sniper', 'joker20', 'resetheat'];
+  function lockedTxt(list) { var s = {}; (list || []).forEach(function (x) { if (!absorbOk(x)) s[name(x)] = (s[name(x)] || 0) + 1; }); var k = Object.keys(s); return k.length ? ' 🔒 Je ziet hier ook: ' + k.map(function (n) { return n + (s[n] > 1 ? ' ×' + s[n] : ''); }).join(', ') + ' — die mag je niet pakken.' : ''; }
   function absorbOk(x) { return !(isSp(x) && ['op', 'overheat', 'opab'].indexOf(x.k) >= 0); }
   // Super Reset: kies 1, meerdere of alle spelers
   function srQuestions(pi, q, cond) {
@@ -1832,7 +1838,7 @@ var HX = (function () {
   }
   function pileOpts() {
     var r = [], seen = 0;
-    for (var i = G.pile.length - 1; i >= 0 && seen < 20; i--) { var x = G.pile[i]; if (isSp(x) && (x.k === 'op' || x.k === 'deck')) continue; r.push([x.id, name(x)]); seen++; }
+    for (var i = G.pile.length - 1; i >= 0 && seen < 20; i--) { var x = G.pile[i]; if (!absorbOk(x) || (isSp(x) && x.k === 'deck')) continue; /* Ricky 28-12: O.P, Overheat en O.P Ability nooit te pakken */ r.push([x.id, name(x)]); seen++; }
     return r.length ? r : [[-1, 'Niks te pakken']];
   }
   function phoenixCheck() {
@@ -2406,8 +2412,8 @@ var HX = (function () {
         return fszPass(1);
       }
       case 'deck': {
-        var pk = G.pile.find(function (x) { return x.id === a.pick && x !== c && !(isSp(x) && x.k === 'op'); });
-        if (!pk) { var cand = G.pile.filter(function (x) { return x !== c && !(isSp(x) && x.k === 'op'); }); pk = cand.filter(isSp).pop() || cand.pop(); }
+        var pk = G.pile.find(function (x) { return x.id === a.pick && x !== c && absorbOk(x); });
+        if (!pk) { var cand = G.pile.filter(function (x) { return x !== c && absorbOk(x); }); pk = cand.filter(isSp).pop() || cand.pop(); }
         if (pk) { G.pile.splice(G.pile.indexOf(pk), 1); P(pi).hand.push(pk); P(pi).knocked = false; say('Deck: ' + P(pi).name + ' pakt ' + name(pk) + ' uit het speeldeck.'); }
         return extraTurn(pi, 'Deck');
       }
@@ -4866,7 +4872,7 @@ var KU = {
   stopheatx: ['Speciale Heatkaart (Select Mode), upgrade van Stop Heat: stop de Heat op ieder moment, vanuit iedere positie aan tafel.', 'Werkt tegen normale Heat, Overheat en O.P als Heat. Tik op ⛔ Stop Heat X zodra er Heat is — ook als je niet aan de beurt bent — de kaart gaat uit je hand op het speeldeck. Daarna speel jij nog een keer (zoals na Stop Heat). Je hoeft niet naast de Heat-speler te zitten.', 'Normal Stop Heat stops the Heat. Stop Heat X stops the Heat from anywhere.'],
   water: ['Ability Card (Select Mode): moet jij Heat pakken, dan pak je maar de helft.', 'Altijd naar beneden afronden: 100 → 50, 20 → 10, 9 → 4, 5 → 2, 3 → 1, 2 → 1. Werkt bij elke Heat-verplichting (ook als Blood-partner); straffen voor eigen fouten (+2) halveren niet. Water stopt de Heat niet.', 'Water does not stop the Heat. Water reduces its impact.'],
   vortex: ['2 spelers slaan 2 volledige rondes over.', 'Spelers zijn tijdelijk uit het spel. Een volledige spelersronde = de speler die de Vortex/Hacker speelde komt terug met dezelfde rotatie. Jump In kan een ronde versnellen; gaat er iemand over hem heen (Jump In, 8) dan is het een gebroken rotatie en telt de ronde niet; een Aas maakt er een halve rotatie van (telt niet). Naast een speler in de Vortex krijg je een nieuwe tegenstander links/rechts. Geen target tijdens Heat. Max 1 Vortex per speler: je kunt niet beide Vortexen op dezelfde speler zetten, en wie al in een Vortex zit krijgt er geen tweede bij.', 'Onzichtbaar is immuun.'],
-  deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, nooit O.P.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
+  deck: ['Pak 1 kaart uit het speeldeck en speel direct nog een keer.', 'Mag elke kaart zijn, behalve O.P, Overheat en O.P Ability. Die zie je wel liggen, maar je mag ze niet pakken.', 'Cancel en Dief breken Deck; sterk met Cloon.'],
   shuffle: ['Schudt alles door elkaar.', 'Alle abilities verdwijnen en alle trapkaarten werken uit (Blood, Deathzone, Loop, Heaven Realm); nieuwe Kaartenronde. Daarna mag je nog een keer spelen.', '—'],
   hacker: ['Commando voor iedereen behalve jou, 2 volledige rondes. Daarna speelt de volgende speler.', 'Alleen jij (de Hacker-speler) en een speler met Onzichtbaar mogen buiten het commando spelen. Hacker, Human, O.P en Shuffle mag iedereen altijd spelen om de Hacker uit te schakelen. 7 commando\'s: alleen normale kaarten · geen normale kaarten · alleen Heat · geen Heat · alleen speciale kaarten · geen speciale kaarten · alleen symbool X. Boer verboden. Symbol Command is het sterkst: na het uitspreken kan niemand het nog cancelen. Een volledige spelersronde = de speler die de Hacker speelde komt terug met dezelfde rotatie. Jump In kan een ronde versnellen; gaat er iemand over hem heen (Jump In, 8) dan is het een gebroken rotatie en telt de ronde niet; een Aas maakt er een halve rotatie van (telt niet). Aas is de slechtste kaart als je wilt dat Hacker snel afloopt.', 'Cancel, Cloon, Dief vóór het commando actief is; Onzichtbaar is vrijgesteld.'],
   graaf: ['Pak 1 tot 10 kaarten van een maindeck en speel daarna nog een keer.', 'Kaarten dicht pakken, pas kijken als alles gepakt is. Geen O.P.', 'Cancel, Dief; Cloon.'],
@@ -4922,7 +4928,7 @@ var KU = {
   aura2: ['+2 punten bij winst.', 'Sterk met O.P en combo\'s.', '—'],
   supercombo: ['Speel 3 sets achter elkaar — winnen alleen in set 3.', 'Een set = één beurt, ook een reeks met 7/K (♣7-♣7-♣7-♣6 = 1 set). Werkt ook als prullenbak: loos A, 8 en Boer in set 1 en 2, win in set 3 (bijv. 8 · Boer → ♣ · klop · ♣3). Speciale kaarten mogen erin (bijv. –10 als set 2, Symbool als set 3). Heat mag ook op jezelf: Joker-Joker-Joker = 15 Heat naar de volgende, Joker-Joker-A = 10 Heat naar de vorige en de tijd keert om. Joker · Stop Heat · klop · laatste kaart = legendarische Stop Heat Win (3 punten). Ga je uit in set 1 of 2, dan telt het niet: +2 kaarten en je beurt is voorbij. Geen Jump In tijdens de Super Combo; grootste gevaar: Freeze.', 'Freeze (na de 1e kaart), Ladder'],
   shine: ['FSZ + direct nog één kaart spelen.', 'Mag buiten je beurt en op jezelf, nooit tijdens Heat. Shine Win = 2 punten.', 'Dief, Cancel, Cloon.'],
-  absorb: ['Bekijk een heel maindeck, pak 1 kaart en speel nog een keer.', 'Niet O.P, Overheat of O.P Ability.', '—'],
+  absorb: ['Bekijk een heel maindeck, pak 1 kaart en speel nog een keer.', 'Niet O.P, Overheat of O.P Ability. Die zie je wel in het maindeck, maar je mag ze niet pakken.', '—'],
   del: ['Kies welke kaarten je houdt.', 'De rest gaat onder het maindeck, minimaal 1 kaart over. Niet direct winnen na Delete.', '—'],
   joker20: ['Heat +20.', 'Nooit als laatste kaart. Niet opofferen (speciale Heatkaart).', 'Stop Heat, Cancel.'],
   resetheat: ['Heat terug naar 0 — jij start direct een nieuwe Heat.', 'Alleen als je daarna direct Heat kunt spelen. Mag ook tegen Sniper en 10 Sniper. Opofferen als Joker of A\'s mag (uitzondering op de Speciale Heatkaarten).', '—'],
@@ -6044,7 +6050,7 @@ function modeOpts(o) {
   if (m === 'structure') { o.structure = true; o.sel = true; o.fase = 5; o.fase1 = Math.max(1, o.fase1 || 1); }
   if (m === 'custom') { try { o.custom = { hand: +$('cuHand').value || 7, heatCap: +$('cuCap').value || 0, noAb: $('cuAb').checked, noTrap: $('cuTrap').checked, noRare: $('cuRare').checked, noHeatSp: $('cuHeat').checked, off: Array.from($('cuOff').selectedOptions).map(x => x.value), rule: ($('cuRule').value || '').trim() }; } catch (e) { o.custom = { hand: 7 }; } }
   if (m === 'team') { o.oddTeams = !!($('sOdd') && $('sOdd').checked); }
-  if (m === 'heatacino') { o.heatacino = { variant: +$('sCasVar').value || 1, stake: +$('sCasStake').value || 50, comm: +$('sCasComm').value || 10, bonus: !!CAS.bonus }; CAS.bonus = false; }
+  if (m === 'heatacino') { o.heatacino = { variant: +$('sCasVar').value || 1, stake: +$('sCasStake').value || 50, comm: +$('sCasComm').value || 0, start: +(($('sCasStart') || {}).value) || 1000, bonus: !!CAS.bonus }; CAS.bonus = false; }
   if (m === 'heatacino') { try { trnOpts(o); } catch (e) {} } else TRN.cur = false;
   if (m === 'bingo' || m === 'bingocasino') { o.bingo = true; o.allin = true; o.sel = true; o.fase = 5; o.fase1 = 2; o.casino = m === 'bingocasino'; o.hp = 0; }
   try { if ($('sFR').checked) o.firstReact = true; const tm = +$('sTime').value || 0; if (tm && !o.bingo && !o.hp) o.timeMin = tm; } catch (e) {}
@@ -6052,6 +6058,7 @@ function modeOpts(o) {
   if (o.hp && !o.fase1) { o.fase1 = 1; }
 }
 function start(keepScore) {
+  if (opts && opts.heatacino && !opts.trn && !CAS.dealt && NET.mode === 'local' && !WATCH.on && !(location.search.indexOf('autocas') >= 0)) { try { casTable(opts, () => { CAS.dealt = true; try { if (HX.state()) HX.state().players = []; start(keepScore); } finally { CAS.dealt = false; } }); return; } catch (e) { console.log('casTable', e); } }
   if (!keepScore) { try { HX.state() && (HX.state().players.forEach(p => p.score = 0)); } catch (e) {} }
   $('endBox').classList.remove('show'); $('endBox').dataset.shown = '';
   const G0 = HX.state();
@@ -6755,20 +6762,73 @@ const CAS_BETS = [ // de 14 HeataCino side bets (officieel, met multiplier) + De
   ['win', 'Win (vóór de Dealers)', 2, 'B'], ['top2', 'Top 2', 1.5, 'B'], ['noslip', 'No Slip', 2.5, 'B'], ['noverbal', 'No Verbal Mistake (geen straf)', 2, 'B'], ['h50', 'Heat Survivor 50+', 3, 'B'],
   ['silent', 'Silent Game (nooit doelwit van Heat)', 2.5, 'A'], ['comeback', 'Comeback (20+ kaarten en toch winnen)', 3, 'A'], ['tsurv', 'Target Survival (doelwit, geen Heat verloren)', 3, 'A'], ['lastcard', 'Last Card Win (winst met één kaart)', 2.5, 'A'], ['clean', 'Clean Victory (winst zonder Heat te verliezen of straf)', 4, 'A'],
   ['exodia', 'Exodia', 10, 'L'], ['divine', 'Divine Stand Win', 8, 'L'], ['h80', '80+ Heat Survival', 6, 'L'], ['savior', 'Table Savior (Save The Table)', 5, 'L'], ['dealer', 'Dealer Win (een Dealer wint)', 3, 'B']];
-const CAS_BET = 10; // BXP per side bet (voorstel)
+const CAS_BET = 10; // (oud) vaste side bet — sinds v71 kies je zelf je inzet in fiches
+const CAS_INFO = { // 🎲 wat elke side bet doet en waarom hij zoveel uitbetaalt (blackjack-stijl, Ricky 28-12)
+  win: ['Jij gaat als eerste van de tafel uit, vóór beide Dealers.', 'Je speelt tegen de hele tafel én 2 Dealers die samenwerken: ongeveer 1 op de 3 à 4 potjes.'],
+  top2: ['Jij eindigt bij de eerste 2 tafelspelers die vóór de Dealers uitgaan.', 'Makkelijker dan winnen, dus een lagere uitbetaling.'],
+  noslip: ['Niemand slipt op jou: je verliest het potje niet door een slip.', 'De meeste potjes lukt dit, maar één fout bij de klop of rotatie en je bent hem kwijt.'],
+  noverbal: ['Je krijgt het hele potje geen enkele strafkaart (geen fout zeggen, niet vergeten te kloppen).', 'Hangt helemaal van jezelf af: discipline wordt beloond.'],
+  h50: ['Je overleeft een Heat van 50 of meer zonder hem te pakken.', 'Een Heat van 50+ komt niet elk potje voor, en dan moet jij hem nog overleven.'],
+  silent: ['Niemand stuurt het hele potje een Heat naar jou.', 'Aan een volle tafel word je bijna altijd een keer doelwit.'],
+  comeback: ['Je hebt ooit 20+ kaarten in je hand en wint toch.', 'Met 20+ kaarten winnen gebeurt zelden: hoge beloning.'],
+  tsurv: ['Je bent doelwit van een Heat en verliest geen enkele Heat.', 'Je moet eerst doelwit worden én dan alles verdedigen.'],
+  lastcard: ['Je wint met precies één kaart in je hand als laatste kaart.', 'Vraagt timing: kloppen, overleven en dan uitgaan.'],
+  clean: ['Je wint zonder één Heat te verliezen en zonder strafkaart.', 'Winnen is al moeilijk; perfect winnen nog veel moeilijker.'],
+  exodia: ['Je wint met Exodia (of Mini Exodia).', 'De zeldzaamste win van Heatabix: de jackpot van het casino.'],
+  divine: ['Je wint met een Divine Stand.', 'Legendarische win die maar een paar keer per seizoen valt.'],
+  h80: ['Je overleeft een Heat van 80 of meer.', 'Een 80+ Heat is extreem zeldzaam.'],
+  savior: ['Jij doet een Save The Table.', 'Je moet het juiste moment zien en de kaart hebben.'],
+  dealer: ['Een van de Dealers wint het potje (het huis wint).', 'Een verzekering: verlies je de pot, dan win je hier iets terug.']
+};
+const CAS_TIER = { B: ['Basis', '#7fd17f'], A: ['Advanced', '#5fb8ff'], L: ['Legendary', '#ffd166'] };
+const CAS_CHIPS = [10, 25, 50, 100];
+function casSessSave() { try { localStorage.setItem('hx-cas-sess', JSON.stringify(CAS.sess || null)); } catch (e) {} }
+try { CAS.sess = JSON.parse(localStorage.getItem('hx-cas-sess') || 'null'); } catch (e) { CAS.sess = null; }
+function casSessFor(o) { // fiches-sessie: start met het gekozen bedrag, speel tot jouw fiches op zijn of die van de rest
+  const H = o.heatacino, nD = o.names.length >= 4 ? 2 : 1, tab = o.names.slice(0, o.names.length - nD), dl = o.names.slice(-nD), cfg = H.start + '|' + tab.join(',');
+  let S = CAS.sess;
+  if (!S || S.over || (S.cfg !== cfg && !(S.alive || []).length) || (S.cfg !== cfg && tab.some(n => !(n in S.bank)) )) {
+    S = CAS.sess = { cfg, start: H.start, bank: {}, dealers: dl, me: tab[0], potje: 0, over: false, hist: [] }; tab.forEach(n => S.bank[n] = H.start); casSessSave();
+  }
+  return S;
+}
+function casAliveNames(S) { return Object.keys(S.bank).filter(n => S.bank[n] > 0); }
+function casTable(o, go) { // 🎰 de side-bet tafel: pas als jij inzet of 'geen side bet' kiest, wordt er gedeeld
+  const S = casSessFor(o), H = o.heatacino; let alive = casAliveNames(S); if (alive.indexOf(S.me) >= 0) alive = [S.me].concat(alive.filter(n => n !== S.me));
+  o.names = alive.concat(S.dealers); const bets = {}; let sel = null;
+  let box = $('casTbl'); if (!box) { box = document.createElement('div'); box.id = 'casTbl'; document.body.appendChild(box); }
+  const draw = () => {
+    const used = Object.values(bets).reduce((a, b) => a + b, 0), left = S.bank[S.me] - Math.min(H.stake, S.bank[S.me]) - used, n = Object.keys(bets).length;
+    box.innerHTML = '<div class="ctIn"><div class="ctHead"><b>🎰 HEATACINO</b><span>Potje ' + (S.potje + 1) + '</span><button id="ctNew" title="Nieuwe sessie: iedereen weer ' + S.start + ' fiches">↺ Nieuwe sessie</button></div>' +
+      '<div class="ctFelt"><div class="ctDl">🎩 ' + S.dealers.map(esc).join(' &amp; 🎩 ') + ' <small>spelen samen tegen de tafel</small></div>' +
+      '<div class="ctBank">' + alive.map(n => '<span class="' + (n === S.me ? 'me' : '') + '">' + esc(n) + ' <b>' + S.bank[n] + '</b></span>').join('') + '</div>' +
+      '<div class="ctPot">Inzet ' + H.stake + ' per speler · pot ' + (H.stake * alive.length) + ' fiches · de winnaar pakt de hele pot' + (H.comm ? ' (huis ' + H.comm + '%)' : '') + '</div>' +
+      '<div class="ctChips">' + CAS_CHIPS.map(c => '<button data-chip="' + c + '" class="chip c' + c + (sel === c ? ' on' : '') + '">' + c + '</button>').join('') + '<span>Kies een fiche en tik op een side bet · max 3 · jouw fiches na inzet: <b>' + left + '</b></span></div></div>' +
+      '<div class="ctBets">' + CAS_BETS.map(b => { const inf = CAS_INFO[b[0]] || ['', ''], t = CAS_TIER[b[3]], on = bets[b[0]]; return '<div class="ctB' + (on ? ' on' : '') + '" data-bet="' + b[0] + '"><div class="ctBt"><span style="color:' + t[1] + '">' + t[0] + '</span><b>' + esc(b[1]) + '</b><em>×' + b[2] + '</em></div><div class="ctBw">🎯 ' + esc(inf[0]) + '</div><div class="ctBy">💡 ' + esc(inf[1]) + '</div><div class="ctBp">' + (on ? '🪙 ' + on + ' ingezet → wint ' + Math.round(on * b[2]) + ' <button data-clr="' + b[0] + '">✕</button>' : 'Betaalt ×' + b[2] + ': 25 inzet → ' + Math.round(25 * b[2]) + ' terug') + '</div></div>'; }).join('') + '</div>' +
+      '<div class="ctAct"><button id="ctNone">Geen side bet — deal</button><button id="ctDeal" class="go"' + (n ? '' : ' disabled') + '>🃏 Deal met ' + n + ' side bet' + (n === 1 ? '' : 's') + ' (' + used + ')</button></div></div>';
+    box.querySelectorAll('[data-chip]').forEach(x => x.onclick = () => { sel = +x.dataset.chip; draw(); });
+    box.querySelectorAll('[data-clr]').forEach(x => x.onclick = ev => { ev.stopPropagation(); delete bets[x.dataset.clr]; draw(); });
+    box.querySelectorAll('[data-bet]').forEach(x => x.onclick = () => { const k = x.dataset.bet; if (!sel) { emoShow('🪙', 'Kies eerst een fiche (10, 25, 50 of 100)'); return; } if (!bets[k] && Object.keys(bets).length >= 3) { emoShow('🎲', 'Maximaal 3 side bets per potje'); return; } const room = S.bank[S.me] - Math.min(H.stake, S.bank[S.me]) - Object.values(bets).reduce((a, b) => a + b, 0); if (sel > room) { emoShow('🪙', 'Niet genoeg fiches'); return; } bets[k] = (bets[k] || 0) + sel; draw(); });
+    const deal = (withBets) => { box.classList.remove('show'); CAS.pending = withBets ? Object.keys(bets).map(k => ({ k, amt: bets[k] })) : []; go(); };
+    $('ctNone').onclick = () => deal(false); $('ctDeal').onclick = () => deal(true);
+    $('ctNew').onclick = () => { CAS.sess = null; casSessSave(); const S2 = casSessFor(Object.assign({}, o, { names: Object.keys(S.bank).concat(S.dealers) })); Object.assign(S, S2); alive = casAliveNames(S); o.names = alive.concat(S.dealers); Object.keys(bets).forEach(k => delete bets[k]); draw(); };
+  };
+  draw(); box.classList.add('show');
+}
+
 function casStart(G) {
   if (!G || !G.opts.heatacino || G.casPaid || WATCH.on || !G.dealers) return; G.casPaid = true; const H = G.opts.heatacino;
   try { const dn = G.dealers.map(i => G.players[i].name).join(' en '); setTimeout(() => emoShow('🎩 Dealers', dn + (G.dealers.length > 1 ? ' zijn' : ' is') + ' de Dealer' + (G.dealers.length > 1 ? 's' : '') + ' van het huis — herkenbaar aan de gouden rand'), 300); } catch (e) {}
   if (G.opts.trn && TRN.on) { G.casBets = []; try { emoShow('🏆 ' + TRN_F[TRN.f][0], trnStage() + ' · potje ' + (TRN.potje + 1) + ' · blind ' + trnBlind() + ' chips'); } catch (e) {} return; }
-  if (WAL.hp < H.stake + CAS_BET) { WAL.hp = 1000; refShow('💰 BXP-saldo aangevuld', 'Je had te weinig BXP — je krijgt een nieuwe start van 1000 BXP (voorstel).'); }
-  WAL.hp -= H.stake; walSave(); G.casBets = [];
-  const o = [['geen', 'Geen side bet']].concat(CAS_BETS.map(b => [b[0], (b[3] === 'L' ? '🌟 ' : b[3] === 'A' ? '⚡ ' : '') + b[1] + ' — ×' + b[2]]));
-  setTimeout(() => { try { ask([{ k: 'b', t: '🎲 HeataBet — kies een side bet (' + CAS_BET + ' BXP, los van de pot). Inzet ' + H.stake + ' BXP is betaald · commissie ' + H.comm + '%.', o }], a => { if (a.b && a.b !== 'geen') { const g = HX.state(); if (g === G && WAL.hp >= CAS_BET) { WAL.hp -= CAS_BET; walSave(); G.casBets = [a.b]; emoShow('🎲', 'HeataBet: ' + CAS_BETS.find(x => x[0] === a.b)[1]); } } }); } catch (e) {} }, 900);
+  const S = CAS.sess; G.casBets = []; G.casPot = 0;
+  if (S && !S.over) { G.players.forEach((pl, i) => { if (G.dealers.indexOf(i) >= 0) return; const n = pl.name; if (!(n in S.bank)) return; const t = Math.min(H.stake, S.bank[n]); S.bank[n] -= t; G.casPot += t; });
+    (CAS.pending || []).forEach(b => { if (S.bank[S.me] >= b.amt) { S.bank[S.me] -= b.amt; G.casBets.push(b); } }); CAS.pending = []; casSessSave();
+    try { emoShow('🎰 Pot ' + G.casPot + ' fiches', G.casBets.length ? G.casBets.length + ' side bet' + (G.casBets.length > 1 ? 's' : '') + ' staan: ' + G.casBets.map(b => CAS_BETS.find(x => x[0] === b.k)[1] + ' (' + b.amt + ')').join(', ') : 'Geen side bets'); } catch (e) {} }
 }
 function casBetOk(G, k) {
   const h = (G.hs && G.hs[ME]) || {}, pl = G.casPlace && G.casPlace[ME], R = G.result || {};
   switch (k) {
-    case 'win': return !!pl; case 'top2': return !!pl && pl.n <= 2; case 'noslip': return R.slip !== ME; case 'noverbal': return !h.pen; case 'h50': return (h.surv50 || 0) > 0;
+    case 'win': return !!pl && pl.n === 1; case 'top2': return !!pl && pl.n <= 2; case 'noslip': return R.slip !== ME; case 'noverbal': return !h.pen; case 'h50': return (h.surv50 || 0) > 0;
     case 'silent': return !h.hTgt; case 'comeback': return !!pl && (XP.maxHand || 0) >= 20; case 'tsurv': return (h.hTgt || 0) > 0 && !h.hLost; case 'lastcard': return !!pl && pl.one; case 'clean': return !!pl && !h.hLost && !h.pen;
     case 'exodia': return !!pl && ((h.exoOk || 0) + (h.miniOk || 0)) > 0; case 'divine': return !!pl && (h.divine || 0) > 0; case 'h80': return (h.surv80 || 0) > 0; case 'savior': return (h.stt || 0) > 0; case 'dealer': return G.casDealer != null;
   } return false;
@@ -6951,22 +7011,31 @@ function trnEnd(G) {
   [600, 1500, 3000].forEach(t => setTimeout(show, t));
 }
 function trnState() { return TRN; }
+function casNext() { try { $('endBox').classList.remove('show'); } catch (e) {} modeOpts(opts); start(false); }
+function casState() { return CAS; }
 function trnNext() { try { $('endBox').classList.remove('show'); } catch (e) {} modeOpts(opts); if (!TRN.cur) return; delete opts.rematch; if (HX.state()) HX.state().players = []; start(false); }
 function casEnd(G) {
   if (!G || !G.opts.heatacino || !G.dealers || WATCH.on || G.casDone === G.t0) return; G.casDone = G.t0;
   if (G.opts.trn && TRN.on) { try { trnEnd(G); } catch (e) { console.log('trn', e); } return; }
-  const H = G.opts.heatacino, tableN = G.players.length - G.dealers.length, pot = H.stake * tableN, comm = Math.round(pot * H.comm / 100), winners = Object.keys(G.casPlace || {}).map(Number), share = winners.length ? Math.floor((pot - comm) / winners.length) : 0;
-  const isDealer = G.dealers.indexOf(ME) >= 0, mine = !isDealer && winners.indexOf(ME) >= 0; let got = mine ? share : 0, betTxt = '';
-  (G.casBets || []).forEach(k => { const b = CAS_BETS.find(x => x[0] === k), ok = casBetOk(G, k), win = ok ? Math.round(CAS_BET * b[2]) : 0; got += win; betTxt += ' · HeataBet ' + b[1] + ': ' + (ok ? '✅ +' + win : '❌'); });
-  WAL.hp = Math.max(0, WAL.hp + got); walSave();
-  CAS.bonus = winners.length >= 3; // Bonusronde: 3+ tafelspelers wonnen vóór de Dealer → volgende ronde Dealers zonder startkaart
-  const net = got - H.stake - (G.casBets || []).length * CAS_BET;
-  G.casSum = { pot, comm, share, winners: winners.length, dealerWon: G.casDealer != null, mine, net, bets: (G.casBets || []).slice(), betOk: (G.casBets || []).filter(k => casBetOk(G, k)).length };
+  const H = G.opts.heatacino, S = CAS.sess; if (!S) return;
+  const tab = Object.keys(G.casPlace || {}).map(Number).filter(i => G.dealers.indexOf(i) < 0).sort((a, b) => G.casPlace[a].n - G.casPlace[b].n), wi = tab.length ? tab[0] : null, pot = G.casPot || 0, comm = Math.round(pot * (H.comm || 0) / 100), wn = wi != null ? G.players[wi].name : null;
+  if (wn && wn in S.bank) S.bank[wn] += pot - comm;
+  let betTxt = '', betWin = 0; (G.casBets || []).forEach(b => { const d = CAS_BETS.find(x => x[0] === b.k), ok = casBetOk(G, b.k), w = ok ? Math.round(b.amt * d[2]) : 0; betWin += w; betTxt += '<div>' + (ok ? '✅' : '❌') + ' ' + esc(d[1]) + ' — inzet ' + b.amt + (ok ? ' → <b>+' + w + '</b>' : '') + '</div>'; });
+  S.bank[S.me] += betWin; S.potje++;
+  CAS.bonus = tab.length >= 3;
+  const alive = casAliveNames(S), meOut = !(S.bank[S.me] > 0), allOut = alive.length === 1 && alive[0] === S.me;
+  if (meOut || allOut) S.over = true;
+  S.hist.push({ p: S.potje, w: wn || 'Dealers', pot }); if (S.hist.length > 50) S.hist.shift(); casSessSave();
+  const myNet = (wn === S.me ? pot - comm : 0) + betWin - Math.min(H.stake, pot) - (G.casBets || []).reduce((a, b) => a + b.amt, 0);
+  G.casSum = { pot, comm, winners: tab.length, dealerWon: wn == null, mine: wn === S.me, net: myNet, bets: (G.casBets || []).map(b => b.k), betOk: (G.casBets || []).filter(b => casBetOk(G, b.k)).length };
   try { const r = PROF.d.games.find(x => x.id === G.t0); if (r) { r.cas = G.casSum; profSave(); } } catch (e) {}
-  const casTxt = 'Commissie ' + comm + ' BXP (' + H.comm + '%) · ' + (winners.length ? winners.length + ' winnaar(s) vóór de Dealers, ieder ' + share + ' BXP' : 'geen tafelspeler won vóór de Dealers') + (G.casDealer != null ? ' · ' + G.players[G.casDealer].name + ' (Dealer) won' : '') + betTxt + ' — jij: ' + (net >= 0 ? '+' : '') + net + ' BXP netto · saldo ' + WAL.hp + ' BXP' + (CAS.bonus ? ' · ⭐ Volgende ronde = BONUSRONDE (Dealers zonder startkaart)' : '');
-  const casShow = () => { try { const bx = document.querySelector('#endBox .box'); if (!bx) return; let d = document.getElementById('casEndInfo'); if (!d) { d = document.createElement('div'); d.id = 'casEndInfo'; d.style.cssText = 'margin:8px 0;padding:8px 10px;border:1px solid #ffd166;border-radius:10px;background:rgba(255,209,102,.12);font-size:13px'; bx.insertBefore(d, bx.children[1] || null); } d.innerHTML = '<b>🎰 HeataCino — pot ' + pot + ' BXP</b><br>' + esc(casTxt); } catch (e) {} };
-  [600, 1500, 3000].forEach(t => setTimeout(casShow, t));
-  setTimeout(() => { try { refShow('🎰 HeataCino — pot ' + pot + ' BXP', 'Commissie ' + comm + ' BXP (' + H.comm + '%) · ' + (winners.length ? winners.length + ' winnaar(s) vóór de Dealers, ieder ' + share + ' BXP' : 'geen tafelspeler won vóór de Dealers') + (G.casDealer != null ? ' · ' + G.players[G.casDealer].name + ' (Dealer) won' : '') + betTxt + ' — jij: ' + (net >= 0 ? '+' : '') + net + ' BXP netto · saldo ' + WAL.hp + ' BXP' + (CAS.bonus ? ' · ⭐ Volgende ronde = BONUSRONDE (Dealers zonder startkaart)' : '')); } catch (e) {} }, 1900);
+  const html = '<b>🎰 HeataCino — pot ' + pot + ' fiches</b><br>' + (wn ? (wn === S.me ? '🏆 Jij pakt de pot: +' + (pot - comm) : '🏆 ' + esc(wn) + ' pakt de pot (+' + (pot - comm) + ')') : '🎩 De Dealers winnen — het huis pakt de pot') + (comm ? ' · huis ' + comm : '') +
+    (betTxt ? '<div style="margin-top:4px">' + betTxt + '</div>' : '') +
+    '<div class="ctBank" style="margin-top:6px">' + Object.keys(S.bank).map(n => '<span class="' + (n === S.me ? 'me' : '') + (S.bank[n] > 0 ? '' : ' out') + '">' + esc(n) + ' <b>' + S.bank[n] + '</b></span>').join('') + '</div>' +
+    (S.over ? '<div style="margin-top:6px"><b>' + (meOut ? '💸 Jouw fiches zijn op — sessie voorbij na ' + S.potje + ' potjes.' : '👑 Je hebt de hele tafel leeggespeeld in ' + S.potje + ' potjes!') + '</b></div><button id="casNew" class="go" style="margin-top:6px">↺ Nieuwe sessie</button>' : '<button id="casNext" class="go" style="margin-top:6px">🎰 Volgend potje — side bets zetten</button>');
+  const show = () => { try { const bx = document.querySelector('#endBox .box'); if (!bx) return; let d = document.getElementById('casEndInfo'); if (!d) { d = document.createElement('div'); d.id = 'casEndInfo'; d.style.cssText = 'margin:8px 0;padding:8px 10px;border:1px solid #ffd166;border-radius:10px;background:rgba(10,60,30,.55);font-size:13px'; bx.insertBefore(d, bx.children[1] || null); } if (d.dataset.t == G.t0) return; d.dataset.t = G.t0; d.innerHTML = html; const nb = d.querySelector('#casNext'), nw = d.querySelector('#casNew'); if (nb) nb.onclick = casNext; if (nw) nw.onclick = () => { CAS.sess = null; casSessSave(); casNext(); }; } catch (e) {} };
+  [600, 1500, 3000].forEach(t => setTimeout(show, t));
+  if (meOut) try { xpBadge && 0; } catch (e) {}
 }
 setInterval(() => { // Speed Heat-timer (host/lokaal)
   try { const G = HX.state(); if (!G || !G.opts || !G.opts.speedHeat || G.winner != null || NET.mode === 'client') return; const lim = NET.mode === 'host' ? 3000 : 2000, cp = G.players[G.cur];
@@ -8032,7 +8101,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v70';
+const HXV = '28 dec v71';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
