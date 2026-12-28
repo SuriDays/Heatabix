@@ -604,7 +604,7 @@ setTimeout(done,9000);})();
   <label>Spelmodus <select id="sMode"><option value="classic">Heatabix Classics</option><option value="allin">All-in Mode (alle kaarten)</option><option value="heat100">Heatmode Tournament (100 HP)</option><option value="heat50">Heatmode Casual (50 HP)</option><option value="heat75">Heatmode Competitive (75 HP)</option><option value="teamheat">Team Heatmode (100 HP)</option><option value="heatplus">🔥 Heatmode+ (100 HP + Last Resort)</option><option value="teamheatplus">🔥 Team Heatmode+ (100 HP + Last Resort)</option><option value="team">👥 Team Mode (Captain — vanaf 4 spelers)</option><option value="firsted">🏛 First Edition Mode (zoals het begon)</option><option value="opmode">👑 O.P Mode (iedereen begint met O.P)</option><option value="blitz">⚡ Blitz Mode (geen beurten, geen Heat)</option><option value="dimension">🌌 Dimension Mode (4 universa)</option><option value="alliance">🤝 Alliance Mode (solo spelen, team winnen)</option><option value="shadow">🌑 Shadow Mode (Soft Jump In)</option><option value="rising">🔥 Rising Flame Mode (Flame Level ×1 t/m ×6)</option>
 <option value="infinity">♾️ Infinity Mode (spel stopt niet na een winst)</option>
 <option value="zerostart">0️⃣ Zero Start Mode (begin met 0 kaarten)</option>
-<option value="special">🎴 Special Mode (start met 1 special)</option><option value="legend">⚜ Legend Mode (geen hulp, +3 straf)</option><option value="knockout">🥊 Knockout Mode (toernooi: 20 → 10 → 7 → 4 → 2 → 1)</option><option value="beginner">🌱 Beginner Mode (eerste potje)</option><option value="dark">🌑 Dark Mode (alleen skill)</option><option value="storm">🌪️ HeatStorm Mode (Heat stopt nooit)</option><option value="speed">⚡ Speed Heat Mode (2 sec per beurt)</option><option value="survival">🛡️ Survival Mode (10 kaarten, grote Heat)</option><option value="hpmatch">💰 HP Match (inleg in BXP, 60/25/15)</option><option value="hpwta">💰 HP Match — Winner Takes All</option><option value="highrisk">🎲 High Risk Mode (BXP ×2, side bet)</option><option value="bingo">🎱 Bingo X Pisi Pisi (categorieën, iedereen tegelijk)</option><option value="heatacino">🎰 HeataCino — Casino Mode (2 Dealers)</option><option value="bingocasino">🎰 Bingo X Pisi Pisi — Casino Mode</option><option value="bixhunt">🎯 Bix Hunt Mode (verzamel 5 van een categorie)</option><option value="structure">🗿 Structure Mode (Golem centraal)</option><option value="custom">🛠 Custom Mode (eigen regels)</option></select></label>
+<option value="special">🎴 Special Mode (start met 1 special)</option><option value="legend">⚜ Legend Mode (geen hulp, +3 straf)</option><option value="knockout">🥊 Knockout Mode (toernooi: 20 → 10 → 7 → 4 → 2 → 1)</option><option value="pack80">🎁 Starter Pack (80 kaarten, voor nieuwe spelers)</option><option value="beginner">🌱 Beginner Mode (eerste potje)</option><option value="dark">🌑 Dark Mode (alleen skill)</option><option value="storm">🌪️ HeatStorm Mode (Heat stopt nooit)</option><option value="speed">⚡ Speed Heat Mode (2 sec per beurt)</option><option value="survival">🛡️ Survival Mode (10 kaarten, grote Heat)</option><option value="hpmatch">💰 HP Match (inleg in BXP, 60/25/15)</option><option value="hpwta">💰 HP Match — Winner Takes All</option><option value="highrisk">🎲 High Risk Mode (BXP ×2, side bet)</option><option value="bingo">🎱 Bingo X Pisi Pisi (categorieën, iedereen tegelijk)</option><option value="heatacino">🎰 HeataCino — Casino Mode (2 Dealers)</option><option value="bingocasino">🎰 Bingo X Pisi Pisi — Casino Mode</option><option value="bixhunt">🎯 Bix Hunt Mode (verzamel 5 van een categorie)</option><option value="structure">🗿 Structure Mode (Golem centraal)</option><option value="custom">🛠 Custom Mode (eigen regels)</option></select></label>
   <label id="lDim" hidden>Universum <select id="sDim"><option value="random">🎲 Loting</option><option value="noheat">❄️ No Heat Universe</option><option value="reverse">🔄 Reverse Universe</option><option value="silent">🤫 Silent Universe</option><option value="chaos">🎲 Chaos Universe</option></select></label>
   <label id="lTeam" hidden>Team Mode — teamgrootte <select id="sTeamSz"><option value="2">Teams van 2 spelers</option><option value="4">Teams van 4 spelers</option></select> <small class="hint">(4 spelers = 2 teams van 2 · 8 spelers = 4 teams van 2 of 2 teams van 4)</small><br><label style="display:inline">⚖ Oneven teams toestaan (Underdog-bonus: kleiner team start met 1 kaart minder — voorstel) <input type="checkbox" id="sOdd"></label> <small class="hint">Uit = er wordt automatisch een bot bijgezet zodat de teams even zijn.</small></label>
   <div id="lCustom" hidden style="border:1px solid var(--line);border-radius:10px;padding:8px;margin:6px 0"><b>🛠 Custom Mode — jouw regels</b>
@@ -615,7 +615,7 @@ setTimeout(done,9000);})();
     <label>Eigen huisregel (tekst, iedereen ziet hem bij de start) <input type="text" id="cuRule" maxlength="80" placeholder="bv. wie slipt, deelt de volgende ronde"></label>
     <p class="hint">Fase en Select Mode-kaarten kies je hierboven zoals altijd.</p></div>
   <label id="lInf" hidden>Infinity <select id="sInfPts"><option value="10">Tot 10 punten</option><option value="20" selected>Tot 20 punten</option><option value="30">Tot 30 punten</option><option value="50">Tot 50 punten</option></select> <select id="sInfMin"><option value="10">of 10 minuten</option><option value="30" selected>of 30 minuten</option><option value="60">of 1 uur</option></select></label>
-  <label id="lCas" hidden>HeataCino <select id="sCasVar"><option value="1">Variant 1: Dealers starten met 1 speciale kaart</option><option value="2">Variant 2: Dealers zonder startkaart (pure skill)</option></select> <select id="sCasStake"><option value="25">Inzet 25 BXP</option><option value="50" selected>Inzet 50 BXP</option><option value="100">Inzet 100 BXP</option><option value="200">Inzet 200 BXP</option></select> <select id="sCasComm"><option value="5">Commissie 5%</option><option value="10" selected>Commissie 10%</option><option value="15">Commissie 15%</option></select> <small class="hint">Min. 4 spelers: de laatste 2 stoelen zijn de Dealers. Verdeling van de pot = voorstel.</small></label>
+  <label id="lCas" hidden>HeataCino <select id="sCasVar"><option value="1">Variant 1: Dealers starten met 1 speciale kaart</option><option value="2">Variant 2: Dealers zonder startkaart (pure skill)</option></select> <select id="sCasStake"><option value="25">Inzet 25 BXP</option><option value="50" selected>Inzet 50 BXP</option><option value="100">Inzet 100 BXP</option><option value="200">Inzet 200 BXP</option></select> <select id="sCasComm"><option value="5">Commissie 5%</option><option value="10" selected>Commissie 10%</option><option value="15">Commissie 15%</option></select> <select id="sCasTrn"><option value="">Los potje (geen toernooi)</option><option value="sng">🏆 Sit &amp; Go (4–10, top 3 = 50/30/20%)</option><option value="bounty">🎯 Bounty Night (10% premie per speler)</option><option value="rebuy">🔁 Rebuy Rush (1 uur rebuy, dan freeze-out)</option><option value="mtc">🏟 Multi-Table Championship (24 spelers)</option><option value="dealer">🃏 Dealer Showdown (10 potjes tegen de Dealer)</option></select> <small class="hint">Min. 4 spelers: de laatste 2 stoelen zijn de Dealers. Verdeling van de pot = voorstel.</small></label>
   <label id="lAll" hidden>Teamgrootte (Alliance) <select id="sAll"><option value="2">2 per team</option><option value="3" selected>3 per team</option><option value="4">4 per team</option><option value="5">5 per team</option></select></label>
   <label>Andere spelers <small class="hint">(online max 20 · aan tafel max 10)</small> <select id="sBots"><option value="1">1 (1 tegen 1)</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option><option>13</option><option>14</option><option>15</option><option>16</option><option>17</option><option>18</option><option>19</option></select></label>
   <label>Speciale kaarten <select id="sF1"><option value="0">Uit (First Edition)</option><option value="1">Fase 1</option><option value="2">Fase 1 t/m 2</option><option value="3">Fase 1 t/m 3</option><option value="4">Fase 1 t/m 4</option><option value="5" selected>Alle fases (1 t/m 5)</option></select></label>
@@ -895,6 +895,10 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🎁 <b>Starter Pack-mode (v69)</b> — nieuwe mode met 80 kaarten voor nieuwe spelers: 44 normale kaarten, 24 functiekaarten, 4 Jokers en 8 speciale kaarten (Stop Heat, Reset, Dief, Cancel, Cloon, Abyss, Joker Shift, One Kaart).</li>
+    <li>🧠 <b>Heat IQ + rivalen (v69)</b> — profiel-tab 🧠: 5 IQ-scores per potje (Heat, Rotatie, Verbal Precision, Survival, Table Awareness) en je seizoens-IQ over de laatste 20 potjes. Jouw top 3 rivalen (na 5 potjes samen) en de titel Rivalry Breaker.</li>
+    <li>🎭 <b>Heat Theater (v69)</b> — Exodia, O.P-winsten, Heats van 50+ en Stop Heat Wins worden vanzelf als clip bewaard; in 📜 Potjes bewaar je zelf een potje. Terugkijken in het profiel.</li>
+    <li>🏆 <b>HeataCino-toernooien (v69)</b> — Sit &amp; Go, Bounty Night, Rebuy Rush, Multi-Table Championship en Dealer Showdown. Chips en BXP, nooit echt geld. Startstack 1000, blinds +50 per 3 potjes en de prijsverdeling zijn voorstellen.</li>
     <li>💰 <b>BixPoints (v68)</b>: Ricky 28-12 — één puntensysteem. Je verdient BXP met potjes, winsten en badges; je rang (Bronze → Legend) en je level (60 BXP per level) volgen uit wat je in totaal verdiend hebt. Inzet in HeataCino, HP Match en Slot Games betaal je met je BXP-saldo; uitgeven verlaagt je rang en level niet. HP is alleen nog je leven in HeatMode.</li>
     <li>🗣 <b>Heatanees-zinnen + Valse Informatie (v67)</b>: Ricky 28-12 — in de emote-balk (😀 ▾) staan vaste zinnen. ✔-zinnen («Ik heb geen Heat», «Ik heb geen A», «Ik heb geen Stop Heat», «Ik heb geen speciale kaarten», «Ik kan niet spelen») controleert de game: klopt het niet, dan krijg je +2 voor Valse Informatie (wet 7). 💬-zinnen zijn een mening en worden niet gecontroleerd. Bluffen met stilte, tempo of kaarten tonen mag altijd.</li>
     <li>💻 <b>Hacker (v66)</b>: Ricky 28-12 — tijdens een Hacker-commando (bijvoorbeeld alleen ♥) mogen alleen de Hacker-speler en een speler met Onzichtbaar iets anders spelen. Weerkaats kaatst het commando niet meer terug. Hacker, Human, O.P en Shuffle mogen nog wel altijd om de Hacker uit te schakelen.</li>
@@ -1218,6 +1222,13 @@ var HX = (function () {
     var CU = opts.custom || null;
     if (CU) deck = deck.filter(function (c) { if (c.r !== 'SP') return true; var s0 = SPEC[c.k] || {}; if (CU.noAb && s0.ab) return false; if (CU.noTrap && s0.trap) return false; if (CU.noRare && s0.rare) return false; if (CU.noHeatSp && s0.heat) return false; if (CU.off && CU.off.indexOf(c.k) >= 0) return false; return true; });
     if (opts.structure) { var gn = deck.filter(function (c) { return c.k === 'golem'; }).length; for (var gx = gn; gx < 2; gx++) deck.push({ s: '★', r: 'SP', k: 'golem', id: 97000 + gx }); shuffle(deck); } // Structure Mode: 2 Golems in het spel (voorstel)
+    if (opts.pack80) { // 🎁 Starter Pack-mode (Ricky 28-12): de 80 kaarten van het Starter Pack — 44 normaal, 24 functie, 4 Jokers, 8 speciale kaarten
+      var sp80 = [], id80 = 98000;
+      SUITS.forEach(function (s) { ['3', '4', '5', '6', '9', '10', 'Q'].forEach(function (r) { sp80.push({ s: s, r: r, id: id80++ }); }); ['3', '4', '5', '6'].forEach(function (r) { sp80.push({ s: s, r: r, id: id80++ }); }); ['A', '2', '7', '8', 'J', 'K'].forEach(function (r) { sp80.push({ s: s, r: r, id: id80++ }); }); });
+      for (var jk = 0; jk < 4; jk++) sp80.push({ s: '★', r: 'JK', id: id80++ });
+      ['stopheat', 'reset', 'dief', 'cancel', 'cloon', 'abyss', 'jshift', 'onekaart'].forEach(function (k) { sp80.push({ s: '★', r: 'SP', k: k, id: id80++ }); });
+      deck = shuffle(sp80);
+    }
     if (opts.bixhunt) deck = shuffle(deck.filter(function (c) { return c.r === 'SP' || (c.r === 'JK' ? c.id < 420 : c.id < 104); })); // Bix Hunt: 2 kaartsets + alle specials (voorstel)
     deck.forEach(function (c, i) { decks[i % 7].push(c); });
     var players = opts.names.map(function (n, i) {
@@ -5712,9 +5723,12 @@ function profEnd(G) {
     rec.hassist = (G.hAssist && G.hAssist[ME]) || 0; rec.sas = G.slipAs === ME; rec.round = G.round || 1;
     rec.rt = R.rating && R.rating.list && R.rating.list[ME] ? R.rating.list[ME].v : null; rec.mvp = !!(R.rating && R.rating.mvp === ME);
   } catch (e) {}
+  try { rec.iq = iqOf(G, rec); } catch (e) {} // 🧠 Heat IQ (goedgekeurd Ricky 28-12)
+  try { thAuto(G, rec); } catch (e) {} // 🎭 Heat Theater: grote momenten automatisch bewaren
   PROF.d.games.push(rec); if (PROF.d.games.length > 150) PROF.d.games.shift();
   PROF.d.games.forEach((g, k) => { if (g.rpl && k < PROF.d.games.length - 6) delete g.rpl; }); // herhalingen van de laatste 6 potjes bewaren
   profSave(); try { profBadge(); } catch (e) {}
+  try { if (rivalsOf().some(r => r.breaker)) xpBadge('rivalb'); } catch (e) {}
 }
 function profTotals(gl) {
   const g = gl || PROF.d.games, T = { n: g.length, w: 0, pts: 0, ms: 0, turns: 0, heatCards: 0, heatTimes: 0, maxHeat: 0, jumps: 0, knocks: 0, played: 0, specials: 0, slips: 0, sigs: 0, cards: {}, kinds: {}, modes: {}, best: 0, streak: 0, bestStreak: 0, fastWin: null, bigPts: 0, cz: 0 };
@@ -5735,7 +5749,7 @@ function profDraw() {
   const stat = (ic, v, l, cnt) => '<div class="pfS"><div class="pfI">' + ic + '</div><div class="pfV"' + (cnt != null ? ' data-c="' + cnt + '"' : '') + '>' + (cnt != null ? '0' : v) + '</div><div class="pfL">' + l + '</div></div>';
   const head = '<div class="pfHead"><div class="pfAv">' + av + '</div><div><div class="pfN">' + esc(nm) + '</div><div class="pfT">' + tt[0] + ' ' + tt[1] + '</div><div class="pfX">' + xpT + '</div></div>' +
     '<svg class="pfRing" viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.15)" stroke-width="9" fill="none"/><circle class="pfArc" cx="40" cy="40" r="32" stroke="url(#pfG)" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" data-to="' + (201 - 201 * wr / 100) + '" transform="rotate(-90 40 40)"/><defs><linearGradient id="pfG"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#ff3b1f"/></linearGradient></defs><text x="40" y="44" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">' + wr + '%</text><text x="40" y="58" text-anchor="middle" fill="#ffd9a0" font-size="8">winst</text></svg></div>';
-  const tabs = [['ov', '📊 Overzicht'], ['cards', '🃏 Kaarten'], ['heat', '🔥 Heat'], ['map', '🗺 Heatmap'], ['all', '📈 Alle stats'], ['hist', '📜 Potjes'], ['ach', '🏅 Records']].map(x => '<button data-tab="' + x[0] + '" class="' + (PROF.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('');
+  const tabs = [['ov', '📊 Overzicht'], ['cards', '🃏 Kaarten'], ['heat', '🔥 Heat'], ['map', '🗺 Heatmap'], ['all', '📈 Alle stats'], ['hist', '📜 Potjes'], ['ach', '🏅 Records'], ['iq', '🧠 IQ & rivalen'], ['th', '🎭 Heat Theater']].map(x => '<button data-tab="' + x[0] + '" class="' + (PROF.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('');
   let body = '';
   if (!T.n) body = PROF.d.games.length ? '<div class="pfEmpty">📅 Geen potjes in deze periode.</div>' : '<div class="pfEmpty">🃏 Nog geen potjes in je profiel.<br>Speel een potje — elke winst, Heat, Jump In en kaart wordt hier bijgehouden.</div>';
   else if (PROF.tab === 'ov') {
@@ -5753,13 +5767,15 @@ function profDraw() {
   } else if (PROF.tab === 'heat') {
     body = '<div class="pfGrid">' + stat('🙏', '', 'God Hands (2x op rij passende Lucky Hand)', T.gh || 0) + stat('🫀', '', 'God Hands met 1–3 kaarten', T.ghC || 0) + stat('🍀', '', 'langste reeks passende Lucky Hands', T.ghBest || 0) + stat('🔥', '', 'keer Heat gepakt', T.heatTimes) + stat('📦', '', 'kaarten uit Heat', T.heatCards) + stat('🌡️', '', 'hoogste Heat gezien', T.maxHeat) + stat('⚔️', '', 'Heat gestart', g.reduce((a, x) => a + (x.heatStart || 0), 0)) + stat('📉', T.heatTimes ? (T.heatCards / T.heatTimes).toFixed(1) : '0', 'gem. per Heat') + stat('🛡', T.n ? (T.heatTimes / T.n).toFixed(1) : '0', 'Heats per potje') + '</div>' + profHeatMore(M) +
       '<h4>Heat per potje (laatste 20)</h4><div class="pfBars">' + g.slice(-20).map((x, k) => '<div class="pfB" title="' + (x.heatCards || 0) + ' kaarten uit ' + (x.heatTimes || 0) + ' Heats"><i class="h" style="--h:' + Math.max(4, Math.min(100, (x.heatCards || 0) * 2)) + '%;animation-delay:' + (k * 40) + 'ms"></i><span>' + (x.heatCards || 0) + '</span></div>').join('') + '</div>';
+  } else if (PROF.tab === 'iq') { body = iqDraw(g);
+  } else if (PROF.tab === 'th') { body = thDraw();
   } else if (PROF.tab === 'map') { body = profMap(M, T);
   } else if (PROF.tab === 'all') { body = profAll(M, T);
   } else if (PROF.tab === 'hist') {
     body = '<div class="pfList">' + g.slice().reverse().slice(0, 60).map(x => '<div class="pfG ' + (x.won ? 'w' : x.slip ? 'l' : '') + '"><div class="pfGt"><b>' + (x.won ? '🏆 Gewonnen' : x.slip ? '💥 Geslipt' : (x.place ? x.place + 'e plaats' : 'Verloren')) + '</b> <span class="pfP">' + (x.pts > 0 ? '+' : '') + (x.pts || 0) + ' pt</span></div>' +
       '<div class="pfGs">' + esc(new Date(x.t).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · ' + esc(x.mode) + ' · ' + x.n + ' spelers · ' + ({ easy: 'Makkelijk', normal: 'Gemiddeld', legend: 'Legend' }[x.lvl] || x.lvl) + ' · ⏱ ' + pfmt(x.ms) + '</div>' +
       '<div class="pfGs">🏆 ' + esc(x.winner) + ' — ' + esc(x.kind.slice(0, 90)) + '</div><div class="pfGs">🃏 ' + (x.played || 0) + ' gespeeld · 🔥 ' + (x.heatCards || 0) + ' Heat-kaarten · 🦘 ' + (x.jumps || 0) + ' Jump In</div>' +
-      '<div class="acts"><button data-rpl="' + x.id + '"' + (x.rpl ? '' : ' disabled title="Alleen de laatste 6 potjes hebben een herhaling"') + '>🎬 Herhaling</button><button class="go" data-again="' + x.id + '">🔁 Opnieuw spelen</button></div></div>').join('') + '</div>';
+      '<div class="acts"><button data-rpl="' + x.id + '"' + (x.rpl ? '' : ' disabled title="Alleen de laatste 6 potjes hebben een herhaling"') + '>🎬 Herhaling</button><button data-ths="' + x.id + '"' + (x.rpl && !thHas(x.id) ? '' : ' disabled') + '>' + (thHas(x.id) ? '⭐ In Heat Theater' : '⭐ Bewaar in Heat Theater') + '</button><button class="go" data-again="' + x.id + '">🔁 Opnieuw spelen</button></div></div>').join('') + '</div>';
   } else {
     const rec = (ic, l, v) => '<div class="pfR"><span>' + ic + '</span><div><b>' + v + '</b><small>' + l + '</small></div></div>';
     body = '<div class="pfRec">' + rec('⚡', 'snelste winst', T.fastWin != null ? pfmt(T.fastWin) : '—') + rec('💎', 'meeste punten in 1 potje', T.bigPts) + rec('🚀', 'langste winstreak', T.bestStreak) + rec('🌡️', 'hoogste Heat', T.maxHeat) + rec('💥', 'hoogste Collapse Zone', T.cz ? 'LVL ' + T.cz + (T.cz === 6 ? ' (Ultimate)' : T.cz >= 10 ? ' (record!)' : '') : '—') + rec('📆', 'speler sinds', new Date(PROF.d.since).toLocaleDateString('nl-NL')) + rec('🤝', 'teamsignalen gestuurd', T.sigs) + rec('🔗', 'langste combo (zetten in 1 beurt)', M.h.zetMax || 0) + rec('🛡', 'hoogste Heat overleefd', M.h.survMax || 0) + rec('📦', 'meeste kaarten uit 1 Heat', M.h.takeMax || 0) + rec('🥶', 'langste verliesreeks', M.lossBest) + rec('💥', 'langste slipreeks', M.slipBest) + rec('⛓', 'Collapse Chains (5+ slips op rij)', M.chains) + '</div>';
@@ -5770,6 +5786,7 @@ function profDraw() {
   box.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { PROF.tab = b.dataset.tab; profDraw(); });
   box.querySelectorAll('[data-rpl]').forEach(b => b.onclick = () => profReplay(+b.dataset.rpl));
   box.querySelectorAll('[data-again]').forEach(b => b.onclick = () => profAgain(+b.dataset.again));
+  box.querySelectorAll('[data-thp]').forEach(b => b.onclick = () => thPlay(+b.dataset.thp)); box.querySelectorAll('[data-thx]').forEach(b => b.onclick = () => { thDel(+b.dataset.thx); profDraw(); }); box.querySelectorAll('[data-ths]').forEach(b => b.onclick = () => { thSaveGame(+b.dataset.ths); b.disabled = true; b.textContent = '⭐ Bewaard'; });
   // animaties: tellers lopen op, ring vult zich
   requestAnimationFrame(() => { const a = box.querySelector('.pfArc'); if (a) { a.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)'; a.style.strokeDashoffset = a.dataset.to; } });
   box.querySelectorAll('[data-c]').forEach(el => { const to = +el.dataset.c, t0 = performance.now(), d = 900; const f = now => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e).toLocaleString('nl-NL'); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -5916,6 +5933,54 @@ function sheetFlush() {
 }
 try { setTimeout(sheetFlush, 4000); } catch (e) {}
 
+// ---------- 🧠 HEAT IQ + ⚔️ RIVALEN (goedgekeurd Ricky 28-12) ----------
+const IQN = [['heat', 'Heat IQ', 'Hoe vaak je de Heat verdedigde in plaats van pakte'], ['rot', 'Rotatie IQ', 'Geen slips door de rotatie, geen mislukte Jump Ins'], ['verb', 'Verbal Precision IQ', 'Geen verkeerde uitspraken, klopfouten of False Finish'], ['surv', 'Survival IQ', 'Heats overleefd als je target was, en overleven met 20+ kaarten'], ['table', 'Table Awareness IQ', 'Op tijd kloppen, niets gemist, niemand laten winnen']];
+function iqOf(G, rec) {
+  const H = (G.hs && G.hs[ME]) || {}, n = k => +H[k] || 0, cl = v => Math.max(0, Math.min(100, Math.round(v)));
+  const hd = n('hDef'), hl = n('hLost'), ht = n('hTgt'), hs = n('hSurv');
+  return {
+    heat: hd + hl ? cl(100 * hd / (hd + hl)) : null,
+    rot: cl(100 - (rec.slip ? 40 : 0) - 10 * n('jumpBad')),
+    verb: cl(100 - 20 * (n('klopFout') + n('ffail') + n('pen'))),
+    surv: ht ? cl(100 * hs / ht + (n('surv20') ? 10 : 0)) : (n('surv20') ? 100 : null),
+    table: cl(100 - 30 * n('klopFout') - 20 * n('gemist') - 40 * n('slipCaused'))
+  };
+}
+function iqSeason(g) { const last = (g || PROF.d.games).filter(x => x.iq).slice(-20), o = {}; IQN.forEach(([k]) => { const v = last.map(x => x.iq[k]).filter(v => v != null); o[k] = v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; }); o.n = last.length; return o; }
+function rivalsOf(g) {
+  const games = g || PROF.d.games, R = {};
+  games.forEach(x => { const me = x.names[x.me]; x.names.forEach((nm, i) => { if (i === x.me || !nm) return; const r = R[nm] = R[nm] || { n: nm, games: 0, slips: 0, heat: 0, lost: 0, score: 0, seq: [] }; r.games++;
+    if (x.slipOn === nm || x.slipBy === nm) r.slips++; r.heat += (x.hfrom && x.hfrom[nm]) || 0; if (x.winner === nm) r.lost++; r.seq.push(x.won ? 1 : x.winner === nm ? -1 : 0); }); });
+  const list = Object.values(R).filter(r => r.games >= 5).map(r => { r.score = r.slips * 3 + Math.min(r.heat, 30) * 2 + r.lost * 2; let run = 0, best = 0; r.seq.forEach(s => { if (s === 1) { run++; best = Math.max(best, run); } else if (s === -1) run = 0; }); r.breaker = best >= 3; return r; });
+  return list.filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, 3);
+}
+function iqDraw(g) {
+  const S = iqSeason(g), last = (g || PROF.d.games).filter(x => x.iq).slice(-1)[0];
+  const bar = v => v == null ? '<small style="opacity:.6">nog geen data</small>' : '<div style="height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><i style="display:block;height:100%;width:' + v + '%;background:linear-gradient(90deg,#3ad1ff,#ff7a2a)"></i></div><b>' + v + '</b>';
+  let h = '<h4>🧠 Heat IQ — seizoen (laatste ' + S.n + ' potjes)</h4>';
+  if (!S.n) h += '<div class="pfEmpty">Speel een potje: je IQ-scores verschijnen na je eerste potje met deze versie.</div>';
+  else h += '<table class="pfT">' + IQN.map(([k, l, d]) => '<tr><td><b>' + l + '</b><br><small style="opacity:.7">' + d + '</small></td><td style="width:45%">' + bar(S[k]) + '</td><td class="n">' + (last && last.iq[k] != null ? 'laatste: ' + last.iq[k] : '') + '</td></tr>').join('') + '</table>';
+  const rv = rivalsOf(g);
+  h += '<h4>⚔️ Jouw rivalen</h4>' + (rv.length ? rv.map((r, k) => '<div class="pfG"><div class="pfGt"><b>' + ['🥇', '🥈', '🥉'][k] + ' ' + esc(r.n) + '</b>' + (r.breaker ? ' · <span style="color:#ffd76a">🏅 Rivalry Breaker</span>' : '') + '</div><div class="pfGs">' + r.games + ' potjes samen · ' + r.slips + ' slips tussen jullie · ' + r.heat + ' Heat-kaarten van ' + esc(r.n) + ' · ' + r.lost + 'x won ' + esc(r.n) + ' · rivaliteitsscore ' + r.score + '</div></div>').join('') : '<div class="pfEmpty">Iemand wordt je rivaal na minstens 5 potjes samen.</div>');
+  h += '<p class="hint">Score = slips ×3 · Heat-confrontaties ×2 · verloren onderlinge potjes ×2. Win je 3 keer op rij terwijl je rivaal meedoet, dan krijg je de titel <b>Rivalry Breaker</b>.</p>';
+  return h;
+}
+// ---------- 🎭 HEAT THEATER (goedgekeurd Ricky 28-12): je grootste momenten als replay-clip ----------
+const TH = { d: [] }; try { TH.d = JSON.parse(localStorage.getItem('hx-theater') || '[]'); } catch (e) { TH.d = []; }
+function thSave() { for (let k = 0; k < 4; k++) { try { localStorage.setItem('hx-theater', JSON.stringify(TH.d)); return; } catch (e) { TH.d.shift(); } } }
+function thHas(id) { return TH.d.some(c => c.id === id); }
+function thAdd(rec, why) { if (!rec || !rec.rpl || thHas(rec.id)) return false; TH.d.push({ id: rec.id, t: rec.t, why, names: rec.names, me: rec.me, winner: rec.winner, kind: rec.kind, maxHeat: rec.maxHeat, rpl: rec.rpl }); if (TH.d.length > 12) TH.d.shift(); thSave(); return true; }
+function thAuto(G, rec) { const k = String(rec.kind || ''); let why = null;
+  if (/EXODIA/i.test(k)) why = '🐉 Exodia'; else if (/O\.P/.test(k) && rec.won) why = '👑 O.P-winst'; else if ((rec.maxHeat || 0) >= 50) why = '🔥 Heat van ' + rec.maxHeat; else if (/StopHeat Win|Stop Heat Win|Theft/i.test(k) && rec.won) why = '🛑 Stop Heat Win'; else if (/Divine|Shuffle Win|Flow Win/i.test(k) && rec.won) why = '✨ ' + k.split('·')[0].trim();
+  if (why && thAdd(rec, why)) { try { emoShow('🎭 Heat Theater', why + ' — bewaard als clip'); } catch (e) {} } }
+function thSaveGame(id) { const g = PROF.d.games.find(x => x.id === id); if (g) thAdd(g, '⭐ Door jou bewaard'); }
+function thDel(id) { TH.d = TH.d.filter(c => c.id !== id); thSave(); }
+function thPlay(id) { const c = TH.d.find(x => x.id === id); if (!c) return; $('profBox').classList.remove('show'); RPL.ghost = { players: c.names.map(n => ({ name: n })), winner: 0, me: c.me }; RPL.f = c.rpl; RPL.i = 0; RPL.play = null; $('rplR').max = RPL.f.length - 1; $('rplR').value = 0; $('rplBox').classList.add('show'); rplDraw(); setTimeout(() => { if (!RPL.play && $('rplBox').classList.contains('show')) rplRun(); }, 500); }
+function thDraw() {
+  return '<h4>🎭 Heat Theater — je grootste momenten</h4><p class="hint">Exodia, O.P-winsten, Heats van 50+, Stop Heat Wins en andere legendarische winsten worden vanzelf bewaard. In 📜 Potjes kun je zelf een potje bewaren. Maximaal 12 clips.</p>' +
+    (TH.d.length ? TH.d.slice().reverse().map(c => '<div class="pfG w"><div class="pfGt"><b>' + esc(c.why) + '</b></div><div class="pfGs">' + esc(new Date(c.t).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · 🏆 ' + esc(c.winner) + ' · ' + esc(String(c.kind).slice(0, 80)) + '</div><div class="acts"><button class="go" data-thp="' + c.id + '">▶ Afspelen</button><button data-thx="' + c.id + '">🗑 Weg</button></div></div>').join('') : '<div class="pfEmpty">Nog geen clips. Speel een groot potje — of bewaar er zelf een in 📜 Potjes.</div>');
+}
+
 // 🏠 Menu-pauze (Ricky 27-12, schermopname: het spel liep door en schoof over het menu heen): zolang het hoofdmenu open is, staat een lokaal potje stil en is de tafel-laag verborgen.
 const MH = { on: false, q: [], g: null };
 function mhSync() {
@@ -5964,6 +6029,7 @@ function modeOpts(o) {
   if (m === 'infinity') o.infMode = { pts: +($('sInfPts') || {}).value || 20, min: +($('sInfMin') || {}).value || 30 };
   if (m === 'legend') { o.legend = true; o.lvl = 'legend'; }
   if (m === 'knockout') o.knockout = true;
+  if (m === 'pack80') { o.pack80 = true; o.fase1 = 1; o.fase = 1; o.sel = false; }
   if (m === 'beginner') { o.beginner = true; o.fase1 = 1; o.fase = 1; o.sel = false; o.lvl = 'easy'; }
   if (m === 'dark') o.dark = true;
   if (m === 'storm') o.storm = true;
@@ -5977,6 +6043,7 @@ function modeOpts(o) {
   if (m === 'custom') { try { o.custom = { hand: +$('cuHand').value || 7, heatCap: +$('cuCap').value || 0, noAb: $('cuAb').checked, noTrap: $('cuTrap').checked, noRare: $('cuRare').checked, noHeatSp: $('cuHeat').checked, off: Array.from($('cuOff').selectedOptions).map(x => x.value), rule: ($('cuRule').value || '').trim() }; } catch (e) { o.custom = { hand: 7 }; } }
   if (m === 'team') { o.oddTeams = !!($('sOdd') && $('sOdd').checked); }
   if (m === 'heatacino') { o.heatacino = { variant: +$('sCasVar').value || 1, stake: +$('sCasStake').value || 50, comm: +$('sCasComm').value || 10, bonus: !!CAS.bonus }; CAS.bonus = false; }
+  if (m === 'heatacino') { try { trnOpts(o); } catch (e) {} } else TRN.cur = false;
   if (m === 'bingo' || m === 'bingocasino') { o.bingo = true; o.allin = true; o.sel = true; o.fase = 5; o.fase1 = 2; o.casino = m === 'bingocasino'; o.hp = 0; }
   try { if ($('sFR').checked) o.firstReact = true; const tm = +$('sTime').value || 0; if (tm && !o.bingo && !o.hp) o.timeMin = tm; } catch (e) {}
   try { const hc = +$('sHc').value || 0; if (hc && !TOUR.on && NET.mode === 'local') { o.handicap = hc; o.hcFor = ME; } } catch (e) {}
@@ -6689,6 +6756,7 @@ const CAS_BETS = [ // de 14 HeataCino side bets (officieel, met multiplier) + De
 const CAS_BET = 10; // BXP per side bet (voorstel)
 function casStart(G) {
   if (!G || !G.opts.heatacino || G.casPaid || WATCH.on || !G.dealers) return; G.casPaid = true; const H = G.opts.heatacino;
+  if (G.opts.trn && TRN.on) { G.casBets = []; try { emoShow('🏆 ' + TRN_F[TRN.f][0], trnStage() + ' · potje ' + (TRN.potje + 1) + ' · blind ' + trnBlind() + ' chips'); } catch (e) {} return; }
   if (WAL.hp < H.stake + CAS_BET) { WAL.hp = 1000; refShow('💰 BXP-saldo aangevuld', 'Je had te weinig BXP — je krijgt een nieuwe start van 1000 BXP (voorstel).'); }
   WAL.hp -= H.stake; walSave(); G.casBets = [];
   const o = [['geen', 'Geen side bet']].concat(CAS_BETS.map(b => [b[0], (b[3] === 'L' ? '🌟 ' : b[3] === 'A' ? '⚡ ' : '') + b[1] + ' — ×' + b[2]]));
@@ -6823,8 +6891,67 @@ function slotSpin() {
   slotDraw();
 }
 setTimeout(() => { try { $('sSlot').onclick = slotOpen; $('slotX').onclick = () => $('slotBox').classList.remove('show'); } catch (e) {} }, 400);
+// ---------- 🏆 HEATACINO-TOERNOOIEN (goedgekeurd Ricky 28-12) — chips, geen echt geld. Startstack, blinds, veldgrootte en prijsverdeling = voorstel ----------
+const TRN_F = { sng: ['Sit & Go', 'Iedereen dezelfde startstack. Op 0 chips ben je eruit. Top 3 deelt de prijzenpot 50/30/20%.'], bounty: ['Bounty Night', 'Op elke speler staat een premie van 10% van de inleg. Wie het potje wint waarin iemand zijn laatste chips verliest, krijgt die premie.'], rebuy: ['Rebuy Rush', 'Het eerste uur mag je onbeperkt opnieuw inkopen als je op 0 staat. Daarna freeze-out: op 0 ben je eruit.'], mtc: ['Multi-Table Championship', '24 spelers aan meerdere tafels: Group Stage → Knock-out → Final Table. Lege stoelen aan jouw tafel worden aangevuld.'], dealer: ['Dealer Showdown', '10 potjes tegen de Dealer. Wie de meeste chips van de Dealer wint, wint het toernooi. HeataBet telt mee.'] };
+const TRN = { on: false, cur: false };
+function trnBlind() { return 100 + 50 * Math.floor((TRN.potje || 0) / 3); }
+function trnAlive() { return Object.keys(TRN.st).filter(n => !TRN.st[n].out); }
+function trnStage() { if (TRN.f === 'dealer') return 'potje ' + Math.min(10, TRN.potje + 1) + ' van 10'; if (TRN.f !== 'mtc') return trnAlive().length + ' spelers over'; const a = trnAlive().length; return a > 16 ? 'Group Stage (' + a + ' over)' : a > TRN.size ? 'Knock-out (' + a + ' over)' : 'Final Table (' + a + ' over)'; }
+function trnOpts(o) {
+  const f = $('sCasTrn') ? $('sCasTrn').value : ''; TRN.cur = false; if (!f) { TRN.on = false; return; }
+  const nD = o.names.length >= 4 ? 2 : 1;
+  if (!(TRN.on && TRN.f === f && !TRN.done)) { // nieuw toernooi
+    const tab = o.names.slice(0, o.names.length - nD), H = o.heatacino; if (tab.length < 2) return;
+    TRN.on = true; TRN.done = false; TRN.f = f; TRN.t0 = Date.now(); TRN.potje = 0; TRN.dealers = o.names.slice(-nD); TRN.me = o.names[0]; TRN.size = tab.length; TRN.st = {}; TRN.log = []; TRN.buy = H.stake; TRN.entries = 0;
+    let field = tab.slice(); if (f === 'mtc') { const pool = BOTS.filter(b => field.indexOf(b) < 0 && TRN.dealers.indexOf(b) < 0); let k = 1; while (field.length < 24) field.push(pool.shift() || ('Speler ' + (k++))); }
+    field.forEach(n => { TRN.st[n] = { c: 1000, out: false, dw: 0, b: Math.round(H.stake * .1), tab: tab.indexOf(n) >= 0 }; TRN.entries++; });
+    if (WAL.hp < H.stake) { WAL.hp = 1000; } WAL.hp -= H.stake; walSave();
+    try { emoShow('🏆 ' + TRN_F[f][0], 'Inleg ' + H.stake + ' BXP betaald · ' + field.length + ' spelers · startstack 1000 chips'); } catch (e) {}
+  }
+  // volgende tafel: levende spelers aan jouw tafel, bij MTC aangevuld
+  let mine = trnAlive().filter(n => TRN.st[n].tab);
+  if (TRN.f === 'mtc') { const rest = trnAlive().filter(n => !TRN.st[n].tab); while (mine.length < TRN.size && rest.length) { const n = rest.splice(Math.floor(Math.random() * rest.length), 1)[0]; TRN.st[n].tab = true; mine.push(n); } }
+  if (mine.indexOf(TRN.me) < 0) { TRN.on = false; return; }
+  mine = [TRN.me].concat(mine.filter(n => n !== TRN.me));
+  o.names = mine.concat(TRN.dealers); o.trn = TRN.f; TRN.cur = true;
+}
+function trnEnd(G) {
+  if (G.trnDone === G.t0) return; G.trnDone = G.t0;
+  const b = trnBlind(), tab = G.players.map((p, i) => i).filter(i => G.dealers.indexOf(i) < 0), win = Object.keys(G.casPlace || {}).map(Number).filter(i => G.dealers.indexOf(i) < 0), nm = i => G.players[i].name, lines = [];
+  if (TRN.f === 'dealer') {
+    tab.forEach(i => { const s = TRN.st[nm(i)]; if (!s) return; const d = win.indexOf(i) >= 0 ? b : -b; s.dw += d; s.c += d; }); lines.push(win.length ? win.map(nm).join(', ') + ' won vóór de Dealer (+' + b + ')' : 'De Dealer won van iedereen (−' + b + ')');
+  } else {
+    let pot = 0; tab.forEach(i => { const s = TRN.st[nm(i)]; if (!s) return; s.pre = s.c; const t = Math.min(b, s.c); s.c -= t; pot += t; });
+    if (win.length) { const sh = Math.floor(pot / win.length); win.forEach(i => { TRN.st[nm(i)].c += sh; }); lines.push('Pot ' + pot + ' chips → ' + win.map(nm).join(', ') + ' (+' + sh + ' ieder)'); } else lines.push('Pot ' + pot + ' chips → de Dealers (huis)');
+    const first = (() => { let w = null, best = 99; win.forEach(i => { const c = G.casPlace[i]; if (c && c.n < best) { best = c.n; w = i; } }); return w; })();
+    const aliveB = trnAlive().length, bust = tab.filter(i => TRN.st[nm(i)] && TRN.st[nm(i)].c <= 0 && !(TRN.f === 'rebuy' && Date.now() - TRN.t0 < 3600000)).length;
+    tab.forEach(i => { const n = nm(i), s = TRN.st[n]; if (!s || s.c > 0) return;
+      if (TRN.f === 'rebuy' && Date.now() - TRN.t0 < 3600000) { s.c = 1000; TRN.entries++; if (n === TRN.me) { WAL.hp = Math.max(0, WAL.hp - TRN.buy); walSave(); } lines.push('🔁 ' + n + ' koopt opnieuw in'); return; }
+      s.out = true; s.place = aliveB - bust + 1; lines.push('❌ ' + n + ' is eruit (' + s.place + 'e)');
+      if (TRN.f === 'bounty' && first != null) { const h = TRN.st[nm(first)]; h.bw = (h.bw || 0) + s.b; lines.push('🎯 Premie ' + s.b + ' BXP voor ' + nm(first)); }
+    });
+    if (TRN.f === 'mtc') trnAlive().filter(n => !TRN.st[n].tab).forEach(n => { const s = TRN.st[n]; s.c += Math.round((Math.random() * 2.2 - 1.2) * b); if (s.c <= 0) { s.out = true; s.place = trnAlive().length + 1; } }); // andere tafels (gesimuleerd, voorstel)
+  }
+  TRN.potje++;
+  const me = TRN.st[TRN.me], alive = trnAlive(), over = TRN.f === 'dealer' ? TRN.potje >= 10 : (me.out || alive.length <= 1);
+  let fin = '';
+  if (over) { TRN.done = true; TRN.on = false;
+    const rank = Object.keys(TRN.st).sort((x, y) => { const a = TRN.st[x], c = TRN.st[y]; if (TRN.f === 'dealer') return c.dw - a.dw; if (!a.out && c.out) return -1; if (a.out && !c.out) return 1; return a.out ? (a.place - c.place) || ((c.pre || 0) - (a.pre || 0)) : c.c - a.c; });
+    const pool = TRN.buy * TRN.entries, prize = TRN.f === 'bounty' ? Math.round(pool * .9) : pool, split = TRN.f === 'dealer' ? [1] : [.5, .3, .2], myPl = rank.indexOf(TRN.me) + 1;
+    let got = myPl <= split.length ? Math.round(prize * split[myPl - 1]) : 0; got += me.bw || 0; WAL.hp += got; walSave();
+    fin = '🏁 Toernooi klaar — jij werd ' + myPl + 'e van ' + rank.length + (got ? ' · prijs ' + got + ' BXP' : '') + ' · 🥇 ' + rank[0] + (rank[1] ? ' · 🥈 ' + rank[1] : '') + (rank[2] && split.length > 1 ? ' · 🥉 ' + rank[2] : '');
+    if (myPl === 1) try { xpBadge && xpBadge('trnwin'); } catch (e) {}
+  }
+  const tbl = Object.keys(TRN.st).filter(n => TRN.st[n].tab || TRN.f !== 'mtc').sort((x, y) => (TRN.f === 'dealer' ? TRN.st[y].dw - TRN.st[x].dw : TRN.st[y].c - TRN.st[x].c)).slice(0, 10).map(n => (TRN.st[n].out ? '❌ ' : '') + n + ' ' + (TRN.f === 'dealer' ? (TRN.st[n].dw >= 0 ? '+' : '') + TRN.st[n].dw : TRN.st[n].c)).join(' · ');
+  const html = '<b>🏆 ' + TRN_F[TRN.f][0] + ' — ' + (over ? 'einde' : trnStage()) + '</b><br>' + esc(lines.join(' · ')) + '<br><small>' + esc(tbl) + '</small>' + (fin ? '<br><b>' + esc(fin) + '</b>' : '<br><button id="trnNext" class="go" style="margin-top:6px">▶ Volgend toernooipotje (blind ' + trnBlind() + ')</button>');
+  const show = () => { try { const bx = document.querySelector('#endBox .box'); if (!bx) return; let d = document.getElementById('casEndInfo'); if (!d) { d = document.createElement('div'); d.id = 'casEndInfo'; d.style.cssText = 'margin:8px 0;padding:8px 10px;border:1px solid #ffd166;border-radius:10px;background:rgba(255,209,102,.12);font-size:13px'; bx.insertBefore(d, bx.children[1] || null); } if (d.dataset.t == G.t0) return; d.dataset.t = G.t0; d.innerHTML = html; const nb = d.querySelector('#trnNext'); if (nb) nb.onclick = trnNext; } catch (e) {} };
+  [600, 1500, 3000].forEach(t => setTimeout(show, t));
+}
+function trnState() { return TRN; }
+function trnNext() { try { $('endBox').classList.remove('show'); } catch (e) {} modeOpts(opts); if (!TRN.cur) return; delete opts.rematch; if (HX.state()) HX.state().players = []; start(false); }
 function casEnd(G) {
   if (!G || !G.opts.heatacino || !G.dealers || WATCH.on || G.casDone === G.t0) return; G.casDone = G.t0;
+  if (G.opts.trn && TRN.on) { try { trnEnd(G); } catch (e) { console.log('trn', e); } return; }
   const H = G.opts.heatacino, tableN = G.players.length - G.dealers.length, pot = H.stake * tableN, comm = Math.round(pot * H.comm / 100), winners = Object.keys(G.casPlace || {}).map(Number), share = winners.length ? Math.floor((pot - comm) / winners.length) : 0;
   const isDealer = G.dealers.indexOf(ME) >= 0, mine = !isDealer && winners.indexOf(ME) >= 0; let got = mine ? share : 0, betTxt = '';
   (G.casBets || []).forEach(k => { const b = CAS_BETS.find(x => x[0] === k), ok = casBetOk(G, k), win = ok ? Math.round(CAS_BET * b[2]) : 0; got += win; betTxt += ' · HeataBet ' + b[1] + ': ' + (ok ? '✅ +' + win : '❌'); });
@@ -7067,6 +7194,8 @@ document.addEventListener('pointerdown', function first() { document.removeEvent
 // ---------- XP, levels en badges (Legend Training Missions) ----------
 const BADGES = [
   ['first', '🏆 Eerste winst', 'Win je eerste potje', 50],
+  ['trnwin', '🏆 HeataCino Kampioen', 'Win een HeataCino-toernooi', 150],
+  ['rivalb', '🏅 Rivalry Breaker', 'Win 3 potjes op rij met je rivaal aan tafel', 100],
   ['survivor', '🔥 Heat Survivor', 'Overleef 50+ Heat zonder hem te pakken', 50],
   ['silent', '👻 Silent Win', 'Win een potje zonder zelf Heat te sturen', 75],
   ['slip', '🎯 Slip Setup Master', 'Win met een 1 Kaart Win (Slip Setup)', 100],
@@ -7900,7 +8029,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v68';
+const HXV = '28 dec v69';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
