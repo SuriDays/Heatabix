@@ -862,7 +862,7 @@ var HX = (function () {
     if (G.skipNext && G.skipNext[G.cur] && G.heat === 0) { G.skipNext[G.cur] = false; hs(G.cur, 'gemist'); say('⛔ ' + P(G.cur).name + ' slaat zijn beurt over (Heat Graven).'); G.prevActor = G.cur; G.cur = nextIdx(G.cur); return beginTurn(); }
     G.chaos = null; var noC = G.noChaosOnce; G.noChaosOnce = false;
     if (G.opts.dim === 'chaos' && !noC && G.heat === 0 && !G.react && !G.jump) { // Chaos Universe: elke beurt een willekeurige Chaos Regel
-      var CR = [['open', 'speel met open hand'], ['extra', 'pak eerst 1 extra kaart'], ['skip', 'sla deze beurt over'], ['any', 'je mag op alles spelen'], ['double', 'je mag 2 kaarten spelen']];
+      var CR = [['open', 'speel met open hand'], ['extra', 'pak eerst 1 extra card'], ['skip', 'sla deze beurt over'], ['any', 'je mag op alles spelen'], ['double', 'je mag 2 kaarten spelen']];
       var cr = CR[Math.floor(Math.random() * CR.length)], cp = G.cur; G.chaosSkips = G.chaosSkips || 0;
       if (cr[0] === 'skip' && G.chaosSkips >= 2) cr = CR[3];
       say('🎲 CHAOS REGEL voor ' + P(cp).name + ': ' + cr[1] + '.');
@@ -928,7 +928,7 @@ var HX = (function () {
     if (p.hand.length !== 1) { if (!p.bot) { give(pi, 2, 'kloppen zonder op 1 kaart te staan is valse informatie'); if (pi === G.cur && G.winner == null && G.phase === 'heat' && G.heat > 0 && !G.react && !G.jump) { say('Klopregel: vals geklopt in de Heat — ' + p.name + ' pakt ook de Heat en de beurt is voorbij.'); loseHeat(pi); if (G.cur === pi && G.winner == null) passTurn(1); } else if (pi === G.cur && G.winner == null) passTurn(1); else hooks.render(); } return; }
     if (p.knocked) return;
     p.knocked = true; p.last = 'klop klop klop';
-    say(p.name + ': *klop klop klop* — «Laatste kaart!»');
+    say(p.name + ': *klop klop klop* — «Last Card!»');
     hooks.render();
   }
   // Bot-niveau: 'easy' (Makkelijk), 'normal' (Normaal), 'legend' (Legend — speelt met de Heataskills)
@@ -1117,7 +1117,7 @@ var HX = (function () {
       G.phase = 'chooseSuit'; hooks.render(); return true;
     }
     if (c.r === '7' || c.r === 'K') {
-      G.ck = (G.ck || 0) + 1; // Ricky 21-12: elke 7 of K geeft recht op precies 1 extra kaart (graven)
+      G.ck = (G.ck || 0) + 1; // Ricky 21-12: elke 7 of K geeft recht op precies 1 extra card (graven)
       G.phase = 'combo'; G.free = false; G.seq++; hooks.render(); // Ricky 13-12: in een combo moet elke kaart op symbool en/of cijfer matchen (♥K-♠K-♠7-♥7), ook als je in een Free State begon
       if (G.players.some(function (q, i) { return i !== pi && q.bot && hasAb(i, 'ladder'); })) hooks.later(botLadder.bind(null, G.seq), G.opts.speed * 0.3);
       if (p.bot) hooks.later(botAct.bind(null, G.seq), G.opts.speed * 0.8);
@@ -1145,7 +1145,7 @@ var HX = (function () {
   function deckState() { // Ricky 13-12 — Played Deck States: na verloren Heat bepaalt de bovenste kaart Bound of Free State
     var rt = realTop(), bound = !!rt && !isSp(rt) && rt.r !== 'JK' && !rt.virt;
     G.free = !bound; if (bound) { G.top = rt; G.suit = rt.s; }
-    say(bound ? '🔒 BOUND STATE — bovenop ligt ' + name(rt) + ': speel op ' + rt.s + ' of ' + rt.r + ', een Boer, een toegestane speciale kaart, of zeg «Ik kan niet».' : '🔓 FREE STATE — bovenop ligt ' + (rt ? name(rt) : '—') + ' (niet symboolgebonden): kies een toegestane kaart naar keuze.');
+    say(bound ? '🔒 BOUND STATE — bovenop ligt ' + name(rt) + ': speel op ' + rt.s + ' of ' + rt.r + ', een Boer, een toegestane speciale kaart, of zeg «Can’t play».' : '🔓 FREE STATE — bovenop ligt ' + (rt ? name(rt) : '—') + ' (niet symboolgebonden): kies een toegestane kaart naar keuze.');
     return bound;
   }
   // Net (ability): na een Heat mag je 1 Heatkaart uit die Heat van het speeldeck pakken — om de ene Heat
@@ -2394,7 +2394,7 @@ var HX = (function () {
   }
 
   // ---------- Heat Exodia Ritueel ----------
-  // Exodia: aankondigen (eigen beurt, nooit in Heat) → Stop Heat → Human → Demon → Devil → Angel → God → kloppen + «Laatste kaart» → O.P = 8 punten.
+  // Exodia: aankondigen (eigen beurt, nooit in Heat) → Stop Heat → Human → Demon → Devil → Angel → God → kloppen + «Last Card» → O.P = 8 punten.
   // Mini Exodia: zonder Stop Heat = 6 punten. Alleen bij de eerste kaart mag geblokkeerd worden; vanaf de 2e kaart is het onstopbaar.
   var EXO = ['stopheat', 'human', 'demon', 'devil', 'angel', 'god', 'op'];
   function exoSet(mini) { return mini ? EXO.slice(1) : EXO; }
@@ -2432,7 +2432,7 @@ var HX = (function () {
     var p = P(pi); hs(pi, mini ? 'miniOk' : 'exoOk');
     exoSet(mini).forEach(function (k, n) {
       var x = p.hand.find(function (y) { return isSp(y) && y.k === k; }); if (!x) return;
-      if (k === 'op') say('*klop klop klop* — «Laatste kaart!»');
+      if (k === 'op') say('*klop klop klop* — «Last Card!»');
       p.hand.splice(p.hand.indexOf(x), 1); x.by = pi; G.pile.push(x); G.top = x;
       say((n + 1) + '. ' + SPEC[k].n + (k === 'demon' ? ' — ACTIVATIEPUNT, niemand kan nog stoppen' : ''));
     });
@@ -2461,7 +2461,7 @@ var HX = (function () {
   }
 
   // ---------- pakken ----------
-  function graafOk() { return G.graaf < 5 && (G.ck || 0) > (G.graafAt || 0); } // Ricky 21-12: 1 extra kaart per 7/K, max 5 per beurt
+  function graafOk() { return G.graaf < 5 && (G.ck || 0) > (G.graafAt || 0); } // Ricky 21-12: 1 extra card per 7/K, max 5 per beurt
   function drawExtra(pi, deckIdx) {
     if (G && G.m10d) return G.m10d.pi === pi ? m10Draw(pi, deckIdx) : false; // –10 (Ricky 18-12): zelf uit de maindecks pakken
     if (G && G.hpq) return false; // wacht op de HP+-keuze
@@ -2472,22 +2472,22 @@ var HX = (function () {
     if (G.phase === 'heat') { if (G.lh) return; if (G.hp) { G.heatSeqN = G.heatSeqN || 1; if (!G.lhTrack || G.lhTrack.seq !== G.heatSeqN) G.lhTrack = { seq: G.heatSeqN, hp: {}, n: {} }; if (G.lhTrack.hp[pi] == null) { hpSync(); G.lhTrack.hp[pi] = G.hp[pi]; G.lhTrack.n[pi] = P(pi).hand.length; } } return luckyHand(pi, deckIdx); }
     if (G.phase === 'combo') {
       if (G.graaf >= 5) { if (!p.bot) say('Graaf-limiet: maximaal 5x graven per beurt.'); return; }
-      if (!graafOk()) { if (!p.bot) say('Graven: per 7 of K mag je maar 1 extra kaart pakken. Speel eerst weer een 7 of K.'); return; }
+      if (!graafOk()) { if (!p.bot) say('Graven: per 7 of K mag je maar 1 extra card pakken. Speel eerst weer een 7 of K.'); return; }
       if (G.sc === pi && G.scPlays >= 1) { give(pi, 2, 'Super Combo graaf'); say('⚠ OVERTREDING — graven mag bij Super Combo alleen in set 1. ' + p.name + ' pakt +2, Super Combo deactiveert, beurt voorbij.'); G.multi = null; G.sc = null; G.scPlays = 0; G.scHeat = null; G.phase = 'normal'; G.free = false; G.prevActor = pi; G.cur = nextIdx(pi); beginTurn(); return true; } // Heataskills Super Combo F5 #1
       checkKnocks(pi); var g = drawOne(deckIdx); if (g) p.hand.push(g); G.graaf++; G.graafAt = G.ck || 0; p.knocked = false;
       hs(pi, 'graaf'); say(p.name + ' graaft (' + G.graaf + '/5).'); hooks.render(); return;
     }
-    var ddOk = hasAb(pi, 'doubledraw') && G.drew && G.phase === 'afterDraw' && (G.drewN || 1) < 2; // Double Draw (Ricky 18-12): max 2 extra kaarten per beurt
+    var ddOk = hasAb(pi, 'doubledraw') && G.drew && G.phase === 'afterDraw' && (G.drewN || 1) < 2; // Double Draw (Ricky 18-12): max 2 extra carden per beurt
     if ((G.drew || G.phase !== 'normal') && !ddOk) return;
-    if (lhUsed(pi) && G.postHeat !== pi) { if (!p.bot) say('Je hebt deze beurt al Lucky Hand gepakt — 1x Lucky Hand óf 1x Extra Kaart per beurt.'); return; }
-    if (G.postHeat === pi) { G.postHeat = null; say('🃏 ' + p.name + ' pakt na de Heat nog een Extra Kaart (mag altijd na het pakken van de Heat).'); } // Ricky 14-12
+    if (lhUsed(pi) && G.postHeat !== pi) { if (!p.bot) say('Je hebt deze beurt al Lucky Hand gepakt — 1x Lucky Hand óf 1x Extra Card per beurt.'); return; }
+    if (G.postHeat === pi) { G.postHeat = null; say('🃏 ' + p.name + ' pakt na de Heat nog een Extra Card (mag altijd na het pakken van de Heat).'); } // Ricky 14-12
     checkKnocks(pi);
     var c = drawOne(deckIdx); if (!c) return;
-    p.hand.push(c); p.knocked = false; G.drewN = ddOk ? 2 : 1; G.drew = true; G.drawn = c; G.phase = 'afterDraw'; if (ddOk) say('🃏🃏 Double Draw — ' + p.name + ' pakt een 2e extra kaart.');
-    say(p.name + ' pakt een Extra Kaart van maindeck ' + (deckIdx + 1) + (G.hack && hackHits(pi) ? ' en toont hem (Hacker): ' + name(c) : '') + '.');
+    p.hand.push(c); p.knocked = false; G.drewN = ddOk ? 2 : 1; G.drew = true; G.drawn = c; G.phase = 'afterDraw'; if (ddOk) say('🃏🃏 Double Draw — ' + p.name + ' pakt een 2e extra card.');
+    say(p.name + ' pakt een Extra Card van maindeck ' + (deckIdx + 1) + (G.hack && hackHits(pi) ? ' en toont hem (Hacker): ' + name(c) : '') + '.');
     hooks.render();
   }
-  function lhUsed(pi) { return !!(G && G.lhBy && G.lhBy.pi === pi); } // 1x Lucky Hand óf 1x Extra Kaart per beurt (Ricky 05-12)
+  function lhUsed(pi) { return !!(G && G.lhBy && G.lhBy.pi === pi); } // 1x Lucky Hand óf 1x Extra Card per beurt (Ricky 05-12)
   function luckyHand(pi, deckIdx) {
     var p = P(pi); if (checkKnocks(pi)) return;
     G.lhBy = { pi: pi, t: G.turns };
@@ -2520,7 +2520,7 @@ var HX = (function () {
       G.prevActor = pi; G.cur = pi; beginTurn(); return true;
     }
     if (G.lhStreak) G.lhStreak[pi] = 0;
-    G.lhHidden = (G.lhHidden || 0) + 1; // Ricky 28-12: de Lucky Hand-kaart telt mee in de Heat (Heat 60 = 60 kaarten, niet 61); daarna mag je zelf nog een Extra Kaart pakken uit het maindeck dat je kiest
+    G.lhHidden = (G.lhHidden || 0) + 1; // Ricky 28-12: de Lucky Hand-kaart telt mee in de Heat (Heat 60 = 60 kaarten, niet 61); daarna mag je zelf nog een Extra Card pakken uit het maindeck dat je kiest
     return loseHeat(pi);
   }
   // Heat Graven Verbod (Lore #29): met 10+ kaarten eerst verdedigen. Heat Expose: bij 20+ kaarten mag de tafel het controleren
@@ -2647,7 +2647,7 @@ var HX = (function () {
   }
   function loseHeat(pi) {
     G.heatSeqN = G.heatSeqN || 1;
-    G.postHeat = pi; // Ricky 14-12: na het pakken van de Heat mag je nog een Extra Kaart pakken
+    G.postHeat = pi; // Ricky 14-12: na het pakken van de Heat mag je nog een Extra Card pakken
     if (G.sentTo && G.sentTo.to === pi) G.sentTo = null;
     // Heat Graven Verbod (Ricky 05-12): vanaf 30+ kaarten MOET je Heat spelen als je het hebt (verdedigen of aanvallen). Handhaving = HEAT EXPOSE door de tafel.
     var dp = P(pi), dig = dp.hand.length >= 30 && hasDefense(pi), hn0 = G.heat;
@@ -2685,7 +2685,7 @@ var HX = (function () {
     var p = P(pi), n = G.heat, deBy = G.lastHeat ? G.lastHeat.by : null;
     try { hsHeatCheck(); G.hsLoser = pi; hs(pi, 'hLost'); hs(pi, 'hCards', G.heat); hsMax(pi, 'takeMax', G.heat); if (deBy != null && deBy !== pi) { var hr = hsR(pi); hr.from = hr.from || {}; hr.from[deBy] = (hr.from[deBy] || 0) + 1; } } catch (e) {}
     heatAssist(pi, deBy);
-    if (G.lhHidden > 0) { n = Math.max(0, n - G.lhHidden); say((G.lhHidden === 1 ? 'De Lucky Hand telt mee' : 'De ' + G.lhHidden + ' Lucky Hands tellen mee') + ': ' + p.name + ' pakt nog ' + n + ' (samen ' + (n + G.lhHidden) + '). Daarna mag hij zelf nog een Extra Kaart pakken.'); }
+    if (G.lhHidden > 0) { n = Math.max(0, n - G.lhHidden); say((G.lhHidden === 1 ? 'De Lucky Hand telt mee' : 'De ' + G.lhHidden + ' Lucky Hands tellen mee') + ': ' + p.name + ' pakt nog ' + n + ' (samen ' + (n + G.lhHidden) + '). Daarna mag hij zelf nog een Extra Card pakken.'); }
     var mu = abCard(pi, 'muur'); if (mu && G.heat > 20) { p.ab.splice(p.ab.indexOf(mu), 1); G.pile.splice(Math.max(0, G.pile.length - 1), 0, mu); say('🧱 De Muur van ' + p.name + ' breekt (Heat boven 20).'); }
     heatOver();
     var de = abCard(pi, 'doubleedge');
@@ -2706,7 +2706,7 @@ var HX = (function () {
     if (G.hp && n === 1 && hasAb(pi, 'water')) { G.hpMuur = G.hpMuur || {}; G.hpMuur[pi] = true; } // Water mag ook 1 kaart = 1 HP (Ricky 15-12)
     G.lostEv = { pi: pi, n: n, heat: hn0, by: G.lastHeat && G.lastHeat.by != null ? G.lastHeat.by : null, card: G.lastHeat && G.lastHeat.c ? name(G.lastHeat.c) : '', seq: (G.lostSeq = (G.lostSeq || 0) + 1), turn: G.turns || 0 }; // Ricky 15-12: duidelijk tonen wie de Heat verliest
     if (G.lostEv.by != null && G.lostEv.by !== pi) sentTo(pi, G.lostEv.by, '💥 je verloor de Heat — ' + n + ' kaarten gepakt', 'lost');
-    say(p.name + ': «Ik kan niet» — kan niet verdedigen en pakt de Heat: ' + n + ' kaarten.' + (n >= 20 ? ' (Deck Split Rule)' : '') + ' 💥 HEAT COLLAPSE.' + (czLevel(n) ? ' [' + czName(czLevel(n)) + ' LVL ' + czLevel(n) + ']' : '') + (n > CZ_REC ? ' 🏆 NIEUW RECORD: meer dan ' + CZ_REC + ' kaarten!' : '') + (n >= 30 ? ' 🧠 EINSTEIN STATE — ' + p.name + ' heeft nu ' + p.hand.length + ' kaarten: meer kaarten = meer controle, niet meer chaos. Kies drie doelen.' : '')); G.lastCollapse = pi; G.collapseBy = G.collapseBy || {}; G.collapseBy[pi] = G.lastHeat ? G.lastHeat.by : null; if (G.opts.teamMode && G.capt && G.heatStart != null && teamOf(G.heatStart) !== teamOf(pi)) assist(G.heatStart, 'heat');
+    say(p.name + ': «Can’t play» — kan niet verdedigen en pakt de Heat: ' + n + ' kaarten.' + (n >= 20 ? ' (Deck Split Rule)' : '') + ' 💥 HEAT COLLAPSE.' + (czLevel(n) ? ' [' + czName(czLevel(n)) + ' LVL ' + czLevel(n) + ']' : '') + (n > CZ_REC ? ' 🏆 NIEUW RECORD: meer dan ' + CZ_REC + ' kaarten!' : '') + (n >= 30 ? ' 🧠 EINSTEIN STATE — ' + p.name + ' heeft nu ' + p.hand.length + ' kaarten: meer kaarten = meer controle, niet meer chaos. Kies drie doelen.' : '')); G.lastCollapse = pi; G.collapseBy = G.collapseBy || {}; G.collapseBy[pi] = G.lastHeat ? G.lastHeat.by : null; if (G.opts.teamMode && G.capt && G.heatStart != null && teamOf(G.heatStart) !== teamOf(pi)) assist(G.heatStart, 'heat');
     if (n >= 4 && p.hand.length && Math.random() < 0.15) { // Expose Regel: tijdens het pakken van de Heat valt soms een kaart open (kans = voorstel)
       var fc = p.hand[p.hand.length - 1 - Math.floor(Math.random() * Math.min(n, p.hand.length))], pool = [name(fc)];
       for (var gi = 0; gi < 40 && pool.length < 4; gi++) { var dc = G.decks[gi % 7][Math.floor(Math.random() * Math.max(1, G.decks[gi % 7].length))]; if (dc && pool.indexOf(name(dc)) < 0) pool.push(name(dc)); }
@@ -2820,7 +2820,7 @@ var HX = (function () {
   var OP_NO = ['op', 'opab', 'opdestroy', 'royalq', 'royal10', 'omni', 'echo'];
   function opSpecs(pi, c) { return Object.keys(SPEC).filter(function (k) { var s0 = SPEC[k]; if (OP_NO.indexOf(k) >= 0 || s0.out || s0.ab || s0.trap || s0.rare) return false; try { return funcOk({ r: 'SP', k: k, id: c ? c.id : 0, s: '★' }, pi); } catch (e) { return false; } }); }
   // 🗣 Heatanees-zinnen (Ricky 28-12): vaste zinnen online; de game weet de waarheid — een feitelijke zin die niet klopt = Valse Informatie (+2)
-  var TALK = { noheat: 'Ik heb geen Heat', noace: 'Ik heb geen A', nostop: 'Ik heb geen Stop Heat', cant: 'Ik kan niet spelen', nospec: 'Ik heb geen speciale kaarten' };
+  var TALK = { noheat: 'No Heat', noace: 'No Ace', nostop: 'No Stop Heat', cant: 'Can’t play', nospec: 'No special cards' };
   function talkTrue(pi, key) {
     var h = P(pi).hand;
     if (key === 'noheat') return !h.some(function (c) { return isHeatBasic(c) || (isSp(c) && !!SPEC[c.k].heat); });
@@ -2875,7 +2875,7 @@ var HX = (function () {
   function customTxt(cu) { var t = []; t.push((cu.hand || 7) + ' startkaarten'); if (cu.heatCap) t.push('Heat max ' + cu.heatCap); if (cu.noAb) t.push('geen abilities'); if (cu.noTrap) t.push('geen trapkaarten'); if (cu.noRare) t.push('geen Rare Cards'); if (cu.noHeatSp) t.push('geen Speciale Heatkaarten'); if (cu.off && cu.off.length) t.push(cu.off.length + ' kaart(en) uit'); if (cu.rule) t.push('huisregel: «' + String(cu.rule).slice(0, 80) + '»'); return t.join(' · '); }
   // ---------- Team Mode: kaarten tonen bij de start, daarna max 5 emoji's (Ricky 05-12) ----------
   var TSIG = ['🏁', '👍', '👎', '🎴', '🔥', '🌋', '🧯', '🛡', '🛑', '🔄', '♻️', '🌡️', '🎯', '🔍', '💪', '🤔', '✋', '🖐', '🧬', '👑', '⚡', '🃏', '1️⃣', '2️⃣', '3️⃣', '🆘', '✅', '❌', '⏳', '🤝', '🤷', '🙅', '👆', '♠️', '♣️', '❤️', '♦️'];
-  var TSIG_T = { '🏁': 'ik kan winnen', '👍': 'ik heb goede kaarten', '👎': 'ik heb slechte kaarten', '🎴': 'ik heb veel speciale kaarten', '🧯': 'gooi geen Heat', '🔄': 'reset mij', '♻️': 'reset mij of zet me op 1 kaart', '🌡️': '… is heet', '🔍': 'heb je O.P?', '💪': 'heb je sterke kaarten?', '🤔': 'kan je winnen?', '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'ik heb Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'val … aan', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'ik kan niet', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
+  var TSIG_T = { '🏁': 'ik kan winnen', '👍': 'ik heb goede kaarten', '👎': 'ik heb slechte kaarten', '🎴': 'ik heb veel speciale kaarten', '🧯': 'gooi geen Heat', '🔄': 'reset mij', '♻️': 'reset mij of zet me op 1 kaart', '🌡️': '… is heet', '🔍': 'heb je O.P?', '💪': 'heb je sterke kaarten?', '🤔': 'kan je winnen?', '🔥': 'ik heb Heat', '🌋': 'gooi Heat', '🛡': 'ik kan verdedigen', '🛑': 'ik heb Stop Heat', '✋': 'Cancel / wacht', '🖐': 'Dief', '🧬': 'Cloon', '👑': 'O.P / sterke kaart', '⚡': 'combo / Blitz', '🃏': 'special', '1️⃣': '1 kaart', '2️⃣': '2 kaarten', '3️⃣': '3 kaarten', '🆘': 'help mij', '✅': 'ja / oké', '❌': 'nee', '⏳': 'wacht nog', '🎯': 'val … aan', '🤝': 'Slip Assist', '🤷': 'ik weet het niet', '🙅': 'can’t play', '👆': 'mag ik spelen?', '♠️': 'schoppen', '♣️': 'klaveren', '❤️': 'harten', '♦️': 'ruiten' };
   // Team Mode (Ricky 14-12): voordat de game begint mag je kaarten wisselen met je teamgenoot — en niemand mag winnen in zijn eerste zet
   function firstSet(pi) { var n = (G.turnsOf && G.turnsOf[pi]) || 0; return n === 0 || (n === 1 && G.cur === pi); }
   var TSWAP_MAX = 3; // VOORSTEL: max 3 wissels per speler
@@ -3071,8 +3071,8 @@ var HX = (function () {
       return true;
     }
     if (G.phase === 'symbool') { say(p.name + ' stopt met Symbool.'); G.free = true; return passTurn(1); }
-    if (!G.drew && !lhUsed(pi)) { say(p.name + ': «Ik kan niet» — zonder eerst te pakken (Actieregel).'); penalty(pi, 2, 'Actieregel overtreden'); return passTurn(1); }
-    say(p.name + ': «Ik kan niet.»'); p.last = 'ik kan niet';
+    if (!G.drew && !lhUsed(pi)) { say(p.name + ': «Can’t play» — zonder eerst te pakken (Actieregel).'); penalty(pi, 2, 'Actieregel overtreden'); return passTurn(1); }
+    say(p.name + ': «Can’t play.»'); p.last = 'can’t play';
     return passTurn(1);
   }
 
@@ -3517,7 +3517,7 @@ var HX = (function () {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
     if (G.sc === pi && (G.scPlays || 0) < 2 && left === 1) return -500; // Super Combo: niet uitgaan vóór set 3 (overtreding)
     if (left === 1) return isWin(c) ? 100 : 1;
-    if (left === 2 && lvl() !== 'easy' && G.sc !== pi && deadAfter(pi, c)) return -120; // liever een extra kaart pakken dan vastlopen op 1 kaart waarmee je niet uit kunt
+    if (left === 2 && lvl() !== 'easy' && G.sc !== pi && deadAfter(pi, c)) return -120; // liever een extra card pakken dan vastlopen op 1 kaart waarmee je niet uit kunt
     if (left === 3 && lvl() !== 'easy' && p.hand.filter(function (x) { return x !== c; }).every(function (x) { return !isWin(x); })) s -= 40; // houd minstens één eindkaart
     if (left === 2 && isWin(c)) s -= 5;
     if (G.sc === pi && lvl() !== 'easy') { var scS = scBotScore(pi, c, left); if (scS != null) return scS; }
@@ -3602,7 +3602,7 @@ var HX = (function () {
   function flowSrc(pi) { var src = null; for (var s = 1; s < G.players.length; s++) { var i = nextIdx(pi, s); if (!invis(i) && !isOut(i)) src = i; } return src; } // Flow: jij krijgt de hand van de laatste deelnemer in de rotatie (de speler achter jou)
   // 🧠 Leren van jou (Ricky 14-12): de bots onthouden welke soort kaart jij speelt in welke situatie en spelen die stijl na
   // Team Mode (Ricky 14-12): wint de Captain, dan is het potje direct voorbij — wint de Co-Captain, dan gaat het door. Snel en minder punten, of lang en veel punten.
-  // Legend-Captain kiest «lang»: staat zijn Co-Captain er dichtbij en is de tafel veilig, dan wacht hij (Extra Kaart + «Ik kan niet») tot de Co-Captain gewonnen heeft — maximaal 2x per potje
+  // Legend-Captain kiest «lang»: staat zijn Co-Captain er dichtbij en is de tafel veilig, dan wacht hij (Extra Card + «Can’t play») tot de Co-Captain gewonnen heeft — maximaal 2x per potje
   function capWait(pi) {
     if (!G.opts.teamMode || !G.capt || lvl() !== 'legend' || G.phase !== 'normal' || G.heat > 0 || G.drew || G.lock) return false;
     var tm = teamOf(pi), co = G.cocapt[tm]; if (G.capt[tm] !== pi || co == null || isOut(co) || (G.coWon && G.coWon[tm])) return false;
@@ -3751,7 +3751,7 @@ var HX = (function () {
       }
       if (score(pi, cards[0]) > -10) return play(pi, cards[0].id, botChoice(pi, cards[0]));
     }
-    if (lhUsed(pi)) return cannot(pi); // al Lucky Hand gepakt deze beurt: geen Extra Kaart meer
+    if (lhUsed(pi)) return cannot(pi); // al Lucky Hand gepakt deze beurt: geen Extra Card meer
     var ed = (G.eye && G.eye[pi]) || 0, et = eyeTop(pi);
     drawExtra(pi, et && legal(pi, et) ? ed : Math.floor(Math.random() * 7));
     G.seq++; var s3 = G.seq;
