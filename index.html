@@ -896,6 +896,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🔮 <b>Omni (v73)</b> — Jump In mag ook met Omni: Omni wordt precies de kaart waarop je inspringt. Tijdens Hacker mag je Omni altijd spelen.</li>
     <li>🃏 <b>Heat pakken (v72)</b> — de Lucky Hand-kaart telt mee in de Heat: Heat 60 = samen 60 kaarten (niet meer 61). Daarna mag je zelf nog een Extra Kaart pakken, uit het maindeck dat je kiest.</li>
     <li>💰 <b>Casino-uitbreiding (v72)</b> — Jackpot (1% van elke inzet, wie met Exodia wint krijgt hem) · 🛡 Verzekering na de deal (de helft van je inzet, betaalt 2 tegen 1 als een Dealer wint) · 💎 VIP-tafel vanaf 2.500 fiches (inzet ×4, fiches 50–500, max 1.000 per side bet) · 🔐 Casinokluis in je profiel (beste sessie, grootste pot, beste side bet, jackpots).</li>
     <li>🎰 <b>HeataCino als echt casino (v71)</b> — je speelt met fiches (nepgeld): kies vooraf met hoeveel iedereen begint en de inzet per potje. Voor elk potje kom je aan de side-bet-tafel: per side bet zie je wat hij doet, waarom hij zoveel betaalt en wat je terugkrijgt. Max 3 side bets, zelf je fiches kiezen (10/25/50/100); pas na 'Deal' of 'Geen side bet' begint het potje. De winnaar pakt de hele pot, wint een Dealer dan pakt het huis hem. Wie op 0 staat, is eruit; de sessie loopt tot jouw fiches op zijn of die van de rest. Dealer 1 begint met O.P + 6 kaarten, Dealer 2 met 7 random — of iedereen 7 random.</li>
@@ -1595,7 +1596,9 @@ var HX = (function () {
   // Hacker geldt voor iedereen behalve de Hacker zelf (en Onzichtbaar), tot de Hacker weer aan de beurt is
   function hackHits(pi) { return !!G.hack && (pi !== G.hack.by || G.hack.self) && G.hack.free !== pi && !invis(pi); }
   function hacked(pi, c) {
-    if (!G.hack || !hackHits(pi)) return false; // Ricky 28-12: alleen de Hacker-speler en Onzichtbaar zijn vrij; Weerkaats kaatst de Hacker niet meer terug
+    if (!G.hack || !hackHits(pi)) return false;
+    if (isSp(c) && c.k === 'omni') return false; // Ricky 29-12: Omni mag je altijd gebruiken tijdens Hacker
+    // // Ricky 28-12: alleen de Hacker-speler en Onzichtbaar zijn vrij; Weerkaats kaatst de Hacker niet meer terug
     if (isSp(c) && G.hack.by !== pi && ['hacker', 'human', 'op', 'shuffle'].indexOf(c.k) >= 0 && !G.hackRaw) { G.hackRaw = true; var hr = hacked(pi, c); G.hackRaw = false; if (hr) return false; } // Hacker Counter Protocol: deze kaarten mogen altijd om de Hacker uit te schakelen
     var m = G.hack.cmd, hh = isHeatBasic(c) || (isSp(c) && !!SPEC[c.k].heat);
     if (c.r === 'J') return true; // Boer verboden tijdens Hacker
@@ -3244,12 +3247,12 @@ var HX = (function () {
   function setNoJump(pi, off) { if (!G || pi == null) return false; G.noJump = G.noJump || {}; G.noJump[pi] = !!off; say('🦘 ' + P(pi).name + ' zet Jump In ' + (off ? 'UIT — hij doet niet meer mee aan Jump In-momenten.' : 'weer AAN.')); hooks.render(); return true; } // Ricky 15-12: Jump In als knop, per speler uit te zetten
   function offerJump(pi, c, steps, blocked) {
     var cands = [];
-    G.players.forEach(function (p, i) { if ((p.hand.length < 2 && !(p.hand.length === 1 && hasAb(i, 'jumpinx') && p.knocked)) || isOut(i) || i === blocked || (G.noJump && G.noJump[i])) return; /* Ricky 14-12: Jump In op jezelf mag weer — daarna is gewoon de speler na jou aan de beurt (geen combo) */ var m = p.hand.find(function (x) { return x.r === c.r && (x.s === c.s || (hasAb(i, 'mirror') && !isSp(x) && color(x.s) && color(x.s) === color(c.s))); }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null); /* Ricky 18-12: Jump In met speciale kaarten (Royal Queen / Royal 10) mag niet meer — buiten je beurt ingrijpen met een special kan alleen via Blitz */ if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
+    G.players.forEach(function (p, i) { if ((p.hand.length < 2 && !(p.hand.length === 1 && hasAb(i, 'jumpinx') && p.knocked)) || isOut(i) || i === blocked || (G.noJump && G.noJump[i])) return; /* Ricky 14-12: Jump In op jezelf mag weer — daarna is gewoon de speler na jou aan de beurt (geen combo) */ var m = p.hand.find(function (x) { return x.r === c.r && (x.s === c.s || (hasAb(i, 'mirror') && !isSp(x) && color(x.s) && color(x.s) === color(c.s))); }) || (hasAb(i, 'mirror') ? p.hand.find(function (x) { return !isSp(x) && x.r === c.r && color(x.s) && color(x.s) === color(c.s); }) : null); /* Ricky 18-12: Jump In met speciale kaarten (Royal Queen / Royal 10) mag niet meer — buiten je beurt ingrijpen met een special kan alleen via Blitz */ if (!m && !isSp(c) && !c.virt) m = p.hand.find(function (x) { return isSp(x) && x.k === 'omni'; }); /* Ricky 29-12: Jump In mag ook met Omni — Omni wordt die kaart */ if (m) cands.push({ i: i, card: m, self: i === pi }); }); // Mirror: Jump In op kleur (rood ♥♦ / zwart ♠♣)
     if (!cands.length) return passTurn(steps);
     var human = cands.find(function (x) { return x.i === 0 && !P(0).bot; }), fast = null, jh = {}, anyJ = false;
     if (G.opts.hotseat) human = null;
     cands.forEach(function (x) { if (!P(x.i).bot && !G.opts.hotseat) { jh[x.i] = { id: x.card.id, self: x.self }; anyJ = true; } });
-    cands.forEach(function (x) { if (!P(x.i).bot) return; if (lvl() !== 'easy' && deadAfter(x.i, x.card)) return; /* Dead End Awareness */ if (lvl() !== 'easy' && P(nextIdx(x.i)).hand.length === 1 && !(G.opts.teamMode && G.capt && teamOf(nextIdx(x.i)) === teamOf(x.i))) return; /* Skill #17 Jump-In Timing: nooit Jump In als de speler direct na jou 1 kaart heeft */ if (Math.random() >= (lvl() === 'easy' ? (x.self ? 0.4 : 0.2) : lvl() === 'legend' ? 0.97 : (x.self ? 0.85 : 0.55))) return; x.t = 500 + Math.random() * 1000; if (!fast || x.t < fast.t) fast = x; });
+    cands.forEach(function (x) { if (!P(x.i).bot) return; if (isSp(x.card) && x.card.k === 'omni' && P(x.i).hand.length > 3) return; /* bots bewaren Omni tot het einde */ if (lvl() !== 'easy' && deadAfter(x.i, x.card)) return; /* Dead End Awareness */ if (lvl() !== 'easy' && P(nextIdx(x.i)).hand.length === 1 && !(G.opts.teamMode && G.capt && teamOf(nextIdx(x.i)) === teamOf(x.i))) return; /* Skill #17 Jump-In Timing: nooit Jump In als de speler direct na jou 1 kaart heeft */ if (Math.random() >= (lvl() === 'easy' ? (x.self ? 0.4 : 0.2) : lvl() === 'legend' ? 0.97 : (x.self ? 0.85 : 0.55))) return; x.t = 500 + Math.random() * 1000; if (!fast || x.t < fast.t) fast = x; });
     G.jump = { from: pi, card: c, steps: steps, human: human ? human.card.id : null, self: !!(human && human.self), humans: jh, seq: ++G.seq };
     hooks.render();
     var s = G.jump.seq, wait = anyJ ? slowW(G.opts.online ? 3500 : 1800) : 0;
@@ -3259,7 +3262,7 @@ var HX = (function () {
   function doJump(pi, cardId) {
     if (!G.jump || (G.noJump && G.noJump[pi])) return false;
     var p = P(pi), c = p.hand.find(function (x) { return x.id === cardId; });
-    var rqJ = !!(c && isSp(c) && ((c.k === 'royalq' && G.jump.card.r === 'Q') || (c.k === 'royal10' && G.jump.card.r === '10')) && !isSp(G.jump.card)), jcs = G.jump.card.s, jcr = G.jump.card.r; // Royal Queen: Jump In op een Vrouw (Q)
+    var rqJ = !!(c && isSp(c) && ((c.k === 'royalq' && G.jump.card.r === 'Q') || (c.k === 'royal10' && G.jump.card.r === '10') || c.k === 'omni') && !isSp(G.jump.card)), omJ = !!(c && isSp(c) && c.k === 'omni' && rqJ), jcs = G.jump.card.s, jcr = G.jump.card.r; // Royal Queen: Jump In op een Vrouw (Q)
     if (!c || (!rqJ && c.r !== G.jump.card.r) || (!rqJ && c.s !== G.jump.card.s && !(hasAb(pi, 'mirror') && color(c.s) && color(c.s) === color(G.jump.card.s))) || (p.hand.length < 2 && !(p.hand.length === 1 && hasAb(pi, 'jumpinx') && p.knocked))) { if (!p.bot) { give(pi, 2, 'verkeerde Jump In'); hooks.render(); } return false; }
     G.jump_from = G.jump.from; var jSteps = G.jump.steps; if (checkKnocks(pi)) return true; G.jump = null;
     if (G.loop || G.heaven || ((G.opts.shadow || G.opts.softJump) && !G.heat && G.phase !== 'heat')) {
@@ -3271,11 +3274,12 @@ var HX = (function () {
     botKnock(pi);
     var selfJ = pi === G.jump_from; rtAdd(pi, 'jump'); hs(pi, 'jump'); rtAll(pi);
     if (!p.hand.length) { G.jStorm = pi; say('🌪 JUMP-IN STORM — ' + p.name + ' wint met een Jump In als laatste kaart (Jump In X).'); return win(pi, 'normal', c); } // Ricky 11-12
+    if (omJ) say('🔮 OMNI JUMP IN — Omni wordt ' + jcr + jcs + '.');
     say('JUMP IN! ' + p.name + ' speelt ook ' + name(c) + (selfJ ? ' — op zichzelf.' : ' — de rotatie gaat verder vanaf ' + p.name + '.'));
     if (!selfJ) say(P(G.jump_from).name + ' is onderschept en mag zijn Jump In niet meer doen.');
     G.cur = pi; G.free = false; G.phase = 'normal';
     if (hasAb(pi, 'jumpinx') && p.hand.length) { say('Jump In X — ' + p.name + ' mag nog een kaart op symbool spelen (geen Heat).'); G.prevActor = pi; beginTurn(); G.jumpX = pi; return true; }
-    return offerJump(pi, c, 1, selfJ ? null : G.jump_from);
+    return offerJump(pi, rqJ ? G.top : c, 1, selfJ ? null : G.jump_from);
   }
 
   // ---------- Moon (Select Mode-ability): 3x Jump In met elke kaart, van waar je wilt, wanneer je wilt ----------
@@ -4966,7 +4970,7 @@ var KU = {
   royalq: ['Rare Endgame Card: speelt op alles behalve Heat en telt als Vrouw (Q).', 'Winst als laatste kaart = 3 punten. Jump In met Royal Queen mag niet meer (sinds 18-12: Jump In met speciale kaarten kan alleen via Blitz). Geen speciale bescherming (Dief, Cloon, Cancel en Freeze werken wel). Niet als offer.', '—'],
   royal10: ['Rare Endgame Card (Select Mode): speelt op alles behalve Heat en telt als 10.', 'Broer van Royal Queen. Winst als laatste kaart = 3 punten. Jump In met Royal 10 mag niet meer (sinds 18-12: Jump In met speciale kaarten kan alleen via Blitz). Geen speciale bescherming (Dief, Cloon, Cancel en Freeze werken wel). Niet als offer.', 'Voorstel — Ricky 14-12-2026'],
   deadly: ['Trapkaart — The Last-Card Showdown: iedereen gaat naar 1 kaart en klopt; daarna 3, 2, 1, OPEN en wie als eerste zijn laatste normale kaart legt, wint.', 'De speler vóór de activator krijgt de verantwoordelijkheid: hij pakt een Boer (maindeck of speeldeck) en legt hem op tafel, pakt daarna een willekeurige kaart en legt die open — dat symbool telt. Iedereen die na de eerste komt pakt 5 kaarten (No Mercy). Is de eerste kaart geen normale kaart (bijv. een 8): die doet zijn functie, Deadly Setup is voorbij, valt uit het spel en de volgende speler krijgt een Free State Zone. Slip: wint een ander → de verantwoordelijke slipt; wint de verantwoordelijke → de activator slipt; wint de activator zelf → +3 extra punten. Alleen Select Mode, nooit naast een andere trap state.', 'One gets through. Everyone else pays the price.'],
-  omni: ['Verandert in elke passende normale kaart.', 'Rare Card — sinds 11-12 in Heatabix Classics (ruil met Trashcan). Niet te stelen, klonen of cancelen.', 'Freeze alleen vóór de aankondiging.'],
+  omni: ['Verandert in elke passende normale kaart.', 'Rare Card — sinds 11-12 in Heatabix Classics (ruil met Trashcan). Niet te stelen, klonen of cancelen.', 'Freeze alleen vóór de aankondiging. Jump In mag met Omni: Omni wordt dan precies die kaart. Tijdens Hacker mag je Omni altijd spelen.'],
 };
 function kuOf(c) { if (c.r === 'SP') return KU[c.k]; if (['3', '4', '5', '6', '9', '10', 'Q'].indexOf(c.r) >= 0) return KU.N; return KU[c.r]; }
 
@@ -8138,7 +8142,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '28 dec v72';
+const HXV = '29 dec v73';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
