@@ -96,7 +96,7 @@ html{overflow-anchor:auto}
 .me{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
 .hand{display:flex;gap:6px;overflow-x:auto;padding:10px 2px 14px;scroll-snap-type:x proximity}
 .hand{padding:12px 2px 8px}.hand .card{cursor:pointer;width:58px;height:82px;scroll-snap-align:start;min-height:0;transition:transform .12s}
-.emoPop{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:70;background:#1d0a0c;border:2px solid var(--gold);border-radius:20px;padding:8px 16px;font:700 18px Barlow,sans-serif;animation:emoUp 3.5s ease forwards;pointer-events:none;white-space:nowrap}@keyframes emoUp{0%{opacity:0;transform:translate(-50%,20px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60px)}}#emoBar{position:fixed;right:6px;top:58px;z-index:40;display:flex;flex-wrap:wrap;gap:4px;max-width:210px;justify-content:flex-end}#emoBar[hidden]{display:none}#emoBar button{padding:4px 8px;font-size:13px;opacity:.85}#emoBar:not(.open) button:not(.emoT){display:none}#emoBar.open{background:rgba(20,4,6,.92);padding:6px;border-radius:12px;border:1px solid var(--gold)}.snRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.snRow .card{width:66px;height:94px;cursor:default}.snRow .card .r{font-size:28px}.snRow .card .s{font-size:24px}.snRow .card.sp .r{font-size:14px!important}.snRow .card.sp .em{font-size:26px}.hand .card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.hand .card.catgap{margin-left:14px}.hand .card.bixk{outline:3px solid #3ddc84}
+.emoPop{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:70;background:#1d0a0c;border:2px solid var(--gold);border-radius:20px;padding:8px 16px;font:700 18px Barlow,sans-serif;animation:emoUp 3.5s ease forwards;pointer-events:none;white-space:nowrap}@keyframes emoUp{0%{opacity:0;transform:translate(-50%,20px)}10%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60px)}}#emoBar{position:fixed;right:8px;bottom:118px;top:auto;z-index:40;display:flex;flex-wrap:wrap;gap:4px;max-width:240px;max-height:60vh;overflow:auto;justify-content:flex-end;align-content:flex-end}#emoBar:not(.open) b{display:none!important}#emoBar:not(.open){background:none;border:0;padding:0}#emoBar .emoT{border-radius:20px;box-shadow:0 4px 12px rgba(0,0,0,.5);opacity:1!important}#emoBar[hidden]{display:none}#emoBar button{padding:4px 8px;font-size:13px;opacity:.85}#emoBar:not(.open) button:not(.emoT){display:none}#emoBar.open{background:rgba(20,4,6,.92);padding:6px;border-radius:12px;border:1px solid var(--gold)}.snRow{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}.snRow .card{width:66px;height:94px;cursor:default}.snRow .card .r{font-size:28px}.snRow .card .s{font-size:24px}.snRow .card.sp .r{font-size:14px!important}.snRow .card.sp .em{font-size:26px}.hand .card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.hand .card.catgap{margin-left:14px}.hand .card.bixk{outline:3px solid #3ddc84}
 .card.ok{box-shadow:0 0 0 3px var(--gold),0 3px 0 rgba(0,0,0,.3);transform:translateY(-6px)}
 .hand .card.off{filter:brightness(.82)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
@@ -932,6 +932,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🧹 <b>Rustiger tafel (v77)</b> — de Heatanees- en emote-knop staat nu rechtsonder boven je hand (😀 ▾) in plaats van rechtsboven over de tafel; de tekst verschijnt pas als je hem openklapt. Een gespeelde kaart vliegt nu als kleine kaart naar de stapel tussen de maindecks.</li>
     <li>✨ <b>Magie, mana en aura (v76)</b> — in de wereld heb je een mana-balk die vanzelf groeit; pak blauwe mana-orbs (+15). Met 🔮 Aura (40 mana) laat je een Aura Burst los waar de spelers om je heen op reageren. Jouw personage heeft een aura in de kleur van je rang met een draaiende runencirkel, de anderen een zachte gloed. Zwevende mana-deeltjes, energie die over ley-lijnen naar de deuren stroomt, portalen voor de gebouwen en een magische runencirkel onder elke speeltafel. Ga je zitten, dan flitst er magie over de tafel.</li>
     <li>🏟 <b>Stadium-menu (v76)</b> — ga je het Stadium binnen of tik je op een stoel, dan krijg je het bestaande menu om te kiezen hoe je speelt. Druk je op Start, dan loopt je personage naar de tafel, gaat zitten en begint het potje met jouw keuzes en het aantal spelers dat je koos.</li>
     <li>🧍 <b>Eén poppetje per stoel (v76)</b> — de oude figuurtjes aan tafel zijn weg; alleen de nieuwe poppetjes blijven, met een gloed als die speler aan de beurt is.</li>
@@ -8211,7 +8212,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v76';
+const HXV = '29 dec v77';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -9570,7 +9571,7 @@ function fxFly(html, from, to, opt) {
   document.body.appendChild(d); FXS.busy++;
   const sx = (from.x + from.w / 2) - (to.x + to.w / 2), sy = (from.y + from.h / 2) - (to.y + to.h / 2), sc = Math.max(0.35, Math.min(1.6, from.w / to.w));
   const rot = (opt && opt.rot) || (Math.random() * 30 - 15), dur = (opt && opt.dur) || 380;
-  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - 26) + 'px) scale(' + (sc + 1) / 2 * 1.08 + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - (opt && opt.small ? 10 : 26)) + 'px) scale(' + (opt && opt.small ? 1 : (sc + 1) / 2 * 1.08) + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
   an.onfinish = () => { d.remove(); FXS.busy--; if (opt && opt.done) opt.done(); };
   setTimeout(() => { if (d.isConnected) { d.remove(); FXS.busy = Math.max(0, FXS.busy - 1); if (opt && opt.done) opt.done(); } }, dur + ((opt && opt.delay) || 0) + 400);
   return d;
@@ -9600,7 +9601,7 @@ function fxAfter(G, s) {
     if (ok && FXS.topId != null) {
       const dest = document.querySelector('#ring .pile .card[data-id="' + top.id + '"]') || document.querySelector('#ring .pile .card'), to = fxRect(dest);
       const from = s.hand[top.id] || (top.by != null ? s.seats[top.by] : null) || s.deck;
-      if (dest && to && from) { dest.style.visibility = 'hidden'; fxFly(cardHtml(top), from, to, { done: () => { dest.style.visibility = ''; } }); if (top.by != null) fxSeatHop(top.by); }
+      if (dest && to && from) { const w = Math.min(54, to.w), h = Math.round(w * 1.4), sm = { x: to.x + to.w / 2 - w / 2, y: to.y + to.h / 2 - h / 2, w, h }, fr = { x: from.x + from.w / 2 - w * 0.4, y: from.y + from.h / 2 - h * 0.4, w: w * 0.8, h: h * 0.8 }; dest.style.opacity = '0'; dest.style.transition = 'opacity .18s'; fxFly(cardHtml(top), fr, sm, { small: true, done: () => { dest.style.opacity = ''; } }); if (top.by != null) fxSeatHop(top.by); }
       try { if (top.r === 'SP') { if (top.k === 'stopheat') fxBurst('stop', 'STOP HEAT'); else if (['op', 'exodia', 'god', 'devil', 'omni', 'overheat', 'royalq', 'royal10'].indexOf(top.k) >= 0) fxBurst('legend', HX.SPEC[top.k].n); else fxBurst('spec', HX.SPEC[top.k].n); }
         else if ((G.heat || 0) > FXS.heat) fxBurst('heat', '🔥 ' + G.heat); } catch (e) {}
     }
@@ -9616,7 +9617,8 @@ function fxAfter(G, s) {
 (function fxInit() {
   try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }
   try { const st = document.createElement('style'); st.textContent = `
-.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;min-height:0!important;font-size:12px!important;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly .card .r{font-size:22px!important}.fxFly .card .s{font-size:20px!important}.fxFly .card .tag,.fxFly .card .em{font-size:9px!important}
 .fxFly.back{border-radius:6px;background:repeating-linear-gradient(45deg,#7a1d22 0 6px,#5a1016 6px 12px);border:2px solid #ffd166;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .table.fxHeat{box-shadow:inset 0 0 calc(30px + 80px * var(--fxh,0)) rgba(255,90,20,calc(.15 + .45 * var(--fxh,0)));transition:box-shadow .5s}
 .table.fxBig{animation:fxBig 1.4s ease-in-out infinite}@keyframes fxBig{50%{box-shadow:inset 0 0 140px rgba(255,40,0,.6)}}

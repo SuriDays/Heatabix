@@ -18,7 +18,7 @@ function fxFly(html, from, to, opt) {
   document.body.appendChild(d); FXS.busy++;
   const sx = (from.x + from.w / 2) - (to.x + to.w / 2), sy = (from.y + from.h / 2) - (to.y + to.h / 2), sc = Math.max(0.35, Math.min(1.6, from.w / to.w));
   const rot = (opt && opt.rot) || (Math.random() * 30 - 15), dur = (opt && opt.dur) || 380;
-  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - 26) + 'px) scale(' + (sc + 1) / 2 * 1.08 + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - (opt && opt.small ? 10 : 26)) + 'px) scale(' + (opt && opt.small ? 1 : (sc + 1) / 2 * 1.08) + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
   an.onfinish = () => { d.remove(); FXS.busy--; if (opt && opt.done) opt.done(); };
   setTimeout(() => { if (d.isConnected) { d.remove(); FXS.busy = Math.max(0, FXS.busy - 1); if (opt && opt.done) opt.done(); } }, dur + ((opt && opt.delay) || 0) + 400);
   return d;
@@ -48,7 +48,7 @@ function fxAfter(G, s) {
     if (ok && FXS.topId != null) {
       const dest = document.querySelector('#ring .pile .card[data-id="' + top.id + '"]') || document.querySelector('#ring .pile .card'), to = fxRect(dest);
       const from = s.hand[top.id] || (top.by != null ? s.seats[top.by] : null) || s.deck;
-      if (dest && to && from) { dest.style.visibility = 'hidden'; fxFly(cardHtml(top), from, to, { done: () => { dest.style.visibility = ''; } }); if (top.by != null) fxSeatHop(top.by); }
+      if (dest && to && from) { const w = Math.min(54, to.w), h = Math.round(w * 1.4), sm = { x: to.x + to.w / 2 - w / 2, y: to.y + to.h / 2 - h / 2, w, h }, fr = { x: from.x + from.w / 2 - w * 0.4, y: from.y + from.h / 2 - h * 0.4, w: w * 0.8, h: h * 0.8 }; dest.style.opacity = '0'; dest.style.transition = 'opacity .18s'; fxFly(cardHtml(top), fr, sm, { small: true, done: () => { dest.style.opacity = ''; } }); if (top.by != null) fxSeatHop(top.by); }
       try { if (top.r === 'SP') { if (top.k === 'stopheat') fxBurst('stop', 'STOP HEAT'); else if (['op', 'exodia', 'god', 'devil', 'omni', 'overheat', 'royalq', 'royal10'].indexOf(top.k) >= 0) fxBurst('legend', HX.SPEC[top.k].n); else fxBurst('spec', HX.SPEC[top.k].n); }
         else if ((G.heat || 0) > FXS.heat) fxBurst('heat', '🔥 ' + G.heat); } catch (e) {}
     }
@@ -64,7 +64,8 @@ function fxAfter(G, s) {
 (function fxInit() {
   try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }
   try { const st = document.createElement('style'); st.textContent = `
-.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;min-height:0!important;font-size:12px!important;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly .card .r{font-size:22px!important}.fxFly .card .s{font-size:20px!important}.fxFly .card .tag,.fxFly .card .em{font-size:9px!important}
 .fxFly.back{border-radius:6px;background:repeating-linear-gradient(45deg,#7a1d22 0 6px,#5a1016 6px 12px);border:2px solid #ffd166;box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .table.fxHeat{box-shadow:inset 0 0 calc(30px + 80px * var(--fxh,0)) rgba(255,90,20,calc(.15 + .45 * var(--fxh,0)));transition:box-shadow .5s}
 .table.fxBig{animation:fxBig 1.4s ease-in-out infinite}@keyframes fxBig{50%{box-shadow:inset 0 0 140px rgba(255,40,0,.6)}}
