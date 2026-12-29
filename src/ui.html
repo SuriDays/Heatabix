@@ -521,6 +521,11 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #wTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
 #wTop>*{pointer-events:auto}#wRoom{font:900 17px Barlow,system-ui;color:#ffd166;letter-spacing:.04em;flex:1;text-shadow:0 2px 6px #000}
 #wTop button{padding:7px 11px;border-radius:10px;font-weight:800}
+#wManaBox{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.55);border:1px solid rgba(126,224,255,.5);border-radius:12px;padding:4px 8px;color:#bff3ff;font:700 11px Barlow,system-ui}#wManaBox .mb{width:70px;height:8px;border-radius:5px;background:rgba(126,224,255,.15);overflow:hidden}#wManaBox i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#5ab4ff,#7ee0ff,#c084fc);box-shadow:0 0 8px #7ee0ff}
+#wSpell{background:linear-gradient(90deg,#4b1f7a,#7b3fd6);color:#fff;border:1px solid #c084fc}#wSpell:disabled{opacity:.45}
+@media(max-width:520px){#wTop{flex-wrap:wrap}#wRoom{flex-basis:100%}#wManaBox .mb{width:50px}}
+#sStadBan{background:linear-gradient(90deg,#1f6f45,#13372a);border:2px solid #ffd166;border-radius:12px;padding:10px 12px;margin:0 0 10px;color:#fff;font:700 14px Barlow,system-ui}
+.seat .pop{display:none!important}
 #wHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#f5ecd0;font:600 12.5px Barlow,system-ui;padding:6px 12px;border-radius:14px;max-width:92vw;text-align:center;pointer-events:none}
 #avEd{position:fixed;inset:0;z-index:950;display:none;background:radial-gradient(ellipse at 50% 20%,#4a0f16,#0b0507);overflow:auto;padding:14px}
 #avEd.show{display:block}#avEd .avIn{max-width:720px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:14px;color:#f5ecd0}
@@ -566,7 +571,7 @@ setTimeout(done,9000);})();
 
 <div id="wmBox" hidden></div>
 <button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
-<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div></div>
+<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><span id="wManaBox" title="Mana: groeit vanzelf en met mana-orbs"><b>✨</b><span class="mb"><i id="wMana"></i></span><small id="wManaT">60 / 100</small></span><button id="wSpell" title="Aura Burst — kost 40 mana">🔮 Aura</button><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div></div>
 <div id="avEd"><div class="avIn"><div><canvas id="avCv" width="240" height="300"></canvas></div><div><h2>Maak je personage</h2><p class="sub">Zo loop je door Heatabix en zo zien de anderen jou aan tafel.</p>
 <label for="avName">Naam boven je hoofd</label><input id="avName" maxlength="14" placeholder="Jouw naam" autocomplete="nickname">
 <label>Huidskleur</label><div class="row" id="avSkin"></div><label>Haar</label><div class="row" id="avHair"></div><label>Haarkleur</label><div class="row" id="avHairC"></div>
@@ -627,7 +632,7 @@ setTimeout(done,9000);})();
 <div id="fxv"></div><div id="chzTag" hidden></div><div id="fx"></div><div id="tswBox" hidden><div class="tT">🔁 TEAMWISSEL</div><div class="tS" id="tswS"></div><div id="tswR"></div><button id="tswOk">✅ Klaar — start</button></div><div id="crevBox" hidden><div class="cvT">🔁 CANCEL REVERSAL</div><div class="cvS" id="cvS"></div><button id="cvB"></button></div><div id="m10Box" hidden><div class="mT" id="m10T">➖ MIN 10</div><div class="mS" id="m10S"></div><div class="mRow" id="m10R"></div><div class="mCnt" id="m10C"></div></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
-<div class="over show" id="setup"><div class="box">
+<div class="over show" id="setup"><div class="box"><div id="sStadBan" hidden>🏟 <b>Je bent in het Stadium.</b> Kies hieronder hoe je wilt spelen en druk op <b>Start</b>: je personage gaat dan aan tafel zitten en het potje begint.</div>
   <button id="sWorld" style="float:right;margin-left:6px;background:linear-gradient(90deg,#1f6f45,#2f7d4c);color:#fff;border:1px solid var(--gold)">🚶 Naar de wereld</button><button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
   <div id="instBar" hidden style="display:none;align-items:center;gap:8px;background:#10261a;border:2px solid #3ad17f;border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">📲</span><span style="flex:1;font:700 13px Barlow,system-ui;color:#c9f5d9">Zet Heatabix als app op je telefoon: eigen icoon, ook zonder internet.</span><button id="instBtn" class="go" style="padding:6px 10px">Installeren</button><button id="instX" style="padding:6px 8px" title="Niet meer tonen">✕</button></div>
   <div id="nameBar" style="display:flex;align-items:center;gap:8px;background:#2a0c10;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">👤</span><label style="flex:1;margin:0;display:block;font:800 14px Barlow,system-ui;color:#ffd76a">Jouw naam<input type="text" id="sName" value="" placeholder="Typ hier je naam" maxlength="14" autocomplete="nickname" style="display:block;width:100%;max-width:none;box-sizing:border-box;font:800 20px Barlow,system-ui;margin-top:2px"></label><span id="nameOk" style="font-size:13px;color:#7dffa1;min-width:70px"></span></div>
@@ -927,6 +932,9 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>✨ <b>Magie, mana en aura (v76)</b> — in de wereld heb je een mana-balk die vanzelf groeit; pak blauwe mana-orbs (+15). Met 🔮 Aura (40 mana) laat je een Aura Burst los waar de spelers om je heen op reageren. Jouw personage heeft een aura in de kleur van je rang met een draaiende runencirkel, de anderen een zachte gloed. Zwevende mana-deeltjes, energie die over ley-lijnen naar de deuren stroomt, portalen voor de gebouwen en een magische runencirkel onder elke speeltafel. Ga je zitten, dan flitst er magie over de tafel.</li>
+    <li>🏟 <b>Stadium-menu (v76)</b> — ga je het Stadium binnen of tik je op een stoel, dan krijg je het bestaande menu om te kiezen hoe je speelt. Druk je op Start, dan loopt je personage naar de tafel, gaat zitten en begint het potje met jouw keuzes en het aantal spelers dat je koos.</li>
+    <li>🧍 <b>Eén poppetje per stoel (v76)</b> — de oude figuurtjes aan tafel zijn weg; alleen de nieuwe poppetjes blijven, met een gloed als die speler aan de beurt is.</li>
     <li>🚶 <b>Living World (v75)</b> — na het laadscherm kom je als je eigen poppetje in de wereld. Maak je personage (naam, huid, haar, outfit, kleuren, accessoire) met je naam boven je hoofd. Loop door The HeataStreets (tik = lopen, dubbeltik = rennen, of pijltjes/WASD), langs lantaarns, een fontein en andere spelers. Ga het 🏟 Stadium of 🎰 HeataCino binnen, tik op een vrije stoel, je personage loopt erheen en gaat zitten, de camera zoomt naar de tafel en het potje begint met precies de spelers die aan tafel zitten. Na het potje: 🚶 Opstaan. Andere gebouwen openen de bestaande onderdelen; ☰ Menu brengt je naar het oude menu.</li>
     <li>🎬 <b>Tafel-animaties (v75)</b> — gespeelde kaarten vliegen van de hand of stoel naar de stapel, getrokken kaarten van de trekstapel naar je hand, tegenstanders krijgen een kaartrug toegeschoven. Poppetjes in de stoelen, je eigen poppetje bij je hand, gloed bij jouw beurt, vuur bij Heat, rode puls bij een Heat van 30+, STOP HEAT-stempel en effecten voor speciale en legendarische kaarten. Alleen beeld: de spelregels veranderen niet.</li>
     <li>🇬🇧 <b>Kaarten in het Engels (v75)</b> — alle kaartnamen en labels op de kaarten zijn Engels: Thief, Clone, Dig, Gate, Reflect, Magnet, Invisible, Wall, Ability Thief, Super Jack, Insurance-kaarten, 1 Card, Symbol; labels zoals STEAL, COPY, CANCEL, TRAP CARD.</li>
@@ -4414,7 +4422,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v75';
+const HXV = '29 dec v76';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {

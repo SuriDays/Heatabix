@@ -521,6 +521,11 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #wTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
 #wTop>*{pointer-events:auto}#wRoom{font:900 17px Barlow,system-ui;color:#ffd166;letter-spacing:.04em;flex:1;text-shadow:0 2px 6px #000}
 #wTop button{padding:7px 11px;border-radius:10px;font-weight:800}
+#wManaBox{display:flex;align-items:center;gap:5px;background:rgba(0,0,0,.55);border:1px solid rgba(126,224,255,.5);border-radius:12px;padding:4px 8px;color:#bff3ff;font:700 11px Barlow,system-ui}#wManaBox .mb{width:70px;height:8px;border-radius:5px;background:rgba(126,224,255,.15);overflow:hidden}#wManaBox i{display:block;height:100%;width:60%;background:linear-gradient(90deg,#5ab4ff,#7ee0ff,#c084fc);box-shadow:0 0 8px #7ee0ff}
+#wSpell{background:linear-gradient(90deg,#4b1f7a,#7b3fd6);color:#fff;border:1px solid #c084fc}#wSpell:disabled{opacity:.45}
+@media(max-width:520px){#wTop{flex-wrap:wrap}#wRoom{flex-basis:100%}#wManaBox .mb{width:50px}}
+#sStadBan{background:linear-gradient(90deg,#1f6f45,#13372a);border:2px solid #ffd166;border-radius:12px;padding:10px 12px;margin:0 0 10px;color:#fff;font:700 14px Barlow,system-ui}
+.seat .pop{display:none!important}
 #wHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#f5ecd0;font:600 12.5px Barlow,system-ui;padding:6px 12px;border-radius:14px;max-width:92vw;text-align:center;pointer-events:none}
 #avEd{position:fixed;inset:0;z-index:950;display:none;background:radial-gradient(ellipse at 50% 20%,#4a0f16,#0b0507);overflow:auto;padding:14px}
 #avEd.show{display:block}#avEd .avIn{max-width:720px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:14px;color:#f5ecd0}
@@ -566,7 +571,7 @@ setTimeout(done,9000);})();
 
 <div id="wmBox" hidden></div>
 <button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
-<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div></div>
+<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><span id="wManaBox" title="Mana: groeit vanzelf en met mana-orbs"><b>✨</b><span class="mb"><i id="wMana"></i></span><small id="wManaT">60 / 100</small></span><button id="wSpell" title="Aura Burst — kost 40 mana">🔮 Aura</button><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div></div>
 <div id="avEd"><div class="avIn"><div><canvas id="avCv" width="240" height="300"></canvas></div><div><h2>Maak je personage</h2><p class="sub">Zo loop je door Heatabix en zo zien de anderen jou aan tafel.</p>
 <label for="avName">Naam boven je hoofd</label><input id="avName" maxlength="14" placeholder="Jouw naam" autocomplete="nickname">
 <label>Huidskleur</label><div class="row" id="avSkin"></div><label>Haar</label><div class="row" id="avHair"></div><label>Haarkleur</label><div class="row" id="avHairC"></div>
@@ -627,7 +632,7 @@ setTimeout(done,9000);})();
 <div id="fxv"></div><div id="chzTag" hidden></div><div id="fx"></div><div id="tswBox" hidden><div class="tT">🔁 TEAMWISSEL</div><div class="tS" id="tswS"></div><div id="tswR"></div><button id="tswOk">✅ Klaar — start</button></div><div id="crevBox" hidden><div class="cvT">🔁 CANCEL REVERSAL</div><div class="cvS" id="cvS"></div><button id="cvB"></button></div><div id="m10Box" hidden><div class="mT" id="m10T">➖ MIN 10</div><div class="mS" id="m10S"></div><div class="mRow" id="m10R"></div><div class="mCnt" id="m10C"></div></div><div id="dsBox" hidden><div class="dsT">💀 DEADLY SETUP</div><div class="dsC" id="dsC">3</div><div class="dsS" id="dsS">Iedereen tegelijk…</div></div>
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
-<div class="over show" id="setup"><div class="box">
+<div class="over show" id="setup"><div class="box"><div id="sStadBan" hidden>🏟 <b>Je bent in het Stadium.</b> Kies hieronder hoe je wilt spelen en druk op <b>Start</b>: je personage gaat dan aan tafel zitten en het potje begint.</div>
   <button id="sWorld" style="float:right;margin-left:6px;background:linear-gradient(90deg,#1f6f45,#2f7d4c);color:#fff;border:1px solid var(--gold)">🚶 Naar de wereld</button><button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
   <div id="instBar" hidden style="display:none;align-items:center;gap:8px;background:#10261a;border:2px solid #3ad17f;border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">📲</span><span style="flex:1;font:700 13px Barlow,system-ui;color:#c9f5d9">Zet Heatabix als app op je telefoon: eigen icoon, ook zonder internet.</span><button id="instBtn" class="go" style="padding:6px 10px">Installeren</button><button id="instX" style="padding:6px 8px" title="Niet meer tonen">✕</button></div>
   <div id="nameBar" style="display:flex;align-items:center;gap:8px;background:#2a0c10;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">👤</span><label style="flex:1;margin:0;display:block;font:800 14px Barlow,system-ui;color:#ffd76a">Jouw naam<input type="text" id="sName" value="" placeholder="Typ hier je naam" maxlength="14" autocomplete="nickname" style="display:block;width:100%;max-width:none;box-sizing:border-box;font:800 20px Barlow,system-ui;margin-top:2px"></label><span id="nameOk" style="font-size:13px;color:#7dffa1;min-width:70px"></span></div>
@@ -927,6 +932,9 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>✨ <b>Magie, mana en aura (v76)</b> — in de wereld heb je een mana-balk die vanzelf groeit; pak blauwe mana-orbs (+15). Met 🔮 Aura (40 mana) laat je een Aura Burst los waar de spelers om je heen op reageren. Jouw personage heeft een aura in de kleur van je rang met een draaiende runencirkel, de anderen een zachte gloed. Zwevende mana-deeltjes, energie die over ley-lijnen naar de deuren stroomt, portalen voor de gebouwen en een magische runencirkel onder elke speeltafel. Ga je zitten, dan flitst er magie over de tafel.</li>
+    <li>🏟 <b>Stadium-menu (v76)</b> — ga je het Stadium binnen of tik je op een stoel, dan krijg je het bestaande menu om te kiezen hoe je speelt. Druk je op Start, dan loopt je personage naar de tafel, gaat zitten en begint het potje met jouw keuzes en het aantal spelers dat je koos.</li>
+    <li>🧍 <b>Eén poppetje per stoel (v76)</b> — de oude figuurtjes aan tafel zijn weg; alleen de nieuwe poppetjes blijven, met een gloed als die speler aan de beurt is.</li>
     <li>🚶 <b>Living World (v75)</b> — na het laadscherm kom je als je eigen poppetje in de wereld. Maak je personage (naam, huid, haar, outfit, kleuren, accessoire) met je naam boven je hoofd. Loop door The HeataStreets (tik = lopen, dubbeltik = rennen, of pijltjes/WASD), langs lantaarns, een fontein en andere spelers. Ga het 🏟 Stadium of 🎰 HeataCino binnen, tik op een vrije stoel, je personage loopt erheen en gaat zitten, de camera zoomt naar de tafel en het potje begint met precies de spelers die aan tafel zitten. Na het potje: 🚶 Opstaan. Andere gebouwen openen de bestaande onderdelen; ☰ Menu brengt je naar het oude menu.</li>
     <li>🎬 <b>Tafel-animaties (v75)</b> — gespeelde kaarten vliegen van de hand of stoel naar de stapel, getrokken kaarten van de trekstapel naar je hand, tegenstanders krijgen een kaartrug toegeschoven. Poppetjes in de stoelen, je eigen poppetje bij je hand, gloed bij jouw beurt, vuur bij Heat, rode puls bij een Heat van 30+, STOP HEAT-stempel en effecten voor speciale en legendarische kaarten. Alleen beeld: de spelregels veranderen niet.</li>
     <li>🇬🇧 <b>Kaarten in het Engels (v75)</b> — alle kaartnamen en labels op de kaarten zijn Engels: Thief, Clone, Dig, Gate, Reflect, Magnet, Invisible, Wall, Ability Thief, Super Jack, Insurance-kaarten, 1 Card, Symbol; labels zoals STEAL, COPY, CANCEL, TRAP CARD.</li>
@@ -8203,7 +8211,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v75';
+const HXV = '29 dec v76';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -9069,7 +9077,8 @@ const AV_SHOES = ['#f2f2f2', '#111111', '#c4161c', '#ffd166'];
 const AV_HAIR = [['kort', 'Kort'], ['afro', 'Afro'], ['krullen', 'Krullen'], ['vlechten', 'Vlechten'], ['dreads', 'Dreads'], ['kaal', 'Kaal'], ['lang', 'Lang']];
 const AV_TOP = [['hoodie', 'Hoodie'], ['jersey', 'Jersey #4'], ['pak', 'Pak'], ['trainingspak', 'Trainingspak'], ['tshirt', 'T-shirt']];
 const AV_ACC = [['geen', 'Geen'], ['pet', 'Pet'], ['hoed', 'Dealer-hoed'], ['bril', 'Zonnebril'], ['koptelefoon', 'Koptelefoon'], ['kroon', 'Kroon']];
-const WD = { on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
+const MANA = { v: 60, max: 100 }; try { MANA.v = Math.max(0, Math.min(100, +localStorage.getItem('hx-mana') || 60)); } catch (e) {}
+const WD = { parts: [], orbs: [], motes: [], on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
 try { WD.av = Object.assign({}, AVD, JSON.parse(localStorage.getItem('hx-avatar') || 'null') || {}); WD.made = !!localStorage.getItem('hx-avatar'); } catch (e) { WD.av = Object.assign({}, AVD); WD.made = false; }
 function avSave() { try { localStorage.setItem('hx-avatar', JSON.stringify(WD.av)); WD.made = true; } catch (e) {} }
 function avOf(name) { // vaste look per bot-naam (zelfde naam = zelfde poppetje)
@@ -9152,6 +9161,63 @@ function avPortrait(name, av) {
   return AVIMG[k];
 }
 
+
+// ---------- ✨ MAGIE: mana, aura, deeltjes (Ricky 29-12) ----------
+function auraCol(e) { if (e === WD.P) { try { const t = tierOf(XP.d.bxp); if (t && t[2]) return t[2]; } catch (x) {} return '#ffd166'; } return e.dealer ? '#ffd166' : (AV_COL[e.av.topC] || '#c084fc'); }
+function hexA(c, a) { if (c[0] !== '#') return c; const n = parseInt(c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function drawAura(c, e, t) {
+  const me = e === WD.P, col = auraCol(e), s = me ? 1 : 0.55, pul = 0.75 + Math.sin(t * 2.4 + (e.seed || 0)) * 0.25, y0 = e.y - (e.sitK || 0) * 9;
+  const g = c.createRadialGradient(e.x, y0 - 22, 2, e.x, y0 - 22, 40 * s + 8); g.addColorStop(0, hexA(col, 0.32 * pul * s)); g.addColorStop(1, hexA(col, 0)); c.fillStyle = g; c.beginPath(); c.arc(e.x, y0 - 22, 40 * s + 8, 0, 7); c.fill();
+  if (!me) return;
+  c.save(); c.translate(e.x, e.y); c.scale(1, 0.38); c.rotate(t * 0.8); c.strokeStyle = hexA(col, 0.55 * pul); c.lineWidth = 2;
+  c.beginPath(); c.arc(0, 0, 24, 0, 7); c.stroke(); c.setLineDash([4, 7]); c.beginPath(); c.arc(0, 0, 30, 0, 7); c.stroke(); c.setLineDash([]);
+  for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; c.fillStyle = hexA(col, 0.8 * pul); c.beginPath(); c.arc(Math.cos(an) * 30, Math.sin(an) * 30, 2.2, 0, 7); c.fill(); }
+  c.restore();
+}
+function burst(x, y, col, n, sp) { for (let k = 0; k < n; k++) { const an = Math.random() * Math.PI * 2, v = (sp || 90) * (0.4 + Math.random()); if (WD.parts.length < 260) WD.parts.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 30, life: 0.7 + Math.random() * 0.6, t: 0, col, r: 1.5 + Math.random() * 2.5 }); } }
+function ring(x, y, col, max) { WD.parts.push({ ring: true, x, y, t: 0, life: 0.9, col, max: max || 120 }); }
+function magicInit(S) {
+  WD.parts = []; WD.motes = []; WD.orbs = [];
+  for (let k = 0; k < 70; k++) WD.motes.push({ x: Math.random() * S.w, y: Math.random() * S.h, ph: Math.random() * 7, sp: 8 + Math.random() * 16, col: ['#7ee0ff', '#c084fc', '#ffd166', '#ff7ab8'][k % 4], r: 0.8 + Math.random() * 1.8 });
+  const n = S.id === 'street' ? 7 : 3;
+  for (let k = 0, tries = 0; k < n && tries < 200; tries++) { const x = 60 + Math.random() * (S.w - 120), y = (S.id === 'street' ? 340 : 160) + Math.random() * (S.id === 'street' ? 380 : 440); if (walkable(S, x, y) && Math.hypot(x - S.spawn.x, y - S.spawn.y) > 80) { WD.orbs.push({ x, y, ph: Math.random() * 7, off: 0 }); k++; } }
+}
+function magicStep(dt) {
+  const S = WD.scene, P = WD.P;
+  MANA.v = Math.min(MANA.max, MANA.v + dt * 1.5);
+  WD.motes.forEach(m => { m.y -= m.sp * dt; m.x += Math.sin(WD.t + m.ph) * 6 * dt; if (m.y < 0) { m.y = S.h; m.x = Math.random() * S.w; } });
+  WD.orbs.forEach(o => { if (o.off > 0) { o.off -= dt; return; } if (Math.hypot(P.x - o.x, P.y - o.y) < 26) { o.off = 25; MANA.v = Math.min(MANA.max, MANA.v + 15); burst(o.x, o.y - 14, '#7ee0ff', 22, 110); ring(o.x, o.y - 10, '#7ee0ff', 60); wToast('✨ +15 mana'); manaSave(); } });
+  WD.parts = WD.parts.filter(q => { q.t += dt; if (!q.ring) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; q.vx *= 0.98; } return q.t < q.life; });
+  if (Math.random() < dt * 6 && P) { const col = auraCol(P); WD.parts.push({ x: P.x + (Math.random() - 0.5) * 26, y: P.y - Math.random() * 40, vx: 0, vy: -24 - Math.random() * 20, life: 1 + Math.random(), t: 0, col, r: 1.2 + Math.random() * 1.4 }); }
+  const bar = $('wMana'); if (bar) { bar.style.width = (MANA.v / MANA.max * 100).toFixed(1) + '%'; $('wManaT').textContent = Math.floor(MANA.v) + ' / ' + MANA.max; $('wSpell').disabled = MANA.v < 40; }
+}
+function manaSave() { try { localStorage.setItem('hx-mana', String(Math.round(MANA.v))); } catch (e) {} }
+function drawMagicBack(c, S, t) {
+  // ley-lijnen met energie die naar de deuren stroomt
+  if (S.id === 'street') { S.doors.forEach((d, i) => { const x1 = 750, y1 = 505, x2 = d.ex, y2 = d.ey; c.strokeStyle = 'rgba(126,224,255,.10)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 40, x2, y2); c.stroke();
+      for (let k = 0; k < 2; k++) { const u = ((t * 0.25 + i * 0.13 + k * 0.5) % 1), ix = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * ((x1 + x2) / 2) + u * u * x2, iy = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * ((y1 + y2) / 2 + 40) + u * u * y2; c.fillStyle = 'rgba(126,224,255,.7)'; c.beginPath(); c.arc(ix, iy, 2.5, 0, 7); c.fill(); } });
+    // portalen voor elke deur
+    S.doors.forEach((d, i) => { const x = d.ex, y = d.top ? d.ey - 26 : d.ey + 22; c.save(); c.translate(x, y); c.scale(1, 0.35); for (let k = 0; k < 3; k++) { c.strokeStyle = 'rgba(192,132,252,' + (0.35 - k * 0.09) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 18 + k * 7 + Math.sin(t * 3 + i + k) * 2, t * (1 + k * 0.4), t * (1 + k * 0.4) + 4.5); c.stroke(); } c.restore(); });
+  }
+  // magische cirkel onder de tafels
+  S.tables.forEach(T => { const cx = T.x + T.w / 2, cy = T.y + T.h / 2 + 8, col = T.kind === 'casino' ? '255,79,160' : '126,224,255'; c.save(); c.translate(cx, cy); c.scale(1, 0.5); c.rotate(t * 0.15);
+    c.strokeStyle = 'rgba(' + col + ',.28)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, T.w / 2 + 60, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, T.w / 2 + 46, 0, 7); c.stroke();
+    for (let k = 0; k < 12; k++) { const an = k / 12 * Math.PI * 2; c.save(); c.rotate(an); c.fillStyle = 'rgba(' + col + ',' + (0.3 + 0.3 * Math.sin(t * 2 + k)) + ')'; c.font = '700 14px system-ui'; c.textAlign = 'center'; c.fillText('ᚺᛖᚨᛏᚨᛒᛁᚲ'[k % 8] || '✦', 0, -(T.w / 2 + 50)); c.restore(); }
+    c.restore(); });
+  // mana-orbs
+  WD.orbs.forEach(o => { if (o.off > 0) return; const b = Math.sin(t * 2.5 + o.ph) * 4, g = c.createRadialGradient(o.x, o.y - 16 + b, 1, o.x, o.y - 16 + b, 18); g.addColorStop(0, 'rgba(220,250,255,.95)'); g.addColorStop(0.35, 'rgba(126,224,255,.75)'); g.addColorStop(1, 'rgba(126,224,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(o.x, o.y - 16 + b, 18, 0, 7); c.fill(); c.fillStyle = 'rgba(126,224,255,.25)'; c.beginPath(); c.ellipse(o.x, o.y, 9, 3, 0, 0, 7); c.fill(); });
+}
+function drawMagicFront(c, S, t) {
+  WD.motes.forEach(m => { const a = 0.35 + 0.35 * Math.sin(t * 3 + m.ph); c.fillStyle = hexA(m.col, a); c.beginPath(); c.arc(m.x, m.y, m.r, 0, 7); c.fill(); });
+  WD.parts.forEach(q => { const k = q.t / q.life; if (q.ring) { c.strokeStyle = hexA(q.col, 1 - k); c.lineWidth = 3 * (1 - k) + 1; c.save(); c.translate(q.x, q.y); c.scale(1, 0.45); c.beginPath(); c.arc(0, 0, q.max * k, 0, 7); c.stroke(); c.restore(); return; } c.fillStyle = hexA(q.col, 1 - k); c.beginPath(); c.arc(q.x, q.y, q.r * (1 - k * 0.5), 0, 7); c.fill(); });
+}
+function wSpell() { // 🔮 Aura Burst: kost 40 mana, puur voor de show
+  if (MANA.v < 40 || !WD.P) return; MANA.v -= 40; manaSave(); const P = WD.P, col = auraCol(P);
+  P.act = { t0: WD.t }; ring(P.x, P.y - 4, col, 170); ring(P.x, P.y - 4, '#7ee0ff', 120); burst(P.x, P.y - 26, col, 50, 160); burst(P.x, P.y - 26, '#ffffff', 16, 120);
+  WD.npcs.forEach(e => { if (Math.hypot(e.x - P.x, e.y - P.y) < 220) { e.act = { t0: WD.t + Math.random() * 0.3 }; faceTo(e, P.x - e.x, P.y - e.y); } });
+  wToast('🔮 Aura Burst!');
+}
+
 // ---------- de ruimtes ----------
 const DOORS_STREET = [
   { id: 'stadium', label: '🏟 Stadium', col: '#1f6f45', x: 140 },
@@ -9231,11 +9297,12 @@ function wLoad(id, at) {
   if (id === 'casino') { const T = S.tables[0], k = 1 + Math.floor(Math.random() * 3); T.botNames = pool.slice(0, k); T.dealerNames = pool.slice(k, k + 2); const free = T.chairs.filter(c => !c.mine); T.botNames.forEach((n, i) => { const c = free[i * 2 % free.length]; const e = mkEnt(n, avOf(n), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = n; WD.npcs.push(e); });
     T.dealerNames.forEach((n, i) => { const d = T.dealers[i], av = Object.assign(avOf(n), { acc: 'hoed', top: 'pak', topC: 5 }); const e = mkEnt(n, av, d.x, d.y); e.dir = 'down'; e.dealer = true; WD.npcs.push(e); }); }
   if (id === 'street') { pool.slice(0, 7).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 170, 380 + (i % 3) * 120); e.wander = true; WD.npcs.push(e); }); }
+  magicInit(S);
   const cz = wZoom(); WD.cam = { x: P.x, y: P.y - 40, z: cz }; WD.camT = null;
   $('wRoom').textContent = S.name; wHint();
 }
 function wZoom() { const vw = innerWidth, vh = innerHeight; return Math.max(0.85, Math.min(1.7, Math.min(vw / 620, vh / 560))); }
-function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik om te lopen · dubbeltik = rennen · tik op een deur om naar binnen te gaan' : 'Tik op een vrije stoel om aan tafel te gaan zitten'; }
+function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik om te lopen · dubbeltik = rennen · tik op een deur om naar binnen te gaan' : (S.id === 'stadium' ? 'Tik op een stoel: je kiest hoe je speelt en gaat aan tafel zitten · pak de blauwe mana-orbs' : 'Tik op een vrije stoel om aan tafel te gaan zitten · pak de blauwe mana-orbs'); }
 
 // ---------- tekenen van de wereld ----------
 function wDraw() {
@@ -9245,14 +9312,16 @@ function wDraw() {
   const S = WD.scene, cam = WD.cam, t = WD.t;
   c.save(); c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
   if (S.id === 'street') drawStreet(c, S, t); else drawRoom(c, S, t);
+  drawMagicBack(c, S, t);
   // diepte-sortering: alles met een y
   const ents = WD.npcs.concat([WD.P]).slice().sort((a, b) => a.y - b.y);
   const tables = S.tables;
-  const items = ents.map(e => ({ y: e.y, f: () => drawChar(c, e, t) }));
+  const items = ents.map(e => ({ y: e.y, f: () => { drawAura(c, e, t); drawChar(c, e, t); } }));
   tables.forEach(T => items.push({ y: T.y + T.h * 0.55, f: () => drawTable(c, T, t) }));
   tables.forEach(T => T.chairs.forEach(ch => items.push({ y: ch.y - 1, f: () => drawChair(c, ch, T) })));
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
   if (S.id === 'street') drawStreetFront(c, S, t);
+  drawMagicFront(c, S, t);
   c.restore();
   // naambalken (altijd leesbaar, boven alles)
   const toScr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
@@ -9341,6 +9410,7 @@ function wLoop(ts) {
   else stepEnt(P, dt, S);
   WD.npcs.forEach(e => { stepEnt(e, dt, S); if (e.wander && !e.path.length) { e.idleT -= dt; if (e.idleT <= 0) { e.idleT = 2 + Math.random() * 4; for (let k = 0; k < 6; k++) { const x = 60 + Math.random() * (S.w - 120), y = 340 + Math.random() * 380; if (walkable(S, x, y)) { goTo(e, x, y, Math.random() < 0.15); break; } } if (Math.random() < 0.25) e.act = { t0: WD.t }; } }
     if (e.sitK > 0.9 && Math.random() < dt * 0.15) e.act = { t0: WD.t }; });
+  magicStep(dt);
   // deur in de straat: binnenlopen
   if (!WD.busy && P.path.length === 0 && P.doorTo) { const d = P.doorTo; P.doorTo = null; wEnter(d); }
   // camera
@@ -9372,7 +9442,8 @@ function wTap(ev) {
 function wEnter(d) {
   const S = WD.scene;
   if (d.to === 'street') { const back = WD.scenes.street.doors.find(q => q.id === d.from); return wFade(() => wLoad('street', back ? { x: back.ex, y: back.ey + 10 } : null)); }
-  if (d.to === 'stadium' || d.to === 'casino') return wFade(() => wLoad(d.to));
+  if (d.to === 'casino') return wFade(() => wLoad(d.to));
+  if (d.to === 'stadium') return wFade(() => { wLoad('stadium'); setTimeout(wStadMenu, 450); });
   // bestaande gebouwen van Heat City openen
   WD.busy = true; setTimeout(() => { WD.busy = false; }, 600);
   try {
@@ -9383,13 +9454,30 @@ function wEnter(d) {
     wHide(); const b = document.querySelector('.cityMap [data-z="' + d.to + '"]'); if (b) b.click();
   } catch (e) { console.log('wEnter', e); }
 }
-function wSit(T, ch) {
+function wSeatBots(T, n) { // zet precies n bots aan de stadiontafel (de rest van de stoelen leeg)
+  WD.npcs = WD.npcs.filter(e => e.chair == null || T.chairs.indexOf(e.chair) < 0); T.chairs.forEach(c => { if (c.occ !== (WD.P && WD.P.name)) c.occ = null; });
+  let names = BOTS.map((b, i) => ownNames()[i] || b); try { const rn = rosterNames(); if (rn) names = rn; } catch (e) {}
+  T.botNames = names.slice(0, n); const free = T.chairs.filter(c => !c.mine);
+  T.botNames.slice(0, free.length).forEach((nm, i) => { const c = free[i], e = mkEnt(nm, avOf(nm), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = nm; WD.npcs.push(e); burst(c.x, c.y - 20, '#7ee0ff', 10, 60); });
+}
+function wStadMenu() { // 🏟 in het stadion: het bestaande menu om te kiezen hoe je speelt
+  if (!WD.scene || WD.scene.id !== 'stadium' || WD.inGame) return;
+  WD.stadMenu = true; wHide(); $('setup').classList.add('show'); const b = $('sStadBan'); if (b) b.hidden = false; try { $('setup').querySelector('.box').scrollTop = 0; } catch (e) {}
+}
+function wStadGo() { // Start in het stadion: aan tafel gaan zitten, dan begint het potje met jouw keuzes
+  WD.stadMenu = false; WD.fromMenu = true; const b = $('sStadBan'); if (b) b.hidden = true; $('setup').classList.remove('show');
+  const S = WD.scene, T = S.tables[0], n = Math.max(1, +$('sBots').value || 3);
+  $('world').classList.add('show'); WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
+  wSeatBots(T, n); const mine = T.chairs.find(c => c.mine); setTimeout(() => wSit(T, mine, true), 350);
+}
+function wSit(T, ch, go) {
+  if (T.kind === 'stadium' && !go && !WD.inGame) { if (ch.occ && ch.occ !== WD.P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; } return wStadMenu(); }
   const P = WD.P;
   if (ch.occ && ch.occ !== P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; }
   if (WD.busy || P.chair) return; WD.busy = true; // geen dubbele actie
   ch.occ = P.name; // stoel meteen vastgezet: niemand anders kan hem pakken
   const ax = ch.x + (ch.face === 'left' ? 26 : ch.face === 'right' ? -26 : 0), ay = ch.y + (ch.face === 'up' ? 26 : ch.face === 'down' ? -24 : 0);
-  const ok = goTo(P, ax, ay, false, () => { P.path = [{ x: ch.x, y: ch.y }]; P.onArrive = () => { P.dir = ch.face; P.turnT = 0.16; P.chair = ch; P.sitTo = 1; setTimeout(() => wToTable(T, ch), 650); }; });
+  const ok = goTo(P, ax, ay, false, () => { P.path = [{ x: ch.x, y: ch.y }]; P.onArrive = () => { P.dir = ch.face; P.turnT = 0.16; P.chair = ch; P.sitTo = 1; const cx0 = T.x + T.w / 2, cy0 = T.y + T.h / 2; setTimeout(() => { ring(cx0, cy0 + 8, T.kind === 'casino' ? '#ff4fa0' : '#7ee0ff', 260); burst(cx0, cy0, '#ffd166', 40, 140); }, 300); setTimeout(() => wToTable(T, ch), 750); }; });
   if (!ok) { ch.occ = null; WD.busy = false; wToast('Kan daar niet komen'); }
 }
 function wToTable(T, ch) { // camera naar de tafel, dan het kaartspel
@@ -9397,8 +9485,8 @@ function wToTable(T, ch) { // camera naar de tafel, dan het kaartspel
   WD.camT = { t0: WD.t, dur: 1.1, x0: WD.cam.x, y0: WD.cam.y, z0: WD.cam.z, x: cx, y: cy + 10, z: Math.min(3.2, Math.min(innerWidth / (T.w + 120), innerHeight / (T.h + 260)) * 1.25), done: () => wStartGame(T) };
 }
 function wStartGame(T) {
-  const nBots = T.kind === 'casino' ? T.botNames.length + 2 : T.botNames.length;
-  try {
+  const nBots = T.kind === 'casino' ? T.botNames.length + 2 : T.botNames.length, keep = T.kind === 'stadium' && WD.fromMenu; WD.fromMenu = false;
+  if (!keep) try {
     if (myName() !== WD.P.name) nameSet(WD.P.name, true);
     $('sBots').value = String(Math.max(1, nBots));
     const md = $('sMode'); if (T.kind === 'casino') md.value = 'heatacino'; else if (md.value === 'heatacino') md.value = md.options[0].value; md.dispatchEvent(new Event('change'));
@@ -9407,7 +9495,7 @@ function wStartGame(T) {
   } catch (e) { console.log('wStart', e); }
   WD.inGame = true; WD.seatAt = { scene: WD.scene.id, table: T.id };
   const box = $('world'); box.classList.add('toGame');
-  setTimeout(() => { box.classList.remove('show', 'toGame'); WD.on = false; document.body.classList.add('wInGame'); $('bStand').hidden = false; WD.busy = false; try { $('sGo').click(); } catch (e) {} document.querySelector('.wrap').classList.add('fxRise'); setTimeout(() => document.querySelector('.wrap').classList.remove('fxRise'), 900); }, 520);
+  setTimeout(() => { box.classList.remove('show', 'toGame'); WD.on = false; document.body.classList.add('wInGame'); $('bStand').hidden = false; WD.busy = false; WD.directGo = true; try { $('sGo').click(); } catch (e) {} WD.directGo = false; document.querySelector('.wrap').classList.add('fxRise'); setTimeout(() => document.querySelector('.wrap').classList.remove('fxRise'), 900); }, 520);
 }
 function wStand() { // na het potje: opstaan en terug de wereld in
   $('bStand').hidden = true; document.body.classList.remove('wInGame'); try { $('endBox').classList.remove('show'); $('casTbl') && $('casTbl').classList.remove('show'); } catch (e) {}
@@ -9423,7 +9511,7 @@ function wShow(keep) {
   WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
 }
 function wHide() { $('world').classList.remove('show'); WD.on = false; }
-function wMenu() { wHide(); $('setup').classList.add('show'); }
+function wMenu() { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; wHide(); $('setup').classList.add('show'); }
 
 // ---------- personage-editor ----------
 function avEdit(first) {
@@ -9453,6 +9541,9 @@ const AVIMG_ME = { k: null };
     cv.addEventListener('pointerdown', wTap);
     addEventListener('keydown', e => { if (!WD.on) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'Shift'].indexOf(e.key) >= 0) { WD.keys[e.key] = true; if (e.key.indexOf('Arrow') === 0) e.preventDefault(); } });
     addEventListener('keyup', e => { WD.keys[e.key] = false; });
+    $('wSpell').onclick = wSpell;
+    const go0 = $('sGo').onclick; $('sGo').onclick = function (ev) { if (WD.stadMenu && !WD.directGo) return wStadGo(); return go0.call(this, ev); };
+    $('sWorld').addEventListener('click', () => { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; });
     $('wEdit').onclick = () => avEdit(false); $('wMenu').onclick = wMenu; $('bStand').onclick = wStand; $('sWorld').onclick = () => wShow(!!WD.scene);
     const skip = /[?&](noworld|nonameask)\b/.test(location.search) || (typeof WATCH !== 'undefined' && WATCH.on);
     if (!skip) setTimeout(() => { try { if (document.getElementById('tvMenu') && !document.getElementById('tvMenu').hidden) return; wShow(false); } catch (e) { console.log('world', e); } }, 400);
@@ -9541,6 +9632,7 @@ function fxAfter(G, s) {
 @keyframes fxTxt{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 @keyframes fxStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-12deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
 .seat .fxAv{display:block;width:34px;height:34px;margin:-22px auto 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s}.ring.many .seat .fxAv,.ring.huge .seat .fxAv{width:26px;height:26px;margin-top:-16px}
+.seat .fxAv{filter:drop-shadow(0 0 5px rgba(126,224,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.seat.now .fxAv{filter:drop-shadow(0 0 9px #ffd166) drop-shadow(0 0 3px #fff)}
 .seat .fxAv.hop{animation:fxHop .5s ease}@keyframes fxHop{40%{transform:translateY(-8px) scale(1.12)}}
 .fxAv.me{width:30px;height:30px;vertical-align:middle;margin-right:4px}
 .seat.now .fxAv{animation:fxIdle 1.2s ease-in-out infinite}@keyframes fxIdle{50%{transform:translateY(-3px)}}

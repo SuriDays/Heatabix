@@ -10,7 +10,8 @@ const AV_SHOES = ['#f2f2f2', '#111111', '#c4161c', '#ffd166'];
 const AV_HAIR = [['kort', 'Kort'], ['afro', 'Afro'], ['krullen', 'Krullen'], ['vlechten', 'Vlechten'], ['dreads', 'Dreads'], ['kaal', 'Kaal'], ['lang', 'Lang']];
 const AV_TOP = [['hoodie', 'Hoodie'], ['jersey', 'Jersey #4'], ['pak', 'Pak'], ['trainingspak', 'Trainingspak'], ['tshirt', 'T-shirt']];
 const AV_ACC = [['geen', 'Geen'], ['pet', 'Pet'], ['hoed', 'Dealer-hoed'], ['bril', 'Zonnebril'], ['koptelefoon', 'Koptelefoon'], ['kroon', 'Kroon']];
-const WD = { on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
+const MANA = { v: 60, max: 100 }; try { MANA.v = Math.max(0, Math.min(100, +localStorage.getItem('hx-mana') || 60)); } catch (e) {}
+const WD = { parts: [], orbs: [], motes: [], on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
 try { WD.av = Object.assign({}, AVD, JSON.parse(localStorage.getItem('hx-avatar') || 'null') || {}); WD.made = !!localStorage.getItem('hx-avatar'); } catch (e) { WD.av = Object.assign({}, AVD); WD.made = false; }
 function avSave() { try { localStorage.setItem('hx-avatar', JSON.stringify(WD.av)); WD.made = true; } catch (e) {} }
 function avOf(name) { // vaste look per bot-naam (zelfde naam = zelfde poppetje)
@@ -93,6 +94,63 @@ function avPortrait(name, av) {
   return AVIMG[k];
 }
 
+
+// ---------- ✨ MAGIE: mana, aura, deeltjes (Ricky 29-12) ----------
+function auraCol(e) { if (e === WD.P) { try { const t = tierOf(XP.d.bxp); if (t && t[2]) return t[2]; } catch (x) {} return '#ffd166'; } return e.dealer ? '#ffd166' : (AV_COL[e.av.topC] || '#c084fc'); }
+function hexA(c, a) { if (c[0] !== '#') return c; const n = parseInt(c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
+function drawAura(c, e, t) {
+  const me = e === WD.P, col = auraCol(e), s = me ? 1 : 0.55, pul = 0.75 + Math.sin(t * 2.4 + (e.seed || 0)) * 0.25, y0 = e.y - (e.sitK || 0) * 9;
+  const g = c.createRadialGradient(e.x, y0 - 22, 2, e.x, y0 - 22, 40 * s + 8); g.addColorStop(0, hexA(col, 0.32 * pul * s)); g.addColorStop(1, hexA(col, 0)); c.fillStyle = g; c.beginPath(); c.arc(e.x, y0 - 22, 40 * s + 8, 0, 7); c.fill();
+  if (!me) return;
+  c.save(); c.translate(e.x, e.y); c.scale(1, 0.38); c.rotate(t * 0.8); c.strokeStyle = hexA(col, 0.55 * pul); c.lineWidth = 2;
+  c.beginPath(); c.arc(0, 0, 24, 0, 7); c.stroke(); c.setLineDash([4, 7]); c.beginPath(); c.arc(0, 0, 30, 0, 7); c.stroke(); c.setLineDash([]);
+  for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; c.fillStyle = hexA(col, 0.8 * pul); c.beginPath(); c.arc(Math.cos(an) * 30, Math.sin(an) * 30, 2.2, 0, 7); c.fill(); }
+  c.restore();
+}
+function burst(x, y, col, n, sp) { for (let k = 0; k < n; k++) { const an = Math.random() * Math.PI * 2, v = (sp || 90) * (0.4 + Math.random()); if (WD.parts.length < 260) WD.parts.push({ x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 30, life: 0.7 + Math.random() * 0.6, t: 0, col, r: 1.5 + Math.random() * 2.5 }); } }
+function ring(x, y, col, max) { WD.parts.push({ ring: true, x, y, t: 0, life: 0.9, col, max: max || 120 }); }
+function magicInit(S) {
+  WD.parts = []; WD.motes = []; WD.orbs = [];
+  for (let k = 0; k < 70; k++) WD.motes.push({ x: Math.random() * S.w, y: Math.random() * S.h, ph: Math.random() * 7, sp: 8 + Math.random() * 16, col: ['#7ee0ff', '#c084fc', '#ffd166', '#ff7ab8'][k % 4], r: 0.8 + Math.random() * 1.8 });
+  const n = S.id === 'street' ? 7 : 3;
+  for (let k = 0, tries = 0; k < n && tries < 200; tries++) { const x = 60 + Math.random() * (S.w - 120), y = (S.id === 'street' ? 340 : 160) + Math.random() * (S.id === 'street' ? 380 : 440); if (walkable(S, x, y) && Math.hypot(x - S.spawn.x, y - S.spawn.y) > 80) { WD.orbs.push({ x, y, ph: Math.random() * 7, off: 0 }); k++; } }
+}
+function magicStep(dt) {
+  const S = WD.scene, P = WD.P;
+  MANA.v = Math.min(MANA.max, MANA.v + dt * 1.5);
+  WD.motes.forEach(m => { m.y -= m.sp * dt; m.x += Math.sin(WD.t + m.ph) * 6 * dt; if (m.y < 0) { m.y = S.h; m.x = Math.random() * S.w; } });
+  WD.orbs.forEach(o => { if (o.off > 0) { o.off -= dt; return; } if (Math.hypot(P.x - o.x, P.y - o.y) < 26) { o.off = 25; MANA.v = Math.min(MANA.max, MANA.v + 15); burst(o.x, o.y - 14, '#7ee0ff', 22, 110); ring(o.x, o.y - 10, '#7ee0ff', 60); wToast('✨ +15 mana'); manaSave(); } });
+  WD.parts = WD.parts.filter(q => { q.t += dt; if (!q.ring) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; q.vx *= 0.98; } return q.t < q.life; });
+  if (Math.random() < dt * 6 && P) { const col = auraCol(P); WD.parts.push({ x: P.x + (Math.random() - 0.5) * 26, y: P.y - Math.random() * 40, vx: 0, vy: -24 - Math.random() * 20, life: 1 + Math.random(), t: 0, col, r: 1.2 + Math.random() * 1.4 }); }
+  const bar = $('wMana'); if (bar) { bar.style.width = (MANA.v / MANA.max * 100).toFixed(1) + '%'; $('wManaT').textContent = Math.floor(MANA.v) + ' / ' + MANA.max; $('wSpell').disabled = MANA.v < 40; }
+}
+function manaSave() { try { localStorage.setItem('hx-mana', String(Math.round(MANA.v))); } catch (e) {} }
+function drawMagicBack(c, S, t) {
+  // ley-lijnen met energie die naar de deuren stroomt
+  if (S.id === 'street') { S.doors.forEach((d, i) => { const x1 = 750, y1 = 505, x2 = d.ex, y2 = d.ey; c.strokeStyle = 'rgba(126,224,255,.10)'; c.lineWidth = 3; c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, (y1 + y2) / 2 + 40, x2, y2); c.stroke();
+      for (let k = 0; k < 2; k++) { const u = ((t * 0.25 + i * 0.13 + k * 0.5) % 1), ix = (1 - u) * (1 - u) * x1 + 2 * (1 - u) * u * ((x1 + x2) / 2) + u * u * x2, iy = (1 - u) * (1 - u) * y1 + 2 * (1 - u) * u * ((y1 + y2) / 2 + 40) + u * u * y2; c.fillStyle = 'rgba(126,224,255,.7)'; c.beginPath(); c.arc(ix, iy, 2.5, 0, 7); c.fill(); } });
+    // portalen voor elke deur
+    S.doors.forEach((d, i) => { const x = d.ex, y = d.top ? d.ey - 26 : d.ey + 22; c.save(); c.translate(x, y); c.scale(1, 0.35); for (let k = 0; k < 3; k++) { c.strokeStyle = 'rgba(192,132,252,' + (0.35 - k * 0.09) + ')'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 18 + k * 7 + Math.sin(t * 3 + i + k) * 2, t * (1 + k * 0.4), t * (1 + k * 0.4) + 4.5); c.stroke(); } c.restore(); });
+  }
+  // magische cirkel onder de tafels
+  S.tables.forEach(T => { const cx = T.x + T.w / 2, cy = T.y + T.h / 2 + 8, col = T.kind === 'casino' ? '255,79,160' : '126,224,255'; c.save(); c.translate(cx, cy); c.scale(1, 0.5); c.rotate(t * 0.15);
+    c.strokeStyle = 'rgba(' + col + ',.28)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, T.w / 2 + 60, 0, 7); c.stroke(); c.beginPath(); c.arc(0, 0, T.w / 2 + 46, 0, 7); c.stroke();
+    for (let k = 0; k < 12; k++) { const an = k / 12 * Math.PI * 2; c.save(); c.rotate(an); c.fillStyle = 'rgba(' + col + ',' + (0.3 + 0.3 * Math.sin(t * 2 + k)) + ')'; c.font = '700 14px system-ui'; c.textAlign = 'center'; c.fillText('ᚺᛖᚨᛏᚨᛒᛁᚲ'[k % 8] || '✦', 0, -(T.w / 2 + 50)); c.restore(); }
+    c.restore(); });
+  // mana-orbs
+  WD.orbs.forEach(o => { if (o.off > 0) return; const b = Math.sin(t * 2.5 + o.ph) * 4, g = c.createRadialGradient(o.x, o.y - 16 + b, 1, o.x, o.y - 16 + b, 18); g.addColorStop(0, 'rgba(220,250,255,.95)'); g.addColorStop(0.35, 'rgba(126,224,255,.75)'); g.addColorStop(1, 'rgba(126,224,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(o.x, o.y - 16 + b, 18, 0, 7); c.fill(); c.fillStyle = 'rgba(126,224,255,.25)'; c.beginPath(); c.ellipse(o.x, o.y, 9, 3, 0, 0, 7); c.fill(); });
+}
+function drawMagicFront(c, S, t) {
+  WD.motes.forEach(m => { const a = 0.35 + 0.35 * Math.sin(t * 3 + m.ph); c.fillStyle = hexA(m.col, a); c.beginPath(); c.arc(m.x, m.y, m.r, 0, 7); c.fill(); });
+  WD.parts.forEach(q => { const k = q.t / q.life; if (q.ring) { c.strokeStyle = hexA(q.col, 1 - k); c.lineWidth = 3 * (1 - k) + 1; c.save(); c.translate(q.x, q.y); c.scale(1, 0.45); c.beginPath(); c.arc(0, 0, q.max * k, 0, 7); c.stroke(); c.restore(); return; } c.fillStyle = hexA(q.col, 1 - k); c.beginPath(); c.arc(q.x, q.y, q.r * (1 - k * 0.5), 0, 7); c.fill(); });
+}
+function wSpell() { // 🔮 Aura Burst: kost 40 mana, puur voor de show
+  if (MANA.v < 40 || !WD.P) return; MANA.v -= 40; manaSave(); const P = WD.P, col = auraCol(P);
+  P.act = { t0: WD.t }; ring(P.x, P.y - 4, col, 170); ring(P.x, P.y - 4, '#7ee0ff', 120); burst(P.x, P.y - 26, col, 50, 160); burst(P.x, P.y - 26, '#ffffff', 16, 120);
+  WD.npcs.forEach(e => { if (Math.hypot(e.x - P.x, e.y - P.y) < 220) { e.act = { t0: WD.t + Math.random() * 0.3 }; faceTo(e, P.x - e.x, P.y - e.y); } });
+  wToast('🔮 Aura Burst!');
+}
+
 // ---------- de ruimtes ----------
 const DOORS_STREET = [
   { id: 'stadium', label: '🏟 Stadium', col: '#1f6f45', x: 140 },
@@ -172,11 +230,12 @@ function wLoad(id, at) {
   if (id === 'casino') { const T = S.tables[0], k = 1 + Math.floor(Math.random() * 3); T.botNames = pool.slice(0, k); T.dealerNames = pool.slice(k, k + 2); const free = T.chairs.filter(c => !c.mine); T.botNames.forEach((n, i) => { const c = free[i * 2 % free.length]; const e = mkEnt(n, avOf(n), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = n; WD.npcs.push(e); });
     T.dealerNames.forEach((n, i) => { const d = T.dealers[i], av = Object.assign(avOf(n), { acc: 'hoed', top: 'pak', topC: 5 }); const e = mkEnt(n, av, d.x, d.y); e.dir = 'down'; e.dealer = true; WD.npcs.push(e); }); }
   if (id === 'street') { pool.slice(0, 7).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 170, 380 + (i % 3) * 120); e.wander = true; WD.npcs.push(e); }); }
+  magicInit(S);
   const cz = wZoom(); WD.cam = { x: P.x, y: P.y - 40, z: cz }; WD.camT = null;
   $('wRoom').textContent = S.name; wHint();
 }
 function wZoom() { const vw = innerWidth, vh = innerHeight; return Math.max(0.85, Math.min(1.7, Math.min(vw / 620, vh / 560))); }
-function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik om te lopen · dubbeltik = rennen · tik op een deur om naar binnen te gaan' : 'Tik op een vrije stoel om aan tafel te gaan zitten'; }
+function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik om te lopen · dubbeltik = rennen · tik op een deur om naar binnen te gaan' : (S.id === 'stadium' ? 'Tik op een stoel: je kiest hoe je speelt en gaat aan tafel zitten · pak de blauwe mana-orbs' : 'Tik op een vrije stoel om aan tafel te gaan zitten · pak de blauwe mana-orbs'); }
 
 // ---------- tekenen van de wereld ----------
 function wDraw() {
@@ -186,14 +245,16 @@ function wDraw() {
   const S = WD.scene, cam = WD.cam, t = WD.t;
   c.save(); c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
   if (S.id === 'street') drawStreet(c, S, t); else drawRoom(c, S, t);
+  drawMagicBack(c, S, t);
   // diepte-sortering: alles met een y
   const ents = WD.npcs.concat([WD.P]).slice().sort((a, b) => a.y - b.y);
   const tables = S.tables;
-  const items = ents.map(e => ({ y: e.y, f: () => drawChar(c, e, t) }));
+  const items = ents.map(e => ({ y: e.y, f: () => { drawAura(c, e, t); drawChar(c, e, t); } }));
   tables.forEach(T => items.push({ y: T.y + T.h * 0.55, f: () => drawTable(c, T, t) }));
   tables.forEach(T => T.chairs.forEach(ch => items.push({ y: ch.y - 1, f: () => drawChair(c, ch, T) })));
   items.sort((a, b) => a.y - b.y).forEach(i => i.f());
   if (S.id === 'street') drawStreetFront(c, S, t);
+  drawMagicFront(c, S, t);
   c.restore();
   // naambalken (altijd leesbaar, boven alles)
   const toScr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
@@ -282,6 +343,7 @@ function wLoop(ts) {
   else stepEnt(P, dt, S);
   WD.npcs.forEach(e => { stepEnt(e, dt, S); if (e.wander && !e.path.length) { e.idleT -= dt; if (e.idleT <= 0) { e.idleT = 2 + Math.random() * 4; for (let k = 0; k < 6; k++) { const x = 60 + Math.random() * (S.w - 120), y = 340 + Math.random() * 380; if (walkable(S, x, y)) { goTo(e, x, y, Math.random() < 0.15); break; } } if (Math.random() < 0.25) e.act = { t0: WD.t }; } }
     if (e.sitK > 0.9 && Math.random() < dt * 0.15) e.act = { t0: WD.t }; });
+  magicStep(dt);
   // deur in de straat: binnenlopen
   if (!WD.busy && P.path.length === 0 && P.doorTo) { const d = P.doorTo; P.doorTo = null; wEnter(d); }
   // camera
@@ -313,7 +375,8 @@ function wTap(ev) {
 function wEnter(d) {
   const S = WD.scene;
   if (d.to === 'street') { const back = WD.scenes.street.doors.find(q => q.id === d.from); return wFade(() => wLoad('street', back ? { x: back.ex, y: back.ey + 10 } : null)); }
-  if (d.to === 'stadium' || d.to === 'casino') return wFade(() => wLoad(d.to));
+  if (d.to === 'casino') return wFade(() => wLoad(d.to));
+  if (d.to === 'stadium') return wFade(() => { wLoad('stadium'); setTimeout(wStadMenu, 450); });
   // bestaande gebouwen van Heat City openen
   WD.busy = true; setTimeout(() => { WD.busy = false; }, 600);
   try {
@@ -324,13 +387,30 @@ function wEnter(d) {
     wHide(); const b = document.querySelector('.cityMap [data-z="' + d.to + '"]'); if (b) b.click();
   } catch (e) { console.log('wEnter', e); }
 }
-function wSit(T, ch) {
+function wSeatBots(T, n) { // zet precies n bots aan de stadiontafel (de rest van de stoelen leeg)
+  WD.npcs = WD.npcs.filter(e => e.chair == null || T.chairs.indexOf(e.chair) < 0); T.chairs.forEach(c => { if (c.occ !== (WD.P && WD.P.name)) c.occ = null; });
+  let names = BOTS.map((b, i) => ownNames()[i] || b); try { const rn = rosterNames(); if (rn) names = rn; } catch (e) {}
+  T.botNames = names.slice(0, n); const free = T.chairs.filter(c => !c.mine);
+  T.botNames.slice(0, free.length).forEach((nm, i) => { const c = free[i], e = mkEnt(nm, avOf(nm), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = nm; WD.npcs.push(e); burst(c.x, c.y - 20, '#7ee0ff', 10, 60); });
+}
+function wStadMenu() { // 🏟 in het stadion: het bestaande menu om te kiezen hoe je speelt
+  if (!WD.scene || WD.scene.id !== 'stadium' || WD.inGame) return;
+  WD.stadMenu = true; wHide(); $('setup').classList.add('show'); const b = $('sStadBan'); if (b) b.hidden = false; try { $('setup').querySelector('.box').scrollTop = 0; } catch (e) {}
+}
+function wStadGo() { // Start in het stadion: aan tafel gaan zitten, dan begint het potje met jouw keuzes
+  WD.stadMenu = false; WD.fromMenu = true; const b = $('sStadBan'); if (b) b.hidden = true; $('setup').classList.remove('show');
+  const S = WD.scene, T = S.tables[0], n = Math.max(1, +$('sBots').value || 3);
+  $('world').classList.add('show'); WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
+  wSeatBots(T, n); const mine = T.chairs.find(c => c.mine); setTimeout(() => wSit(T, mine, true), 350);
+}
+function wSit(T, ch, go) {
+  if (T.kind === 'stadium' && !go && !WD.inGame) { if (ch.occ && ch.occ !== WD.P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; } return wStadMenu(); }
   const P = WD.P;
   if (ch.occ && ch.occ !== P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; }
   if (WD.busy || P.chair) return; WD.busy = true; // geen dubbele actie
   ch.occ = P.name; // stoel meteen vastgezet: niemand anders kan hem pakken
   const ax = ch.x + (ch.face === 'left' ? 26 : ch.face === 'right' ? -26 : 0), ay = ch.y + (ch.face === 'up' ? 26 : ch.face === 'down' ? -24 : 0);
-  const ok = goTo(P, ax, ay, false, () => { P.path = [{ x: ch.x, y: ch.y }]; P.onArrive = () => { P.dir = ch.face; P.turnT = 0.16; P.chair = ch; P.sitTo = 1; setTimeout(() => wToTable(T, ch), 650); }; });
+  const ok = goTo(P, ax, ay, false, () => { P.path = [{ x: ch.x, y: ch.y }]; P.onArrive = () => { P.dir = ch.face; P.turnT = 0.16; P.chair = ch; P.sitTo = 1; const cx0 = T.x + T.w / 2, cy0 = T.y + T.h / 2; setTimeout(() => { ring(cx0, cy0 + 8, T.kind === 'casino' ? '#ff4fa0' : '#7ee0ff', 260); burst(cx0, cy0, '#ffd166', 40, 140); }, 300); setTimeout(() => wToTable(T, ch), 750); }; });
   if (!ok) { ch.occ = null; WD.busy = false; wToast('Kan daar niet komen'); }
 }
 function wToTable(T, ch) { // camera naar de tafel, dan het kaartspel
@@ -338,8 +418,8 @@ function wToTable(T, ch) { // camera naar de tafel, dan het kaartspel
   WD.camT = { t0: WD.t, dur: 1.1, x0: WD.cam.x, y0: WD.cam.y, z0: WD.cam.z, x: cx, y: cy + 10, z: Math.min(3.2, Math.min(innerWidth / (T.w + 120), innerHeight / (T.h + 260)) * 1.25), done: () => wStartGame(T) };
 }
 function wStartGame(T) {
-  const nBots = T.kind === 'casino' ? T.botNames.length + 2 : T.botNames.length;
-  try {
+  const nBots = T.kind === 'casino' ? T.botNames.length + 2 : T.botNames.length, keep = T.kind === 'stadium' && WD.fromMenu; WD.fromMenu = false;
+  if (!keep) try {
     if (myName() !== WD.P.name) nameSet(WD.P.name, true);
     $('sBots').value = String(Math.max(1, nBots));
     const md = $('sMode'); if (T.kind === 'casino') md.value = 'heatacino'; else if (md.value === 'heatacino') md.value = md.options[0].value; md.dispatchEvent(new Event('change'));
@@ -348,7 +428,7 @@ function wStartGame(T) {
   } catch (e) { console.log('wStart', e); }
   WD.inGame = true; WD.seatAt = { scene: WD.scene.id, table: T.id };
   const box = $('world'); box.classList.add('toGame');
-  setTimeout(() => { box.classList.remove('show', 'toGame'); WD.on = false; document.body.classList.add('wInGame'); $('bStand').hidden = false; WD.busy = false; try { $('sGo').click(); } catch (e) {} document.querySelector('.wrap').classList.add('fxRise'); setTimeout(() => document.querySelector('.wrap').classList.remove('fxRise'), 900); }, 520);
+  setTimeout(() => { box.classList.remove('show', 'toGame'); WD.on = false; document.body.classList.add('wInGame'); $('bStand').hidden = false; WD.busy = false; WD.directGo = true; try { $('sGo').click(); } catch (e) {} WD.directGo = false; document.querySelector('.wrap').classList.add('fxRise'); setTimeout(() => document.querySelector('.wrap').classList.remove('fxRise'), 900); }, 520);
 }
 function wStand() { // na het potje: opstaan en terug de wereld in
   $('bStand').hidden = true; document.body.classList.remove('wInGame'); try { $('endBox').classList.remove('show'); $('casTbl') && $('casTbl').classList.remove('show'); } catch (e) {}
@@ -364,7 +444,7 @@ function wShow(keep) {
   WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
 }
 function wHide() { $('world').classList.remove('show'); WD.on = false; }
-function wMenu() { wHide(); $('setup').classList.add('show'); }
+function wMenu() { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; wHide(); $('setup').classList.add('show'); }
 
 // ---------- personage-editor ----------
 function avEdit(first) {
@@ -394,6 +474,9 @@ const AVIMG_ME = { k: null };
     cv.addEventListener('pointerdown', wTap);
     addEventListener('keydown', e => { if (!WD.on) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'Shift'].indexOf(e.key) >= 0) { WD.keys[e.key] = true; if (e.key.indexOf('Arrow') === 0) e.preventDefault(); } });
     addEventListener('keyup', e => { WD.keys[e.key] = false; });
+    $('wSpell').onclick = wSpell;
+    const go0 = $('sGo').onclick; $('sGo').onclick = function (ev) { if (WD.stadMenu && !WD.directGo) return wStadGo(); return go0.call(this, ev); };
+    $('sWorld').addEventListener('click', () => { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; });
     $('wEdit').onclick = () => avEdit(false); $('wMenu').onclick = wMenu; $('bStand').onclick = wStand; $('sWorld').onclick = () => wShow(!!WD.scene);
     const skip = /[?&](noworld|nonameask)\b/.test(location.search) || (typeof WATCH !== 'undefined' && WATCH.on);
     if (!skip) setTimeout(() => { try { if (document.getElementById('tvMenu') && !document.getElementById('tvMenu').hidden) return; wShow(false); } catch (e) { console.log('world', e); } }, 400);

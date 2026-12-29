@@ -80,6 +80,7 @@ function fxAfter(G, s) {
 @keyframes fxTxt{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
 @keyframes fxStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-12deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
 .seat .fxAv{display:block;width:34px;height:34px;margin:-22px auto 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s}.ring.many .seat .fxAv,.ring.huge .seat .fxAv{width:26px;height:26px;margin-top:-16px}
+.seat .fxAv{filter:drop-shadow(0 0 5px rgba(126,224,255,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}.seat.now .fxAv{filter:drop-shadow(0 0 9px #ffd166) drop-shadow(0 0 3px #fff)}
 .seat .fxAv.hop{animation:fxHop .5s ease}@keyframes fxHop{40%{transform:translateY(-8px) scale(1.12)}}
 .fxAv.me{width:30px;height:30px;vertical-align:middle;margin-right:4px}
 .seat.now .fxAv{animation:fxIdle 1.2s ease-in-out infinite}@keyframes fxIdle{50%{transform:translateY(-3px)}}
