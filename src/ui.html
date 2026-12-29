@@ -578,7 +578,7 @@ setTimeout(done,9000);})();
 
 <div id="wmBox" hidden></div>
 <button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
-<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><span id="wManaBox" title="Mana: groeit vanzelf en met mana-orbs"><b>✨</b><span class="mb"><i id="wMana"></i></span><small id="wManaT">60 / 100</small></span><button id="wTrav" title="Snel naar een gebouw">🗺 Ga naar</button><button id="wSpell" title="Aura Burst — kost 40 mana">🔮 Aura</button><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div><div id="wGo"></div></div>
+<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><span id="wManaBox" title="Mana: groeit vanzelf en met mana-orbs"><b>✨</b><span class="mb"><i id="wMana"></i></span><small id="wManaT">60 / 100</small></span><button id="wTrav" title="Snel naar een gebouw">🗺 Ga naar</button><button id="wOnl" title="Online spelers uitnodigen">👥</button><button id="wSpell" title="Aura Burst — kost 40 mana">🔮 Aura</button><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div><div id="wGo"></div></div>
 <div id="avEd"><div class="avIn"><div><canvas id="avCv" width="240" height="300"></canvas></div><div><h2>Maak je personage</h2><p class="sub">Zo loop je door Heatabix en zo zien de anderen jou aan tafel.</p>
 <label for="avName">Naam boven je hoofd</label><input id="avName" maxlength="14" placeholder="Jouw naam" autocomplete="nickname">
 <label>Huidskleur</label><div class="row" id="avSkin"></div><label>Haar</label><div class="row" id="avHair"></div><label>Haarkleur</label><div class="row" id="avHairC"></div>
@@ -727,7 +727,7 @@ setTimeout(done,9000);})();
     <div id="nTestOut" class="hint" style="white-space:pre-line;font-size:14px"></div>
   </div></details>
 </div></div>
-<div id="plInv" style="display:none;position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:70;width:min(92vw,400px);background:#0c1f14;border:2px solid #3ddc84;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.6)"><b id="plInvT" style="font:800 18px Barlow,system-ui"></b><div class="hint" id="plInvS" style="margin:4px 0 8px"></div><div class="acts" style="margin:0"><button class="go" id="plInvY">✅ Meedoen</button><button id="plInvN">Nee, bedankt</button></div></div>
+<div id="plInv" style="display:none;position:fixed;left:0;right:0;top:0;z-index:9700;background:linear-gradient(90deg,#0c3a20,#14572f);border-bottom:3px solid #3ddc84;padding:max(8px,env(safe-area-inset-top)) 12px 8px;box-shadow:0 8px 24px rgba(0,0,0,.6)"><div style="display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto"><span style="font-size:26px">📨</span><div style="flex:1;min-width:0"><b id="plInvT" style="font:800 16px Barlow,system-ui;display:block"></b><small id="plInvS" style="color:#bff5cf;font-size:12px"></small></div><button class="go" id="plInvY" style="padding:10px 18px;font-size:17px;font-weight:900;background:#3ddc84;color:#062312;border:0">JOIN</button><button id="plInvN" style="padding:8px 10px;background:none;border:0;color:#bff5cf;font-size:18px" aria-label="Nee">✕</button></div></div>
 <div class="over" id="nameAsk" style="z-index:97"><div class="box" style="max-width:380px;text-align:center"><h2 style="margin:0;font-size:30px">👋 Hoe heet je?</h2><p class="hint" style="margin:4px 0 10px">Je naam zie je aan tafel, en je vrienden zien hem in «Wie is online».</p><input type="text" id="nameAskI" maxlength="14" placeholder="Jouw naam" autocomplete="nickname" style="width:100%;font:800 22px Barlow,system-ui;text-align:center"><div class="acts" style="justify-content:center"><button class="go" id="nameAskB">✅ Opslaan</button></div></div></div>
 <div class="over" id="legBox" style="z-index:60"><div class="box" style="max-width:640px;width:100%;max-height:92vh;overflow:auto">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="font-size:32px;margin:0">👑 Hall of Legends</h2><button id="legX">✕</button></div>
@@ -939,6 +939,9 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>📨 <b>JOIN-balk (v84)</b> — word je uitgenodigd, dan krijg je bovenaan een groene balk met JOIN, boven alles (ook in de wereld, de casinotafel of een potje). Eén tik: wat je aan het doen was gaat dicht en je zit meteen in de room, welke spelmodus je ook had. Uitnodigen kan ook vanuit de wereld (👥 Online).</li>
+    <li>🌍 <b>Samen in één wereld (v84)</b> — spelers die online zijn zie je als hun eigen poppetje in dezelfde ruimte, met hun naam (groen) boven hun hoofd. Ze lopen, rennen en gaan zitten zoals zij dat doen. Tik op iemand om te zwaaien of hem uit te nodigen.</li>
+    <li>🌐 <b>Online HeataCino (v84)</b> — speel HeataCino online met je vrienden tegen 2 Dealers (altijd bots). Ieder heeft zijn eigen fiches. Bij de start van elk potje krijg je de side-bet-tafel (max 25 seconden, of tot jij aan de beurt bent); de afrekening komt uit het gedeelde potje.</li>
     <li>📣 <b>Duidelijker in beeld (v83)</b> — net als bij Last Card Defense verschijnt er een grote melding als iemand «Ik kan niet» zegt (ook als hij de Heat moet pakken), Lucky Hand pakt of een Extra Kaart pakt, met de naam van die speler. 📳 Ben jij aan de beurt, dan trilt je telefoon (Android; op iPhone via een korte tik-trilling waar Safari dat toestaat).</li>
     <li>🎰 <b>HeataCino-inzetten (v82)</b> — inzet per potje van 100 tot 5.000 fiches (100, 250, 500, 1.000, 2.500, 5.000), startfiches van 1.000 tot 100.000. De fiches aan de side-bet-tafel en de limiet per side bet groeien mee met je inzet (Standaard: max 4× de inzet, VIP: max 5× de VIP-inzet). Nepgeld, nooit echt geld.</li>
     <li>🔓 <b>Opofferen = vrij spelen (v81)</b> — wordt een kaart opgeofferd (als A's), dan verdwijnen symbool en cijfer: de volgende speler mag alles spelen (Free State Zone). Dat geldt nu altijd, ook direct na een Heat. Tijdens de Heat zelf blijft het een Heat-verdediging.</li>
@@ -2377,7 +2380,7 @@ function modeOpts(o) {
   if (m === 'custom') { try { o.custom = { hand: +$('cuHand').value || 7, heatCap: +$('cuCap').value || 0, noAb: $('cuAb').checked, noTrap: $('cuTrap').checked, noRare: $('cuRare').checked, noHeatSp: $('cuHeat').checked, off: Array.from($('cuOff').selectedOptions).map(x => x.value), rule: ($('cuRule').value || '').trim() }; } catch (e) { o.custom = { hand: 7 }; } }
   if (m === 'team') { o.oddTeams = !!($('sOdd') && $('sOdd').checked); }
   if (m === 'heatacino') { o.heatacino = { variant: +$('sCasVar').value || 1, stake: +$('sCasStake').value || 100, comm: +$('sCasComm').value || 0, start: +(($('sCasStart') || {}).value) || 10000, bonus: !!CAS.bonus }; CAS.bonus = false; }
-  if (m === 'heatacino') { try { trnOpts(o); } catch (e) {} } else TRN.cur = false;
+  if (m === 'heatacino' && !o.online) { try { trnOpts(o); } catch (e) {} } else TRN.cur = false;
   if (m === 'bingo' || m === 'bingocasino') { o.bingo = true; o.allin = true; o.sel = true; o.fase = 5; o.fase1 = 2; o.casino = m === 'bingocasino'; o.hp = 0; }
   try { if ($('sFR').checked) o.firstReact = true; const tm = +$('sTime').value || 0; if (tm && !o.bingo && !o.hp) o.timeMin = tm; } catch (e) {}
   try { const hc = +$('sHc').value || 0; if (hc && !TOUR.on && NET.mode === 'local') { o.handicap = hc; o.hcFor = ME; } } catch (e) {}
@@ -2913,6 +2916,7 @@ $('netGo').onclick = () => {
   while (names.length < n + 1) names.push(bots.shift() || ('Bot ' + names.length));
   const fv = +$('sF1').value, many = +$('sMany').value; help = $('sHelp').checked;
   opts = { give: $('sGive').value || undefined, names, humans, online: true, jumpIn: $('sJump').checked, softJump: $('sSoft').checked, speed: +$('sSpeed').value, fase1: (fv || $('sSel').checked) ? many : 0, fase: Math.max(1, fv), sel: $('sSel').checked };
+  if ($('sMode').value === 'heatacino') { let nb = names.length - humans.length; while (nb < 2 || names.length < 4) { names.push(bots.shift() || ('Dealer ' + (nb + 1))); nb++; } } // online HeataCino: de 2 Dealers zijn altijd bots (Ricky 29-12)
   modeOpts(opts);
   NET.mode = 'host'; ME = 0;
   $('netBox').classList.remove('show'); $('setup').classList.remove('show');
@@ -3126,8 +3130,8 @@ function casJpSave() { try { localStorage.setItem('hx-cas-jp', String(CAS.jp)); 
 function casVaultSave() { try { localStorage.setItem('hx-cas-vault', JSON.stringify(CAS.vault)); } catch (e) {} }
 function casJpAdd(amt) { CAS.jp += amt * 0.01; casJpSave(); }
 function casAliveNames(S) { return Object.keys(S.bank).filter(n => S.bank[n] > 0); }
-function casTable(o, go) { // 🎰 de side-bet tafel: pas als jij inzet of 'geen side bet' kiest, wordt er gedeeld
-  const S = casSessFor(o), H = o.heatacino; let alive = casAliveNames(S); if (alive.indexOf(S.me) >= 0) alive = [S.me].concat(alive.filter(n => n !== S.me));
+function casTable(o, go, Sx) { // 🎰 de side-bet tafel: pas als jij inzet of 'geen side bet' kiest, wordt er gedeeld
+  const S = Sx || casSessFor(o), H = o.heatacino; let alive = casAliveNames(S); if (alive.indexOf(S.me) >= 0) alive = [S.me].concat(alive.filter(n => n !== S.me));
   o.names = alive.concat(S.dealers); const bets = {}; let sel = null; const vipMin = Math.max(CAS_VIP_MIN, H.stake * 50); if (S.bank[S.me] < vipMin) CAS.vip = false;
   const ante = () => H.stake * (CAS.vip ? CAS_VIP_X : 1), chips = () => (CAS.vip ? [0.25, 0.5, 1.25, 2.5] : [0.2, 0.5, 1, 2]).map(x => Math.max(1, Math.round(x * ante()))), lim = () => ante() * (CAS.vip ? 5 : 4);
   let box = $('casTbl'); if (!box) { box = document.createElement('div'); box.id = 'casTbl'; document.body.appendChild(box); }
@@ -3136,7 +3140,7 @@ function casTable(o, go) { // 🎰 de side-bet tafel: pas als jij inzet of 'geen
     box.innerHTML = '<div class="ctIn"><div class="ctHead"><b>🎰 HEATACINO</b><span>Potje ' + (S.potje + 1) + '</span><button id="ctNew" title="Nieuwe sessie: iedereen weer ' + S.start + ' fiches">↺ Nieuwe sessie</button></div>' +
       '<div class="ctTables"><button id="ctStd" class="' + (CAS.vip ? '' : 'on') + '">🟢 Standaard tafel<small>inzet ' + H.stake.toLocaleString('nl-NL') + ' · max ' + (H.stake * 4).toLocaleString('nl-NL') + ' per side bet</small></button><button id="ctVip" class="vip ' + (CAS.vip ? 'on' : '') + '"' + (vipOk ? '' : ' disabled title="Je hebt minstens ' + CAS_VIP_MIN + ' fiches nodig"') + '>💎 VIP tafel<small>' + (vipOk ? 'inzet ' + (H.stake * CAS_VIP_X) + ' · max 1000 per side bet' : 'vanaf ' + CAS_VIP_MIN + ' fiches') + '</small></button></div>' + '<div class="ctJp">💰 JACKPOT <b>' + Math.floor(CAS.jp).toLocaleString('nl-NL') + '</b><small>1% van elke inzet gaat erin · win met Exodia en hij is van jou</small></div>' + '<div class="ctFelt' + (CAS.vip ? ' vip' : '') + '"><div class="ctDl">🎩 ' + S.dealers.map(esc).join(' &amp; 🎩 ') + ' <small>spelen samen tegen de tafel</small></div>' +
       '<div class="ctBank">' + alive.map(n => '<span class="' + (n === S.me ? 'me' : '') + '">' + esc(n) + ' <b>' + S.bank[n] + '</b></span>').join('') + '</div>' +
-      '<div class="ctPot">Inzet ' + ante() + ' per speler · pot ' + (ante() * alive.length) + ' fiches · de winnaar pakt de hele pot' + (H.comm ? ' (huis ' + H.comm + '%)' : '') + '</div>' +
+      '<div class="ctPot">Inzet ' + ante() + ' per speler · pot ' + (ante() * (S.potN || alive.length)) + ' fiches · de winnaar pakt de hele pot' + (H.comm ? ' (huis ' + H.comm + '%)' : '') + '</div>' +
       '<div class="ctChips">' + chips().map((c, ci) => '<button data-chip="' + c + '" class="chip k' + ci + (CAS.vip ? ' v' : '') + (sel === c ? ' on' : '') + '">' + (c >= 1000 ? (c / 1000).toLocaleString('nl-NL') + 'K' : c) + '</button>').join('') + '<span>Kies een fiche en tik op een side bet · max 3 · max ' + lim() + ' per side bet · jouw fiches na inzet: <b>' + left + '</b></span></div></div>' +
       '<div class="ctBets">' + CAS_BETS.map(b => { const inf = CAS_INFO[b[0]] || ['', ''], t = CAS_TIER[b[3]], on = bets[b[0]]; return '<div class="ctB' + (on ? ' on' : '') + '" data-bet="' + b[0] + '"><div class="ctBt"><span style="color:' + t[1] + '">' + t[0] + '</span><b>' + esc(b[1]) + '</b><em>×' + b[2] + '</em></div><div class="ctBw">🎯 ' + esc(inf[0]) + '</div><div class="ctBy">💡 ' + esc(inf[1]) + '</div><div class="ctBp">' + (on ? '🪙 ' + on + ' ingezet → wint ' + Math.round(on * b[2]) + ' <button data-clr="' + b[0] + '">✕</button>' : 'Betaalt ×' + b[2] + ': 25 inzet → ' + Math.round(25 * b[2]) + ' terug') + '</div></div>'; }).join('') + '</div>' +
       '<div class="ctAct"><button id="ctNone">Geen side bet — deal</button><button id="ctDeal" class="go"' + (n ? '' : ' disabled') + '>🃏 Deal met ' + n + ' side bet' + (n === 1 ? '' : 's') + ' (' + used + ')</button></div></div>';
@@ -3146,13 +3150,14 @@ function casTable(o, go) { // 🎰 de side-bet tafel: pas als jij inzet of 'geen
     $('ctStd').onclick = () => { CAS.vip = false; sel = null; Object.keys(bets).forEach(k => delete bets[k]); draw(); }; $('ctVip').onclick = () => { if (S.bank[S.me] < vipMin) return; CAS.vip = true; sel = null; Object.keys(bets).forEach(k => delete bets[k]); draw(); };
     const deal = (withBets) => { box.classList.remove('show'); CAS.pending = withBets ? Object.keys(bets).map(k => ({ k, amt: bets[k] })) : []; CAS.ante = ante(); if (CAS.vip) { CAS.vault.vip++; casVaultSave(); } go(); };
     $('ctNone').onclick = () => deal(false); $('ctDeal').onclick = () => deal(true);
+    if (Sx) $('ctNew').hidden = true; else $('ctNew').hidden = false;
     $('ctNew').onclick = () => { CAS.sess = null; casSessSave(); const S2 = casSessFor(Object.assign({}, o, { names: Object.keys(S.bank).concat(S.dealers) })); Object.assign(S, S2); alive = casAliveNames(S); o.names = alive.concat(S.dealers); Object.keys(bets).forEach(k => delete bets[k]); draw(); };
   };
   draw(); box.classList.add('show');
 }
 
 function casStart(G) {
-  if (!G || !G.opts.heatacino || G.casPaid || WATCH.on || !G.dealers) return; G.casPaid = true; const H = G.opts.heatacino;
+  if (!G || !G.opts.heatacino || G.casPaid || WATCH.on || !G.dealers) return; if (G.opts.online || NET.mode !== 'local') return; G.casPaid = true; const H = G.opts.heatacino;
   try { const dn = G.dealers.map(i => G.players[i].name).join(' en '); setTimeout(() => emoShow('🎩 Dealers', dn + (G.dealers.length > 1 ? ' zijn' : ' is') + ' de Dealer' + (G.dealers.length > 1 ? 's' : '') + ' van het huis — herkenbaar aan de gouden rand'), 300); } catch (e) {}
   if (G.opts.trn && TRN.on) { G.casBets = []; try { emoShow('🏆 ' + TRN_F[TRN.f][0], trnStage() + ' · potje ' + (TRN.potje + 1) + ' · blind ' + trnBlind() + ' chips'); } catch (e) {} return; }
   const S = CAS.sess; G.casBets = []; G.casPot = 0;
@@ -3351,7 +3356,37 @@ function trnState() { return TRN; }
 function casNext() { try { $('endBox').classList.remove('show'); } catch (e) {} modeOpts(opts); start(false); }
 function casState() { return CAS; }
 function trnNext() { try { $('endBox').classList.remove('show'); } catch (e) {} modeOpts(opts); if (!TRN.cur) return; delete opts.rematch; if (HX.state()) HX.state().players = []; start(false); }
+// ---------- 🌐 ONLINE HEATACINO (Ricky 29-12): samen met vrienden tegen 2 bot-Dealers ----------
+// Iedereen houdt zijn eigen fiches bij op zijn eigen toestel; inzet, pot en side bets worden afgerekend uit de gedeelde spelstand.
+try { CAS.os = JSON.parse(localStorage.getItem('hx-cas-online') || 'null'); } catch (e) { CAS.os = null; }
+function casOSave() { try { localStorage.setItem('hx-cas-online', JSON.stringify(CAS.os)); } catch (e) {} }
+function casOnlineTick(G) {
+  if (!G || !G.opts || !G.opts.heatacino || !G.dealers || !(G.opts.online || NET.mode !== 'local') || NET.mode === 'spec' || G.winner != null) return;
+  if (CAS.oT0 === G.t0) return; CAS.oT0 = G.t0; if (G.dealers.indexOf(ME) >= 0) return;
+  const H = G.opts.heatacino, me = G.players[ME] && G.players[ME].name; if (!me) return;
+  if (!CAS.os || CAS.os.code !== NET.code || !(CAS.os.bank > 0)) { CAS.os = { code: NET.code, start: H.start || 10000, bank: H.start || 10000, potje: 0 }; }
+  const OS = CAS.os, ante = Math.min(H.stake, OS.bank); OS.bank -= ante; OS.ante = ante; OS.t0 = G.t0; OS.bets = []; casOSave();
+  try { casJpAdd(ante); } catch (e) {}
+  const Sx = { bank: {}, me, dealers: G.dealers.map(i => G.players[i].name), start: OS.start, potje: OS.potje, potN: G.players.length - G.dealers.length }; Sx.bank[me] = OS.bank + ante;
+  CAS.vip = false; const o = { names: [me].concat(Sx.dealers), heatacino: H };
+  let done = false; const close = () => { if (done) return; done = true; $('casTbl').classList.remove('show'); const bs = (CAS.pending || []).filter(b => b.amt <= OS.bank); bs.forEach(b => { OS.bank -= b.amt; try { casJpAdd(b.amt); } catch (e) {} }); OS.bets = bs; CAS.pending = []; casOSave(); try { emoShow('🎰 Online HeataCino', bs.length ? bs.length + ' side bet' + (bs.length > 1 ? 's' : '') + ' gezet · jouw fiches: ' + OS.bank : 'geen side bets · jouw fiches: ' + OS.bank); } catch (e) {} };
+  try { casTable(o, close, Sx); } catch (e) { console.log('casOnline', e); return; }
+  const hd = document.querySelector('#casTbl .ctHead span'); if (hd) hd.textContent = '🌐 Online · potje ' + (OS.potje + 1);
+  const t0 = Date.now(), iv = setInterval(() => { const G2 = HX.state(); if (done || !G2 || G2.t0 !== OS.t0 || G2.winner != null || (G2.cur === ME && Date.now() - t0 > 1500) || Date.now() - t0 > 25000) { clearInterval(iv); if (!done) { CAS.pending = CAS.pending && CAS.pending.length ? CAS.pending : []; close(); } } }, 400);
+}
+function casOnlineEnd(G) {
+  const OS = CAS.os; if (!OS || OS.t0 !== G.t0 || OS.doneT0 === G.t0) return; OS.doneT0 = G.t0;
+  const H = G.opts.heatacino, tab = Object.keys(G.casPlace || {}).map(Number).filter(i => G.dealers.indexOf(i) < 0).sort((a, b) => G.casPlace[a].n - G.casPlace[b].n), wi = tab.length ? tab[0] : null;
+  const tableN = G.players.length - G.dealers.length, pot = H.stake * tableN, comm = Math.round(pot * (H.comm || 0) / 100), wn = wi != null ? G.players[wi].name : null;
+  let win = 0, betTxt = ''; if (wi === ME) win += pot - comm;
+  (OS.bets || []).forEach(b => { const d = CAS_BETS.find(x => x[0] === b.k), ok = casBetOk(G, b.k), w = ok ? Math.round(b.amt * d[2]) : 0; win += w; betTxt += '<div>' + (ok ? '✅' : '❌') + ' ' + esc(d[1]) + ' — inzet ' + b.amt + (ok ? ' → <b>+' + w + '</b>' : '') + '</div>'; });
+  OS.bank += win; OS.potje++; casOSave();
+  const html = '<b>🌐🎰 Online HeataCino — pot ' + pot + ' fiches</b><br>' + (wn ? (wi === ME ? '🏆 Jij pakt de pot: +' + (pot - comm) : '🏆 ' + esc(wn) + ' pakt de pot') : '🎩 De Dealers winnen — het huis pakt de pot') + (betTxt ? '<div style="margin-top:4px">' + betTxt + '</div>' : '') + '<div style="margin-top:6px">💰 Jouw fiches: <b>' + OS.bank.toLocaleString('nl-NL') + '</b>' + (OS.bank <= 0 ? ' — op! Volgend potje begin je weer met ' + OS.start.toLocaleString('nl-NL') + '.' : '') + '</div><small style="opacity:.8">Ieder speelt met zijn eigen fiches. ' + (NET.mode === 'host' ? 'Jij bent de host: start het volgende potje.' : 'De host start het volgende potje.') + '</small>';
+  const show = () => { try { const bx = document.querySelector('#endBox .box'); if (!bx) return; let d = document.getElementById('casEndInfo'); if (!d) { d = document.createElement('div'); d.id = 'casEndInfo'; d.style.cssText = 'margin:8px 0;padding:8px 10px;border:1px solid #ffd166;border-radius:10px;background:rgba(10,60,30,.55);font-size:13px'; bx.insertBefore(d, bx.children[1] || null); } if (d.dataset.t == G.t0) return; d.dataset.t = G.t0; d.innerHTML = html; } catch (e) {} };
+  [600, 1500, 3000].forEach(t => setTimeout(show, t));
+}
 function casEnd(G) {
+  if (G && (G.opts.online || NET.mode !== 'local')) return casOnlineEnd(G);
   if (!G || !G.opts.heatacino || !G.dealers || WATCH.on || G.casDone === G.t0) return; G.casDone = G.t0;
   if (G.opts.trn && TRN.on) { try { trnEnd(G); } catch (e) { console.log('trn', e); } return; }
   const H = G.opts.heatacino, S = CAS.sess; if (!S) return;
@@ -4444,7 +4479,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v83';
+const HXV = '29 dec v84';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4537,7 +4572,7 @@ $('instBtn').onclick = async () => { if (INST.ev) { INST.ev.prompt(); try { awai
 $('instX').onclick = () => { try { localStorage.setItem('hx-inst-x', '1'); } catch (e) {} instShow(); };
 setTimeout(instShow, 800);
 const FR = { d: {}, was: new Set(), boot: true }; try { FR.d = JSON.parse(localStorage.getItem('hx-friends') || '{}') || {}; } catch (e) { FR.d = {}; }
-function plState() { return PL; }
+function plObj() { return PL; }
 function frSave() { try { localStorage.setItem('hx-friends', JSON.stringify(FR.d)); } catch (e) {} }
 function frToggle(pid, name) { if (FR.d[pid]) { delete FR.d[pid]; emoShow('⭐', name + ' is geen vriend meer'); } else { FR.d[pid] = { name, t: Date.now() }; emoShow('⭐ Vriend toegevoegd', name + ' — je krijgt een melding als hij online komt'); } frSave(); plDraw(); }
 function notify(title, body) { try { emoShow(title, body); } catch (e) {} try { if (window.Notification && Notification.permission === 'granted' && document.hidden) { const opt = { body, icon: 'icon-192.png', tag: 'hx-' + title }, go = () => new Notification(title, opt); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(go); else go(); } } catch (e) {} }
@@ -4545,7 +4580,7 @@ function notifAsk() { try { if (!window.Notification) { emoShow('🔔', 'Deze br
 function frCheck() { const now = new Set(PL.list.map(p => p.pid)); if (!FR.boot) PL.list.forEach(p => { if (FR.d[p.pid] && !FR.was.has(p.pid)) notify('⭐ ' + p.name + ' is online', 'Nodig je vriend uit voor een potje Heatabix'); }); PL.list.forEach(p => { if (FR.d[p.pid] && FR.d[p.pid].name !== p.name) { FR.d[p.pid].name = p.name; frSave(); } }); FR.was = now; FR.boot = false; }
 function plPeers(peers) {
   const now = Date.now(), seen = new Set(); PL.list = [];
-  peers.forEach(p => { const pr = p.presence || {}; if (p.isMe || pr.g !== 'PLEIN' || !pr.pid || pr.pid === PL.pid || seen.has(pr.pid) || now - p.updatedAt > 25000) return; seen.add(pr.pid); PL.list.push({ pid: String(pr.pid).slice(0, 12), name: String(pr.name || 'Speler').slice(0, 14), st: pr.st, code: /^[A-Z]{4}$/.test(pr.code || '') ? pr.code : null, inv: pr.inv, ans: pr.ans, v: pr.v });
+  peers.forEach(p => { const pr = p.presence || {}; if (p.isMe || pr.g !== 'PLEIN' || !pr.pid || pr.pid === PL.pid || seen.has(pr.pid) || now - p.updatedAt > 25000) return; seen.add(pr.pid); PL.list.push({ pid: String(pr.pid).slice(0, 12), name: String(pr.name || 'Speler').slice(0, 14), st: pr.st, code: /^[A-Z]{4}$/.test(pr.code || '') ? pr.code : null, inv: pr.inv, ans: pr.ans, v: pr.v, w: pr.w && typeof pr.w === 'object' ? pr.w : null, wt: p.updatedAt });
     // uitnodiging voor mij?
     const iv = pr.inv; if (iv && iv.to === PL.pid && /^[A-Z]{4}$/.test(iv.code || '') && now - (iv.t || 0) < 60000 && (PL.seenInv[pr.pid] || 0) < iv.n) { PL.seenInv[pr.pid] = iv.n; plInvShow(String(pr.name || 'Een speler').slice(0, 14), iv.code, pr.pid, iv.n); notify('📨 ' + String(pr.name || 'Een speler').slice(0, 14) + ' nodigt je uit', 'Tafel ' + iv.code + ' — open Heatabix om mee te doen'); }
     // antwoord op mijn uitnodiging?
@@ -4571,12 +4606,19 @@ $('plL').onclick = async e => { const b = e.target.closest('button'); if (!b) re
 function plInvShow(name, code, from, n) {
   PL.inv = { name, code, from, n }; $('plInvT').textContent = '📨 ' + name + ' nodigt je uit!';
   const G = HX.state(), busy = G && G.winner == null && NET.mode === 'local' && !$('setup').classList.contains('show');
-  $('plInvS').textContent = 'Tafel ' + code + ' in The HeataStreets.' + (busy ? ' Let op: je potje tegen de bots stopt als je meedoet.' : '');
+  $('plInvS').textContent = 'Tafel ' + code + ' — tik op JOIN en je zit meteen in de room' + (busy ? ' (je huidige potje stopt).' : '.');
   $('plInv').style.display = 'block'; try { buzz([120, 60, 120]); } catch (e) {}
   clearTimeout(PL.invTo); PL.invTo = setTimeout(() => { $('plInv').style.display = 'none'; }, 45000);
 }
+function joinCleanup() { // JOIN: alles dicht wat je aan het doen was, welke spelmodus dan ook
+  try { if (typeof WATCH !== 'undefined') WATCH.on = false; } catch (e) {}
+  try { wHide(); WD.inGame = false; document.body.classList.remove('wInGame'); $('bStand').hidden = true; } catch (e) {}
+  ['casTbl', 'avEd', 'endBox', 'askBox', 'krBox', 'ritual', 'city', 'profBox', 'rulesBox', 'legBox'].forEach(id => { const el = $(id); if (el) el.classList.remove('show'); });
+  document.querySelectorAll('.over.show').forEach(o => { if (o.id !== 'setup') o.classList.remove('show'); });
+}
+function plInviteTo(pid) { const b = document.createElement('button'); b.dataset.pi = pid; const ev = { target: b }; b.closest = () => b; return $('plL').onclick(ev); }
 function plAnswer(yes) { const iv = PL.inv; $('plInv').style.display = 'none'; if (!iv) return; PL.inv = null; plPush({ ans: { to: iv.from, n: iv.n, yes: !!yes } });
-  if (!yes) return; if (NET.mode !== 'local') { try { netLeave(); } catch (e) {} }
+  if (!yes) return; joinCleanup(); if (NET.mode !== 'local') { try { netLeave(); } catch (e) {} }
   $('setup').classList.add('show'); try { $('hdOnline').open = true; } catch (e) {} $('nVia').value = 'relay'; $('nCode').value = iv.code; $('nJoin').click(); }
 $('plInvY').onclick = () => plAnswer(true); $('plInvN').onclick = () => plAnswer(false);
 $('plVis').onchange = () => { try { localStorage.setItem('hx-plvis', $('plVis').checked ? '1' : '0'); } catch (e) {} if ($('plVis').checked) plStart(); else plStop(); };

@@ -152,6 +152,47 @@ function wSpell() { // 🔮 Aura Burst: kost 40 mana, puur voor de show
   wToast('🔮 Aura Burst!');
 }
 
+
+// ---------- 🌍 SAMEN IN ÉÉN WERELD (Ricky 29-12): online spelers als poppetje ----------
+const AVK = ['skin', 'hair', 'hairC', 'top', 'topC', 'pants', 'shoes', 'acc'];
+function avPack(a) { return [a.skin, AV_HAIR.findIndex(x => x[0] === a.hair), a.hairC, AV_TOP.findIndex(x => x[0] === a.top), a.topC, a.pants, a.shoes, AV_ACC.findIndex(x => x[0] === a.acc)]; }
+function avUnpack(v) { if (!Array.isArray(v)) return Object.assign({}, AVD); const g = (arr, i) => (arr[i] || arr[0])[0]; return { skin: +v[0] || 0, hair: g(AV_HAIR, +v[1] || 0), hairC: +v[2] || 0, top: g(AV_TOP, +v[3] || 0), topC: +v[4] || 0, pants: +v[5] || 0, shoes: +v[6] || 0, acc: g(AV_ACC, +v[7] || 0) }; }
+WD.rem = {}; WD.netT = 0; WD.netLast = null; WD.netBeat = 0;
+function wNetSend(dt) {
+  try { if (!PL.on) return; } catch (e) { return; }
+  WD.netT += dt; WD.netBeat += dt; if (WD.netT < 0.25) return; WD.netT = 0;
+  const P = WD.P, S = WD.scene; if (!P || !S) return;
+  const w = { s: S.id, x: Math.round(P.x), y: Math.round(P.y), d: P.dir[0], m: P.moving ? 1 : 0, r: P.run ? 1 : 0, k: P.sitTo > 0.5 ? 1 : 0, a: avPack(WD.av), n: P.name };
+  const L = WD.netLast, ch = !L || L.s !== w.s || Math.abs(L.x - w.x) > 3 || Math.abs(L.y - w.y) > 3 || L.d !== w.d || L.m !== w.m || L.k !== w.k;
+  if (!ch && WD.netBeat < 4) return; WD.netBeat = 0; WD.netLast = w; plPush({ w });
+}
+function wNetOff() { try { if (PL.on && WD.netLast) { WD.netLast = null; plPush({ w: null }); } } catch (e) {} }
+function wNetRecv(dt) {
+  let list = []; try { list = PL.on ? PL.list : []; } catch (e) {}
+  const S = WD.scene, now = Date.now(), seen = {};
+  list.forEach(q => { const w = q.w; if (!w || w.s !== S.id || now - (q.wt || 0) > 15000) return; seen[q.pid] = 1;
+    let e = WD.rem[q.pid]; if (!e) { e = WD.rem[q.pid] = mkEnt(q.name, avUnpack(w.a), w.x, w.y); e.remote = true; e.pid = q.pid; burst(w.x, w.y - 20, '#3ddc84', 14, 80); }
+    e.name = q.name; e.av = avUnpack(w.a); e.tx = w.x; e.ty = w.y; e.tdir = { l: 'left', r: 'right', u: 'up', d: 'down' }[w.d] || 'down'; e.run = !!w.r; e.sitTo = w.k ? 1 : 0; });
+  Object.keys(WD.rem).forEach(id => { if (!seen[id]) delete WD.rem[id]; });
+  Object.values(WD.rem).forEach(e => { if (e.turnT > 0) e.turnT = Math.max(0, e.turnT - dt); e.sitK += (e.sitTo - e.sitK) * Math.min(1, dt * 7);
+    const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
+    if (d > 260) { e.x = e.tx; e.y = e.ty; d && 0; }
+    else if (d > 1.5) { const sp = Math.max((e.run ? 230 : 120) * 1.15, d * 3) * dt; const k = Math.min(1, sp / d); e.x += dx * k; e.y += dy * k; e.moving = true; e.phase += dt * (e.run ? 15 : 10); faceTo(e, dx, dy); }
+    else { e.moving = false; if (e.tdir && e.dir !== e.tdir) { e.dir = e.tdir; e.turnT = 0.16; } } });
+}
+function wOnlinePanel(open) {
+  const box = $('wGo'); $('wHint').hidden = !!open; if (!open) { box.classList.remove('show'); return; }
+  let list = []; try { list = PL.on ? PL.list : []; } catch (e) {}
+  box.innerHTML = '<b>👥 Online spelers</b>' + (list.length ? list.map(q => '<button data-inv="' + q.pid + '">📨 ' + esc(q.name) + (q.w && q.w.s === WD.scene.id ? ' · hier' : q.w ? ' · in de wereld' : '') + '</button>').join('') : '<span style="flex-basis:100%;text-align:center;color:#c9b98f;font-size:13px">Nu niemand anders online. Zet «Zichtbaar» aan in het menu (Online spelen) om elkaar te zien.</span>') + '<button data-inv="x" class="x">✕</button>';
+  box.classList.add('show');
+  box.onclick = e => { const b = e.target.closest('button[data-inv]'); if (!b) return; box.classList.remove('show'); $('wHint').hidden = false; if (b.dataset.inv === 'x') return; wInvite(b.dataset.inv); };
+}
+async function wInvite(pid) { // uitnodigen vanuit de wereld: er wordt een tafel gemaakt en je vriend krijgt de JOIN-balk
+  wToast('📨 Uitnodiging wordt verstuurd…');
+  try { await plInviteTo(pid); } catch (e) { console.log('wInvite', e); }
+  try { if (NET.mode === 'hostLobby') { wHide(); $('setup').classList.add('show'); try { $('hdOnline').open = true; } catch (e) {} } } catch (e) {}
+}
+
 // ---------- de ruimtes ----------
 const DOORS_STREET = [
   { id: 'stadium', label: '🏟 Stadium', col: '#1f6f45', x: 140 },
@@ -248,7 +289,7 @@ function wDraw() {
   if (S.id === 'street') drawStreet(c, S, t); else drawRoom(c, S, t);
   drawMagicBack(c, S, t);
   // diepte-sortering: alles met een y
-  const ents = WD.npcs.concat([WD.P]).slice().sort((a, b) => a.y - b.y);
+  const ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]).slice().sort((a, b) => a.y - b.y);
   const tables = S.tables;
   const items = ents.map(e => ({ y: e.y, f: () => { drawAura(c, e, t); drawChar(c, e, t); } }));
   tables.forEach(T => items.push({ y: T.y + T.h * 0.55, f: () => drawTable(c, T, t) }));
@@ -260,8 +301,8 @@ function wDraw() {
   // naambalken (altijd leesbaar, boven alles)
   const toScr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
   c.textAlign = 'center'; c.textBaseline = 'middle';
-  ents.forEach(e => { const [sx, sy] = toScr(e.x, e.y - 62 + (e.sitK || 0) * 9); if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) return; const me = e === WD.P, txt = (e.dealer ? '🎩 ' : '') + e.name; c.font = (me ? '800 ' : '700 ') + '13px Barlow, system-ui, sans-serif'; const tw = c.measureText(txt).width + 16;
-    c.fillStyle = me ? 'rgba(255,209,102,.95)' : e.dealer ? 'rgba(60,40,0,.85)' : 'rgba(0,0,0,.62)'; rr(c, sx - tw / 2, sy - 10, tw, 20, 10); c.fill(); if (!me) { c.strokeStyle = e.dealer ? '#ffd166' : 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke(); }
+  ents.forEach(e => { const [sx, sy] = toScr(e.x, e.y - 62 + (e.sitK || 0) * 9); if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) return; const me = e === WD.P, txt = (e.dealer ? '🎩 ' : e.remote ? '🌐 ' : '') + e.name; c.font = (me ? '800 ' : '700 ') + '13px Barlow, system-ui, sans-serif'; const tw = c.measureText(txt).width + 16;
+    c.fillStyle = me ? 'rgba(255,209,102,.95)' : e.remote ? 'rgba(20,110,60,.92)' : e.dealer ? 'rgba(60,40,0,.85)' : 'rgba(0,0,0,.62)'; rr(c, sx - tw / 2, sy - 10, tw, 20, 10); c.fill(); if (!me) { c.strokeStyle = e.dealer ? '#ffd166' : 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke(); }
     c.fillStyle = me ? '#2a1a00' : '#fff'; c.fillText(txt, sx, sy + 1); });
   // deurlabels en stoelmarkering
   S.doors.forEach(d => { const [sx, sy] = toScr(d.x + d.w / 2, d.top === false ? d.y + d.h + 22 : d.y - 18); if (S.id === 'street') return; c.font = '700 12px Barlow, system-ui'; const tw = c.measureText(d.label).width + 14; c.fillStyle = 'rgba(20,10,10,.75)'; rr(c, sx - tw / 2, sy - 9, tw, 18, 9); c.fill(); c.fillStyle = '#ffd166'; c.fillText(d.label, sx, sy + 1); });
@@ -344,7 +385,7 @@ function wLoop(ts) {
   else stepEnt(P, dt, S);
   WD.npcs.forEach(e => { stepEnt(e, dt, S); if (e.wander && !e.path.length) { e.idleT -= dt; if (e.idleT <= 0) { e.idleT = 2 + Math.random() * 4; for (let k = 0; k < 6; k++) { const x = 60 + Math.random() * (S.w - 120), y = 340 + Math.random() * 380; if (walkable(S, x, y)) { goTo(e, x, y, Math.random() < 0.15); break; } } if (Math.random() < 0.25) e.act = { t0: WD.t }; } }
     if (e.sitK > 0.9 && Math.random() < dt * 0.15) e.act = { t0: WD.t }; });
-  magicStep(dt);
+  magicStep(dt); wNetSend(dt); wNetRecv(dt);
   if (!WD.busy && !P.chair && !P.doorTo && WD.fadeTo == null) { let near = null; for (const d of S.doors) { const tx = d.ex != null ? d.ex : d.x + d.w / 2, ty = d.ey != null ? d.ey : d.y - 6; if (Math.hypot(P.x - tx, P.y - ty) < 28) near = d; }
     if (!near) WD.doorFree = true; else if (WD.doorFree && !P.path.length) { WD.doorFree = false; P.act = { t0: WD.t }; wEnter(near); } }
   // deur in de straat: binnenlopen
@@ -372,6 +413,8 @@ function wTap(ev) {
   for (const d of S.doors) { const pad = 16; if (x > d.x - pad && x < d.x + d.w + pad && y > d.y - pad - (d.top ? 50 : 0) && y < d.y + d.h + pad + (d.top === false ? 40 : 0)) { const tx = d.ex != null ? d.ex : d.x + d.w / 2, ty = d.ey != null ? d.ey : d.y - 6; P.doorTo = null; goTo(P, tx, ty, dbl, () => { P.act = { t0: WD.t }; P.doorTo = d; }); return; } }
   // gevel in de straat (tik op het gebouw)
   if (S.id === 'street') { const all = DOORS_STREET.map(d => [d, true]).concat(DOORS_STREET2.map(d => [d, false])); for (const [d, top] of all) { if (x > d.x - 110 && x < d.x + 110 && ((top && y < 250) || (!top && y > 820))) { const door = S.doors.find(q => q.id === d.id); goTo(P, door.ex, door.ey, dbl, () => { P.act = { t0: WD.t }; P.doorTo = door; }); return; } } }
+  // online speler?
+  for (const e of Object.values(WD.rem || {})) if (Math.hypot(x - e.x, y - (e.y - 25)) < 24) { P.act = { t0: WD.t }; faceTo(P, e.x - P.x, e.y - P.y); ask([{ k: 'a', t: '🌐 ' + e.name + ' is online. Wat wil je doen?', o: [['wave', '👋 Zwaaien'], ['inv', '📨 Uitnodigen voor een potje'], ['x', 'Niets']] }], a => { if (a.a === 'wave') { P.act = { t0: WD.t }; try { plPush({ wave: { to: e.pid, t: Date.now() } }); } catch (er) {} wToast('👋 Je zwaait naar ' + e.name); } else if (a.a === 'inv') wInvite(e.pid); }); return; }
   // poppetje?
   for (const e of WD.npcs) if (Math.hypot(x - e.x, y - (e.y - 25)) < 22) { e.act = { t0: WD.t }; faceTo(e, P.x - e.x, P.y - e.y); P.act = { t0: WD.t }; wToast('👋 ' + e.name + (e.dealer ? ': Welkom aan de tafel van het huis' : e.sitK > 0.5 ? ': Kom erbij zitten!' : ': Heata la Heat!')); return; }
   goTo(P, x, y, dbl);
@@ -461,7 +504,7 @@ function wShow(keep) {
   if (!keep || !WD.scene) wLoad('street'); else { WD.P.name = myName(); WD.P.av = WD.av; }
   WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
 }
-function wHide() { $('world').classList.remove('show'); WD.on = false; }
+function wHide() { $('world').classList.remove('show'); WD.on = false; wNetOff(); }
 function wMenu() { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; wHide(); $('setup').classList.add('show'); }
 
 // ---------- personage-editor ----------
@@ -492,7 +535,7 @@ const AVIMG_ME = { k: null };
     cv.addEventListener('pointerdown', wTap);
     addEventListener('keydown', e => { if (!WD.on) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'Shift'].indexOf(e.key) >= 0) { WD.keys[e.key] = true; if (e.key.indexOf('Arrow') === 0) e.preventDefault(); } });
     addEventListener('keyup', e => { WD.keys[e.key] = false; });
-    $('wSpell').onclick = wSpell; $('wTrav').onclick = () => wTravel(!$('wGo').classList.contains('show'));
+    $('wSpell').onclick = wSpell; $('wOnl').onclick = () => wOnlinePanel(!$('wGo').classList.contains('show')); $('wTrav').onclick = () => wTravel(!$('wGo').classList.contains('show'));
     const go0 = $('sGo').onclick; $('sGo').onclick = function (ev) { if (WD.stadMenu && !WD.directGo) return wStadGo(); return go0.call(this, ev); };
     $('sWorld').addEventListener('click', () => { WD.stadMenu = false; const b = $('sStadBan'); if (b) b.hidden = true; });
     $('wEdit').onclick = () => avEdit(false); $('wMenu').onclick = wMenu; $('bStand').onclick = wStand; $('sWorld').onclick = () => wShow(!!WD.scene);
