@@ -1,0 +1,87 @@
+// ===================== 🎬 TAFEL-ANIMATIES (Ricky 29-12) =====================
+// Alleen beeld: kaarten vliegen naar de stapel en naar je hand, effecten voor Heat, Stop Heat en speciale kaarten,
+// poppetjes aan tafel. Spelregels en kaartfuncties veranderen niet.
+const FXS = { topId: null, hand: null, counts: null, heat: 0, gameT0: null, busy: 0 };
+function fxOk() { try { if (document.hidden) return false; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; const G = HX.state(); if (!G || (G.opts && G.opts.speed && G.opts.speed < 250)) return false; return !(typeof WATCH !== 'undefined' && WATCH.on && WATCH.loop); } catch (e) { return false; } }
+function fxRect(el) { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }
+function fxSnap() {
+  const s = { hand: {}, seats: {}, deck: null };
+  try { document.querySelectorAll('#hand .card[data-id]').forEach(el => { s.hand[el.dataset.id] = fxRect(el); });
+    document.querySelectorAll('#ring .seat[data-i]').forEach(el => { s.seats[el.dataset.i] = fxRect(el); });
+    s.deck = fxRect(document.querySelector('#ring .deck')); } catch (e) {}
+  return s;
+}
+function fxFly(html, from, to, opt) {
+  if (!from || !to || FXS.busy > 14) return null;
+  const d = document.createElement('div'); d.className = 'fxFly' + (opt && opt.back ? ' back' : ''); d.innerHTML = html || '';
+  d.style.cssText = 'left:' + to.x + 'px;top:' + to.y + 'px;width:' + to.w + 'px;height:' + to.h + 'px';
+  document.body.appendChild(d); FXS.busy++;
+  const sx = (from.x + from.w / 2) - (to.x + to.w / 2), sy = (from.y + from.h / 2) - (to.y + to.h / 2), sc = Math.max(0.35, Math.min(1.6, from.w / to.w));
+  const rot = (opt && opt.rot) || (Math.random() * 30 - 15), dur = (opt && opt.dur) || 380;
+  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - 26) + 'px) scale(' + (sc + 1) / 2 * 1.08 + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  an.onfinish = () => { d.remove(); FXS.busy--; if (opt && opt.done) opt.done(); };
+  setTimeout(() => { if (d.isConnected) { d.remove(); FXS.busy = Math.max(0, FXS.busy - 1); if (opt && opt.done) opt.done(); } }, dur + ((opt && opt.delay) || 0) + 400);
+  return d;
+}
+function fxBurst(kind, label) {
+  const ring = document.querySelector('.table'); if (!ring) return; const r = ring.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'fxBurst ' + kind; d.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height * 0.45) + 'px';
+  d.innerHTML = '<i></i><i></i>' + (label ? '<b>' + esc(label) + '</b>' : ''); document.body.appendChild(d); setTimeout(() => d.remove(), kind === 'stop' ? 1500 : 1100);
+}
+function fxSeatHop(i) { const el = document.querySelector('#ring .seat[data-i="' + i + '"] .fxAv'); if (el) { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } }
+function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
+  try {
+    document.querySelectorAll('#ring .seat[data-i]').forEach(el => { if (el.querySelector('.fxAv')) return; const i = +el.dataset.i, p = G.players[i]; if (!p) return; const me = i === ME, av = me && typeof WD !== 'undefined' && WD.made ? WD.av : avOf(p.name); const src = avPortrait(p.name, av); if (!src) return; const im = document.createElement('img'); im.className = 'fxAv'; im.alt = ''; im.src = src; el.prepend(im); });
+    const mn = $('meName'); if (mn && !document.getElementById('fxMeAv') && typeof WD !== 'undefined' && WD.made) { const im = document.createElement('img'); im.id = 'fxMeAv'; im.className = 'fxAv me'; im.alt = ''; im.src = avPortrait(myName(), WD.av); mn.parentNode.insertBefore(im, mn); }
+  } catch (e) {}
+}
+function fxAfter(G, s) {
+  if (!G) return;
+  const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
+  fxAvatars(G);
+  const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
+  const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
+  const ok = fxOk() && !fresh;
+  // 1) gespeelde kaart: van hand of stoel naar de stapel
+  const top = G.pile && G.pile.length ? G.pile[G.pile.length - 1] : null;
+  if (top && top.id !== FXS.topId) {
+    if (ok && FXS.topId != null) {
+      const dest = document.querySelector('#ring .pile .card[data-id="' + top.id + '"]') || document.querySelector('#ring .pile .card'), to = fxRect(dest);
+      const from = s.hand[top.id] || (top.by != null ? s.seats[top.by] : null) || s.deck;
+      if (dest && to && from) { dest.style.visibility = 'hidden'; fxFly(cardHtml(top), from, to, { done: () => { dest.style.visibility = ''; } }); if (top.by != null) fxSeatHop(top.by); }
+      try { if (top.r === 'SP') { if (top.k === 'stopheat') fxBurst('stop', 'STOP HEAT'); else if (['op', 'exodia', 'god', 'devil', 'omni', 'overheat', 'royalq', 'royal10'].indexOf(top.k) >= 0) fxBurst('legend', HX.SPEC[top.k].n); else fxBurst('spec', HX.SPEC[top.k].n); }
+        else if ((G.heat || 0) > FXS.heat) fxBurst('heat', '🔥 ' + G.heat); } catch (e) {}
+    }
+    FXS.topId = top.id;
+  }
+  // 2) kaarten erbij in je eigen hand: vanaf de trekstapel
+  const me = G.players[ME]; if (me) { const ids = me.hand.map(c => c.id); if (ok && FXS.hand) { let k = 0; ids.forEach(id => { if (FXS.hand.has(id) || k >= 6) return; const el = document.querySelector('#hand .card[data-id="' + id + '"]'), to = fxRect(el); if (!el || !to || !s.deck) return; el.style.visibility = 'hidden'; fxFly(el.outerHTML.replace('visibility: hidden;', ''), s.deck, to, { delay: k * 70, rot: 8, fadeIn: true, done: () => { el.style.visibility = ''; } }); k++; }); } FXS.hand = new Set(ids); }
+  // 3) tegenstanders pakken kaarten: kaartrug van de stapel naar hun stoel
+  const cnt = G.players.map(p => p.hand.length);
+  if (ok && FXS.counts && s.deck) { let k = 0; cnt.forEach((n, i) => { if (i === ME || k >= 3) return; const d = n - (FXS.counts[i] || 0); if (d > 0) { const to = s.seats[i] || fxRect(document.querySelector('#ring .seat[data-i="' + i + '"]')); if (to) { const tgt = { x: to.x + to.w / 2 - 14, y: to.y + to.h / 2 - 20, w: 28, h: 40 }; for (let m = 0; m < Math.min(3, d); m++) fxFly('', s.deck, tgt, { back: true, delay: m * 80, dur: 420 }); k++; } } }); }
+  FXS.counts = cnt; FXS.heat = G.heat || 0;
+}
+(function fxInit() {
+  try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }
+  try { const st = document.createElement('style'); st.textContent = `
+.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly.back{border-radius:6px;background:repeating-linear-gradient(45deg,#7a1d22 0 6px,#5a1016 6px 12px);border:2px solid #ffd166;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.table.fxHeat{box-shadow:inset 0 0 calc(30px + 80px * var(--fxh,0)) rgba(255,90,20,calc(.15 + .45 * var(--fxh,0)));transition:box-shadow .5s}
+.table.fxBig{animation:fxBig 1.4s ease-in-out infinite}@keyframes fxBig{50%{box-shadow:inset 0 0 140px rgba(255,40,0,.6)}}
+.me.fxMyTurn{box-shadow:0 0 0 2px #ffd166,0 0 22px rgba(255,209,102,.45);border-radius:14px;transition:box-shadow .3s}
+.fxBurst{position:fixed;z-index:860;pointer-events:none;transform:translate(-50%,-50%)}
+.fxBurst i{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;border:4px solid #ffd166;animation:fxRing 1s ease-out forwards}.fxBurst i+i{animation-delay:.15s}
+.fxBurst b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:900 28px Barlow,system-ui;color:#ffd166;text-shadow:0 0 14px #ff7a2a,0 3px 0 #000;animation:fxTxt 1.1s ease-out forwards}
+.fxBurst.heat i{border-color:#ff5a14}.fxBurst.heat b{color:#ffb000;font-size:34px}
+.fxBurst.spec i{border-color:#c084fc}.fxBurst.spec b{color:#f0d9ff;text-shadow:0 0 12px #7b3fd6,0 3px 0 #000;font-size:22px}
+.fxBurst.legend i{border-color:#ffd166;border-width:6px}.fxBurst.legend b{font-size:34px}
+.fxBurst.stop i{border-color:#ff2d2d;border-width:8px;animation-duration:1.3s}.fxBurst.stop b{font-size:44px;color:#fff;background:#c4161c;padding:4px 18px;border:4px solid #fff;border-radius:10px;text-shadow:none;animation:fxStamp 1.5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fxRing{from{transform:scale(.3);opacity:1}to{transform:scale(9);opacity:0}}
+@keyframes fxTxt{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+@keyframes fxStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-12deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
+.seat .fxAv{display:block;width:34px;height:34px;margin:-22px auto 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s}.ring.many .seat .fxAv,.ring.huge .seat .fxAv{width:26px;height:26px;margin-top:-16px}
+.seat .fxAv.hop{animation:fxHop .5s ease}@keyframes fxHop{40%{transform:translateY(-8px) scale(1.12)}}
+.fxAv.me{width:30px;height:30px;vertical-align:middle;margin-right:4px}
+.seat.now .fxAv{animation:fxIdle 1.2s ease-in-out infinite}@keyframes fxIdle{50%{transform:translateY(-3px)}}
+`; document.head.appendChild(st); } catch (e) {}
+})();

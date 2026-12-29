@@ -511,6 +511,30 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #setup [hidden]{display:none!important}
 #setup .homeQuick label{flex-wrap:wrap;gap:6px}
 .seat.dealerS{box-shadow:0 0 0 3px #ffd166,0 0 14px rgba(255,209,102,.7);border-radius:14px}#casTbl{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);overflow:auto;padding:10px}#casTbl.show{display:block}#casTbl .ctIn{max-width:760px;margin:0 auto;background:#14100a;border:2px solid #c9a227;border-radius:18px;padding:10px;color:#f5ecd0;font-size:13px}#casTbl .ctHead{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}#casTbl .ctHead b{font-size:18px;letter-spacing:2px;color:#ffd166}#casTbl .ctFelt{background:radial-gradient(ellipse at center,#1f7a45 0%,#0d4a28 70%,#08341c 100%);border:6px solid #6b3b12;border-radius:120px/60px;padding:14px 18px;text-align:center;box-shadow:inset 0 0 30px rgba(0,0,0,.6)}#casTbl .ctDl{font-weight:800;color:#ffd166}#casTbl .ctDl small{display:block;font-weight:400;color:#d8f0d8}.ctBank{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}.ctBank span{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:2px 7px}.ctBank span.me{border-color:#ffd166}.ctBank span.out{opacity:.4;text-decoration:line-through}#casTbl .ctPot{color:#fff;margin:4px 0}#casTbl .ctChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px}#casTbl .chip{width:46px;height:46px;font-size:12px;padding:0;border-radius:50%;border:4px dashed #fff;font-weight:800;color:#fff;cursor:pointer}#casTbl .chip.c10{background:#2f6fd6}#casTbl .chip.c25{background:#1f9d55}#casTbl .chip.c50{background:#d63b3b}#casTbl .chip.c100{background:#222}#casTbl .chip.on{outline:3px solid #ffd166;transform:scale(1.12)}#casTbl .ctChips span{flex-basis:100%;font-size:12px}#casTbl .ctBets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}#casTbl .ctB{background:#1c1710;border:1px solid #4a3a1a;border-radius:12px;padding:7px;cursor:pointer}#casTbl .ctB.on{border-color:#ffd166;background:#2b220f;box-shadow:0 0 10px rgba(255,209,102,.4)}#casTbl .ctBt{display:flex;gap:6px;align-items:baseline}#casTbl .ctBt span{font-size:10px;text-transform:uppercase}#casTbl .ctBt b{flex:1}#casTbl .ctBt em{color:#ffd166;font-style:normal;font-weight:800}#casTbl .ctBw,#casTbl .ctBy{font-size:12px;margin-top:3px}#casTbl .ctBy{opacity:.75}#casTbl .ctBp{margin-top:4px;font-size:12px;color:#ffd166}#casTbl .ctTables{display:flex;gap:6px;margin-bottom:6px}#casTbl .ctTables button{flex:1;padding:6px;border-radius:10px;background:#1c1710;color:#f5ecd0;border:1px solid #4a3a1a;font-weight:700}#casTbl .ctTables button small{display:block;font-weight:400;font-size:11px;opacity:.8}#casTbl .ctTables button.on{border-color:#7fd17f;box-shadow:0 0 8px rgba(127,209,127,.5)}#casTbl .ctTables button.vip.on{border-color:#c084fc;box-shadow:0 0 10px rgba(192,132,252,.6)}#casTbl .ctTables button:disabled{opacity:.45}#casTbl .ctJp{text-align:center;margin:4px 0 8px;padding:6px;border-radius:12px;background:linear-gradient(90deg,#3a2600,#6b4a00,#3a2600);border:1px solid #ffd166;color:#ffd166;letter-spacing:1px}#casTbl .ctJp b{font-size:20px;margin-left:6px}#casTbl .ctJp small{display:block;color:#f5ecd0;letter-spacing:0;font-size:11px}#casTbl .ctFelt.vip{background:radial-gradient(ellipse at center,#4b1f7a 0%,#2a0d4a 70%,#1a0834 100%)}#casTbl .chip.c250{background:#8e3fd6}#casTbl .chip.c500{background:#c9a227;color:#2a1a00}#casTbl .ctAct{display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:0;background:#14100a;padding:6px 0}#casTbl .ctAct button{padding:10px 14px;font-size:14px}.seat .dlrT{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ffd166,#e1a52c);color:#2a1a00;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:3;letter-spacing:.5px}
+
+/* 🚶 Living World (v75) */
+#world{position:fixed;inset:0;z-index:900;display:none;background:#0b0507;touch-action:none}
+#world.show{display:block;animation:wIn .5s ease}
+#world.toGame{animation:wOut .52s ease forwards}
+@keyframes wIn{from{opacity:0}to{opacity:1}}@keyframes wOut{to{opacity:0;transform:scale(1.08)}}
+#wCv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer}
+#wTop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
+#wTop>*{pointer-events:auto}#wRoom{font:900 17px Barlow,system-ui;color:#ffd166;letter-spacing:.04em;flex:1;text-shadow:0 2px 6px #000}
+#wTop button{padding:7px 11px;border-radius:10px;font-weight:800}
+#wHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#f5ecd0;font:600 12.5px Barlow,system-ui;padding:6px 12px;border-radius:14px;max-width:92vw;text-align:center;pointer-events:none}
+#avEd{position:fixed;inset:0;z-index:950;display:none;background:radial-gradient(ellipse at 50% 20%,#4a0f16,#0b0507);overflow:auto;padding:14px}
+#avEd.show{display:block}#avEd .avIn{max-width:720px;margin:0 auto;display:grid;grid-template-columns:240px 1fr;gap:14px;color:#f5ecd0}
+@media(max-width:640px){#avEd .avIn{grid-template-columns:1fr}#avCv{margin:0 auto;width:150px;height:188px}#avEd .avIn>div:first-child{position:sticky;top:-14px;z-index:3;background:linear-gradient(180deg,#2a080c 80%,rgba(42,8,12,0));padding:6px 0 10px}}
+#avEd h2{margin:0 0 4px;color:#ffd166;font:900 26px Barlow,system-ui}#avEd .sub{margin:0 0 10px;color:#c9b98f;font-size:13px}
+#avCv{display:block;background:radial-gradient(ellipse at 50% 85%,#2f7d4c 0,#14492c 45%,transparent 70%);border:2px solid #c9a227;border-radius:18px}
+#avEd label{display:block;font:800 12px Barlow,system-ui;letter-spacing:.08em;text-transform:uppercase;color:#ffd166;margin:10px 0 5px}
+#avEd .row{display:flex;flex-wrap:wrap;gap:6px}#avEd .row button{padding:6px 10px;border-radius:10px;background:#1c1012;color:#f5ecd0;border:1px solid #4a3a1a;font-weight:700}
+#avEd .row button.on{border-color:#ffd166;background:#3a2a0a;box-shadow:0 0 8px rgba(255,209,102,.4)}
+#avEd .row button.sw{width:32px;height:32px;padding:0;border-radius:50%;border:2px solid rgba(255,255,255,.3)}#avEd .row button.sw.on{border:3px solid #ffd166;transform:scale(1.12)}
+#avName{width:100%;font:800 18px Barlow,system-ui;padding:10px 12px;border-radius:12px;border:2px solid #c9a227;background:#140a0c;color:#fff}
+#avEd .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#avEd .acts button{padding:12px 16px;font-size:15px;border-radius:12px;font-weight:800}
+#bStand{background:linear-gradient(90deg,#1f6f45,#2f7d4c);color:#fff}
+.fxRise{animation:fxRise .9s cubic-bezier(.2,.8,.2,1)}@keyframes fxRise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -542,10 +566,16 @@ setTimeout(done,9000);})();
 
 <div id="wmBox" hidden></div>
 <button id="tvMenu" hidden title="Menu (Shift+T = TV-modus uit)">☰</button>
+<div id="world"><canvas id="wCv"></canvas><div id="wTop"><span id="wRoom">The HeataStreets</span><button id="wEdit" title="Personage aanpassen">✏️ Personage</button><button id="wMenu" title="Het oude menu met alle instellingen">☰ Menu</button></div><div id="wHint"></div></div>
+<div id="avEd"><div class="avIn"><div><canvas id="avCv" width="240" height="300"></canvas></div><div><h2>Maak je personage</h2><p class="sub">Zo loop je door Heatabix en zo zien de anderen jou aan tafel.</p>
+<label for="avName">Naam boven je hoofd</label><input id="avName" maxlength="14" placeholder="Jouw naam" autocomplete="nickname">
+<label>Huidskleur</label><div class="row" id="avSkin"></div><label>Haar</label><div class="row" id="avHair"></div><label>Haarkleur</label><div class="row" id="avHairC"></div>
+<label>Outfit</label><div class="row" id="avTop"></div><label>Kleur outfit</label><div class="row" id="avTopC"></div><label>Broek</label><div class="row" id="avPants"></div><label>Schoenen</label><div class="row" id="avShoes"></div><label>Accessoire</label><div class="row" id="avAcc"></div>
+<div class="acts"><button id="avOk" class="go">🚶 De wereld in</button><button id="avRnd">🎲 Willekeurig</button><button id="avSkip">Annuleren</button></div></div></div></div>
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition t/m Fase 5 · 7 maindecks · tot 10 spelers</p></div>
-    <div class="acts"><button id="bProf" title="Mijn spelersprofiel">👤 Profiel</button><button id="bDex" title="Heatadex — alle kaarten">📖 Heatadex</button><button id="bZoek" title="Kaartbibliotheek — alle kaarten met alle data, ook voor fysiek spelen">📚 Kaart</button><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
+    <div class="acts"><button id="bStand" hidden title="Opstaan en terug de wereld in">🚶 Opstaan</button><button id="bProf" title="Mijn spelersprofiel">👤 Profiel</button><button id="bDex" title="Heatadex — alle kaarten">📖 Heatadex</button><button id="bZoek" title="Kaartbibliotheek — alle kaarten met alle data, ook voor fysiek spelen">📚 Kaart</button><button id="bRules">Regels</button><button id="bKeys" title="Sneltoetsen (?)">⌨️</button><button id="bTV" title="Groot scherm / TV-modus (Shift+T)">📺</button><button id="bLogo" title="Eigen logo&#39;s per kaart">🎨</button><button id="bWM" title="Winmeter aan/uit (Shift+W)">📈</button><button id="bNew">Nieuw potje</button><button id="bScore">📊 Punten</button><button id="bHV" title="HeatVision aan/uit">👁 HeatVision</button><button id="bMusic" title="Muziek aan/uit">🔇 Muziek</button><button id="bSfx" title="Geluidseffecten aan/uit">🔈 Geluid</button><button id="bVoice" title="Spelen met je stem (Bixster)">🎙 Stem</button><button id="bTalk" title="Praat met de hele tafel (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Stem</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -598,7 +628,7 @@ setTimeout(done,9000);})();
 <div id="otBar" hidden><i></i><b></b></div>
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
-  <button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
+  <button id="sWorld" style="float:right;margin-left:6px;background:linear-gradient(90deg,#1f6f45,#2f7d4c);color:#fff;border:1px solid var(--gold)">🚶 Naar de wereld</button><button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
   <div id="instBar" hidden style="display:none;align-items:center;gap:8px;background:#10261a;border:2px solid #3ad17f;border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">📲</span><span style="flex:1;font:700 13px Barlow,system-ui;color:#c9f5d9">Zet Heatabix als app op je telefoon: eigen icoon, ook zonder internet.</span><button id="instBtn" class="go" style="padding:6px 10px">Installeren</button><button id="instX" style="padding:6px 8px" title="Niet meer tonen">✕</button></div>
   <div id="nameBar" style="display:flex;align-items:center;gap:8px;background:#2a0c10;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">👤</span><label style="flex:1;margin:0;display:block;font:800 14px Barlow,system-ui;color:#ffd76a">Jouw naam<input type="text" id="sName" value="" placeholder="Typ hier je naam" maxlength="14" autocomplete="nickname" style="display:block;width:100%;max-width:none;box-sizing:border-box;font:800 20px Barlow,system-ui;margin-top:2px"></label><span id="nameOk" style="font-size:13px;color:#7dffa1;min-width:70px"></span></div>
   <p class="hint" id="xpLine" style="margin:2px 0 6px"></p>
@@ -897,6 +927,9 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🚶 <b>Living World (v75)</b> — na het laadscherm kom je als je eigen poppetje in de wereld. Maak je personage (naam, huid, haar, outfit, kleuren, accessoire) met je naam boven je hoofd. Loop door The HeataStreets (tik = lopen, dubbeltik = rennen, of pijltjes/WASD), langs lantaarns, een fontein en andere spelers. Ga het 🏟 Stadium of 🎰 HeataCino binnen, tik op een vrije stoel, je personage loopt erheen en gaat zitten, de camera zoomt naar de tafel en het potje begint met precies de spelers die aan tafel zitten. Na het potje: 🚶 Opstaan. Andere gebouwen openen de bestaande onderdelen; ☰ Menu brengt je naar het oude menu.</li>
+    <li>🎬 <b>Tafel-animaties (v75)</b> — gespeelde kaarten vliegen van de hand of stoel naar de stapel, getrokken kaarten van de trekstapel naar je hand, tegenstanders krijgen een kaartrug toegeschoven. Poppetjes in de stoelen, je eigen poppetje bij je hand, gloed bij jouw beurt, vuur bij Heat, rode puls bij een Heat van 30+, STOP HEAT-stempel en effecten voor speciale en legendarische kaarten. Alleen beeld: de spelregels veranderen niet.</li>
+    <li>🇬🇧 <b>Kaarten in het Engels (v75)</b> — alle kaartnamen en labels op de kaarten zijn Engels: Thief, Clone, Dig, Gate, Reflect, Magnet, Invisible, Wall, Ability Thief, Super Jack, Insurance-kaarten, 1 Card, Symbol; labels zoals STEAL, COPY, CANCEL, TRAP CARD.</li>
     <li>📲 <b>App &amp; vrienden (v74)</b> — knop «Installeren» om Heatabix als app op je telefoon te zetten (iPhone: uitleg via Safari). In «Wie is online» maak je spelers je vriend met ☆/⭐; je krijgt een melding als een vriend online komt of je uitnodigt (🔔 meldingen aanzetten). Offline vrienden zie je ook in de lijst. In 🎭 Heat Theater deel je een moment als afbeelding met logo voor TikTok, Instagram of WhatsApp.</li>
     <li>🔮 <b>Omni (v73)</b> — Jump In mag ook met Omni: Omni wordt precies de kaart waarop je inspringt. Tijdens Hacker mag je Omni altijd spelen.</li>
     <li>🃏 <b>Heat pakken (v72)</b> — de Lucky Hand-kaart telt mee in de Heat: Heat 60 = samen 60 kaarten (niet meer 61). Daarna mag je zelf nog een Extra Kaart pakken, uit het maindeck dat je kiest.</li>
@@ -1066,58 +1099,58 @@ var HX = (function () {
   // Fase 1 — aantallen uit de officiële kaartverhouding (Reset, Snitch, 1 Kaart: 1x = voorstel)
   var SPEC = {
     abyss: { n: 'Abyss', tag: 'WILDCARD', c: 5 },
-    jshift: { n: 'Joker Shift', tag: 'HEAT +5 · KIES', c: 5, heat: 5 },
-    jas: { n: "Joker A's", tag: 'HEAT + TIJD', c: 1, heat: 5 },
-    symbool: { n: 'Symbool', tag: 'WINKAART', c: 1 },
-    stopheat: { n: 'Stop Heat', tag: 'STOP + BEURT', c: 1 },
-    reset: { n: 'Reset', tag: 'NAAR 7', c: 1 },
-    snitch: { n: 'Snitch', tag: 'TOON HAND', c: 1 },
-    jverz: { n: 'Joker Verzekering', tag: 'HEAT + IMMUUN', c: 1, heat: 5 },
-    onekaart: { n: '1 Kaart', tag: 'NAAR 1', c: 1 },
-    sniper: { n: 'Sniper', tag: 'GERICHTE HEAT', c: 1, heat: 5 },
-    jshield: { n: 'Joker Shield', tag: 'HEAT + SCHILD', c: 3, heat: 5 },
-    dief: { n: 'Dief', tag: 'STEEL', c: 4 }, // Ricky 25-12: 4 Dief + 1 Dief+ = 5
-    cloon: { n: 'Cloon', tag: 'KOPIEER', c: 3 }, // Ricky 25-12: 3 Cloon + 1 Cloon+ = 4
-    cancel: { n: 'Cancel', tag: 'ANNULEER', c: 4 }, // Ricky 25-12: 4 Cancel + 1 Cancel+ = 5
+    jshift: { n: 'Joker Shift', tag: 'HEAT +5 · CHOOSE', c: 5, heat: 5 },
+    jas: { n: "Joker A's", tag: 'HEAT + TIME', c: 1, heat: 5 },
+    symbool: { n: 'Symbol', tag: 'WIN CARD', c: 1 },
+    stopheat: { n: 'Stop Heat', tag: 'STOP + TURN', c: 1 },
+    reset: { n: 'Reset', tag: 'TO 7', c: 1 },
+    snitch: { n: 'Snitch', tag: 'SHOW HAND', c: 1 },
+    jverz: { n: 'Joker Insurance', tag: 'HEAT + IMMUNE', c: 1, heat: 5 },
+    onekaart: { n: '1 Card', tag: 'TO 1', c: 1 },
+    sniper: { n: 'Sniper', tag: 'TARGETED HEAT', c: 1, heat: 5 },
+    jshield: { n: 'Joker Shield', tag: 'HEAT + SHIELD', c: 3, heat: 5 },
+    dief: { n: 'Thief', tag: 'STEAL', c: 4 }, // Ricky 25-12: 4 Dief + 1 Dief+ = 5
+    cloon: { n: 'Clone', tag: 'COPY', c: 3 }, // Ricky 25-12: 3 Cloon + 1 Cloon+ = 4
+    cancel: { n: 'Cancel', tag: 'CANCEL', c: 4 }, // Ricky 25-12: 4 Cancel + 1 Cancel+ = 5
     god: { n: 'God', tag: 'MULTI', c: 1 },
     devil: { n: 'Devil', tag: 'MULTI', c: 1 },
     op: { n: 'O.P', tag: 'THE ONE ABOVE ALL', c: 1 },
     // Fase 2 — alle 1x (Kaarten Register)
-    vortex: { n: 'Vortex', tag: '2 SPELERS ERUIT', c: 1, f2: 1 },
-    deck: { n: 'Deck', tag: 'PAK UIT SPEELDECK', c: 1, f2: 1 },
-    shuffle: { n: 'Shuffle', tag: 'ALLES SCHUDDEN', c: 1, f: 3 }, // Ricky 25-12: Shuffle hoort bij Fase 3
-    hacker: { n: 'Hacker', tag: 'COMMANDO', c: 1, f2: 1 },
-    graaf: { n: 'Graaf', tag: 'PAK 1–10', c: 1, f2: 1 },
-    poort: { n: 'Poort', tag: 'BEKIJK HAND', c: 1, f2: 1 },
-    switch: { n: 'Switch', tag: 'WISSEL HANDEN', c: 1, f2: 1 },
-    min10: { n: '–10', tag: 'GOOI 10 WEG', c: 1, f2: 1 },
-    weerkaats: { n: 'Weerkaats', tag: 'DOORSTUREN', c: 1, f2: 1 },
+    vortex: { n: 'Vortex', tag: '2 PLAYERS OUT', c: 1, f2: 1 },
+    deck: { n: 'Deck', tag: 'TAKE FROM PILE', c: 1, f2: 1 },
+    shuffle: { n: 'Shuffle', tag: 'SHUFFLE ALL', c: 1, f: 3 }, // Ricky 25-12: Shuffle hoort bij Fase 3
+    hacker: { n: 'Hacker', tag: 'COMMAND', c: 1, f2: 1 },
+    graaf: { n: 'Dig', tag: 'TAKE 1–10', c: 1, f2: 1 },
+    poort: { n: 'Gate', tag: 'VIEW HAND', c: 1, f2: 1 },
+    switch: { n: 'Switch', tag: 'SWAP HANDS', c: 1, f2: 1 },
+    min10: { n: '–10', tag: 'DISCARD 10', c: 1, f2: 1 },
+    weerkaats: { n: 'Reflect', tag: 'PASS ON', c: 1, f2: 1 },
     j8as: { n: "Joker 8 A's", tag: 'HEAT +5 · MULTI', c: 1, f2: 1, heat: 5 },
     j10: { n: 'Joker 10', tag: 'HEAT +10', c: 1, heat: 10 },
-    s10shift: { n: '10 Shift', tag: 'HEAT +10 · KIES', c: 1, f2: 1, heat: 10 },
-    s10verz: { n: '10 Verzekering', tag: 'HEAT +10 · IMMUUN', c: 1, f2: 1, heat: 10 },
-    s10shield: { n: '10 Shield', tag: 'HEAT +10 · SCHILD', c: 1, f2: 1, heat: 10 },
-    s10as: { n: "10 A's", tag: 'HEAT +10 + TIJD', c: 1, f2: 1, heat: 10 },
-    s10sniper: { n: '10 Sniper', tag: 'GERICHTE HEAT 10', c: 1, f2: 1, heat: 10 },
-    magneet: { n: 'Magneet', tag: 'HEAT BUNDELEN', c: 1, f2: 1 },
+    s10shift: { n: '10 Shift', tag: 'HEAT +10 · CHOOSE', c: 1, f2: 1, heat: 10 },
+    s10verz: { n: '10 Insurance', tag: 'HEAT +10 · IMMUNE', c: 1, f2: 1, heat: 10 },
+    s10shield: { n: '10 Shield', tag: 'HEAT +10 · SHIELD', c: 1, f2: 1, heat: 10 },
+    s10as: { n: "10 A's", tag: 'HEAT +10 + TIME', c: 1, f2: 1, heat: 10 },
+    s10sniper: { n: '10 Sniper', tag: 'TARGETED HEAT 10', c: 1, f2: 1, heat: 10 },
+    magneet: { n: 'Magnet', tag: 'BUNDLE HEAT', c: 1, f2: 1 },
     angel: { n: 'Angel', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
     demon: { n: 'Demon', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
     human: { n: 'Human', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
-    potent: { n: 'Potent', tag: 'ALLEEN JIJ HOUDT HEAT', c: 1, f: 5, sel: 1 }, // Ricky 06-12
-    light: { n: 'Light', tag: 'IEDEREEN TOONT', c: 1, f: 5, sel: 1 }, // Ricky 06-12: Super Super Snitch
+    potent: { n: 'Potent', tag: 'ONLY YOU KEEP HEAT', c: 1, f: 5, sel: 1 }, // Ricky 06-12
+    light: { n: 'Light', tag: 'EVERYONE SHOWS', c: 1, f: 5, sel: 1 }, // Ricky 06-12: Super Super Snitch
     dark: { n: 'Dark', tag: 'DARK STEAL', c: 1, f: 5, sel: 1 }, // Ricky 06-12 · 18-12 uit de game · 25-12 nieuwe regel: Dark Steal (blind 1 kaart stelen, 1 kaart teruggeven)
     animal: { n: 'Animal', tag: 'MULTI', c: 1, f: 5, sel: 1, multi: 1 }, // Ricky 06-12: Joker 20 · Shine (Select Mode)
     lucky: { n: 'Lucky Hand', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
     explosion: { n: 'Explosion', tag: 'ABILITY · 1x', c: 1, f2: 1, ab: 1, sel: 1 }, // idee Ricky 5 dec 2026 · Ricky 18-12: naar Select Mode
     ladder: { n: 'Ladder', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
-    onzicht: { n: 'Onzichtbaar', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
+    onzicht: { n: 'Invisible', tag: 'ABILITY', c: 1, f2: 1, ab: 1 },
     // Fase 3
-    trashcan: { n: 'Trashcan', tag: 'WEGGOOIEN', c: 1, f: 3, sel: 1 }, // Ricky 11-12: naar Select Mode
-    lms: { n: 'LMS', tag: 'IEDEREEN NAAR 2', c: 1, f: 3 },
-    superreset: { n: 'Super Reset', tag: 'KIES WIE NAAR 7', c: 1, f: 3 },
-    supersnitch: { n: 'Super Snitch', tag: '2 HANDEN TONEN', c: 1, f: 3 },
-    blackhole: { n: 'Black Hole', tag: 'ALLES OPNIEUW DELEN', c: 1, f: 3 },
-    abdief: { n: 'Ability Dief', tag: 'STEEL ABILITY', c: 1, f: 3 },
+    trashcan: { n: 'Trashcan', tag: 'DISCARD', c: 1, f: 3, sel: 1 }, // Ricky 11-12: naar Select Mode
+    lms: { n: 'LMS', tag: 'EVERYONE TO 2', c: 1, f: 3 },
+    superreset: { n: 'Super Reset', tag: 'CHOOSE WHO TO 7', c: 1, f: 3 },
+    supersnitch: { n: 'Super Snitch', tag: 'SHOW 2 HANDS', c: 1, f: 3 },
+    blackhole: { n: 'Black Hole', tag: 'REDEAL ALL', c: 1, f: 3 },
+    abdief: { n: 'Ability Thief', tag: 'STEAL ABILITY', c: 1, f: 3 },
     blitz: { n: 'Blitz', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     plus1: { n: '+1', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     ghost: { n: 'Ghost', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
@@ -1125,65 +1158,65 @@ var HX = (function () {
     noheat: { n: 'No Heat', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     life: { n: 'Life', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     net: { n: 'Net', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
-    muur: { n: 'Muur', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
+    muur: { n: 'Wall', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     joker30: { n: 'Joker 30', tag: 'HEAT +30', c: 1, f: 5, heat: 30, selhp: 1 }, // Ricky 18-12: Select Mode + HeatMode + Team HeatMode
     joker40: { n: 'Joker 40', tag: 'HEAT +40', c: 1, f: 5, heat: 40, selhp: 1 },
     joker50: { n: 'Joker 50', tag: 'HEAT +50', c: 1, f: 5, heat: 50, selhp: 1 },
-    s20verz: { n: '20 Verzekering', tag: 'HEAT +20 · IMMUUN', c: 1, f: 5, heat: 20, selhp: 1 }, // Ricky 18-12: Select Mode + Team HeatMode
+    s20verz: { n: '20 Insurance', tag: 'HEAT +20 · IMMUNE', c: 1, f: 5, heat: 20, selhp: 1 }, // Ricky 18-12: Select Mode + Team HeatMode
     icecold: { n: 'Ice Cold', tag: 'HEAT −10', c: 1, f: 5, sel: 1, heat: 1 }, // Ricky 18-12: negatieve Heat — beëindigt de Heat niet
-    freezep: { n: 'Freeze+', tag: 'FREEZE + NOG EEN KEER', c: 1, f: 5, sel: 1 }, // Ricky 18-12
-    bunker: { n: 'Bunker', tag: 'ABILITY · NIET TE TARGETEN', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
-    doubledraw: { n: 'Double Draw', tag: 'ABILITY · 2 EXTRA KAARTEN', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
+    freezep: { n: 'Freeze+', tag: 'FREEZE + ONCE MORE', c: 1, f: 5, sel: 1 }, // Ricky 18-12
+    bunker: { n: 'Bunker', tag: 'ABILITY · UNTARGETABLE', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
+    doubledraw: { n: 'Double Draw', tag: 'ABILITY · 2 EXTRA CARDS', c: 1, f: 5, ab: 1, sel: 1 }, // Ricky 18-12
     hpplus: { n: 'HP+', tag: 'ABILITY · HEATMODE', c: 1, f: 1, ab: 1, hpOnly: 1 }, // Ricky 15-12: alleen (Team) HeatMode — 1x: de Heat gaat naar je HP in plaats van kaarten
     divinehand: { n: 'Divine Hand', tag: 'ABILITY · FAST FINISH', c: 1, f: 3, ab: 1, sel: 1 }, // Ricky 15-12: Fast Finish-straf 2 → 1 · Ricky 25-12: niet in Classics (Select Mode)
     opab: { n: 'O.P Ability', tag: 'ABILITY', c: 1, f: 3, ab: 1 },
     // Fase 4
-    freeze: { n: 'Freeze', tag: 'BEVRIES', c: 1, f: 4 },
-    cancelp: { n: 'Cancel+', tag: 'ANNULEER · OVERAL', c: 1, f: 4 },
-    diefp: { n: 'Dief+', tag: 'STEEL · OVERAL', c: 1, f: 4 },
+    freeze: { n: 'Freeze', tag: 'FREEZE', c: 1, f: 4 },
+    cancelp: { n: 'Cancel+', tag: 'CANCEL · ANYWHERE', c: 1, f: 4 },
+    diefp: { n: 'Thief+', tag: 'STEAL · ANYWHERE', c: 1, f: 4 },
     overheat: { n: 'Overheat', tag: 'HEAT x2', c: 1, f: 4, heat: 10 },
     jumpinx: { n: 'Jump In X', tag: 'ABILITY', c: 1, f: 4, ab: 1 },
     aura2: { n: 'Aura +2', tag: 'ABILITY', c: 1, f: 4, ab: 1 },
     // Fase 5
-    supercombo: { n: 'Super Combo', tag: '3X SPELEN', c: 1, f: 5 },
-    shine: { n: 'Shine', tag: 'FSZ + BEURT', c: 1, f: 5 },
-    absorb: { n: 'Absorb', tag: 'KIES UIT MAINDECK', c: 1, f: 5 },
-    del: { n: 'Delete', tag: 'KIES WAT JE HOUDT', c: 1, f: 5 },
+    supercombo: { n: 'Super Combo', tag: 'PLAY 3X', c: 1, f: 5 },
+    shine: { n: 'Shine', tag: 'FSZ + TURN', c: 1, f: 5 },
+    absorb: { n: 'Absorb', tag: 'CHOOSE FROM MAINDECK', c: 1, f: 5 },
+    del: { n: 'Delete', tag: 'CHOOSE WHAT YOU KEEP', c: 1, f: 5 },
     joker20: { n: 'Joker 20', tag: 'HEAT +20', c: 1, f: 5, heat: 20 },
-    resetheat: { n: 'Reset Heat', tag: 'HEAT NAAR 0', c: 1, f: 5 },
-    cloonp: { n: 'Cloon+', tag: 'KOPIEER · OVERAL', c: 1, f: 5 },
-    flow: { n: 'Flow', tag: 'HANDEN DOOR', c: 1, f: 5 },
+    resetheat: { n: 'Reset Heat', tag: 'HEAT TO 0', c: 1, f: 5 },
+    cloonp: { n: 'Clone+', tag: 'COPY · ANYWHERE', c: 1, f: 5 },
+    flow: { n: 'Flow', tag: 'PASS HANDS', c: 1, f: 5 },
     healing: { n: 'Healing', tag: 'ABILITY', c: 1, f: 5, ab: 1 },
     reverse: { n: 'Reverse', tag: 'ABILITY', c: 1, f: 5, ab: 1 },
     mirror: { n: 'Mirror', tag: 'ABILITY', c: 1, f: 5, ab: 1 },
     excuse: { n: 'Excuse Me!', tag: 'ABILITY', c: 1, f: 5, ab: 1 },
-    blood: { n: 'Blood', tag: 'TRAPKAART', c: 1, f: 5, trap: 1 },
-    deathzone: { n: 'Deathzone', tag: 'TRAPKAART', c: 1, f: 5, trap: 1 },
+    blood: { n: 'Blood', tag: 'TRAP CARD', c: 1, f: 5, trap: 1 },
+    deathzone: { n: 'Deathzone', tag: 'TRAP CARD', c: 1, f: 5, trap: 1 },
     // Select Mode + Rare Cards (alleen met de optie «Select Mode-kaarten»)
     golem: { n: 'Golem', tag: 'HISTORY ERASER', c: 1, f: 5, sel: 1 },
     x2: { n: '2X', tag: 'HEAT ×2 · SNAPSHOT', c: 1, f: 5, sel: 1 },
-    p25: { n: '25%', tag: 'RAAD MIJN SYMBOOL', c: 1, f: 5, sel: 1 }, // Ricky 06-12 (v2): kies stil een symbool, een speler raadt
-    glass: { n: 'Glass', tag: 'SITUATIE BEVROREN', c: 1, f: 5, sel: 1 },
-    superboer: { n: 'Super Boer', tag: 'SYMBOOL + NOG EEN KEER', c: 1, f: 5, sel: 1 },
-    loop: { n: 'Loop', tag: 'TRAPKAART', c: 1, f: 5, sel: 1, trap: 1 },
-    deadly: { n: 'Deadly Setup', tag: 'TRAPKAART · 1 RONDE', c: 1, f: 5, sel: 1, trap: 1 }, // Ricky 11-12
-    heaven: { n: 'Heaven Realm', tag: 'TRAPKAART · HEAVEN STATE', c: 1, f: 5, sel: 1, trap: 1 }, // idee Ricky 06-12-2026
+    p25: { n: '25%', tag: 'GUESS MY SYMBOL', c: 1, f: 5, sel: 1 }, // Ricky 06-12 (v2): kies stil een symbool, een speler raadt
+    glass: { n: 'Glass', tag: 'FREEZE SITUATION', c: 1, f: 5, sel: 1 },
+    superboer: { n: 'Super Jack', tag: 'SYMBOL + ONCE MORE', c: 1, f: 5, sel: 1 },
+    loop: { n: 'Loop', tag: 'TRAP CARD', c: 1, f: 5, sel: 1, trap: 1 },
+    deadly: { n: 'Deadly Setup', tag: 'TRAP CARD · 1 ROUND', c: 1, f: 5, sel: 1, trap: 1 }, // Ricky 11-12
+    heaven: { n: 'Heaven Realm', tag: 'TRAP CARD · HEAVEN STATE', c: 1, f: 5, sel: 1, trap: 1 }, // idee Ricky 06-12-2026
     poison: { n: 'Poison', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     star: { n: 'Star', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
-    shift2: { n: '2 Shift', tag: 'HEAT +2 · KIES', c: 1, f: 5, heat: 2, sel: 1 } /* Ricky 05-12: alleen All-in + Select Mode */,
-    opdestroy: { n: 'O.P Destroy', tag: 'VERNIETIGT ALLES', c: 1, f: 5, allin: 1 },
+    shift2: { n: '2 Shift', tag: 'HEAT +2 · CHOOSE', c: 1, f: 5, heat: 2, sel: 1 } /* Ricky 05-12: alleen All-in + Select Mode */,
+    opdestroy: { n: 'O.P Destroy', tag: 'DESTROYS ALL', c: 1, f: 5, allin: 1 },
     phoenix: { n: 'Phoenix', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     thiefeye: { n: 'Thief Eye', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     doubleedge: { n: 'Double Edge', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     sun: { n: 'Sun', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     moon: { n: 'Moon', tag: 'ABILITY', c: 1, f: 5, sel: 1, ab: 1 },
     water: { n: 'Water', tag: 'ABILITY · −50% HEAT', c: 1, f: 5, sel: 1, ab: 1 }, // Ricky 14-12: The Power of Reduction
-    stopheatx: { n: 'Stop Heat X', tag: 'STOP HEAT · OVERAL', c: 1, f: 5, sel: 1 }, // Ricky 14-12: The Ultimate Heat Interruption — speciale Heatkaart
+    stopheatx: { n: 'Stop Heat X', tag: 'STOP HEAT · ANYWHERE', c: 1, f: 5, sel: 1 }, // Ricky 14-12: The Ultimate Heat Interruption — speciale Heatkaart
     abcancel: { n: 'Ability Cancel', tag: 'ABILITY · CANCEL', c: 1, f: 5, sel: 1, ab: 1 }, // Ricky 12-12: The Power to Disable an Ability
-    royalq: { n: 'Royal Queen', tag: 'RARE · OP ELKE Q', c: 1, f: 5, sel: 1, rare: 1 },
-    royal10: { n: 'Royal 10', tag: 'RARE · OP ELKE 10', c: 1, f: 5, sel: 1, rare: 1 }, // Ricky 14-12: broer van Royal Queen — de meeste Jump Ins vallen op Q en 10
+    royalq: { n: 'Royal Queen', tag: 'RARE · ON ANY Q', c: 1, f: 5, sel: 1, rare: 1 },
+    royal10: { n: 'Royal 10', tag: 'RARE · ON ANY 10', c: 1, f: 5, sel: 1, rare: 1 }, // Ricky 14-12: broer van Royal Queen — de meeste Jump Ins vallen op Q en 10
     max8: { n: 'Max 8', tag: 'RARE · DOUBLE SKIP', c: 1, f: 5, sel: 1, rare: 1 }, // Ricky 14-12: The Double Skip Card — slaat 2 spelers over
-    omni: { n: 'Omni', tag: 'RARE · ELKE NORMALE KAART', c: 1, f: 5, rare: 1 } // Ricky 11-12: naar Heatabix Classics
+    omni: { n: 'Omni', tag: 'RARE · ANY NORMAL CARD', c: 1, f: 5, rare: 1 } // Ricky 11-12: naar Heatabix Classics
     // Echo Strike verwijderd (Ricky 05-12-2026)
   };
   var RARE = ['royalq', 'royal10', 'omni'];
@@ -5147,7 +5180,7 @@ function myJump(G) { if (!G.jump) return null; const h = G.jump.humans; if (h &&
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let help = true, knockTimer = null;
-const TAG = {A:'⟲ ROTATIE','2':'HEAT +2','7':'COMBO','8':'⏭ SKIP',J:'SYMBOOL',K:'COMBO',JK:'HEAT +5'};
+const TAG = {A:'⟲ ROTATION','2':'HEAT +2','7':'COMBO','8':'⏭ SKIP',J:'SYMBOL',K:'COMBO',JK:'HEAT +5'};
 // Handvolgorde per categorie: normaal (per symbool) · functie (per soort, Jokers samen) · Speciale Heat · speciaal · multi · ability · trap · O.P · Rare
 const NORM_R = ['3','4','5','6','9','10','Q'];
 // --- 🔗 Deck Engineering (Skill #12, Ricky 13-12): win-combinaties naast elkaar zetten, bijv. ♥K - ♥7 - ♥3 ---
@@ -5755,7 +5788,7 @@ function profTotals(gl) {
   T.streak = cur; return T;
 }
 function profBadge() { try { const T = profTotals(); if (T.n >= 10) xpBadge('prof10'); } catch (e) {} }
-const PCN = k => k === 'N' ? 'Normale kaarten' : HX.SPEC[k] ? HX.SPEC[k].n : ({ JK: 'Joker', A: 'Aas (A)', '2': 'Twee (2)', '7': 'Zeven (7)', K: 'Koning (K)', '8': 'Acht (8)', J: 'Boer (J)' })[k] || k;
+const PCN = k => k === 'N' ? 'Normal cards' : HX.SPEC[k] ? HX.SPEC[k].n : ({ JK: 'Joker', A: 'Ace (A)', '2': 'Two (2)', '7': 'Seven (7)', K: 'King (K)', '8': 'Eight (8)', J: 'Jack (J)' })[k] || k;
 const pfmt = ms => { const m = Math.floor(ms / 60000), h = Math.floor(m / 60); return h ? h + 'u ' + (m % 60) + 'm' : m + 'm ' + Math.round(ms / 1000) % 60 + 's'; };
 function profTitle(T) { const wr = T.n ? T.w / T.n : 0; return T.n < 3 ? ['🌱', 'Nieuwkomer'] : wr >= .6 ? ['👑', 'Heatabix Legend'] : wr >= .45 ? ['🔥', 'Heat Master'] : wr >= .3 ? ['⚔️', 'Strateeg'] : wr >= .15 ? ['🎯', 'Uitdager'] : ['🧊', 'Overlever']; }
 function profOpen(tab) { PROF.tab = tab || PROF.tab || 'ov'; $('profBox').classList.add('show'); profDraw(); }
@@ -8170,7 +8203,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v74';
+const HXV = '29 dec v75';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -8238,7 +8271,7 @@ function nameSet(v, quiet) { v = String(v || '').replace(/\s+/g, ' ').trim().sli
 $('sName').addEventListener('change', () => { if (!nameSet($('sName').value)) { try { $('sName').value = localStorage.getItem(NAME.k) || ''; } catch (e) {} } });
 $('nameAskB').onclick = () => { if (nameSet($('nameAskI').value, true)) $('nameAsk').classList.remove('show'); else $('nameAskI').focus(); };
 $('nameAskI').addEventListener('keydown', e => { if (e.key === 'Enter') $('nameAskB').click(); });
-setTimeout(() => { try { if (!($('sName').value || '').trim() && !/[?&]nonameask/.test(location.search)) { $('nameAsk').classList.add('show'); setTimeout(() => { try { $('nameAskI').focus(); } catch (e) {} }, 100); } } catch (e) {} }, 4200);
+setTimeout(() => { try { if (!($('sName').value || '').trim() && !/[?&]nonameask/.test(location.search) && !$('avEd').classList.contains('show') && !$('world').classList.contains('show')) { $('nameAsk').classList.add('show'); setTimeout(() => { try { $('nameAskI').focus(); } catch (e) {} }, 100); } } catch (e) {} }, 4200);
 // 🟢 Wie is online + uitnodigen (Ricky 27-12, voorstel): iedereen met de game ziet wie er online is en kan elkaar aan tafel uitnodigen
 const PL = { r: null, on: false, pid: null, n: 0, list: [], inv: null, seenInv: {}, sent: {}, ansN: 0 };
 try { PL.pid = localStorage.getItem('hx-pid'); if (!PL.pid) { PL.pid = Math.random().toString(36).slice(2, 10); localStorage.setItem('hx-pid', PL.pid); } } catch (e) { PL.pid = Math.random().toString(36).slice(2, 10); }
@@ -8608,7 +8641,7 @@ const DEX = { seen: {}, all: false, q: '', f: 'all', toastQ: [] };
 try { DEX.seen = JSON.parse(localStorage.getItem('hx-dex') || '{}'); } catch (e) {}
 function dexKeyOf(c) { if (!c) return null; if (c.r === 'SP') return c.k; if (c.r === 'JK') return 'JK'; if (['2', 'A', '7', '8', 'J', 'K'].indexOf(c.r) >= 0) return c.r; return 'N'; }
 function dexCard(k) { if (HX.SPEC[k]) return { r: 'SP', s: '★', k: k, id: -1 }; if (k === 'JK') return { r: 'JK', s: '★', id: -1 }; if (k === 'N') return { r: '9', s: '♥', id: -1 }; return { r: k, s: '♠', id: -1 }; }
-function dexName(k) { return HX.SPEC[k] ? HX.SPEC[k].n : { JK: 'Joker', '2': 'Twee (2)', A: 'Aas (A)', '7': 'Zeven (7)', '8': 'Acht (8)', J: 'Boer (J)', K: 'Koning (K)', N: 'Normale kaart' }[k] || k; }
+function dexName(k) { return HX.SPEC[k] ? HX.SPEC[k].n : { JK: 'Joker', '2': 'Two (2)', A: 'Ace (A)', '7': 'Seven (7)', '8': 'Eight (8)', J: 'Jack (J)', K: 'King (K)', N: 'Normal card' }[k] || k; }
 function dexKeys() { return Object.keys(PW).filter(k => HX.SPEC[k] || ['JK', '2', 'A', '7', '8', 'J', 'K', 'N'].indexOf(k) >= 0).sort((a, b) => PW[b][0] - PW[a][0]); }
 function dexSee(G) {
   if (!G || (typeof WATCH !== 'undefined' && WATCH.on) || Date.now() - (DP.mute || 0) < 2500) return; const me = G.players[ME]; if (!me) return;
@@ -9024,6 +9057,495 @@ function makeP2P() {
   }) };
   return { room, db };
 }
+// ===================== 🚶 HEATABIX LIVING WORLD (Ricky 29-12) =====================
+// Je komt als eigen poppetje in de wereld, loopt door ruimtes, gaat aan tafel zitten en speelt.
+// Bovenop de bestaande game: setup, Heat City en het kaartspel blijven gewoon werken.
+const AVD = { skin: 2, hair: 'kort', hairC: 0, top: 'hoodie', topC: 0, pants: 1, shoes: 0, acc: 'geen' };
+const AV_SKIN = ['#f6d3b3', '#e8b48f', '#c98d62', '#a86b43', '#7d4a2b', '#55311c'];
+const AV_HAIRC = ['#1b1210', '#4a2a17', '#8a5a2b', '#d9b26a', '#b8341f', '#e8e8e8', '#3a7bd5', '#ff4fa0'];
+const AV_COL = ['#c4161c', '#ffd166', '#1f9d55', '#2f6fd6', '#7b3fd6', '#111111', '#f2f2f2', '#ff7a2a'];
+const AV_PANTS = ['#1c1c1c', '#2b3a55', '#5a4630', '#3d3d3d', '#7a1d22', '#e9e2cf'];
+const AV_SHOES = ['#f2f2f2', '#111111', '#c4161c', '#ffd166'];
+const AV_HAIR = [['kort', 'Kort'], ['afro', 'Afro'], ['krullen', 'Krullen'], ['vlechten', 'Vlechten'], ['dreads', 'Dreads'], ['kaal', 'Kaal'], ['lang', 'Lang']];
+const AV_TOP = [['hoodie', 'Hoodie'], ['jersey', 'Jersey #4'], ['pak', 'Pak'], ['trainingspak', 'Trainingspak'], ['tshirt', 'T-shirt']];
+const AV_ACC = [['geen', 'Geen'], ['pet', 'Pet'], ['hoed', 'Dealer-hoed'], ['bril', 'Zonnebril'], ['koptelefoon', 'Koptelefoon'], ['kroon', 'Kroon']];
+const WD = { on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
+try { WD.av = Object.assign({}, AVD, JSON.parse(localStorage.getItem('hx-avatar') || 'null') || {}); WD.made = !!localStorage.getItem('hx-avatar'); } catch (e) { WD.av = Object.assign({}, AVD); WD.made = false; }
+function avSave() { try { localStorage.setItem('hx-avatar', JSON.stringify(WD.av)); WD.made = true; } catch (e) {} }
+function avOf(name) { // vaste look per bot-naam (zelfde naam = zelfde poppetje)
+  let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const pick = (a, k) => a[(h >>> k) % a.length];
+  return { skin: (h >>> 2) % AV_SKIN.length, hair: pick(AV_HAIR, 5)[0], hairC: (h >>> 8) % 5, top: pick(AV_TOP, 11)[0], topC: (h >>> 14) % AV_COL.length, pants: (h >>> 17) % AV_PANTS.length, shoes: (h >>> 20) % AV_SHOES.length, acc: ['geen', 'geen', 'pet', 'bril', 'koptelefoon'][(h >>> 23) % 5] };
+}
+
+// ---------- tekenen van een poppetje (voeten op x,y) ----------
+function drawChar(c, e, t) {
+  const a = e.av, sk = AV_SKIN[a.skin] || AV_SKIN[2], hc = AV_HAIRC[a.hairC] || AV_HAIRC[0], tc = AV_COL[a.topC] || AV_COL[0], pc = AV_PANTS[a.pants] || AV_PANTS[0], sh = AV_SHOES[a.shoes] || AV_SHOES[0];
+  const mv = e.moving ? (e.run ? 1.35 : 1) : 0, ph = e.phase || 0, sit = e.sitK || 0;
+  const sw = Math.sin(ph) * (e.run ? 0.95 : 0.6) * mv * (1 - sit);
+  const bob = e.moving ? Math.abs(Math.sin(ph)) * (e.run ? 2.6 : 1.6) : Math.sin(t * 2.1 + (e.seed || 0)) * 0.7;
+  const dir = e.dir || 'down', side = dir === 'left' || dir === 'right';
+  let flip = dir === 'left' ? -1 : 1;
+  if (e.turnT > 0) flip *= Math.max(0.15, Math.abs(Math.cos((1 - e.turnT / 0.16) * Math.PI))); // draaien
+  const lean = e.run && e.moving ? 0.12 : 0;
+  c.save(); c.translate(e.x, e.y);
+  c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, 0, 13, 4.5, 0, 0, Math.PI * 2); c.fill();
+  c.translate(0, -sit * 9); c.scale(flip, 1); if (side) c.rotate(lean);
+  const hipY = -15 - bob * 0.5, shY = -31 - bob, headY = -41 - bob;
+  const lim = (x1, y1, x2, y2, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+  // benen
+  if (side) {
+    if (sit > 0.01) { const kx = 10 * sit; lim(0, hipY, kx, hipY + 1, 6, pc); lim(kx, hipY + 1, kx + 1, -1, 6, pc); c.fillStyle = sh; c.fillRect(kx - 1, -3, 8, 4); }
+    else { [1, -1].forEach(s => { const an = sw * s, fx = Math.sin(an) * 14, fy = hipY + Math.cos(an) * 14; lim(0, hipY, fx, fy, 6, s > 0 ? pc : shade(pc, -18)); c.fillStyle = s > 0 ? sh : shade(sh, -25); c.fillRect(fx - 2, fy - 2, 8, 4); }); }
+  } else {
+    [-4, 4].forEach((lx, i) => { const st = sw * (i ? 1 : -1) * 3.5, ly = Math.max(-2, -1 + st - sit * 8); lim(lx, hipY, lx, ly, 6, pc); c.fillStyle = sh; c.fillRect(lx - 3.5, ly - 1, 7, 3.5); });
+  }
+  // romp
+  const tw = side ? 13 : 18, tt = a.top;
+  c.fillStyle = tc; rr(c, -tw / 2, shY, tw, hipY - shY + 2, 5); c.fill();
+  if (tt === 'pak') { c.fillStyle = '#f2f2f2'; c.beginPath(); c.moveTo(-3, shY); c.lineTo(3, shY); c.lineTo(0, shY + 9); c.fill(); c.fillStyle = '#c4161c'; c.fillRect(-1, shY + 2, 2, 8); }
+  if (tt === 'hoodie') { c.strokeStyle = shade(tc, -30); c.lineWidth = 1.5; c.beginPath(); c.arc(0, shY + 1, 6, 0.1, Math.PI - 0.1); c.stroke(); if (!side && dir === 'down') { c.fillStyle = shade(tc, -20); rr(c, -5, hipY - 6, 10, 5, 2); c.fill(); } }
+  if (tt === 'trainingspak') { c.fillStyle = '#ffffff'; c.fillRect(side ? -1 : -tw / 2 + 1, shY + 2, 2, hipY - shY - 2); if (!side) c.fillRect(tw / 2 - 3, shY + 2, 2, hipY - shY - 2); }
+  if (tt === 'jersey' && !side) { c.fillStyle = tc === '#ffd166' || tc === '#f2f2f2' ? '#111' : '#ffd166'; c.font = 'bold 10px Barlow, system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('4', 0, shY + 11); }
+  // armen
+  const act = e.act && t - e.act.t0 < 0.7 ? (t - e.act.t0) / 0.7 : 0;
+  if (side) { const an = -sw * 0.9; lim(0, shY + 3, Math.sin(an) * 12, shY + 3 + Math.cos(an) * 12, 5, shade(tc, -10)); c.fillStyle = sk; c.beginPath(); c.arc(Math.sin(an) * 13, shY + 3 + Math.cos(an) * 13, 2.6, 0, 7); c.fill(); }
+  else {
+    [-1, 1].forEach(s => { const wave = act && s === 1, an = wave ? -2.4 + Math.sin(act * Math.PI * 4) * 0.35 : sw * s * 0.5 + (sit ? 0.5 * s : 0), ax = tw / 2 * s, hx = ax + Math.sin(an) * 12 * s, hy = shY + 3 + Math.cos(an) * 12;
+      lim(ax, shY + 3, hx, hy, 5, shade(tc, -10)); c.fillStyle = sk; c.beginPath(); c.arc(hx, hy, 2.6, 0, 7); c.fill(); });
+  }
+  // hoofd
+  c.fillStyle = sk; c.beginPath(); c.arc(0, headY, 9, 0, Math.PI * 2); c.fill();
+  drawHair(c, a.hair, hc, headY, dir, side);
+  if (dir !== 'up') { // gezicht
+    const blink = ((t + (e.seed || 0)) % 4.2) < 0.12; c.fillStyle = '#1a1010';
+    if (side) { if (blink) c.fillRect(3, headY - 1, 3, 1); else { c.beginPath(); c.arc(4.5, headY - 1, 1.3, 0, 7); c.fill(); } }
+    else { [-3.2, 3.2].forEach(x => { if (blink) c.fillRect(x - 1.5, headY - 1, 3, 1); else { c.beginPath(); c.arc(x, headY - 1, 1.3, 0, 7); c.fill(); } }); c.strokeStyle = 'rgba(60,20,20,.75)'; c.lineWidth = 1; c.beginPath(); c.arc(0, headY + 2.5, 2.6, 0.2, Math.PI - 0.2); c.stroke(); }
+  }
+  drawAcc(c, a.acc, headY, dir, side);
+  c.restore();
+}
+function drawHair(c, h, col, hy, dir, side) {
+  c.fillStyle = col;
+  if (h === 'kaal') return;
+  if (h === 'afro') { c.beginPath(); c.arc(0, hy - 3, 12.5, Math.PI * 0.95, Math.PI * 2.05); c.fill(); if (dir === 'up') { c.beginPath(); c.arc(0, hy, 12, 0, 7); c.fill(); } return; }
+  if (h === 'krullen') { [[-7, -5], [-3, -9], [2, -10], [7, -6], [9, -1], [-9, -1]].forEach(([x, y]) => { c.beginPath(); c.arc(x, hy + y, 4.2, 0, 7); c.fill(); }); if (dir === 'up') { c.beginPath(); c.arc(0, hy, 9.5, 0, 7); c.fill(); } return; }
+  c.beginPath(); c.arc(0, hy - 1, 9.6, Math.PI * 1.02, Math.PI * 1.98); c.lineTo(9.6, hy - 2); c.lineTo(-9.6, hy - 2); c.fill();
+  if (dir === 'up') { c.beginPath(); c.arc(0, hy, 9.4, 0, 7); c.fill(); }
+  if (h === 'vlechten') { c.strokeStyle = col; c.lineWidth = 2.4; c.lineCap = 'round'; [-6, -2, 2, 6].forEach(x => { c.beginPath(); c.moveTo(x, hy - 6); c.lineTo(x * 1.25, hy + (dir === 'up' ? 13 : 9)); c.stroke(); }); }
+  if (h === 'dreads') { c.strokeStyle = col; c.lineWidth = 3; c.lineCap = 'round'; [-8, -4, 4, 8].concat(dir === 'up' ? [0] : []).forEach(x => { c.beginPath(); c.moveTo(x, hy - 4); c.lineTo(x * 1.2, hy + 12); c.stroke(); }); }
+  if (h === 'lang') { c.fillRect(-10, hy - 3, 4, 15); c.fillRect(6, hy - 3, 4, 15); if (dir === 'up') c.fillRect(-9, hy - 2, 18, 14); }
+}
+function drawAcc(c, a, hy, dir, side) {
+  if (a === 'pet') { c.fillStyle = '#c4161c'; c.beginPath(); c.arc(0, hy - 3, 9.8, Math.PI, Math.PI * 2); c.fill(); c.fillRect(side ? 4 : -7, hy - 4, side ? 9 : 14, 3); c.fillStyle = '#ffd166'; c.font = 'bold 7px system-ui'; c.textAlign = 'center'; if (!side && dir === 'down') c.fillText('H', 0, hy - 6); }
+  if (a === 'hoed') { c.fillStyle = '#111'; c.fillRect(-12, hy - 9, 24, 3); c.fillRect(-7.5, hy - 22, 15, 14); c.fillStyle = '#ffd166'; c.fillRect(-7.5, hy - 12, 15, 2.5); }
+  if (a === 'bril' && dir !== 'up') { c.fillStyle = '#111'; if (side) c.fillRect(2, hy - 3, 7, 3.5); else { c.fillRect(-7, hy - 3, 6, 3.5); c.fillRect(1, hy - 3, 6, 3.5); c.fillRect(-1, hy - 2, 2, 1); } }
+  if (a === 'koptelefoon') { c.strokeStyle = '#222'; c.lineWidth = 2.5; c.beginPath(); c.arc(0, hy - 1, 11, Math.PI * 1.05, Math.PI * 1.95); c.stroke(); c.fillStyle = '#ff7a2a'; if (!side || dir === 'right') c.fillRect(8, hy - 4, 4, 7); if (!side) c.fillRect(-12, hy - 4, 4, 7); if (side) c.fillRect(-2, hy - 4, 4, 7); }
+  if (a === 'kroon') { c.fillStyle = '#ffd166'; c.beginPath(); c.moveTo(-8, hy - 8); c.lineTo(-8, hy - 15); c.lineTo(-4, hy - 11); c.lineTo(0, hy - 17); c.lineTo(4, hy - 11); c.lineTo(8, hy - 15); c.lineTo(8, hy - 8); c.fill(); }
+}
+function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function shade(hex, d) { const n = parseInt(hex.slice(1), 16), cl = v => Math.max(0, Math.min(255, v)); return 'rgb(' + cl((n >> 16) + d) + ',' + cl(((n >> 8) & 255) + d) + ',' + cl((n & 255) + d) + ')'; }
+const AVIMG = {}; // klein portret voor aan tafel (gecachet per naam)
+function avPortrait(name, av) {
+  const k = name + '|' + JSON.stringify(av); if (AVIMG[k]) return AVIMG[k];
+  try { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const c = cv.getContext('2d'); c.scale(1.5, 1.5); drawChar(c, { x: 21, y: 60, av, dir: 'down', seed: 1 }, 0.5); AVIMG[k] = cv.toDataURL('image/png'); } catch (e) { AVIMG[k] = ''; }
+  return AVIMG[k];
+}
+
+// ---------- de ruimtes ----------
+const DOORS_STREET = [
+  { id: 'stadium', label: '🏟 Stadium', col: '#1f6f45', x: 140 },
+  { id: 'casino', label: '🎰 HeataCino', col: '#7a1d22', x: 420 },
+  { id: 'legends', label: '👑 Hall of Legends', col: '#5a4300', x: 700 },
+  { id: 'home', label: '🏠 Mijn Huis', col: '#3a2a55', x: 980 },
+  { id: 'lore', label: '📜 Archief', col: '#3d3328', x: 1260 }
+];
+const DOORS_STREET2 = [
+  { id: 'hall', label: '🏛 Hall of Fame', col: '#4a3a1a', x: 280 },
+  { id: 'dome', label: '🏆 Tournament Dome', col: '#2a2a5a', x: 640 },
+  { id: 'lab', label: '🧪 Ability Lab', col: '#1d4a4a', x: 1000 },
+  { id: 'story', label: '📖 Story Tower', col: '#4a1d3a', x: 1340 }
+];
+function mkScenes() {
+  const S = {};
+  S.street = { id: 'street', name: 'The HeataStreets', w: 1500, h: 1000, spawn: { x: 750, y: 630 }, obst: [], doors: [], tables: [], deco: [] };
+  DOORS_STREET.forEach(d => { S.street.obst.push({ x: d.x - 110, y: 0, w: 220, h: 250 }); S.street.doors.push({ id: d.id, label: d.label, col: d.col, x: d.x - 26, y: 244, w: 52, h: 30, to: d.id, ex: d.x, ey: 290, top: true }); });
+  DOORS_STREET2.forEach(d => { S.street.obst.push({ x: d.x - 110, y: 820, w: 220, h: 180 }); S.street.doors.push({ id: d.id, label: d.label, col: d.col, x: d.x - 26, y: 808, w: 52, h: 26, to: d.id, ex: d.x, ey: 780, top: false }); });
+  S.street.obst.push({ x: 690, y: 470, w: 120, h: 70 }); // fontein
+  S.stadium = { id: 'stadium', name: '🏟 Stadium', w: 900, h: 700, spawn: { x: 450, y: 620 }, obst: [{ x: 290, y: 250, w: 320, h: 170 }, { x: 0, y: 0, w: 900, h: 120 }], doors: [{ id: 'out', label: '🚪 Naar buiten', x: 420, y: 668, w: 60, h: 32, to: 'street', from: 'stadium' }], tables: [], deco: [] };
+  S.stadium.tables.push({ id: 'stadT', kind: 'stadium', x: 290, y: 250, w: 320, h: 170, chairs: [
+    { x: 370, y: 228, face: 'down' }, { x: 530, y: 228, face: 'down' }, { x: 640, y: 335, face: 'left' }, { x: 530, y: 446, face: 'up' }, { x: 370, y: 446, face: 'up', mine: true }, { x: 260, y: 335, face: 'right' }] });
+  S.casino = { id: 'casino', name: '🎰 HeataCino', w: 900, h: 700, spawn: { x: 450, y: 620 }, obst: [{ x: 270, y: 230, w: 360, h: 180 }, { x: 0, y: 0, w: 900, h: 110 }, { x: 30, y: 150, w: 70, h: 330 }, { x: 800, y: 150, w: 70, h: 330 }], doors: [{ id: 'out', label: '🚪 Naar buiten', x: 420, y: 668, w: 60, h: 32, to: 'street', from: 'casino' }], tables: [], deco: [] };
+  S.casino.tables.push({ id: 'casT', kind: 'casino', x: 270, y: 230, w: 360, h: 180, dealers: [{ x: 400, y: 214 }, { x: 500, y: 214 }], chairs: [
+    { x: 250, y: 300, face: 'right' }, { x: 300, y: 432, face: 'up' }, { x: 400, y: 440, face: 'up', mine: true }, { x: 500, y: 440, face: 'up' }, { x: 600, y: 432, face: 'up' }, { x: 650, y: 300, face: 'left' }] });
+  return S;
+}
+
+// ---------- pad zoeken (grid A*) ----------
+function walkable(S, x, y) { if (x < 20 || y < 20 || x > S.w - 20 || y > S.h - 12) return false; for (const o of S.obst) if (x > o.x - 12 && x < o.x + o.w + 12 && y > o.y - 6 && y < o.y + o.h + 12) return false; return true; }
+function findPath(S, sx, sy, tx, ty) {
+  const C = 20, W = Math.ceil(S.w / C), H = Math.ceil(S.h / C), id = (i, j) => j * W + i, key = (x, y) => [Math.max(0, Math.min(W - 1, Math.round(x / C))), Math.max(0, Math.min(H - 1, Math.round(y / C)))];
+  const ok = (i, j) => i >= 0 && j >= 0 && i < W && j < H && walkable(S, i * C, j * C);
+  let [si, sj] = key(sx, sy), [ti, tj] = key(tx, ty);
+  if (!ok(ti, tj)) { let best = null, bd = 1e9; for (let r = 1; r < 12 && !best; r++) for (let di = -r; di <= r; di++) for (let dj = -r; dj <= r; dj++) { const i = ti + di, j = tj + dj; if (ok(i, j)) { const d = di * di + dj * dj; if (d < bd) { bd = d; best = [i, j]; } } } if (!best) return null; [ti, tj] = best; tx = ti * C; ty = tj * C; }
+  if (!ok(si, sj)) return [{ x: tx, y: ty }];
+  const open = [id(si, sj)], g = new Map([[id(si, sj), 0]]), from = new Map(), hh = (i, j) => Math.hypot(i - ti, j - tj), seen = new Set(); let n = 0;
+  while (open.length && n++ < 6000) {
+    let bi = 0; for (let k = 1; k < open.length; k++) { const a = open[k], b = open[bi]; if (g.get(a) + hh(a % W, (a / W) | 0) < g.get(b) + hh(b % W, (b / W) | 0)) bi = k; }
+    const cur = open.splice(bi, 1)[0]; const ci = cur % W, cj = (cur / W) | 0; if (ci === ti && cj === tj) break; seen.add(cur);
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) { if (!di && !dj) continue; const ni = ci + di, nj = cj + dj; if (!ok(ni, nj) || (di && dj && (!ok(ci + di, cj) || !ok(ci, cj + dj)))) continue; const nid = id(ni, nj); if (seen.has(nid)) continue; const ng = g.get(cur) + (di && dj ? 1.414 : 1); if (!g.has(nid) || ng < g.get(nid)) { g.set(nid, ng); from.set(nid, cur); if (open.indexOf(nid) < 0) open.push(nid); } }
+  }
+  const end = id(ti, tj); if (!from.has(end) && end !== id(si, sj)) return [{ x: tx, y: ty }];
+  const pts = []; let c = end; while (c !== undefined && c !== id(si, sj)) { pts.unshift({ x: (c % W) * C, y: ((c / W) | 0) * C }); c = from.get(c); }
+  if (pts.length) { pts[pts.length - 1] = { x: tx, y: ty }; }
+  // inkorten: punten overslaan zolang de lijn vrij is
+  const out = []; let px = sx, py = sy, k = 0;
+  while (k < pts.length) { let far = k; for (let m = pts.length - 1; m > k; m--) { if (lineFree(S, px, py, pts[m].x, pts[m].y)) { far = m; break; } } out.push(pts[far]); px = pts[far].x; py = pts[far].y; k = far + 1; }
+  return out;
+}
+function lineFree(S, x1, y1, x2, y2) { const d = Math.hypot(x2 - x1, y2 - y1), n = Math.ceil(d / 8); for (let i = 1; i < n; i++) { if (!walkable(S, x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n)) return false; } return true; }
+
+// ---------- entiteiten ----------
+function mkEnt(name, av, x, y) { return { name, av, x, y, dir: 'down', moving: false, run: false, phase: 0, path: [], sitK: 0, sitTo: 0, chair: null, seed: Math.random() * 10, turnT: 0, act: null, idleT: 1 + Math.random() * 3 }; }
+function faceTo(e, dx, dy) { const nd = Math.abs(dx) > Math.abs(dy) * 0.9 ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); if (nd !== e.dir) { e.dir = nd; e.turnT = 0.16; } }
+function stepEnt(e, dt, S) {
+  if (e.turnT > 0) e.turnT = Math.max(0, e.turnT - dt);
+  e.sitK += (e.sitTo - e.sitK) * Math.min(1, dt * 7); if (Math.abs(e.sitTo - e.sitK) < 0.01) e.sitK = e.sitTo;
+  if (e.sitTo > 0 || e.sitK > 0.05) { e.moving = false; return; }
+  if (!e.path.length) { e.moving = false; return; }
+  const p = e.path[0], dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy), sp = (e.run ? 230 : 120) * dt;
+  faceTo(e, dx, dy);
+  if (d <= sp) { e.x = p.x; e.y = p.y; e.path.shift(); if (!e.path.length) { e.moving = false; if (e.onArrive) { const f = e.onArrive; e.onArrive = null; f(); } } }
+  else { e.x += dx / d * sp; e.y += dy / d * sp; e.moving = true; e.phase += dt * (e.run ? 15 : 10); }
+}
+function goTo(e, x, y, run, then) { const pth = findPath(WD.scene, e.x, e.y, x, y); if (!pth) return false; e.path = pth; e.run = !!run; e.onArrive = then || null; return true; }
+
+// ---------- scene laden ----------
+function wLoad(id, at) {
+  WD.scenes = WD.scenes || mkScenes(); const S = WD.scenes[id]; WD.scene = S; WD.npcs = [];
+  const P = WD.P || mkEnt(myName(), WD.av, S.spawn.x, S.spawn.y); WD.P = P; P.name = myName(); P.av = WD.av; P.path = []; P.sitK = 0; P.sitTo = 0; P.chair = null; P.moving = false;
+  const sp = at || S.spawn; P.x = sp.x; P.y = sp.y; P.dir = id === 'street' ? 'down' : 'up';
+  const pool = (typeof ownNames === 'function' ? BOTS.map((b, i) => ownNames()[i] || b) : BOTS.slice()).filter(n => n && n !== P.name);
+  S.tables.forEach(T => { T.chairs.forEach(c => { c.occ = null; }); });
+  if (id === 'stadium') { const T = S.tables[0], k = 2 + Math.floor(Math.random() * 3); T.botNames = pool.slice(0, k); const free = T.chairs.filter(c => !c.mine); T.botNames.forEach((n, i) => { const c = free[i]; const e = mkEnt(n, avOf(n), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = n; WD.npcs.push(e); }); }
+  if (id === 'casino') { const T = S.tables[0], k = 1 + Math.floor(Math.random() * 3); T.botNames = pool.slice(0, k); T.dealerNames = pool.slice(k, k + 2); const free = T.chairs.filter(c => !c.mine); T.botNames.forEach((n, i) => { const c = free[i * 2 % free.length]; const e = mkEnt(n, avOf(n), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = n; WD.npcs.push(e); });
+    T.dealerNames.forEach((n, i) => { const d = T.dealers[i], av = Object.assign(avOf(n), { acc: 'hoed', top: 'pak', topC: 5 }); const e = mkEnt(n, av, d.x, d.y); e.dir = 'down'; e.dealer = true; WD.npcs.push(e); }); }
+  if (id === 'street') { pool.slice(0, 7).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 170, 380 + (i % 3) * 120); e.wander = true; WD.npcs.push(e); }); }
+  const cz = wZoom(); WD.cam = { x: P.x, y: P.y - 40, z: cz }; WD.camT = null;
+  $('wRoom').textContent = S.name; wHint();
+}
+function wZoom() { const vw = innerWidth, vh = innerHeight; return Math.max(0.85, Math.min(1.7, Math.min(vw / 620, vh / 560))); }
+function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik om te lopen · dubbeltik = rennen · tik op een deur om naar binnen te gaan' : 'Tik op een vrije stoel om aan tafel te gaan zitten'; }
+
+// ---------- tekenen van de wereld ----------
+function wDraw() {
+  const cv = $('wCv'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const S0 = WD.scene; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = S0.id === 'street' ? '#1d1d22' : S0.id === 'casino' ? '#1a070a' : '#0d1a14'; c.fillRect(0, 0, W, H);
+  const S = WD.scene, cam = WD.cam, t = WD.t;
+  c.save(); c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
+  if (S.id === 'street') drawStreet(c, S, t); else drawRoom(c, S, t);
+  // diepte-sortering: alles met een y
+  const ents = WD.npcs.concat([WD.P]).slice().sort((a, b) => a.y - b.y);
+  const tables = S.tables;
+  const items = ents.map(e => ({ y: e.y, f: () => drawChar(c, e, t) }));
+  tables.forEach(T => items.push({ y: T.y + T.h * 0.55, f: () => drawTable(c, T, t) }));
+  tables.forEach(T => T.chairs.forEach(ch => items.push({ y: ch.y - 1, f: () => drawChair(c, ch, T) })));
+  items.sort((a, b) => a.y - b.y).forEach(i => i.f());
+  if (S.id === 'street') drawStreetFront(c, S, t);
+  c.restore();
+  // naambalken (altijd leesbaar, boven alles)
+  const toScr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  ents.forEach(e => { const [sx, sy] = toScr(e.x, e.y - 62 + (e.sitK || 0) * 9); if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) return; const me = e === WD.P, txt = (e.dealer ? '🎩 ' : '') + e.name; c.font = (me ? '800 ' : '700 ') + '13px Barlow, system-ui, sans-serif'; const tw = c.measureText(txt).width + 16;
+    c.fillStyle = me ? 'rgba(255,209,102,.95)' : e.dealer ? 'rgba(60,40,0,.85)' : 'rgba(0,0,0,.62)'; rr(c, sx - tw / 2, sy - 10, tw, 20, 10); c.fill(); if (!me) { c.strokeStyle = e.dealer ? '#ffd166' : 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke(); }
+    c.fillStyle = me ? '#2a1a00' : '#fff'; c.fillText(txt, sx, sy + 1); });
+  // deurlabels en stoelmarkering
+  S.doors.forEach(d => { const [sx, sy] = toScr(d.x + d.w / 2, d.top === false ? d.y + d.h + 22 : d.y - 18); if (S.id === 'street') return; c.font = '700 12px Barlow, system-ui'; const tw = c.measureText(d.label).width + 14; c.fillStyle = 'rgba(20,10,10,.75)'; rr(c, sx - tw / 2, sy - 9, tw, 18, 9); c.fill(); c.fillStyle = '#ffd166'; c.fillText(d.label, sx, sy + 1); });
+  if (WD.toast && t - WD.toast.t0 < 2.2) { c.globalAlpha = Math.min(1, (2.2 - (t - WD.toast.t0)) * 2); c.font = '800 15px Barlow, system-ui'; const tw = c.measureText(WD.toast.x).width + 28; c.fillStyle = 'rgba(0,0,0,.8)'; rr(c, W / 2 - tw / 2, H - 120, tw, 34, 17); c.fill(); c.fillStyle = '#ffd166'; c.fillText(WD.toast.x, W / 2, H - 102); c.globalAlpha = 1; }
+  if (WD.fade > 0) { c.fillStyle = 'rgba(0,0,0,' + Math.min(1, WD.fade) + ')'; c.fillRect(0, 0, W, H); }
+}
+function drawStreet(c, S, t) {
+  // straat, stoep, plein
+  c.fillStyle = '#26262b'; c.fillRect(0, 0, S.w, S.h);
+  c.fillStyle = '#34343a'; c.fillRect(0, 250, S.w, 70); c.fillRect(0, 740, S.w, 80);
+  c.fillStyle = '#2d2d33'; for (let x = 0; x < S.w; x += 60) { c.fillRect(x, 320, 58, 2); c.fillRect(x, 738, 58, 2); }
+  c.strokeStyle = 'rgba(255,209,102,.35)'; c.lineWidth = 4; c.setLineDash([30, 26]); c.beginPath(); c.moveTo(0, 530); c.lineTo(S.w, 530); c.stroke(); c.setLineDash([]);
+  // plein met tegels
+  c.fillStyle = '#3a2f2a'; rr(c, 560, 400, 380, 260, 40); c.fill(); c.strokeStyle = 'rgba(255,209,102,.18)'; c.lineWidth = 2; c.stroke();
+  // fontein
+  c.fillStyle = '#4b4b55'; c.beginPath(); c.ellipse(750, 505, 70, 38, 0, 0, 7); c.fill(); c.fillStyle = '#2f6fd6'; c.beginPath(); c.ellipse(750, 503, 58, 29, 0, 0, 7); c.fill();
+  for (let i = 0; i < 14; i++) { const k = (t * 0.9 + i / 14) % 1, an = i / 14 * Math.PI * 2; c.fillStyle = 'rgba(180,220,255,' + (1 - k) * 0.8 + ')'; c.beginPath(); c.arc(750 + Math.cos(an) * k * 40, 480 - Math.sin(k * Math.PI) * 30 + Math.sin(an) * k * 14, 2.2, 0, 7); c.fill(); }
+  c.fillStyle = '#ffd166'; c.font = '900 13px Barlow, system-ui'; c.textAlign = 'center'; c.fillText('HEATA LA HEAT', 750, 560);
+  // lantaarns met zacht flikkerend licht
+  [120, 400, 680, 960, 1240].forEach((x, i) => { [330, 728].forEach(y => { const fl = 0.75 + Math.sin(t * 3 + i * 1.7 + y) * 0.08 + (Math.sin(t * 17 + i) > 0.97 ? -0.3 : 0); const g = c.createRadialGradient(x + 40, y, 4, x + 40, y, 90); g.addColorStop(0, 'rgba(255,190,90,' + 0.35 * fl + ')'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(x - 60, y - 90, 200, 180); c.fillStyle = '#18181c'; c.fillRect(x + 38, y - 40, 4, 40); c.fillStyle = 'rgba(255,214,140,' + fl + ')'; c.beginPath(); c.arc(x + 40, y - 42, 5, 0, 7); c.fill(); }); });
+}
+function drawFacade(c, d, top, t) {
+  const x = d.x - 110, y = top ? 0 : 820, h = top ? 250 : 180;
+  c.fillStyle = d.col; c.fillRect(x, y, 220, h); c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x, top ? y + h - 8 : y, 220, 8);
+  for (let r = 0; r < (top ? 3 : 1); r++) for (let k = 0; k < 4; k++) { const on = Math.sin(t * 0.4 + k * 2.1 + r * 3.3 + x) > -0.6; c.fillStyle = on ? 'rgba(255,214,140,.75)' : 'rgba(30,30,40,.8)'; c.fillRect(x + 20 + k * 50, y + (top ? 30 + r * 56 : 40), 30, 36); }
+  const dx = d.x - 26, dy = top ? 244 - 50 : 834; c.fillStyle = '#140a08'; c.fillRect(dx, dy, 52, 50); c.fillStyle = 'rgba(255,209,102,.65)'; c.fillRect(dx + 22, dy + 24, 3, 4);
+  const pulse = 0.6 + Math.sin(t * 2 + x) * 0.25 + (Math.sin(t * 13 + x) > 0.96 ? -0.4 : 0); // neonbord
+  c.font = '900 17px Barlow, system-ui'; c.textAlign = 'center'; const sy = top ? 150 : 812; c.fillStyle = 'rgba(0,0,0,.55)'; rr(c, x + 10, sy - 2, 200, 28, 8); c.fill(); c.shadowColor = '#ff7a2a'; c.shadowBlur = 12 * pulse; c.fillStyle = 'rgba(255,209,102,' + (0.55 + pulse * 0.45) + ')'; c.fillText(d.label, d.x, sy + 18); c.shadowBlur = 0;
+}
+function drawStreetFront(c, S, t) { DOORS_STREET.forEach(d => drawFacade(c, d, true, t)); DOORS_STREET2.forEach(d => drawFacade(c, d, false, t)); }
+function drawRoom(c, S, t) {
+  const cas = S.id === 'casino';
+  c.fillStyle = cas ? '#2a0c10' : '#1a2a22'; c.fillRect(0, 0, S.w, S.h);
+  for (let x = 0; x < S.w; x += 50) for (let y = 120; y < S.h; y += 50) { if (((x + y) / 50) % 2) { c.fillStyle = cas ? 'rgba(255,209,102,.035)' : 'rgba(255,255,255,.03)'; c.fillRect(x, y, 50, 50); } }
+  c.fillStyle = cas ? '#4a0f16' : '#13372a'; c.fillRect(0, 0, S.w, 120); c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 112, S.w, 8);
+  if (cas) { // tapijt, kroonluchter-licht, gokkasten
+    c.fillStyle = '#5e121b'; rr(c, 200, 160, 500, 460, 30); c.fill(); c.strokeStyle = '#c9a227'; c.lineWidth = 3; c.stroke();
+    const g = c.createRadialGradient(450, 320, 20, 450, 320, 320); g.addColorStop(0, 'rgba(255,220,150,' + (0.18 + Math.sin(t * 1.3) * 0.03) + ')'); g.addColorStop(1, 'rgba(255,220,150,0)'); c.fillStyle = g; c.fillRect(100, 0, 700, 700);
+    [[30, 150], [30, 260], [30, 370], [800, 150], [800, 260], [800, 370]].forEach(([x, y], i) => { c.fillStyle = '#3a3a44'; rr(c, x, y, 70, 100, 8); c.fill(); c.fillStyle = '#111'; c.fillRect(x + 10, y + 18, 50, 30); const sym = ['🍒', '7', '🔥', '💎', '👑'];
+      for (let k = 0; k < 3; k++) { c.fillStyle = '#ffd166'; c.font = '700 13px system-ui'; c.textAlign = 'center'; c.fillText(sym[Math.floor(t * 6 + i * 3 + k * 7) % sym.length], x + 18 + k * 17, y + 38); }
+      const on = Math.sin(t * 5 + i) > 0; c.fillStyle = on ? '#ff4fa0' : '#7a1d22'; c.beginPath(); c.arc(x + 35, y + 10, 4, 0, 7); c.fill(); c.fillStyle = '#c9a227'; c.fillRect(x + 62, y + 50, 4, 30); });
+    c.font = '900 30px Barlow, system-ui'; c.textAlign = 'center'; c.shadowColor = '#ff4fa0'; c.shadowBlur = 16 + Math.sin(t * 3) * 6; c.fillStyle = '#ffd166'; c.fillText('🎰 HEATACINO', 450, 72); c.shadowBlur = 0;
+  } else { // tribunes met bewegende vlaggen
+    c.fillStyle = '#0f2a20'; for (let r = 0; r < 3; r++) c.fillRect(0, 14 + r * 30, S.w, 22);
+    for (let k = 0; k < 9; k++) { const x = 60 + k * 100, w = Math.sin(t * 3 + k) * 6; c.fillStyle = k % 2 ? '#c4161c' : '#ffd166'; c.beginPath(); c.moveTo(x, 20); c.lineTo(x + 40 + w, 30); c.lineTo(x, 44); c.fill(); }
+    c.font = '900 28px Barlow, system-ui'; c.textAlign = 'center'; c.fillStyle = '#ffd166'; c.fillText('🏟 HEATABIX STADIUM', 450, 104);
+    const g = c.createRadialGradient(450, 335, 20, 450, 335, 300); g.addColorStop(0, 'rgba(255,255,220,' + (0.12 + Math.sin(t * 1.1) * 0.02) + ')'); g.addColorStop(1, 'rgba(255,255,220,0)'); c.fillStyle = g; c.fillRect(100, 60, 700, 600);
+  }
+  S.doors.forEach(d => { c.fillStyle = '#140a08'; c.fillRect(d.x, d.y, d.w, d.h); c.fillStyle = 'rgba(255,209,102,.6)'; c.fillRect(d.x, d.y, d.w, 3); });
+}
+function drawTable(c, T, t) {
+  const cas = T.kind === 'casino', cx = T.x + T.w / 2, cy = T.y + T.h / 2;
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(cx, cy + 12, T.w / 2 + 6, T.h / 2, 0, 0, 7); c.fill();
+  c.fillStyle = cas ? '#5a3214' : '#4a2a14'; c.beginPath(); c.ellipse(cx, cy, T.w / 2, T.h / 2, 0, 0, 7); c.fill();
+  const g = c.createRadialGradient(cx, cy - 10, 10, cx, cy, T.w / 2); g.addColorStop(0, cas ? '#2a8a52' : '#2f7d4c'); g.addColorStop(1, cas ? '#0d4a28' : '#14492c'); c.fillStyle = g; c.beginPath(); c.ellipse(cx, cy, T.w / 2 - 12, T.h / 2 - 10, 0, 0, 7); c.fill();
+  c.strokeStyle = 'rgba(255,209,102,.35)'; c.lineWidth = 2; c.beginPath(); c.ellipse(cx, cy, T.w / 2 - 30, T.h / 2 - 26, 0, 0, 7); c.stroke();
+  // kaarten op tafel
+  for (let k = 0; k < 4; k++) { c.save(); c.translate(cx - 30 + k * 6, cy - 4); c.rotate(-0.2 + k * 0.13); c.fillStyle = '#fff'; rr(c, -9, -13, 18, 26, 3); c.fill(); c.fillStyle = k % 2 ? '#c4161c' : '#111'; c.font = 'bold 9px system-ui'; c.textAlign = 'center'; c.fillText(['A', '2', 'K', '7'][k], 0, -2); c.restore(); }
+  c.fillStyle = '#7a1d22'; rr(c, cx + 30, cy - 14, 20, 28, 3); c.fill(); c.strokeStyle = '#ffd166'; c.lineWidth = 1; c.stroke();
+  if (cas) { [[-90, 30], [-60, 40], [60, 40], [90, 30]].forEach(([dx, dy], i) => { for (let s = 0; s < 3; s++) { c.fillStyle = ['#2f6fd6', '#d63b3b', '#1f9d55', '#222'][i]; c.beginPath(); c.ellipse(cx + dx, cy + dy - s * 3, 9, 4, 0, 0, 7); c.fill(); } }); }
+  c.fillStyle = 'rgba(255,209,102,.8)'; c.font = '900 11px Barlow, system-ui'; c.textAlign = 'center'; c.fillText(cas ? 'HEATACINO · 2 DEALERS' : 'HEATABIX', cx, cy + 34);
+}
+function drawChair(c, ch, T) {
+  const free = !ch.occ, me = WD.P && WD.P.chair === ch;
+  c.fillStyle = me ? '#ffd166' : free ? '#7a5634' : '#4a3420';
+  c.save(); c.translate(ch.x, ch.y); rr(c, -13, -8, 26, 16, 5); c.fill();
+  c.fillStyle = shade(me ? '#ffd166' : '#7a5634', -30); const bk = ch.face; if (bk === 'up') c.fillRect(-13, 6, 26, 6); else if (bk === 'down') c.fillRect(-13, -16, 26, 6); else if (bk === 'left') c.fillRect(11, -14, 6, 24); else c.fillRect(-17, -14, 6, 24);
+  if (free && !WD.inGame && !(WD.P && WD.P.chair)) { const p = 0.5 + Math.sin(WD.t * 4) * 0.5; c.strokeStyle = 'rgba(255,209,102,' + (0.35 + p * 0.5) + ')'; c.lineWidth = 2; c.beginPath(); c.ellipse(0, 2, 18, 9, 0, 0, 7); c.stroke(); }
+  c.restore();
+}
+
+// ---------- lus ----------
+function wLoop(ts) {
+  if (!WD.on) { WD.raf = 0; return; }
+  const dt = Math.min(0.05, (ts - (WD.last || ts)) / 1000); WD.last = ts; WD.t += dt;
+  const S = WD.scene, P = WD.P;
+  // toetsenbord
+  const kx = (WD.keys.ArrowRight || WD.keys.d ? 1 : 0) - (WD.keys.ArrowLeft || WD.keys.a ? 1 : 0), ky = (WD.keys.ArrowDown || WD.keys.s ? 1 : 0) - (WD.keys.ArrowUp || WD.keys.w ? 1 : 0);
+  if ((kx || ky) && !P.chair && !WD.busy) { const sp = (WD.keys.Shift ? 230 : 120) * dt, nx = P.x + kx * sp, ny = P.y + ky * sp; P.path = []; P.onArrive = null; P.run = !!WD.keys.Shift; faceTo(P, kx, ky); if (walkable(S, nx, P.y)) P.x = nx; if (walkable(S, P.x, ny)) P.y = ny; P.moving = true; P.phase += dt * (P.run ? 15 : 10); }
+  else stepEnt(P, dt, S);
+  WD.npcs.forEach(e => { stepEnt(e, dt, S); if (e.wander && !e.path.length) { e.idleT -= dt; if (e.idleT <= 0) { e.idleT = 2 + Math.random() * 4; for (let k = 0; k < 6; k++) { const x = 60 + Math.random() * (S.w - 120), y = 340 + Math.random() * 380; if (walkable(S, x, y)) { goTo(e, x, y, Math.random() < 0.15); break; } } if (Math.random() < 0.25) e.act = { t0: WD.t }; } }
+    if (e.sitK > 0.9 && Math.random() < dt * 0.15) e.act = { t0: WD.t }; });
+  // deur in de straat: binnenlopen
+  if (!WD.busy && P.path.length === 0 && P.doorTo) { const d = P.doorTo; P.doorTo = null; wEnter(d); }
+  // camera
+  if (WD.camT) { const k = Math.min(1, (WD.t - WD.camT.t0) / WD.camT.dur), e2 = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; WD.cam.x = WD.camT.x0 + (WD.camT.x - WD.camT.x0) * e2; WD.cam.y = WD.camT.y0 + (WD.camT.y - WD.camT.y0) * e2; WD.cam.z = WD.camT.z0 + (WD.camT.z - WD.camT.z0) * e2; if (k >= 1) { const f = WD.camT.done; WD.camT = null; if (f) f(); } }
+  else { const z = wZoom(), W = innerWidth / z / 2, H = innerHeight / z / 2, tx = Math.max(W, Math.min(S.w - W, P.x)), ty = Math.max(H, Math.min(S.h - H, P.y - 30)); WD.cam.x += ((S.w < W * 2 ? S.w / 2 : tx) - WD.cam.x) * Math.min(1, dt * 5); WD.cam.y += ((S.h < H * 2 ? S.h / 2 : ty) - WD.cam.y) * Math.min(1, dt * 5); WD.cam.z += (z - WD.cam.z) * Math.min(1, dt * 4); }
+  if (WD.fadeTo != null) { WD.fade += (WD.fadeTo > WD.fade ? 1 : -1) * dt * 4; if ((WD.fadeTo === 1 && WD.fade >= 1) || (WD.fadeTo === 0 && WD.fade <= 0)) { WD.fade = WD.fadeTo; const f = WD.fadeDone; WD.fadeTo = null; WD.fadeDone = null; if (f) f(); } }
+  try { wDraw(); } catch (e) { console.log('wDraw', e); }
+  WD.raf = requestAnimationFrame(wLoop);
+}
+function wFade(then) { WD.fadeTo = 1; WD.fadeDone = () => { then(); WD.fadeTo = 0; }; }
+function wToast(x) { WD.toast = { x, t0: WD.t }; }
+
+// ---------- interactie ----------
+function wTap(ev) {
+  if (WD.busy || WD.inGame) return;
+  const r = $('wCv').getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top, z = WD.cam.z, x = (sx - innerWidth / 2) / z + WD.cam.x, y = (sy - innerHeight / 2) / z + WD.cam.y;
+  const now = performance.now(), dbl = now - WD.tapT < 320; WD.tapT = now; const S = WD.scene, P = WD.P;
+  if (P.chair) return;
+  // stoel?
+  for (const T of S.tables) for (const ch of T.chairs) if (Math.hypot(x - ch.x, y - ch.y) < 24) return wSit(T, ch);
+  // deur?
+  for (const d of S.doors) { const pad = 16; if (x > d.x - pad && x < d.x + d.w + pad && y > d.y - pad - (d.top ? 50 : 0) && y < d.y + d.h + pad + (d.top === false ? 40 : 0)) { const tx = d.ex != null ? d.ex : d.x + d.w / 2, ty = d.ey != null ? d.ey : d.y - 6; P.doorTo = null; goTo(P, tx, ty, dbl, () => { P.act = { t0: WD.t }; P.doorTo = d; }); return; } }
+  // gevel in de straat (tik op het gebouw)
+  if (S.id === 'street') { const all = DOORS_STREET.map(d => [d, true]).concat(DOORS_STREET2.map(d => [d, false])); for (const [d, top] of all) { if (x > d.x - 110 && x < d.x + 110 && ((top && y < 250) || (!top && y > 820))) { const door = S.doors.find(q => q.id === d.id); goTo(P, door.ex, door.ey, dbl, () => { P.act = { t0: WD.t }; P.doorTo = door; }); return; } } }
+  // poppetje?
+  for (const e of WD.npcs) if (Math.hypot(x - e.x, y - (e.y - 25)) < 22) { e.act = { t0: WD.t }; faceTo(e, P.x - e.x, P.y - e.y); P.act = { t0: WD.t }; wToast('👋 ' + e.name + (e.dealer ? ': Welkom aan de tafel van het huis' : e.sitK > 0.5 ? ': Kom erbij zitten!' : ': Heata la Heat!')); return; }
+  goTo(P, x, y, dbl);
+}
+function wEnter(d) {
+  const S = WD.scene;
+  if (d.to === 'street') { const back = WD.scenes.street.doors.find(q => q.id === d.from); return wFade(() => wLoad('street', back ? { x: back.ex, y: back.ey + 10 } : null)); }
+  if (d.to === 'stadium' || d.to === 'casino') return wFade(() => wLoad(d.to));
+  // bestaande gebouwen van Heat City openen
+  WD.busy = true; setTimeout(() => { WD.busy = false; }, 600);
+  try {
+    if (d.to === 'legends') return legShow();
+    if (d.to === 'hall') return scShow();
+    if (d.to === 'lore') return $('rulesBox').classList.add('show');
+    if (d.to === 'home') { wHide(); cityShow(); return cityHome(); }
+    wHide(); const b = document.querySelector('.cityMap [data-z="' + d.to + '"]'); if (b) b.click();
+  } catch (e) { console.log('wEnter', e); }
+}
+function wSit(T, ch) {
+  const P = WD.P;
+  if (ch.occ && ch.occ !== P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; }
+  if (WD.busy || P.chair) return; WD.busy = true; // geen dubbele actie
+  ch.occ = P.name; // stoel meteen vastgezet: niemand anders kan hem pakken
+  const ax = ch.x + (ch.face === 'left' ? 26 : ch.face === 'right' ? -26 : 0), ay = ch.y + (ch.face === 'up' ? 26 : ch.face === 'down' ? -24 : 0);
+  const ok = goTo(P, ax, ay, false, () => { P.path = [{ x: ch.x, y: ch.y }]; P.onArrive = () => { P.dir = ch.face; P.turnT = 0.16; P.chair = ch; P.sitTo = 1; setTimeout(() => wToTable(T, ch), 650); }; });
+  if (!ok) { ch.occ = null; WD.busy = false; wToast('Kan daar niet komen'); }
+}
+function wToTable(T, ch) { // camera naar de tafel, dan het kaartspel
+  const cx = T.x + T.w / 2, cy = T.y + T.h / 2;
+  WD.camT = { t0: WD.t, dur: 1.1, x0: WD.cam.x, y0: WD.cam.y, z0: WD.cam.z, x: cx, y: cy + 10, z: Math.min(3.2, Math.min(innerWidth / (T.w + 120), innerHeight / (T.h + 260)) * 1.25), done: () => wStartGame(T) };
+}
+function wStartGame(T) {
+  const nBots = T.kind === 'casino' ? T.botNames.length + 2 : T.botNames.length;
+  try {
+    if (myName() !== WD.P.name) nameSet(WD.P.name, true);
+    $('sBots').value = String(Math.max(1, nBots));
+    const md = $('sMode'); if (T.kind === 'casino') md.value = 'heatacino'; else if (md.value === 'heatacino') md.value = md.options[0].value; md.dispatchEvent(new Event('change'));
+    ['sTour', 'sOly', 'sWatch', 'sRitual'].forEach(id => { if ($(id)) $(id).checked = false; });
+    if (T.kind === 'casino' && $('sCasTrn')) $('sCasTrn').value = '';
+  } catch (e) { console.log('wStart', e); }
+  WD.inGame = true; WD.seatAt = { scene: WD.scene.id, table: T.id };
+  const box = $('world'); box.classList.add('toGame');
+  setTimeout(() => { box.classList.remove('show', 'toGame'); WD.on = false; document.body.classList.add('wInGame'); $('bStand').hidden = false; WD.busy = false; try { $('sGo').click(); } catch (e) {} document.querySelector('.wrap').classList.add('fxRise'); setTimeout(() => document.querySelector('.wrap').classList.remove('fxRise'), 900); }, 520);
+}
+function wStand() { // na het potje: opstaan en terug de wereld in
+  $('bStand').hidden = true; document.body.classList.remove('wInGame'); try { $('endBox').classList.remove('show'); $('casTbl') && $('casTbl').classList.remove('show'); } catch (e) {}
+  WD.inGame = false; wShow(true);
+  const P = WD.P; if (P.chair) { const T = WD.scene.tables[0]; const cx = T.x + T.w / 2, cy = T.y + T.h / 2; WD.cam = { x: cx, y: cy, z: wZoom() * 2.2 }; WD.camT = { t0: WD.t, dur: 0.9, x0: cx, y0: cy, z0: WD.cam.z, x: P.x, y: P.y - 30, z: wZoom(), done: () => { P.sitTo = 0; setTimeout(() => { if (P.chair) { P.chair.occ = null; P.chair = null; } const out = P.dir === 'up' ? 26 : P.dir === 'down' ? -24 : 0; goTo(P, P.x + (P.dir === 'left' ? 26 : P.dir === 'right' ? -26 : 0), P.y + out); }, 420); } }; }
+}
+
+// ---------- tonen / verbergen ----------
+function wShow(keep) {
+  if (!WD.made) return avEdit(true);
+  $('world').classList.add('show'); $('setup').classList.remove('show'); try { $('city').classList.remove('show'); } catch (e) {}
+  if (!keep || !WD.scene) wLoad('street'); else { WD.P.name = myName(); WD.P.av = WD.av; }
+  WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
+}
+function wHide() { $('world').classList.remove('show'); WD.on = false; }
+function wMenu() { wHide(); $('setup').classList.add('show'); }
+
+// ---------- personage-editor ----------
+function avEdit(first) {
+  const box = $('avEd'); box.classList.add('show'); try { $('nameAsk').classList.remove('show'); $('nameAsk').hidden = true; } catch (e) {}
+  const nm = $('avName'); nm.value = (localStorage.getItem('hx-myname') || (myName() !== 'Jij' ? myName() : '')) || '';
+  const opt = (id, list, key) => { $(id).innerHTML = list.map(([v, l]) => '<button data-k="' + key + '" data-v="' + v + '" class="' + (WD.av[key] === v ? 'on' : '') + '">' + l + '</button>').join(''); };
+  const sw = (id, cols, key) => { $(id).innerHTML = cols.map((c, i) => '<button data-k="' + key + '" data-v="' + i + '" class="sw' + (WD.av[key] === i ? ' on' : '') + '" style="background:' + c + '" aria-label="kleur ' + (i + 1) + '"></button>').join(''); };
+  const draw = () => { opt('avHair', AV_HAIR, 'hair'); opt('avTop', AV_TOP, 'top'); opt('avAcc', AV_ACC, 'acc'); sw('avSkin', AV_SKIN, 'skin'); sw('avHairC', AV_HAIRC, 'hairC'); sw('avTopC', AV_COL, 'topC'); sw('avPants', AV_PANTS, 'pants'); sw('avShoes', AV_SHOES, 'shoes'); };
+  draw();
+  box.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.v; WD.av[k] = isNaN(+v) || ['hair', 'top', 'acc'].indexOf(k) >= 0 ? v : +v; draw(); };
+  const prev = { x: 0, y: 0, dir: 'down', moving: true, phase: 0, seed: 2, av: WD.av, name: '' }; let t = 0, last = 0, spin = 0;
+  const loop = ts => { if (!box.classList.contains('show')) return; const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; t += dt; spin += dt; prev.phase += dt * 9; prev.dir = ['down', 'right', 'up', 'left'][Math.floor(spin / 1.6) % 4]; prev.moving = Math.floor(spin / 1.6) % 2 === 1; prev.av = WD.av;
+    const cv = $('avCv'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, cv.height - 26); c.scale(3, 3); prev.x = 0; prev.y = 0; drawChar(c, prev, t); c.restore();
+    c.textAlign = 'center'; c.font = '800 18px Barlow, system-ui'; const n = ($('avName').value || 'Jouw naam').slice(0, 14), tw = c.measureText(n).width + 22; c.fillStyle = 'rgba(255,209,102,.95)'; rr(c, cv.width / 2 - tw / 2, 12, tw, 28, 14); c.fill(); c.fillStyle = '#2a1a00'; c.fillText(n, cv.width / 2, 32);
+    requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  $('avOk').onclick = () => { const n = $('avName').value.trim(); if (!n) { $('avName').focus(); $('avName').style.outline = '2px solid #ff7a2a'; return; } nameSet(n, true); avSave(); box.classList.remove('show'); if (WD.P) { WD.P.name = myName(); WD.P.av = WD.av; } AVIMG_ME.k = null; wShow(!!WD.scene); };
+  $('avRnd').onclick = () => { const r = a => a[Math.floor(Math.random() * a.length)]; Object.assign(WD.av, { skin: Math.floor(Math.random() * AV_SKIN.length), hair: r(AV_HAIR)[0], hairC: Math.floor(Math.random() * AV_HAIRC.length), top: r(AV_TOP)[0], topC: Math.floor(Math.random() * AV_COL.length), pants: Math.floor(Math.random() * AV_PANTS.length), shoes: Math.floor(Math.random() * AV_SHOES.length), acc: r(AV_ACC)[0] }); draw(); };
+  $('avSkip').hidden = !!first; $('avSkip').onclick = () => box.classList.remove('show');
+}
+const AVIMG_ME = { k: null };
+
+// ---------- opstarten ----------
+(function wInit() {
+  try {
+    const cv = $('wCv');
+    cv.addEventListener('pointerdown', wTap);
+    addEventListener('keydown', e => { if (!WD.on) return; if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'Shift'].indexOf(e.key) >= 0) { WD.keys[e.key] = true; if (e.key.indexOf('Arrow') === 0) e.preventDefault(); } });
+    addEventListener('keyup', e => { WD.keys[e.key] = false; });
+    $('wEdit').onclick = () => avEdit(false); $('wMenu').onclick = wMenu; $('bStand').onclick = wStand; $('sWorld').onclick = () => wShow(!!WD.scene);
+    const skip = /[?&](noworld|nonameask)\b/.test(location.search) || (typeof WATCH !== 'undefined' && WATCH.on);
+    if (!skip) setTimeout(() => { try { if (document.getElementById('tvMenu') && !document.getElementById('tvMenu').hidden) return; wShow(false); } catch (e) { console.log('world', e); } }, 400);
+  } catch (e) { console.log('wInit', e); }
+})();
+try { window.__WD = WD; window.__wGo = id => { const d = WD.scene.doors.find(q => q.id === id); if (d) goTo(WD.P, d.ex != null ? d.ex : d.x + d.w / 2, d.ey != null ? d.ey : d.y - 6, true, () => { WD.P.doorTo = d; }); }; } catch (e) {}
+// ===================== 🎬 TAFEL-ANIMATIES (Ricky 29-12) =====================
+// Alleen beeld: kaarten vliegen naar de stapel en naar je hand, effecten voor Heat, Stop Heat en speciale kaarten,
+// poppetjes aan tafel. Spelregels en kaartfuncties veranderen niet.
+const FXS = { topId: null, hand: null, counts: null, heat: 0, gameT0: null, busy: 0 };
+function fxOk() { try { if (document.hidden) return false; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; const G = HX.state(); if (!G || (G.opts && G.opts.speed && G.opts.speed < 250)) return false; return !(typeof WATCH !== 'undefined' && WATCH.on && WATCH.loop); } catch (e) { return false; } }
+function fxRect(el) { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }
+function fxSnap() {
+  const s = { hand: {}, seats: {}, deck: null };
+  try { document.querySelectorAll('#hand .card[data-id]').forEach(el => { s.hand[el.dataset.id] = fxRect(el); });
+    document.querySelectorAll('#ring .seat[data-i]').forEach(el => { s.seats[el.dataset.i] = fxRect(el); });
+    s.deck = fxRect(document.querySelector('#ring .deck')); } catch (e) {}
+  return s;
+}
+function fxFly(html, from, to, opt) {
+  if (!from || !to || FXS.busy > 14) return null;
+  const d = document.createElement('div'); d.className = 'fxFly' + (opt && opt.back ? ' back' : ''); d.innerHTML = html || '';
+  d.style.cssText = 'left:' + to.x + 'px;top:' + to.y + 'px;width:' + to.w + 'px;height:' + to.h + 'px';
+  document.body.appendChild(d); FXS.busy++;
+  const sx = (from.x + from.w / 2) - (to.x + to.w / 2), sy = (from.y + from.h / 2) - (to.y + to.h / 2), sc = Math.max(0.35, Math.min(1.6, from.w / to.w));
+  const rot = (opt && opt.rot) || (Math.random() * 30 - 15), dur = (opt && opt.dur) || 380;
+  const an = d.animate([{ transform: 'translate(' + sx + 'px,' + sy + 'px) scale(' + sc + ') rotate(' + rot + 'deg)', opacity: opt && opt.fadeIn ? 0.2 : 1 }, { transform: 'translate(' + sx * 0.35 + 'px,' + (sy * 0.35 - 26) + 'px) scale(' + (sc + 1) / 2 * 1.08 + ') rotate(' + rot / 3 + 'deg)', opacity: 1, offset: 0.6 }, { transform: 'none', opacity: 1 }], { duration: dur, delay: (opt && opt.delay) || 0, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+  an.onfinish = () => { d.remove(); FXS.busy--; if (opt && opt.done) opt.done(); };
+  setTimeout(() => { if (d.isConnected) { d.remove(); FXS.busy = Math.max(0, FXS.busy - 1); if (opt && opt.done) opt.done(); } }, dur + ((opt && opt.delay) || 0) + 400);
+  return d;
+}
+function fxBurst(kind, label) {
+  const ring = document.querySelector('.table'); if (!ring) return; const r = ring.getBoundingClientRect();
+  const d = document.createElement('div'); d.className = 'fxBurst ' + kind; d.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height * 0.45) + 'px';
+  d.innerHTML = '<i></i><i></i>' + (label ? '<b>' + esc(label) + '</b>' : ''); document.body.appendChild(d); setTimeout(() => d.remove(), kind === 'stop' ? 1500 : 1100);
+}
+function fxSeatHop(i) { const el = document.querySelector('#ring .seat[data-i="' + i + '"] .fxAv'); if (el) { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } }
+function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
+  try {
+    document.querySelectorAll('#ring .seat[data-i]').forEach(el => { if (el.querySelector('.fxAv')) return; const i = +el.dataset.i, p = G.players[i]; if (!p) return; const me = i === ME, av = me && typeof WD !== 'undefined' && WD.made ? WD.av : avOf(p.name); const src = avPortrait(p.name, av); if (!src) return; const im = document.createElement('img'); im.className = 'fxAv'; im.alt = ''; im.src = src; el.prepend(im); });
+    const mn = $('meName'); if (mn && !document.getElementById('fxMeAv') && typeof WD !== 'undefined' && WD.made) { const im = document.createElement('img'); im.id = 'fxMeAv'; im.className = 'fxAv me'; im.alt = ''; im.src = avPortrait(myName(), WD.av); mn.parentNode.insertBefore(im, mn); }
+  } catch (e) {}
+}
+function fxAfter(G, s) {
+  if (!G) return;
+  const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
+  fxAvatars(G);
+  const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
+  const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
+  const ok = fxOk() && !fresh;
+  // 1) gespeelde kaart: van hand of stoel naar de stapel
+  const top = G.pile && G.pile.length ? G.pile[G.pile.length - 1] : null;
+  if (top && top.id !== FXS.topId) {
+    if (ok && FXS.topId != null) {
+      const dest = document.querySelector('#ring .pile .card[data-id="' + top.id + '"]') || document.querySelector('#ring .pile .card'), to = fxRect(dest);
+      const from = s.hand[top.id] || (top.by != null ? s.seats[top.by] : null) || s.deck;
+      if (dest && to && from) { dest.style.visibility = 'hidden'; fxFly(cardHtml(top), from, to, { done: () => { dest.style.visibility = ''; } }); if (top.by != null) fxSeatHop(top.by); }
+      try { if (top.r === 'SP') { if (top.k === 'stopheat') fxBurst('stop', 'STOP HEAT'); else if (['op', 'exodia', 'god', 'devil', 'omni', 'overheat', 'royalq', 'royal10'].indexOf(top.k) >= 0) fxBurst('legend', HX.SPEC[top.k].n); else fxBurst('spec', HX.SPEC[top.k].n); }
+        else if ((G.heat || 0) > FXS.heat) fxBurst('heat', '🔥 ' + G.heat); } catch (e) {}
+    }
+    FXS.topId = top.id;
+  }
+  // 2) kaarten erbij in je eigen hand: vanaf de trekstapel
+  const me = G.players[ME]; if (me) { const ids = me.hand.map(c => c.id); if (ok && FXS.hand) { let k = 0; ids.forEach(id => { if (FXS.hand.has(id) || k >= 6) return; const el = document.querySelector('#hand .card[data-id="' + id + '"]'), to = fxRect(el); if (!el || !to || !s.deck) return; el.style.visibility = 'hidden'; fxFly(el.outerHTML.replace('visibility: hidden;', ''), s.deck, to, { delay: k * 70, rot: 8, fadeIn: true, done: () => { el.style.visibility = ''; } }); k++; }); } FXS.hand = new Set(ids); }
+  // 3) tegenstanders pakken kaarten: kaartrug van de stapel naar hun stoel
+  const cnt = G.players.map(p => p.hand.length);
+  if (ok && FXS.counts && s.deck) { let k = 0; cnt.forEach((n, i) => { if (i === ME || k >= 3) return; const d = n - (FXS.counts[i] || 0); if (d > 0) { const to = s.seats[i] || fxRect(document.querySelector('#ring .seat[data-i="' + i + '"]')); if (to) { const tgt = { x: to.x + to.w / 2 - 14, y: to.y + to.h / 2 - 20, w: 28, h: 40 }; for (let m = 0; m < Math.min(3, d); m++) fxFly('', s.deck, tgt, { back: true, delay: m * 80, dur: 420 }); k++; } } }); }
+  FXS.counts = cnt; FXS.heat = G.heat || 0;
+}
+(function fxInit() {
+  try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }
+  try { const st = document.createElement('style'); st.textContent = `
+.fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;box-shadow:0 12px 28px rgba(0,0,0,.55)}
+.fxFly.back{border-radius:6px;background:repeating-linear-gradient(45deg,#7a1d22 0 6px,#5a1016 6px 12px);border:2px solid #ffd166;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+.table.fxHeat{box-shadow:inset 0 0 calc(30px + 80px * var(--fxh,0)) rgba(255,90,20,calc(.15 + .45 * var(--fxh,0)));transition:box-shadow .5s}
+.table.fxBig{animation:fxBig 1.4s ease-in-out infinite}@keyframes fxBig{50%{box-shadow:inset 0 0 140px rgba(255,40,0,.6)}}
+.me.fxMyTurn{box-shadow:0 0 0 2px #ffd166,0 0 22px rgba(255,209,102,.45);border-radius:14px;transition:box-shadow .3s}
+.fxBurst{position:fixed;z-index:860;pointer-events:none;transform:translate(-50%,-50%)}
+.fxBurst i{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px;border-radius:50%;border:4px solid #ffd166;animation:fxRing 1s ease-out forwards}.fxBurst i+i{animation-delay:.15s}
+.fxBurst b{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;font:900 28px Barlow,system-ui;color:#ffd166;text-shadow:0 0 14px #ff7a2a,0 3px 0 #000;animation:fxTxt 1.1s ease-out forwards}
+.fxBurst.heat i{border-color:#ff5a14}.fxBurst.heat b{color:#ffb000;font-size:34px}
+.fxBurst.spec i{border-color:#c084fc}.fxBurst.spec b{color:#f0d9ff;text-shadow:0 0 12px #7b3fd6,0 3px 0 #000;font-size:22px}
+.fxBurst.legend i{border-color:#ffd166;border-width:6px}.fxBurst.legend b{font-size:34px}
+.fxBurst.stop i{border-color:#ff2d2d;border-width:8px;animation-duration:1.3s}.fxBurst.stop b{font-size:44px;color:#fff;background:#c4161c;padding:4px 18px;border:4px solid #fff;border-radius:10px;text-shadow:none;animation:fxStamp 1.5s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes fxRing{from{transform:scale(.3);opacity:1}to{transform:scale(9);opacity:0}}
+@keyframes fxTxt{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-90%) scale(1)}}
+@keyframes fxStamp{0%{opacity:0;transform:translate(-50%,-50%) scale(2.6) rotate(-12deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1) rotate(-8deg)}}
+.seat .fxAv{display:block;width:34px;height:34px;margin:-22px auto 0;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5));transition:transform .2s}.ring.many .seat .fxAv,.ring.huge .seat .fxAv{width:26px;height:26px;margin-top:-16px}
+.seat .fxAv.hop{animation:fxHop .5s ease}@keyframes fxHop{40%{transform:translateY(-8px) scale(1.12)}}
+.fxAv.me{width:30px;height:30px;vertical-align:middle;margin-right:4px}
+.seat.now .fxAv{animation:fxIdle 1.2s ease-in-out infinite}@keyframes fxIdle{50%{transform:translateY(-3px)}}
+`; document.head.appendChild(st); } catch (e) {}
+})();
 }
 </script>
 <script>
