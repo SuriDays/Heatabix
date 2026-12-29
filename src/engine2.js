@@ -880,7 +880,7 @@ var HX = (function () {
       if (zc) { p.hand.push(zc); p.knocked = false; G.startHand = 1; if (G.phase !== 'heat') { G.drewN = 1; G.drew = true; G.drawn = zc; G.phase = 'afterDraw'; } say('0️⃣ ZERO HAND — ' + p.name + ' heeft 0 kaarten en pakt 1 kaart' + (G.phase === 'heat' ? ' (de Heat loopt gewoon door).' : ': spelen of houden.')); } }
     G.seq++;
     hooks.render();
-    if (G.heat === 0 && G.players.some(function (q, i) { return q.bot && i !== G.cur && hasAb(i, 'blitz'); })) hooks.later(botBlitz.bind(null, G.seq), G.opts.speed * 0.3);
+    if (G.players.some(function (q, i) { return q.bot && i !== G.cur && hasAb(i, 'blitz'); })) hooks.later(botBlitz.bind(null, G.seq), G.opts.speed * 0.3); // ook tijdens Heat (Ricky 29-12)
     if (G.phase === 'heat' && G.players.some(function (q, i) { return q.bot && q.hand.some(function (x) { return isSp(x) && x.k === 'stopheatx'; }); })) hooks.later(botStopX.bind(null, G.seq), G.opts.speed * 0.4);
     if (G.players.some(function (q, i) { return q.bot && i !== G.cur && q.hand.some(function (x) { return isSp(x) && (x.k === 'freeze' || x.k === 'freezep'); }) && (p.hand.length === 1 || (q.hand.length === 2 && nextIdx(G.cur) === i)); })) hooks.later(botFreeze.bind(null, G.seq), G.opts.speed * 0.2);
     if (G.heat === 0) hooks.later(botAbOut.bind(null, G.seq), G.opts.speed * 0.4);
@@ -2269,7 +2269,9 @@ var HX = (function () {
 
   // ---------- Blitz (ability): 1x buiten de beurt ingrijpen, niet bij de speler direct na jou ----------
   function blitzCards(pi) {
-    if (!G || !hasAb(pi, 'blitz') || G.winner != null || G.react || G.jump || G.heat > 0 || G.phase !== 'normal' || G.drew || pi === G.cur || G.cur === nextIdx(pi) || isOut(pi)) return [];
+    var inHeat = G && G.heat > 0 && G.phase === 'heat'; // Ricky 29-12: Blitz mag ook tijdens Heat
+    if (!G || !hasAb(pi, 'blitz') || G.winner != null || G.react || G.jump || (G.phase !== 'normal' && !inHeat) || (G.heat > 0 && !inHeat) || G.drew || G.lh || pi === G.cur || G.cur === nextIdx(pi) || isOut(pi)) return [];
+    if (inHeat) return P(pi).hand.filter(function (c) { return !isSp(c) && !hacked(pi, c) && heatLegal(c); });
     return P(pi).hand.filter(function (c) { if (isSp(c) || hacked(pi, c)) return false; if ((G.lock || G.heaven) && isHeatBasic(c)) return false; if (G.free || !G.top || c.r === 'J' || c.r === 'JK') return true; return c.s === G.suit || c.r === G.top.r; });
   }
   function blitz(pi, cardId, ans) {
@@ -2277,8 +2279,9 @@ var HX = (function () {
     say('⚡ «BLITZ!» ' + P(pi).name + ' grijpt in vóór ' + P(G.cur).name + '.');
     if (G.opts.teamMode && G.capt && G.shineBy != null && G.shineBy !== pi && teamOf(G.shineBy) === teamOf(pi)) G.assistBy = { by: G.shineBy, to: pi, how: 'Shine + Blitz' };
     G.blitzBy = pi; G.blitzDir = G.dir;
-    G.cur = pi; G.phase = 'normal'; G.drew = false; G.startHand = P(pi).hand.length; G.seq++;
-    return play(pi, cardId, ans || (P(pi).bot ? botChoice(pi, c) : {}));
+    var hb = G.heat > 0 && G.phase === 'heat'; if (hb) say('⚡ Blitz tijdens de Heat: ' + P(pi).name + ' verdedigt in plaats van ' + P(G.cur).name + '.');
+    G.cur = pi; G.phase = hb ? 'heat' : 'normal'; G.drew = false; G.startHand = P(pi).hand.length; G.seq++;
+    return play(pi, cardId, ans || (P(pi).bot ? botChoice(pi, c, hb ? 'heat' : undefined) : {}));
   }
   function botBlitz(s) {
     if (!G || G.seq !== s) return;

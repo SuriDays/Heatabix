@@ -38,7 +38,7 @@ function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
 function fxAfter(G, s) {
   if (!G) return;
   const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
-  fxAvatars(G);
+  fxAvatars(G); try { blzBtn(G); } catch (e) {}
   const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
   const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
   const ok = fxOk() && !fresh;
@@ -62,6 +62,7 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { $('bBlitz').onclick = () => { BLZ.on = !BLZ.on; try { emoShow('⚡ Blitz', BLZ.on ? 'aan — tik een oplichtende kaart om in te grijpen' : 'uit'); } catch (e) {} render(); }; } catch (e) {}
   try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }
   try { const st = document.createElement('style'); st.textContent = `
 .fxFly{position:fixed;z-index:850;pointer-events:none;will-change:transform}.fxFly .card{width:100%!important;height:100%!important;margin:0!important;min-height:0!important;font-size:12px!important;overflow:hidden;box-shadow:0 12px 28px rgba(0,0,0,.55)}

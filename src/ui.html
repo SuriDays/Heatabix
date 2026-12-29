@@ -512,6 +512,8 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #setup .homeQuick label{flex-wrap:wrap;gap:6px}
 .seat.dealerS{box-shadow:0 0 0 3px #ffd166,0 0 14px rgba(255,209,102,.7);border-radius:14px}#casTbl{display:none;position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.72);overflow:auto;padding:10px}#casTbl.show{display:block}#casTbl .ctIn{max-width:760px;margin:0 auto;background:#14100a;border:2px solid #c9a227;border-radius:18px;padding:10px;color:#f5ecd0;font-size:13px}#casTbl .ctHead{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:6px}#casTbl .ctHead b{font-size:18px;letter-spacing:2px;color:#ffd166}#casTbl .ctFelt{background:radial-gradient(ellipse at center,#1f7a45 0%,#0d4a28 70%,#08341c 100%);border:6px solid #6b3b12;border-radius:120px/60px;padding:14px 18px;text-align:center;box-shadow:inset 0 0 30px rgba(0,0,0,.6)}#casTbl .ctDl{font-weight:800;color:#ffd166}#casTbl .ctDl small{display:block;font-weight:400;color:#d8f0d8}.ctBank{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0}.ctBank span{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:2px 7px}.ctBank span.me{border-color:#ffd166}.ctBank span.out{opacity:.4;text-decoration:line-through}#casTbl .ctPot{color:#fff;margin:4px 0}#casTbl .ctChips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:6px}#casTbl .chip{width:46px;height:46px;font-size:12px;padding:0;border-radius:50%;border:4px dashed #fff;font-weight:800;color:#fff;cursor:pointer}#casTbl .chip.c10{background:#2f6fd6}#casTbl .chip.c25{background:#1f9d55}#casTbl .chip.c50{background:#d63b3b}#casTbl .chip.c100{background:#222}#casTbl .chip.on{outline:3px solid #ffd166;transform:scale(1.12)}#casTbl .ctChips span{flex-basis:100%;font-size:12px}#casTbl .ctBets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-top:8px}#casTbl .ctB{background:#1c1710;border:1px solid #4a3a1a;border-radius:12px;padding:7px;cursor:pointer}#casTbl .ctB.on{border-color:#ffd166;background:#2b220f;box-shadow:0 0 10px rgba(255,209,102,.4)}#casTbl .ctBt{display:flex;gap:6px;align-items:baseline}#casTbl .ctBt span{font-size:10px;text-transform:uppercase}#casTbl .ctBt b{flex:1}#casTbl .ctBt em{color:#ffd166;font-style:normal;font-weight:800}#casTbl .ctBw,#casTbl .ctBy{font-size:12px;margin-top:3px}#casTbl .ctBy{opacity:.75}#casTbl .ctBp{margin-top:4px;font-size:12px;color:#ffd166}#casTbl .ctTables{display:flex;gap:6px;margin-bottom:6px}#casTbl .ctTables button{flex:1;padding:6px;border-radius:10px;background:#1c1710;color:#f5ecd0;border:1px solid #4a3a1a;font-weight:700}#casTbl .ctTables button small{display:block;font-weight:400;font-size:11px;opacity:.8}#casTbl .ctTables button.on{border-color:#7fd17f;box-shadow:0 0 8px rgba(127,209,127,.5)}#casTbl .ctTables button.vip.on{border-color:#c084fc;box-shadow:0 0 10px rgba(192,132,252,.6)}#casTbl .ctTables button:disabled{opacity:.45}#casTbl .ctJp{text-align:center;margin:4px 0 8px;padding:6px;border-radius:12px;background:linear-gradient(90deg,#3a2600,#6b4a00,#3a2600);border:1px solid #ffd166;color:#ffd166;letter-spacing:1px}#casTbl .ctJp b{font-size:20px;margin-left:6px}#casTbl .ctJp small{display:block;color:#f5ecd0;letter-spacing:0;font-size:11px}#casTbl .ctFelt.vip{background:radial-gradient(ellipse at center,#4b1f7a 0%,#2a0d4a 70%,#1a0834 100%)}#casTbl .chip.c250{background:#8e3fd6}#casTbl .chip.c500{background:#c9a227;color:#2a1a00}#casTbl .ctAct{display:flex;gap:8px;justify-content:center;margin-top:10px;position:sticky;bottom:0;background:#14100a;padding:6px 0}#casTbl .ctAct button{padding:10px 14px;font-size:14px}.seat .dlrT{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ffd166,#e1a52c);color:#2a1a00;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;white-space:nowrap;z-index:3;letter-spacing:.5px}
 
+/* ⚡ Blitz-knop (v80) */
+#bBlitz{padding:6px 10px;font-size:13px;border-radius:16px;background:#1c2630;color:#9fe8ff;border:1px solid #2f6f8f}#bBlitz.on{background:linear-gradient(90deg,#0077a8,#00b7ff);color:#fff;border-color:#7df9ff;box-shadow:0 0 10px rgba(0,229,255,.5)}#bBlitz.ready{animation:blzF .4s steps(2) infinite}
 /* 🧱 lagen (v78): pop-ups altijd boven de speltafel */
 #ring{isolation:isolate}
 .over.show{z-index:62}
@@ -599,7 +601,7 @@ setTimeout(done,9000);})();
     <div id="meFrom" hidden></div>
     <div class="hand" id="hand"></div>
     <div class="acts">
-      <button id="bKnock">Klop 3x · «Laatste kaart»</button>
+      <button id="bBlitz" hidden title="Blitz aan- of uitzetten">⚡ Blitz: uit</button><button id="bKnock">Klop 3x · «Laatste kaart»</button>
       <button id="bCannot">Ik kan niet</button>
       <button id="bHist" title="Game History aan/uit — welke kaarten zijn gespeeld">📜 History</button>
       <button id="bPause" title="Pauze: 20 seconden alles stil om terug te lezen">⏸ Pauze</button>
@@ -937,6 +939,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>⚡ <b>Blitz (v80)</b> — Blitz mag je nu ook tijdens de Heat gebruiken: je grijpt in met een kaart die de Heat verdedigt, in plaats van de speler die aan de beurt is (niet bij de speler direct na jou, en niet nadat je Lucky Hand gepakt hebt). Heb je Blitz, dan krijg je een kleine knop ⚡ Blitz: uit/aan bij je hand. Pas als je hem aanzet lichten je Blitz-kaarten op en grijp je in met een tik; staat hij uit, dan kun je niet per ongeluk Blitzen.</li>
     <li>🚪 <b>Makkelijker naar binnen (v79)</b> — tik op 🗺 Ga naar en kies een gebouw: je personage rent erheen en gaat vanzelf naar binnen. Boven elke deur hangt een gouden pijl; loop je ertegenaan, dan ga je automatisch naar binnen. Tikken op of naast een deur of gebouw werkt ook (ruime tikzone).</li>
     <li>🧱 <b>Pop-ups altijd bovenop (v78)</b> — maindecks, de stapel, de Heat-teller en andere tafelonderdelen schoten soms door pop-ups heen (zoals «Kies nu je stoel»). Alle pop-ups liggen nu altijd boven de tafel.</li>
     <li>🧹 <b>Rustiger tafel (v77)</b> — de Heatanees- en emote-knop staat nu rechtsonder boven je hand (😀 ▾) in plaats van rechtsboven over de tafel; de tekst verschijnt pas als je hem openklapt. Een gespeelde kaart vliegt nu als kleine kaart naar de stapel tussen de maindecks.</li>
@@ -1170,7 +1173,7 @@ var KU = {
   supersnitch: ['Bekijk de handen van 2 spelers.', 'Upgrade van Snitch. Mag ook in de Heat (ook via Devil): na het kijken gaat de Heat door naar de volgende speler.', 'Onzichtbaar is immuun.'],
   blackhole: ['Alle handen samen, schudden en opnieuw uitdelen; jij weer aan de beurt.', 'Buren: Cancel/Dief volledig. Cloon niet.', 'O.P Awakening.'],
   abdief: ['Steel een actieve ability.', 'Elke ability behalve O.P Ability. Daarna gaat de beurt door als FSZ.', 'Ghost beschermt.'],
-  blitz: ['Buiten je beurt ingrijpen, niet bij de speler direct na jou.', 'Pas bij de 2e speler na jou, zolang die nog niet gespeeld heeft. Nooit tijdens Heat. Maar 1x te gebruiken: daarna gaat Blitz op het speeldeck en is het een Free State Zone voor de speler na jou. Blitz verandert de beurt, niet de rotatie: een A draait niets om en een 8 slaat niemand over — altijd de speler ná de Blitz-speler. Win je ermee: 2 punten.', '—'],
+  blitz: ['Buiten je beurt ingrijpen, niet bij de speler direct na jou.', 'Pas bij de 2e speler na jou, zolang die nog niet gespeeld heeft. Ook tijdens Heat: dan verdedig jij de Heat met een passende kaart in plaats van de speler die aan de beurt is (Ricky 29-12). Zet Blitz aan met de knop ⚡ Blitz bij je hand. Maar 1x te gebruiken: daarna gaat Blitz op het speeldeck en is het een Free State Zone voor de speler na jou. Blitz verandert de beurt, niet de rotatie: een A draait niets om en een 8 slaat niemand over — altijd de speler ná de Blitz-speler. Win je ermee: 2 punten.', '—'],
   plus1: ['+1 punt bij winst.', 'Inactief tijdens trapkaarten en Golem.', 'Shuffle.'],
   ghost: ['Niemand kan van jou stelen, cancelen of klonen.', 'Beschermt tegen Cancel(+), Dief(+), Ability Dief en Cloon(+).', '—'],
   skip: ['Om de beurt je eigen beurt overslaan, ook in de Heat.', '2x achter elkaar = +2, beurt voorbij, Skip weg.', '—'],
@@ -1405,6 +1408,7 @@ const WATCH = { on: false, vote: null, loop: false, at: null };
 function myReact(G) { const h = G.react && G.react.humans; return (h && h[ME]) || (ME === 0 && G.react && G.react.human) || []; }
 function myJump(G) { if (!G.jump) return null; const h = G.jump.humans; if (h && h[ME]) return h[ME]; return ME === 0 && G.jump.human != null ? { id: G.jump.human, self: G.jump.self } : null; }
 const $ = id => document.getElementById(id);
+const BLZ = { on: false }; // ⚡ Blitz-knop (Ricky 29-12): pas als je hem aanzet, kun je met Blitz ingrijpen
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 let help = true, knockTimer = null;
 const TAG = {A:'⟲ ROTATION','2':'HEAT +2','7':'COMBO','8':'⏭ SKIP',J:'SYMBOL',K:'COMBO',JK:'HEAT +5'};
@@ -1762,6 +1766,7 @@ const LEARN = (() => { try { return JSON.parse(localStorage.getItem('hx-learn') 
 function learnSave() { if (Date.now() - learnSaved < 3000) return; learnSaved = Date.now(); try { localStorage.setItem('hx-learn', JSON.stringify(LEARN)); } catch (e) {} learnInfo(); }
 function learnInfo() { const el = $('learnInfo'); if (!el) return; const n = LEARN.n || 0; el.innerHTML = n ? '🧠 ' + n + ' zetten van jou geleerd — Gemiddeld- en Legend-bots spelen in dezelfde situaties zoals jij. <a href="#" onclick="if(confirm(\'Alles wat de bots van jou leerden wissen?\')){for(const k in LEARN)delete LEARN[k];localStorage.removeItem(\'hx-learn\');learnInfo();}return false">Wissen</a>' : '🧠 Nog niets geleerd — speel een potje, de bots kijken mee.'; }
 try { $('sLearn').checked = localStorage.getItem('hx-learn-on') !== '0'; $('sShake').checked = SHAKE.on; } catch (e) {} learnInfo();
+function blzBtn(G) { const b = $('bBlitz'); if (!b) return; const me = G && G.players[ME], has = !!(me && (me.ab || []).some(a => a.k === 'blitz')) && G.winner == null; b.hidden = !has; if (!has) { BLZ.on = false; return; } const can = HX.blitzCards(ME).length > 0; b.textContent = '⚡ Blitz: ' + (BLZ.on ? 'aan' : 'uit'); b.classList.toggle('on', BLZ.on); b.classList.toggle('ready', BLZ.on && can); }
 function render() {
   try { if (LEARN.n) learnSave(); } catch (e) {}
   try { tempoBtn(); } catch (e) {}
@@ -1840,9 +1845,9 @@ function render() {
   const hand0 = me.hand.slice().sort((a, b) => handCat(a) - handCat(b) || (a.r === 'SP' ? spk.indexOf(a.k) - spk.indexOf(b.k) : handCat(a) === 0 ? order[a.s] - order[b.s] || rk.indexOf(a.r) - rk.indexOf(b.r) : rk.indexOf(a.r) - rk.indexOf(b.r) || order[a.s] - order[b.s]));
   const hand = deCh.length ? deCh.reduce((a, ch) => a.concat(ch), []).concat(hand0.filter(c => !deIdx[c.id])) : hand0;
   const outTurn = !myTurn && G.winner == null && !G.heat && !G.react && !G.jump;
-  const lad = HX.ladderCards(ME).map(c => c.id).concat(HX.moonCards(ME).map(c => c.id), HX.blitzCards(ME).map(c => c.id), outTurn ? me.hand.filter(c => c.r === 'SP' && c.k === 'shine' && me.hand.length > 1).map(c => c.id) : [], !myTurn && G.winner == null && !G.heat && !G.react && !G.jump ? me.hand.filter(c => c.r === 'SP' && HX.SPEC[c.k].ab && HX.funcOk(c, ME)).map(c => c.id) : []), groups = [];
+  const lad = HX.ladderCards(ME).map(c => c.id).concat(HX.moonCards(ME).map(c => c.id), (BLZ.on ? HX.blitzCards(ME).map(c => c.id) : []), outTurn ? me.hand.filter(c => c.r === 'SP' && c.k === 'shine' && me.hand.length > 1).map(c => c.id) : [], !myTurn && G.winner == null && !G.heat && !G.react && !G.jump ? me.hand.filter(c => c.r === 'SP' && HX.SPEC[c.k].ab && HX.funcOk(c, ME)).map(c => c.id) : []), groups = [];
   hand.forEach(c => { const g = groups[groups.length - 1], key = c.r + c.s + (c.k || '') + (deIdx[c.id] ? '#' + c.id : ''); if (g && g.key === key) g.n++; else groups.push({ key, c, n: 1 }); });
-  let lastCat = null; const blzIds = HX.blitzCards(ME).map(c => c.id);
+  let lastCat = null; const blzIds = BLZ.on ? HX.blitzCards(ME).map(c => c.id) : [];
   $('hand').innerHTML = groups.map(g => { const hc = deIdx[g.c.id] ? -10 - deIdx[g.c.id][0] : handCat(g.c), gap = lastCat != null && hc !== lastCat; lastCat = hc; const c = g.c, bz = G.opts.blitz && !myTurn && G.winner == null && G.phase === 'normal' && !G.heat && !G.react && !G.jump && HX.legal(ME, c), can = bz || lad.indexOf(c.id) >= 0 || (myTurn && G.phase !== 'chooseSuit' && HX.legal(ME, c)), blzC = (bz || blzIds.indexOf(c.id) >= 0) && !myTurn ? ' blitzme ' : ''; if (myJump(G) && G.jump.card && c.r === G.jump.card.r && c.s === G.jump.card.s) return cardHtml(c, 'ok jumpme' + (g.n > 1 ? ' stack' : '') + (gap ? ' catgap' : ''), g.n); if (G.bix) { const bb = HX.bixBest(ME), on = G.cur === ME && G.bix.step === 'discard' && G.winner == null; return cardHtml(c, (on ? 'ok' : '') + (bb.key && HX.bixKey(c) === bb.key ? ' bixk' : '') + (g.n > 1 ? ' stack' : '') + (gap ? ' catgap' : ''), g.n); } if (G.bingo) { const bk = HX.bCat(c), B = G.bingo, cb = G.winner == null && !B.call && (B.start ? bk >= 7 : !!B.open && B.open.cat === bk && !B.open.who[ME]); return cardHtml(c, (cb ? 'ok' : 'off') + (g.n > 1 ? ' stack' : '') + (gap ? ' catgap' : ''), g.n); } return cardHtml(c, ootCls(G, c) + blzC + ((myTurn && G.phase !== 'chooseSuit') || lad.length || G.opts.blitz ? (help || lad.length || G.opts.blitz ? (can ? 'ok' : 'off') : '') : 'off') + (g.n > 1 ? ' stack' : '') + (gap ? ' catgap' : ''), g.n); }).join('');
   $('meAb').textContent = badges(G, ME).join(' · ');
   const kb = $('bKnock'); kb.disabled = G.winner != null || me.hand.length !== 1 || me.knocked;
@@ -1924,7 +1929,7 @@ function phaseText(G, my) {
   if (G.opts.legend) return my ? '⚜ Legend Mode — jij bent aan de beurt. Geen uitleg.' : '⚜ ' + G.players[G.cur].name + ' is aan de beurt.';
   if (HX.ladderCards(ME).length) return '🪜 Ladder: tik een oplichtende kaart om de combo te doorbreken!';
   if (HX.moonCards(ME).length && G.cur !== ME) return '🌙 Moon: tik de oplichtende kaart voor een Jump In (nog ' + ((HX.abCard(ME, 'moon') || {}).ch ?? 3) + 'x).';
-  if (HX.blitzCards(ME).length) return '⚡ Blitz: tik een oplichtende kaart om vóór ' + G.players[G.cur].name + ' in te grijpen.';
+  if (BLZ.on && HX.blitzCards(ME).length) return '⚡ Blitz: tik een oplichtende kaart om vóór ' + G.players[G.cur].name + ' in te grijpen' + (G.heat > 0 ? ' (ook nu, tijdens de Heat).' : '.');
   if (myJump(G)) return myJump(G).self ? 'Nog een gelijke kaart? Tik hem nog een keer (of druk JUMP IN) — Jump In op jezelf!' : 'Jij hebt dezelfde kaart: tik de gloeiende kaart (of JUMP IN)!';
   if (my && G.hack && HX.hackHits(ME)) return '💻 Hacker-commando (' + G.players[G.hack.by].name + '): ' + HX.hackName() + ' · Boer verboden · spelersronde ' + Math.min(2, ((G.hack.trk && G.hack.trk.rounds) || 0) + 1) + '/2' + (G.hack.trk && G.hack.trk.broke ? ' (gebroken rotatie — wacht tot ' + G.players[G.hack.by].name + ' weer aan de beurt is)' : '') + '.';
   if (my && G.phase === 'heat' && G.lhHidden > 0 && !HX.hasAb(ME, 'lucky') && !G.lh) return 'Je 3 Lucky Hands zijn op: verdedig met een kaart uit je hand of pak de Heat.';
@@ -2474,7 +2479,7 @@ $('hand').onclick = e => {
   if (G.cur !== ME) {
     const ac = G.players[ME].hand.find(x => x.id === +el.dataset.id); if (!ac) return;
     if (HX.moonCards(ME).some(x => x.id === ac.id)) { const mq = HX.questions(ME, ac); return mq.length ? ask(mq, ans => A.moonJump(ME, ac.id, ans)) : A.moonJump(ME, ac.id, {}); }
-    if (HX.blitzCards(ME).some(x => x.id === ac.id)) { if (ac.r === 'J') return ask(HX.questions(ME, ac), ans => A.blitz(ME, ac.id, ans)); return A.blitz(ME, ac.id, {}); }
+    if (BLZ.on && HX.blitzCards(ME).some(x => x.id === ac.id)) { if (ac.r === 'J') return ask(HX.questions(ME, ac), ans => A.blitz(ME, ac.id, ans)); return A.blitz(ME, ac.id, {}); }
     if (ac.r === 'SP' && (ac.k === 'shine' || ac.k === 'animal')) return A.shineOut(ME, ac.id); // Ricky 07-12: Shine (ook Animal als Shine) buiten je beurt, niet tijdens Heat
     if (ac.r === 'SP' && ac.k === 'deathzone') return A.activateOut(ME, ac.id); // Ricky 18-12: Deathzone activeer je als een ability, ook buiten je beurt
     if (ac.r === 'SP' && HX.SPEC[ac.k].ab) { if (ac.k === 'opab') return ask(HX.questions(ME, ac).filter(q => q.k === 'as'), ans => A.activateOut(ME, ac.id, ans)); A.activateOut(ME, ac.id); return; }
@@ -4430,7 +4435,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v79';
+const HXV = '29 dec v80';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
