@@ -3644,10 +3644,14 @@ var HX = (function () {
     })([], h.slice());
     return best;
   }
+  // 💰 Double Down in HeataCino (Ricky 29-12): 1x per potje je inzet verdubbelen, op je eigen beurt, buiten de Heat, met 2+ kaarten
+  function casDblOk(pi) { return !!(G && G.opts.heatacino && G.dealers && G.dealers.indexOf(pi) < 0 && G.winner == null && !(G.casDbl && G.casDbl[pi]) && G.cur === pi && G.phase === 'normal' && !G.heat && P(pi).hand.length >= 2 && !isOut(pi)); }
+  function casDouble(pi) { if (!casDblOk(pi)) return false; G.casDbl = G.casDbl || {}; G.casDbl[pi] = 1; say('💰 DOUBLE DOWN — ' + P(pi).name + ' VERDUBBELT zijn inzet. Wint hij, dan telt de dubbele inzet; verliest hij, dan is hij het dubbele kwijt.'); hooks.render(); return true; }
   function botAct(seq) {
     if (!G || seq !== G.seq || G.winner != null || G.jump || G.react || G.crev || G.tswap || G.bingo || G.race || G.bix || G.guess25 || G.light || G.invisQ || G.awakeQ || (G.ds && G.ds.race)) return;
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
+    if (casDblOk(pi) && p.hand.length <= 3 && Math.random() < (lvl() === 'legend' ? 0.6 : 0.3)) casDouble(pi); // bots verdubbelen als ze dicht bij winnen zitten
     if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
     if (canDivine(pi).length && p.hand.length <= 6 && Math.random() < 0.5) return divine(pi, canDivine(pi)[0]);
     if (abCancelOpts(pi).length && abCancelBot(pi)) return true;
@@ -3765,7 +3769,7 @@ var HX = (function () {
   }
 
   return {
-    talk: talk, TALK: TALK,
+    talk: talk, TALK: TALK, casDouble: casDouble, casDblOk: casDblOk,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },
     load: function (s) { G = s; },
