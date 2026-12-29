@@ -599,6 +599,7 @@ setTimeout(done,9000);})();
 <div id="hv" aria-hidden="true"><div class="hvL">🔥 HEATVISION</div><div class="hvI" id="hvI"></div></div>
 <div class="over show" id="setup"><div class="box">
   <button id="sCity" style="float:right;background:linear-gradient(90deg,#3a0d6b,#b3122b);color:#fff;border:1px solid var(--gold)">🏙 Heat City</button><h2 style="font-size:34px;margin:0 0 6px">Nieuw potje</h2>
+  <div id="instBar" hidden style="display:none;align-items:center;gap:8px;background:#10261a;border:2px solid #3ad17f;border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">📲</span><span style="flex:1;font:700 13px Barlow,system-ui;color:#c9f5d9">Zet Heatabix als app op je telefoon: eigen icoon, ook zonder internet.</span><button id="instBtn" class="go" style="padding:6px 10px">Installeren</button><button id="instX" style="padding:6px 8px" title="Niet meer tonen">✕</button></div>
   <div id="nameBar" style="display:flex;align-items:center;gap:8px;background:#2a0c10;border:2px solid var(--gold);border-radius:12px;padding:6px 10px;margin:0 0 8px"><span style="font-size:22px">👤</span><label style="flex:1;margin:0;display:block;font:800 14px Barlow,system-ui;color:#ffd76a">Jouw naam<input type="text" id="sName" value="" placeholder="Typ hier je naam" maxlength="14" autocomplete="nickname" style="display:block;width:100%;max-width:none;box-sizing:border-box;font:800 20px Barlow,system-ui;margin-top:2px"></label><span id="nameOk" style="font-size:13px;color:#7dffa1;min-width:70px"></span></div>
   <p class="hint" id="xpLine" style="margin:2px 0 6px"></p>
   <div class="homeQuick"><div class="hqT">⚡ Snel starten</div>
@@ -896,6 +897,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>📲 <b>App &amp; vrienden (v74)</b> — knop «Installeren» om Heatabix als app op je telefoon te zetten (iPhone: uitleg via Safari). In «Wie is online» maak je spelers je vriend met ☆/⭐; je krijgt een melding als een vriend online komt of je uitnodigt (🔔 meldingen aanzetten). Offline vrienden zie je ook in de lijst. In 🎭 Heat Theater deel je een moment als afbeelding met logo voor TikTok, Instagram of WhatsApp.</li>
     <li>🔮 <b>Omni (v73)</b> — Jump In mag ook met Omni: Omni wordt precies de kaart waarop je inspringt. Tijdens Hacker mag je Omni altijd spelen.</li>
     <li>🃏 <b>Heat pakken (v72)</b> — de Lucky Hand-kaart telt mee in de Heat: Heat 60 = samen 60 kaarten (niet meer 61). Daarna mag je zelf nog een Extra Kaart pakken, uit het maindeck dat je kiest.</li>
     <li>💰 <b>Casino-uitbreiding (v72)</b> — Jackpot (1% van elke inzet, wie met Exodia wint krijgt hem) · 🛡 Verzekering na de deal (de helft van je inzet, betaalt 2 tegen 1 als een Dealer wint) · 💎 VIP-tafel vanaf 2.500 fiches (inzet ×4, fiches 50–500, max 1.000 per side bet) · 🔐 Casinokluis in je profiel (beste sessie, grootste pot, beste side bet, jackpots).</li>
@@ -5767,6 +5769,7 @@ function profDraw() {
   const tabs = [['ov', '📊 Overzicht'], ['cards', '🃏 Kaarten'], ['heat', '🔥 Heat'], ['map', '🗺 Heatmap'], ['all', '📈 Alle stats'], ['hist', '📜 Potjes'], ['ach', '🏅 Records'], ['iq', '🧠 IQ & rivalen'], ['th', '🎭 Heat Theater'], ['kluis', '🔐 Casinokluis']].map(x => '<button data-tab="' + x[0] + '" class="' + (PROF.tab === x[0] ? 'on' : '') + '">' + x[1] + '</button>').join('');
   let body = '';
   if (PROF.tab === 'kluis') body = casVaultDraw();
+  else if (PROF.tab === 'th') body = thDraw();
   else if (!T.n) body = PROF.d.games.length ? '<div class="pfEmpty">📅 Geen potjes in deze periode.</div>' : '<div class="pfEmpty">🃏 Nog geen potjes in je profiel.<br>Speel een potje — elke winst, Heat, Jump In en kaart wordt hier bijgehouden.</div>';
   else if (PROF.tab === 'ov') {
     const last = g.slice(-20), mx = Math.max(1, ...last.map(x => Math.abs(x.pts || 0)));
@@ -5802,7 +5805,7 @@ function profDraw() {
   box.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { PROF.tab = b.dataset.tab; profDraw(); });
   box.querySelectorAll('[data-rpl]').forEach(b => b.onclick = () => profReplay(+b.dataset.rpl));
   box.querySelectorAll('[data-again]').forEach(b => b.onclick = () => profAgain(+b.dataset.again));
-  box.querySelectorAll('[data-thp]').forEach(b => b.onclick = () => thPlay(+b.dataset.thp)); box.querySelectorAll('[data-thx]').forEach(b => b.onclick = () => { thDel(+b.dataset.thx); profDraw(); }); box.querySelectorAll('[data-ths]').forEach(b => b.onclick = () => { thSaveGame(+b.dataset.ths); b.disabled = true; b.textContent = '⭐ Bewaard'; });
+  box.querySelectorAll('[data-thp]').forEach(b => b.onclick = () => thPlay(+b.dataset.thp)); box.querySelectorAll('[data-thsh]').forEach(b => b.onclick = () => thShare(+b.dataset.thsh)); box.querySelectorAll('[data-thx]').forEach(b => b.onclick = () => { thDel(+b.dataset.thx); profDraw(); }); box.querySelectorAll('[data-ths]').forEach(b => b.onclick = () => { thSaveGame(+b.dataset.ths); b.disabled = true; b.textContent = '⭐ Bewaard'; });
   // animaties: tellers lopen op, ring vult zich
   requestAnimationFrame(() => { const a = box.querySelector('.pfArc'); if (a) { a.style.transition = 'stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1)'; a.style.strokeDashoffset = a.dataset.to; } });
   box.querySelectorAll('[data-c]').forEach(el => { const to = +el.dataset.c, t0 = performance.now(), d = 900; const f = now => { const p = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(to * e).toLocaleString('nl-NL'); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); });
@@ -5994,7 +5997,7 @@ function thDel(id) { TH.d = TH.d.filter(c => c.id !== id); thSave(); }
 function thPlay(id) { const c = TH.d.find(x => x.id === id); if (!c) return; $('profBox').classList.remove('show'); RPL.ghost = { players: c.names.map(n => ({ name: n })), winner: 0, me: c.me }; RPL.f = c.rpl; RPL.i = 0; RPL.play = null; $('rplR').max = RPL.f.length - 1; $('rplR').value = 0; $('rplBox').classList.add('show'); rplDraw(); setTimeout(() => { if (!RPL.play && $('rplBox').classList.contains('show')) rplRun(); }, 500); }
 function thDraw() {
   return '<h4>🎭 Heat Theater — je grootste momenten</h4><p class="hint">Exodia, O.P-winsten, Heats van 50+, Stop Heat Wins en andere legendarische winsten worden vanzelf bewaard. In 📜 Potjes kun je zelf een potje bewaren. Maximaal 12 clips.</p>' +
-    (TH.d.length ? TH.d.slice().reverse().map(c => '<div class="pfG w"><div class="pfGt"><b>' + esc(c.why) + '</b></div><div class="pfGs">' + esc(new Date(c.t).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · 🏆 ' + esc(c.winner) + ' · ' + esc(String(c.kind).slice(0, 80)) + '</div><div class="acts"><button class="go" data-thp="' + c.id + '">▶ Afspelen</button><button data-thx="' + c.id + '">🗑 Weg</button></div></div>').join('') : '<div class="pfEmpty">Nog geen clips. Speel een groot potje — of bewaar er zelf een in 📜 Potjes.</div>');
+    (TH.d.length ? TH.d.slice().reverse().map(c => '<div class="pfG w"><div class="pfGt"><b>' + esc(c.why) + '</b></div><div class="pfGs">' + esc(new Date(c.t).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })) + ' · 🏆 ' + esc(c.winner) + ' · ' + esc(String(c.kind).slice(0, 80)) + '</div><div class="acts"><button class="go" data-thp="' + c.id + '">▶ Afspelen</button><button data-thsh="' + c.id + '">📤 Delen</button><button data-thx="' + c.id + '">🗑 Weg</button></div></div>').join('') : '<div class="pfEmpty">Nog geen clips. Speel een groot potje — of bewaar er zelf een in 📜 Potjes.</div>');
 }
 
 // ---------- 🔐 CASINOKLUIS (Ricky 28-12): je HeataCino-records ----------
@@ -6012,6 +6015,31 @@ function casVaultDraw() {
     (S && !S.over ? '<p class="hint">Lopende sessie: ' + Object.keys(S.bank).map(n => esc(n) + ' ' + S.bank[n]).join(' · ') + '</p>' : '') +
     '<p class="hint">Nepgeld (fiches), nooit echt geld.</p>';
 }
+
+// 📤 Clip delen (Ricky 29-12): een deelkaart met logo voor TikTok, Instagram of WhatsApp
+function thCard(c) {
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3a080c'); g.addColorStop(.55, '#12060a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rg = x.createRadialGradient(W / 2, 520, 40, W / 2, 520, 520); rg.addColorStop(0, 'rgba(255,122,42,.55)'); rg.addColorStop(1, 'rgba(255,122,42,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#ffd166'; x.lineWidth = 10; x.strokeRect(30, 30, W - 60, H - 60);
+  x.textAlign = 'center'; x.fillStyle = '#ffd166'; x.font = '900 120px Barlow, system-ui, sans-serif'; x.fillText('HEATABIX', W / 2, 200);
+  x.fillStyle = '#f5ecd0'; x.font = '700 44px Barlow, system-ui, sans-serif'; x.fillText('🎭 HEAT THEATER', W / 2, 270);
+  x.font = '900 96px Barlow, system-ui, sans-serif'; x.fillStyle = '#fff'; const why = String(c.why || ''); const wrap = (t, y, max, lh) => { const w = t.split(' '); let line = '', yy = y; w.forEach(s => { const tl = line ? line + ' ' + s : s; if (x.measureText(tl).width > max && line) { x.fillText(line, W / 2, yy); line = s; yy += lh; } else line = tl; }); x.fillText(line, W / 2, yy); return yy; };
+  let y = wrap(why, 560, W - 160, 110);
+  x.font = '700 54px Barlow, system-ui, sans-serif'; x.fillStyle = '#ffd166'; let wn = String(c.winner || ''); try { if (wn === 'Jij' || wn === (c.names || [])[c.me]) wn = myName() !== 'Jij' ? myName() : wn; } catch (e) {} y = wrap('🏆 ' + wn, y + 120, W - 160, 64);
+  x.font = '500 40px Barlow, system-ui, sans-serif'; x.fillStyle = '#f5ecd0'; y = wrap(String(c.kind || '').slice(0, 90), y + 80, W - 200, 52);
+  if (c.maxHeat) { x.font = '800 48px Barlow, system-ui, sans-serif'; x.fillStyle = '#ff7a2a'; x.fillText('🔥 Grootste Heat: ' + c.maxHeat, W / 2, y + 90); }
+  x.font = '500 36px Barlow, system-ui, sans-serif'; x.fillStyle = '#c9b98f'; x.fillText(new Date(c.t).toLocaleDateString('nl-NL', { day: '2-digit', month: 'long', year: 'numeric' }), W / 2, H - 190);
+  x.font = '800 42px Barlow, system-ui, sans-serif'; x.fillStyle = '#ffd166'; x.fillText('Speel mee: suridays.github.io/Heatabix', W / 2, H - 120);
+  x.font = '600 30px Barlow, system-ui, sans-serif'; x.fillStyle = '#9a8a66'; x.fillText('Sinds4 · Heata la Heat', W / 2, H - 70);
+  return cv;
+}
+function thShare(id) {
+  const c = TH.d.find(v => v.id === id); if (!c) return; const cv = thCard(c), txt = 'Heatabix 🔥 ' + c.why + ' — ' + c.winner + '. Speel mee: https://suridays.github.io/Heatabix/';
+  cv.toBlob(async b => { try { const f = new File([b], 'heatabix-moment.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Heatabix', text: txt }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'heatabix-moment.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); try { navigator.clipboard && navigator.clipboard.writeText(txt); emoShow('📤 Opgeslagen', 'Afbeelding gedownload, tekst gekopieerd — plak hem bij je post'); } catch (e) {} }, 'image/png');
+}
+function thState() { return TH; }
 
 // 🏠 Menu-pauze (Ricky 27-12, schermopname: het spel liep door en schoof over het menu heen): zolang het hoofdmenu open is, staat een lokaal potje stil en is de tafel-laag verborgen.
 const MH = { on: false, q: [], g: null };
@@ -8142,7 +8170,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v73';
+const HXV = '29 dec v74';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -8225,24 +8253,41 @@ function plStart() {
   plPush(); $('plS').textContent = 'Verbinden…';
 }
 function plStop() { if (!PL.r) return; try { PL.r.presence({ g: null }); } catch (e) {} PL.r = null; PL.on = false; PL.list = []; plDraw(); $('plS').textContent = 'Je bent onzichtbaar. Zet «Zichtbaar» aan om te zien wie er online is.'; }
+// ---------- 📲 INSTALLEREN · ⭐ VRIENDEN · 🔔 MELDINGEN (Ricky 29-12) ----------
+const INST = { ev: null };
+function instShow() { try { const st = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone; const off = localStorage.getItem('hx-inst-x') === '1'; const ios = /iphone|ipad|ipod/i.test(navigator.userAgent); const hide = st || off || !(INST.ev || ios); $('instBar').hidden = hide; $('instBar').style.display = hide ? 'none' : 'flex'; } catch (e) {} }
+try { window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST.ev = e; instShow(); });
+window.addEventListener('appinstalled', () => { INST.ev = null; instShow(); try { emoShow('📲 Geïnstalleerd', 'Heatabix staat nu als app op je beginscherm'); } catch (e) {} }); } catch (e) {}
+$('instBtn').onclick = async () => { if (INST.ev) { INST.ev.prompt(); try { await INST.ev.userChoice; } catch (e) {} INST.ev = null; instShow(); return; }
+  ask([{ k: 'i', t: '📲 Op iPhone/iPad: open deze pagina in Safari, tik onderaan op Delen (vierkantje met pijl omhoog) en kies «Zet op beginscherm». Daarna start Heatabix als app, ook zonder internet.', o: [['ok', 'Begrepen']] }], () => {}); };
+$('instX').onclick = () => { try { localStorage.setItem('hx-inst-x', '1'); } catch (e) {} instShow(); };
+setTimeout(instShow, 800);
+const FR = { d: {}, was: new Set(), boot: true }; try { FR.d = JSON.parse(localStorage.getItem('hx-friends') || '{}') || {}; } catch (e) { FR.d = {}; }
+function plState() { return PL; }
+function frSave() { try { localStorage.setItem('hx-friends', JSON.stringify(FR.d)); } catch (e) {} }
+function frToggle(pid, name) { if (FR.d[pid]) { delete FR.d[pid]; emoShow('⭐', name + ' is geen vriend meer'); } else { FR.d[pid] = { name, t: Date.now() }; emoShow('⭐ Vriend toegevoegd', name + ' — je krijgt een melding als hij online komt'); } frSave(); plDraw(); }
+function notify(title, body) { try { emoShow(title, body); } catch (e) {} try { if (window.Notification && Notification.permission === 'granted' && document.hidden) { const opt = { body, icon: 'icon-192.png', tag: 'hx-' + title }, go = () => new Notification(title, opt); if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(title, opt)).catch(go); else go(); } } catch (e) {} }
+function notifAsk() { try { if (!window.Notification) { emoShow('🔔', 'Deze browser ondersteunt geen meldingen'); return; } Notification.requestPermission().then(r => { emoShow('🔔 Meldingen', r === 'granted' ? 'aan — je hoort het als een vriend online komt of je uitnodigt' : 'staan uit (zet ze aan in je browserinstellingen)'); plDraw(); }); } catch (e) {} }
+function frCheck() { const now = new Set(PL.list.map(p => p.pid)); if (!FR.boot) PL.list.forEach(p => { if (FR.d[p.pid] && !FR.was.has(p.pid)) notify('⭐ ' + p.name + ' is online', 'Nodig je vriend uit voor een potje Heatabix'); }); PL.list.forEach(p => { if (FR.d[p.pid] && FR.d[p.pid].name !== p.name) { FR.d[p.pid].name = p.name; frSave(); } }); FR.was = now; FR.boot = false; }
 function plPeers(peers) {
   const now = Date.now(), seen = new Set(); PL.list = [];
   peers.forEach(p => { const pr = p.presence || {}; if (p.isMe || pr.g !== 'PLEIN' || !pr.pid || pr.pid === PL.pid || seen.has(pr.pid) || now - p.updatedAt > 25000) return; seen.add(pr.pid); PL.list.push({ pid: String(pr.pid).slice(0, 12), name: String(pr.name || 'Speler').slice(0, 14), st: pr.st, code: /^[A-Z]{4}$/.test(pr.code || '') ? pr.code : null, inv: pr.inv, ans: pr.ans, v: pr.v });
     // uitnodiging voor mij?
-    const iv = pr.inv; if (iv && iv.to === PL.pid && /^[A-Z]{4}$/.test(iv.code || '') && now - (iv.t || 0) < 60000 && (PL.seenInv[pr.pid] || 0) < iv.n) { PL.seenInv[pr.pid] = iv.n; plInvShow(String(pr.name || 'Een speler').slice(0, 14), iv.code, pr.pid, iv.n); }
+    const iv = pr.inv; if (iv && iv.to === PL.pid && /^[A-Z]{4}$/.test(iv.code || '') && now - (iv.t || 0) < 60000 && (PL.seenInv[pr.pid] || 0) < iv.n) { PL.seenInv[pr.pid] = iv.n; plInvShow(String(pr.name || 'Een speler').slice(0, 14), iv.code, pr.pid, iv.n); notify('📨 ' + String(pr.name || 'Een speler').slice(0, 14) + ' nodigt je uit', 'Tafel ' + iv.code + ' — open Heatabix om mee te doen'); }
     // antwoord op mijn uitnodiging?
     const an = pr.ans; if (an && an.to === PL.pid && PL.sent[pr.pid] && PL.sent[pr.pid].n === an.n && !PL.sent[pr.pid].done) { PL.sent[pr.pid].done = true; try { emoShow('📨 ' + String(pr.name || 'Speler').slice(0, 14), an.yes ? 'komt eraan! ✅' : 'kan nu niet 🙅'); } catch (e) {} }
   });
-  PL.list.sort((a, b) => a.name.localeCompare(b.name)); plDraw();
+  PL.list.sort((a, b) => (FR.d[b.pid] ? 1 : 0) - (FR.d[a.pid] ? 1 : 0) || a.name.localeCompare(b.name)); frCheck(); plDraw();
 }
 const PLST = { menu: '🟢 In het menu', spel: '🃏 Speelt tegen bots', tafel: '🪑 Aan een online tafel', online: '🔥 Speelt online' };
 function plDraw() {
   const n = PL.list.length; $('plBadge').textContent = PL.on ? '· 🟢 ' + n + ' online' : '';
   if (!PL.on) { $('plL').innerHTML = ''; return; }
   $('plS').textContent = n ? n + ' speler' + (n === 1 ? '' : 's') + ' online. Tik op «Uitnodigen» en je vriend krijgt meteen een melding.' : 'Nu nog niemand anders online. Je staat zelf in de lijst als «' + netName() + '».';
-  $('plL').innerHTML = PL.list.map(p => { const busy = p.st === 'online'; const open = p.st === 'tafel' && p.code; return '<li style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #1f3a29"><span><b>' + esc(p.name) + '</b><br><small style="color:#9fe3b5">' + (PLST[p.st] || PLST.menu) + (open ? ' · tafel ' + p.code : '') + '</small></span><span style="display:flex;gap:4px">' + (open ? '<button data-pj="' + p.code + '" style="padding:4px 8px">🪑 Aanschuiven</button>' : '') + (busy ? '' : '<button class="go" data-pi="' + p.pid + '" style="padding:4px 8px">📨 Uitnodigen</button>') + '</span></li>'; }).join('');
+  $('plL').innerHTML = PL.list.map(p => { const busy = p.st === 'online'; const open = p.st === 'tafel' && p.code; return '<li style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 0;border-top:1px solid #1f3a29"><span><b>' + esc(p.name) + '</b><br><small style="color:#9fe3b5">' + (PLST[p.st] || PLST.menu) + (open ? ' · tafel ' + p.code : '') + '</small></span><span style="display:flex;gap:4px"><button data-fr="' + p.pid + '" data-frn="' + esc(p.name) + '" title="' + (FR.d[p.pid] ? 'Vriend verwijderen' : 'Als vriend toevoegen') + '" style="padding:4px 7px">' + (FR.d[p.pid] ? '⭐' : '☆') + '</button>' + (open ? '<button data-pj="' + p.code + '" style="padding:4px 8px">🪑 Aanschuiven</button>' : '') + (busy ? '' : '<button class="go" data-pi="' + p.pid + '" style="padding:4px 8px">📨 Uitnodigen</button>') + '</span></li>'; }).join('') + (() => { const off = Object.keys(FR.d).filter(k => !PL.list.some(p => p.pid === k)); return off.length ? '<li style="padding:6px 0;border-top:1px solid #1f3a29;color:#9fb"><small>⭐ Vrienden offline: ' + off.map(k => esc(FR.d[k].name)).join(', ') + '</small></li>' : ''; })() + (window.Notification && Notification.permission !== 'granted' ? '<li style="padding:6px 0;border-top:1px solid #1f3a29"><button data-notif="1" style="padding:4px 8px">🔔 Meldingen aanzetten</button> <small style="color:#9fe3b5">zie het als een vriend online komt of je uitnodigt</small></li>' : '');
 }
 $('plL').onclick = async e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.fr) { frToggle(b.dataset.fr, b.dataset.frn || 'Speler'); return; } if (b.dataset.notif) { notifAsk(); return; }
   if (b.dataset.pj) { $('nVia').value = 'relay'; $('nCode').value = b.dataset.pj; $('nJoin').click(); return; }
   const pid = b.dataset.pi; if (!pid) return; const who = PL.list.find(p => p.pid === pid);
   if (NET.mode !== 'hostLobby') { if (NET.mode !== 'local') return; $('nVia').value = 'relay'; await $('nHost').onclick(); if (NET.mode !== 'hostLobby') return; }
