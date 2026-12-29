@@ -939,6 +939,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>🔓 <b>Opofferen = vrij spelen (v81)</b> — wordt een kaart opgeofferd (als A's), dan verdwijnen symbool en cijfer: de volgende speler mag alles spelen (Free State Zone). Dat geldt nu altijd, ook direct na een Heat. Tijdens de Heat zelf blijft het een Heat-verdediging.</li>
     <li>⚡ <b>Blitz (v80)</b> — Blitz mag je nu ook tijdens de Heat gebruiken: je grijpt in met een kaart die de Heat verdedigt, in plaats van de speler die aan de beurt is (niet bij de speler direct na jou, en niet nadat je Lucky Hand gepakt hebt). Heb je Blitz, dan krijg je een kleine knop ⚡ Blitz: uit/aan bij je hand. Pas als je hem aanzet lichten je Blitz-kaarten op en grijp je in met een tik; staat hij uit, dan kun je niet per ongeluk Blitzen.</li>
     <li>🚪 <b>Makkelijker naar binnen (v79)</b> — tik op 🗺 Ga naar en kies een gebouw: je personage rent erheen en gaat vanzelf naar binnen. Boven elke deur hangt een gouden pijl; loop je ertegenaan, dan ga je automatisch naar binnen. Tikken op of naast een deur of gebouw werkt ook (ruime tikzone).</li>
     <li>🧱 <b>Pop-ups altijd bovenop (v78)</b> — maindecks, de stapel, de Heat-teller en andere tafelonderdelen schoten soms door pop-ups heen (zoals «Kies nu je stoel»). Alle pop-ups liggen nu altijd boven de tafel.</li>
@@ -2214,7 +2215,7 @@ var HX = (function () {
     if (c.r === 'JK' || c.r === '2') { G.heatStart = pi; G.heat = heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; G.phase = 'heat'; if (G.opts.survival) { G.heat += 2; } say('HEAT! ' + G.heat + ' kaarten op het spel.' + (G.opts.survival ? ' (Survival: +2)' : '')); G.bersN = G.bersBy === pi ? (G.bersN || 0) + 1 : 1; G.bersBy = pi; if (G.bersN === 3) say('😤 HEAT BERSERKER STATE — ' + P(pi).name + ' start Heat na Heat zonder plan. Iedereen krijgt meer kaarten… en iemand anders wint vaak.'); G.heatStart = pi; sttSay(pi); return passTurn(1); }
     if ((c.r === 'A' || c.r === '8') && G.blitzBy === pi && !(G.heat > 0)) { say('⚡ Blitz verandert de beurt, niet de rotatie — de ' + (c.r === 'A' ? 'A draait niets om' : '8 slaat niemand over') + '.'); return afterPlay(pi, c, 1); } // Ricky 14-12
     if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.' + (G.players.length >= 3 && !G.lock ? ' 🔄 HEAT ROTATION SWITCH: ' + P(pi).name + ' verdedigt nu ' + P(nextIdx(pi)).name + ', ' + P(nextIdx(pi, 1, -G.dir)).name + ' verdedigt nu ' + P(pi).name + '.' : ''));
-      if (c.virt && !G.lock && G.phase !== 'heat') { G.free = true; say('🔓 ACE SACRIFICE — ' + c.virt + ' met A-functie: na de rotatie is het speeldeck een Free State Zone (een normale A bindt wél aan symbool/cijfer).'); } // Ricky 12-12: Ace Sacrifice — The Reverse Time Advantage
+      if (c.virt && G.phase !== 'heat') { G.free = true; say('🔓 ACE SACRIFICE — ' + c.virt + ' is opgeofferd: symbool en cijfer zijn weg, dus het speeldeck is een Free State Zone — de volgende speler mag alles spelen (een normale A bindt wél aan symbool/cijfer).'); } // Ricky 29-12: opgeofferd = altijd vrijheid van spelen, ook direct na een Heat // Ricky 12-12: Ace Sacrifice — The Reverse Time Advantage
       if (duo()) { say('1 tegen 1 — A\'s: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
       return afterPlay(pi, c, 1); }
     if (c.r === '8') {
@@ -8227,7 +8228,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v80';
+const HXV = '29 dec v81';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
