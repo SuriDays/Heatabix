@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heatabix — het kaartspel uit de Bijlmer</title>
+<meta name="description" content="Heatabix is een strategisch kaartspel van Surez (Sinds4) uit Amsterdam Zuidoost. Speel gratis in je browser of als app, tegen bots of online met vrienden.">
+<meta property="og:title" content="Heatabix — Heata la Heat">
+<meta property="og:description" content="Het strategische kaartspel uit de Bijlmer. Speel gratis, online met vrienden.">
+<meta property="og:image" content="../icon-512.png">
+<meta name="theme-color" content="#3a080c">
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+:root{--red:#3a080c;--deep:#12060a;--gold:#ffd166;--gold2:#e1a52c;--fire:#ff7a2a;--cream:#f5ecd0;--muted:#c9b98f}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--deep);color:var(--cream);line-height:1.5}
+a{color:var(--gold)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:10;background:rgba(18,6,10,.88);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,209,102,.18)}
+header.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+header.top img{width:34px;height:34px;border-radius:8px}
+header.top b{font-weight:900;letter-spacing:2px;color:var(--gold);font-size:18px}
+header.top nav{margin-left:auto;display:flex;gap:16px;font-size:14px}
+header.top nav a{color:var(--cream);text-decoration:none;opacity:.85}header.top nav a:hover{opacity:1;color:var(--gold)}
+@media(max-width:640px){header.top nav a:not(.cta){display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:14px;font-weight:800;font-size:16px;text-decoration:none;border:0;cursor:pointer}
+.btn.play{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#2a1a00;box-shadow:0 8px 28px rgba(255,209,102,.35)}
+.btn.ghost{background:transparent;color:var(--cream);border:2px solid rgba(245,236,208,.35)}
+.btn:hover{transform:translateY(-1px)}
+nav .cta{background:var(--gold);color:#2a1a00!important;padding:6px 12px;border-radius:10px;font-weight:800;opacity:1!important}
+.hero{position:relative;overflow:hidden;padding:84px 0 70px;text-align:center;background:radial-gradient(ellipse at 50% 30%,rgba(255,122,42,.45),transparent 60%),linear-gradient(180deg,var(--red),var(--deep))}
+.hero h1{font-size:clamp(56px,12vw,128px);line-height:.95;margin:0;font-weight:900;letter-spacing:3px;color:var(--gold);text-shadow:0 6px 40px rgba(255,122,42,.5)}
+.hero .chant{font-size:clamp(18px,3vw,24px);color:var(--fire);font-weight:800;letter-spacing:4px;text-transform:uppercase;margin:10px 0 18px}
+.hero p.lead{max-width:620px;margin:0 auto 28px;font-size:18px;color:var(--cream)}
+.hero .acts{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.hero .cards{display:flex;justify-content:center;gap:-20px;margin-top:46px}
+.pc{width:86px;height:124px;border-radius:12px;background:#fff;color:#111;display:flex;flex-direction:column;justify-content:space-between;padding:8px;font-weight:900;font-size:22px;box-shadow:0 14px 30px rgba(0,0,0,.5);margin:0 -10px;border:3px solid #fff}
+.pc.r{color:#c41e2a}.pc.sp{background:linear-gradient(160deg,#4b1f7a,#1a0834);color:var(--gold);border-color:var(--gold);font-size:15px;justify-content:center;text-align:center}
+.pc:nth-child(1){transform:rotate(-14deg) translateY(10px)}.pc:nth-child(2){transform:rotate(-5deg)}.pc:nth-child(3){transform:rotate(5deg)}.pc:nth-child(4){transform:rotate(14deg) translateY(10px)}
+section{padding:70px 0}
+section h2{font-size:clamp(30px,5vw,44px);margin:0 0 8px;font-weight:900;color:var(--gold)}
+section .sub{color:var(--muted);margin:0 0 34px;max-width:640px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:s}
+.step{background:#1c1012;border:1px solid rgba(255,209,102,.18);border-radius:18px;padding:20px;position:relative}
+.step:before{counter-increment:s;content:counter(s);position:absolute;top:-14px;left:18px;width:32px;height:32px;border-radius:50%;background:var(--fire);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step h3{margin:8px 0 6px;font-size:19px}.step p{margin:0;color:var(--muted);font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.f{background:linear-gradient(180deg,#1f1013,#140a0c);border:1px solid rgba(255,209,102,.15);border-radius:18px;padding:22px}
+.f .ic{font-size:34px}.f h3{margin:8px 0 6px;font-size:20px}.f p{margin:0;color:var(--muted);font-size:15px}
+.band{background:linear-gradient(90deg,#2a0c10,#3a080c,#2a0c10);border-top:1px solid rgba(255,209,102,.2);border-bottom:1px solid rgba(255,209,102,.2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;text-align:center}
+.stats b{display:block;font-size:42px;color:var(--gold);font-weight:900}.stats span{color:var(--muted);font-size:14px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.phone{margin:0 auto;width:250px;height:500px;border-radius:36px;border:10px solid #2b2b2b;background:radial-gradient(ellipse at 50% 30%,#1f7a45,#08341c);box-shadow:0 30px 60px rgba(0,0,0,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px}
+.phone .ap{width:84px;height:84px;border-radius:20px;background:url(../icon-192.png) center/cover;box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.phone small{color:#d8f0d8}
+ul.check{list-style:none;padding:0;margin:0 0 24px}ul.check li{padding:6px 0 6px 30px;position:relative}ul.check li:before{content:"✓";position:absolute;left:0;color:var(--fire);font-weight:900}
+.story{max-width:760px}.story p{font-size:17px}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.s{border:2px dashed rgba(255,209,102,.35);border-radius:18px;padding:22px;text-align:center}
+.s .ic{font-size:40px}.s h3{margin:8px 0 4px}.s p{color:var(--muted);margin:0;font-size:14px}
+.tag{display:inline-block;margin-top:10px;font-size:12px;padding:3px 10px;border-radius:20px;background:rgba(255,122,42,.18);color:var(--fire);font-weight:800}
+.news li{margin:0 0 12px;color:var(--cream)}.news b{color:var(--gold)}
+footer{border-top:1px solid rgba(255,209,102,.18);padding:30px 0 40px;color:var(--muted);font-size:14px;text-align:center}
+footer b{color:var(--gold)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><img src="../icon-192.png" alt=""><b>HEATABIX</b><nav><a href="#hoe">Hoe het werkt</a><a href="#modes">Spelmodi</a><a href="#app">App</a><a href="#verhaal">Verhaal</a><a href="#shop">Shop</a><a class="cta" href="../">▶ Speel nu</a></nav></div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>HEATABIX</h1>
+  <div class="chant">🔥 Heata la Heat 🔥</div>
+  <p class="lead">Het strategische kaartspel uit de Bijlmer. Stuur de Heat door, verdedig je, spring ertussen met een Jump In en ga als eerste uit. Gratis te spelen — tegen bots of online met je vrienden.</p>
+  <div class="acts"><a class="btn play" href="../">▶ Speel gratis</a><a class="btn ghost" href="#app">📲 Zet als app op je telefoon</a></div>
+  <div class="cards" aria-hidden="true"><div class="pc"><span>A♠</span><span style="align-self:flex-end">♠</span></div><div class="pc r"><span>2♥</span><span style="align-self:flex-end">♥</span></div><div class="pc sp">🛑<br>STOP<br>HEAT</div><div class="pc r"><span>K♦</span><span style="align-self:flex-end">♦</span></div></div>
+</div></div>
+
+<section id="hoe"><div class="wrap">
+  <h2>Hoe het werkt</h2>
+  <p class="sub">Makkelijk te leren, moeilijk te beheersen. Het hele spel draait om timing, lef en tafelinzicht.</p>
+  <div class="steps">
+    <div class="step"><h3>Leg op kleur of symbool</h3><p>Iedereen begint met 7 kaarten. Speel een kaart die past op de bovenste kaart van het speeldeck.</p></div>
+    <div class="step"><h3>Stuur de Heat door</h3><p>Heatkaarten bouwen een Heat op. Verdedig met een Heatkaart en geef hem door — of pak alles.</p></div>
+    <div class="step"><h3>Klop en zeg het</h3><p>Op je laatste kaart klop je en zeg je «Laatste kaart». Vergeet het en je pakt straf.</p></div>
+    <div class="step"><h3>Ga als eerste uit</h3><p>Wie als eerste geen kaarten meer heeft, wint. Met Exodia, een Divine Stand of een Stop Heat Win word je een legende.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap"><div class="stats">
+  <div><b>2018</b><span>in ontwikkeling sinds</span></div>
+  <div><b>5</b><span>fases van gewoon tot legendarisch</span></div>
+  <div><b>50+</b><span>speciale kaarten en abilities</span></div>
+  <div><b>6</b><span>manieren om te winnen</span></div>
+</div></div></section>
+
+<section id="modes"><div class="wrap">
+  <h2>Spelmodi</h2>
+  <p class="sub">Van je eerste potje tot een casino-avond met je hele crew.</p>
+  <div class="feat">
+    <div class="f"><div class="ic">🎁</div><h3>Starter Pack</h3><p>80 kaarten voor nieuwe spelers. De perfecte manier om de basis te leren.</p></div>
+    <div class="f"><div class="ic">🌐</div><h3>Online met vrienden</h3><p>Zie wie er online is, maak vrienden en nodig ze direct uit aan je tafel.</p></div>
+    <div class="f"><div class="ic">🎰</div><h3>HeataCino</h3><p>Casino-avond met fiches (nepgeld), side bets, jackpot, verzekering en een VIP-tafel. Twee Dealers spelen samen tegen de tafel.</p></div>
+    <div class="f"><div class="ic">🏆</div><h3>Toernooien</h3><p>Sit &amp; Go, Bounty Night, Rebuy Rush, Multi-Table Championship en Dealer Showdown.</p></div>
+    <div class="f"><div class="ic">🧠</div><h3>Heat IQ &amp; rivalen</h3><p>Vijf IQ-scores per potje, je seizoens-IQ en je top 3 rivalen in je profiel.</p></div>
+    <div class="f"><div class="ic">🎭</div><h3>Heat Theater</h3><p>Je grootste momenten als clip bewaard — en met één tik te delen op TikTok of Instagram.</p></div>
+  </div>
+</div></section>
+
+<section id="app" class="band"><div class="wrap split">
+  <div>
+    <h2>Heatabix als app</h2>
+    <p class="sub">Geen download uit een store nodig: zet Heatabix rechtstreeks op je beginscherm.</p>
+    <ul class="check"><li>Eigen icoon op je telefoon</li><li>Speelt ook zonder internet tegen de bots</li><li>Altijd automatisch de nieuwste versie</li><li>Meldingen als een vriend online komt of je uitnodigt</li></ul>
+    <p><b>Android:</b> open de game en tik op <b>Installeren</b>.<br><b>iPhone:</b> open de game in Safari → Delen → <b>Zet op beginscherm</b>.</p>
+    <a class="btn play" href="../">▶ Open de game</a>
+  </div>
+  <div class="phone"><div class="ap"></div><b>Heatabix</b><small>Heata la Heat</small></div>
+</div></section>
+
+<section id="verhaal"><div class="wrap story">
+  <h2>Het verhaal</h2>
+  <p>Heatabix is bedacht door <b>Surez</b> (Ricky Junior Kensenhuis) in Amsterdam Zuidoost. Sinds augustus 2018 groeit het spel van een kaartspel aan de keukentafel uit tot een compleet universum, met eigen regels, legendes, toernooien en een eigen taal.</p>
+  <p>Heatabix wordt uitgegeven door <b>Sinds4</b>, het creatieve bedrijf achter Heatabix en PawnLife. Gemaakt in de Bijlmer, voor iedereen die van strategie, bluf en een goed potje houdt.</p>
+</div></section>
+
+<section id="shop" class="band"><div class="wrap">
+  <h2>Shop</h2>
+  <p class="sub">De fysieke versie komt eraan.</p>
+  <div class="shop">
+    <div class="s"><div class="ic">🃏</div><h3>Starter Pack</h3><p>80 kaarten om te beginnen.</p><span class="tag">Binnenkort</span></div>
+    <div class="s"><div class="ic">📦</div><h3>Volledige editie</h3><p>Alle fases, speciale kaarten en abilities.</p><span class="tag">Binnenkort</span></div>
+    <div class="s"><div class="ic">👕</div><h3>Merch</h3><p>Heata la Heat-kleding en meer.</p><span class="tag">Binnenkort</span></div>
+  </div>
+</div></section>
+
+<section id="nieuws"><div class="wrap">
+  <h2>Nieuws</h2>
+  <ul class="news">
+    <li><b>29 dec 2026</b> — Heatabix als app installeren, vrienden en meldingen, en Heat Theater-momenten delen.</li>
+    <li><b>28 dec 2026</b> — HeataCino is een echt casino geworden: fiches, side bets, jackpot, verzekering en VIP-tafel.</li>
+    <li><b>28 dec 2026</b> — Starter Pack-mode, Heat IQ en rivalen, en vijf toernooivormen.</li>
+  </ul>
+</div></section>
+
+<footer><div class="wrap"><b>HEATABIX</b> · een spel van <b>Sinds4</b> · Amsterdam Zuidoost<br>Volg Surez_VT op TikTok en Instagram · <a href="../">Speel nu</a></div></footer>
+</body>
+</html>
