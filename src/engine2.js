@@ -3244,12 +3244,12 @@ var HX = (function () {
     }
     if (G.opts.heatacino && G.dealers) { // 🎰 HeataCino: win jij vóór een Dealer, dan cash je uit en stop je tot de volgende ronde · wint een Dealer, dan stopt het spel direct
       G.casPlace = G.casPlace || {}; var isD = G.dealers.indexOf(pi) >= 0, tableN = G.players.length - G.dealers.length;
-      if (isD) { G.casDealer = pi; kind = '🎩 DEALER WINT — ' + kind + ' · ' + (tableN - Object.keys(G.casPlace).length) + ' tafelspeler(s) verliezen hun inzet'; }
+      if (isD) { G.casDealer = pi; kind = '🎩 DEALER WINT — ' + kind + ' · alle ' + tableN + ' tafelspelers verliezen hun inzet'; }
       else { var nC = Object.keys(G.casPlace).length; G.casPlace[pi] = { n: nC + 1, kind: kind, one: G.startHand === 1 && was !== 'combo' };
-        if (nC + 1 < tableN) { var abC = (p.ab || []).splice(0); abC.forEach(function (a) { G.pile.push(a); }); p.hand = []; p.knocked = false;
+        if (false && nC + 1 < tableN) { // Ricky 29-12: het potje stopt bij de eerste winnaar (speler of Dealer); de rest wordt vergeleken met de kaarten van de Dealer var abC = (p.ab || []).splice(0); abC.forEach(function (a) { G.pile.push(a); }); p.hand = []; p.knocked = false;
           say('💰 ' + p.name + ' CASHT UIT (' + (nC + 1) + '/' + tableN + ') — wint vóór de Dealers · ' + kind + (slipIdx != null ? ' · slip: ' + P(slipIdx).name : '') + '. Free State Zone.');
           G.free = true; G.lock = false; G.heat = 0; G.phase = 'normal'; G.okSetup = null; G.shineBy = null; G.koFsz = { by: pi, turns: 0 }; G.prevActor = pi; G.cur = nextIdx(pi); beginTurn(); return true; }
-        kind = '💰 Alle tafelspelers wonnen vóór de Dealers! · ' + kind; }
+        kind = '💰 ' + p.name + ' WINT vóór de Dealers — inzet ×2 · de rest: minder kaarten dan de Dealer = inzet terug, meer = inzet kwijt · ' + kind; }
     }
     if (G.opts.knockout) { // Knockout Mode: winnaars gaan door en verlaten de ronde; het potje gaat door tot genoeg spelers geplaatst zijn
       G.placed = G.placed || {}; var nPl = Object.keys(G.placed).length, need = Math.min(typeof G.opts.knockout === 'number' ? G.opts.knockout : Math.ceil(G.players.length / 2), G.players.length - 1);
