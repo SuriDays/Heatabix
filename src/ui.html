@@ -939,6 +939,7 @@ setTimeout(done,9000);})();
     <li>🖐 <b>Dief / Dief+ op jezelf (v29q)</b>: je mag ook je eigen kaart stelen — van het speeldeck of je eigen laatste Heat-kaart.</li>
     <li>🛡💥 <b>Shield Setup / Shield Break (v29q)</b>: gooien de buren links én rechts van een speler met Joker Shield of 10 Shield allebei A's, dan breekt de Shield direct.</li>
     <li>🪤 <b>1 trap state tegelijk (v29q)</b>: zolang Blood, Deathzone, Loop of Heaven actief is, kan er geen tweede trapkaart af (opofferen als Joker/A's mag wel).</li>
+    <li>📣 <b>Duidelijker in beeld (v83)</b> — net als bij Last Card Defense verschijnt er een grote melding als iemand «Ik kan niet» zegt (ook als hij de Heat moet pakken), Lucky Hand pakt of een Extra Kaart pakt, met de naam van die speler. 📳 Ben jij aan de beurt, dan trilt je telefoon (Android; op iPhone via een korte tik-trilling waar Safari dat toestaat).</li>
     <li>🎰 <b>HeataCino-inzetten (v82)</b> — inzet per potje van 100 tot 5.000 fiches (100, 250, 500, 1.000, 2.500, 5.000), startfiches van 1.000 tot 100.000. De fiches aan de side-bet-tafel en de limiet per side bet groeien mee met je inzet (Standaard: max 4× de inzet, VIP: max 5× de VIP-inzet). Nepgeld, nooit echt geld.</li>
     <li>🔓 <b>Opofferen = vrij spelen (v81)</b> — wordt een kaart opgeofferd (als A's), dan verdwijnen symbool en cijfer: de volgende speler mag alles spelen (Free State Zone). Dat geldt nu altijd, ook direct na een Heat. Tijdens de Heat zelf blijft het een Heat-verdediging.</li>
     <li>⚡ <b>Blitz (v80)</b> — Blitz mag je nu ook tijdens de Heat gebruiken: je grijpt in met een kaart die de Heat verdedigt, in plaats van de speler die aan de beurt is (niet bij de speler direct na jou, en niet nadat je Lucky Hand gepakt hebt). Heb je Blitz, dan krijg je een kleine knop ⚡ Blitz: uit/aan bij je hand. Pas als je hem aanzet lichten je Blitz-kaarten op en grijp je in met een tik; staat hij uit, dan kun je niet per ongeluk Blitzen.</li>
@@ -1685,7 +1686,13 @@ function fx2(G, me) {
   try { fx3(G, news); } catch (e) {}
   const real = G.pile[G.pile.length - 1]; if (real && real.by != null && real.by !== ME && /speelt|Jump/.test(news)) fxFly(seats[real.by], $('ring').querySelector('.pile'), real.r === 'SP' ? magicColor(real) : '#ffcf4a');
   const B = [[/EXODIA/, '⚡ EXODIA ⚡', '#ffd700'], [/HEATLOOP/, '♾️ HEATLOOP', '#ff7a2a'], [/SHIELD BREAK/, '🛡💥 SHIELD BREAK', '#5ab4ff'], [/«SHIELD!»/, '🛡 SHIELD!', '#5ab4ff'], [/MOPA CHAIN/, '⛓️ MOPA CHAIN', '#c77dff'], [/Heata la Heat/, '♫ HEATA LA HEAT ♫', '#ff5a36'], [/DEADLY SETUP/, '💀 DEADLY SETUP', '#9b5de5'], [/«BLITZ!»|BLITZ —/, '⚡ BLITZ', '#ffe066'], [/FREEZE/i, '❄ FREEZE', '#9be7ff'], [/HEAT ASSIST/, '🤝 HEAT ASSIST', '#ffb347'], [/DIVINE SACRIFICE/, '✨ DIVINE SACRIFICE', '#fff3b0'], [/ONE-CARD SETUP PLAY/, '⚡ ONE-CARD SETUP', '#ffcf4a'], [/HEAT SLIPPING|slipt/, '☄️ SLIP!', '#ff3b3b'], [/LAST CARD DEFENSE/, '🛡 LAST CARD DEFENSE', '#ffd166']];
-  for (const [re, txt, col] of B) if (re.test(news)) { fxBanner(txt, col); if (/FREEZE/i.test(txt)) fxFrost(); if (/SLIP|EXODIA/.test(txt)) fxShake(); break; }
+  let hitB = false; for (const [re, txt, col] of B) if (re.test(news)) { fxBanner(txt, col); if (/FREEZE/i.test(txt)) fxFrost(); if (/SLIP|EXODIA/.test(txt)) fxShake(); hitB = true; break; }
+  { // Ricky 29-12: duidelijk in beeld wie «Ik kan niet» zegt, Lucky Hand of een Extra Kaart pakt (na een andere melding iets later)
+    let m; const bn = (t, c) => hitB ? setTimeout(() => fxBanner(t, c), 1100) : fxBanner(t, c);
+    if ((m = news.match(/(?:^|\| )([^|:«]{1,24}): «Ik kan niet/))) bn('🙅 ' + m[1].trim() + ': IK KAN NIET', '#ff8a5c');
+    else if ((m = news.match(/(?:^|\| )(?:🍀 )?([^|]{1,24}?) pakt (?:een verborgen )?Lucky Hand/))) bn('🍀 ' + m[1].replace(/^🍀\s*/, '').trim() + ': LUCKY HAND', '#7ee07e');
+    else if ((m = news.match(/(?:^|\| )(?:🃏 )?([^|]{1,24}?) pakt (?:na de Heat nog )?een Extra Kaart/))) bn('🃏 ' + m[1].trim() + ': EXTRA KAART', '#7ec8ff');
+  }
 }
 function popSvg(sk, sh, hr, st, mood) {
   const hair = st === 0 ? '<path d="M15 15 Q23 4 31 15 Q31 9 23 8 Q15 9 15 15Z" fill="' + hr + '"/>' : st === 1 ? '<path d="M14.5 17 Q14 6 23 6.5 Q32 6 31.5 17 Q30 11 23 10.5 Q16 11 14.5 17Z" fill="' + hr + '"/>' : st === 2 ? '<circle cx="17" cy="10" r="4" fill="' + hr + '"/><circle cx="23" cy="8" r="4.5" fill="' + hr + '"/><circle cx="29" cy="10" r="4" fill="' + hr + '"/>' : '<path d="M15 13 Q23 3 31 13 L31 11 Q23 1 15 11Z" fill="' + hr + '"/><rect x="14" y="11" width="18" height="3" rx="1.5" fill="' + hr + '"/>';
@@ -4437,7 +4444,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v82';
+const HXV = '29 dec v83';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {

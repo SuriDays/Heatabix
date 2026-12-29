@@ -3,6 +3,14 @@
 // poppetjes aan tafel. Spelregels en kaartfuncties veranderen niet.
 const FXS = { topId: null, hand: null, counts: null, heat: 0, gameT0: null, busy: 0 };
 function fxOk() { try { if (document.hidden) return false; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false; const G = HX.state(); if (!G || (G.opts && G.opts.speed && G.opts.speed < 250)) return false; return !(typeof WATCH !== 'undefined' && WATCH.on && WATCH.loop); } catch (e) { return false; } }
+function fxBuzz() { // 📳 jouw beurt: telefoon laten trillen
+  try { if (localStorage.getItem('hx-buzz') === '0') return; } catch (e) {}
+  try { if (navigator.vibrate && navigator.vibrate([90, 60, 140])) return; } catch (e) {}
+  try { // iPhone (Safari 18+): een schakelaar-checkbox geeft een korte haptische tik
+    let lb = document.getElementById('fxHapL'); if (!lb) { lb = document.createElement('label'); lb.id = 'fxHapL'; lb.style.cssText = 'position:fixed;left:-99px;top:-99px;width:1px;height:1px;overflow:hidden;opacity:0'; lb.innerHTML = '<input type="checkbox" switch>'; document.body.appendChild(lb); }
+    lb.click(); setTimeout(() => lb.click(), 160);
+  } catch (e) {}
+}
 function fxRect(el) { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; }
 function fxSnap() {
   const s = { hand: {}, seats: {}, deck: null };
@@ -41,6 +49,7 @@ function fxAfter(G, s) {
   fxAvatars(G); try { blzBtn(G); } catch (e) {}
   const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
   const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
+  const myT = G.cur === ME && G.winner == null && !(typeof WATCH !== 'undefined' && WATCH.on); if (myT && !FXS.myT && !fresh) fxBuzz(); FXS.myT = myT;
   const ok = fxOk() && !fresh;
   // 1) gespeelde kaart: van hand of stoel naar de stapel
   const top = G.pile && G.pile.length ? G.pile[G.pile.length - 1] : null;
