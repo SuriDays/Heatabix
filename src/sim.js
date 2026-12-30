@@ -22,5 +22,5 @@ for (const m of modes) for (let g = 0; g < N; g++) {
     if (HX.state().winner == null) stuck++;
   } catch (e) { errs++; const k = m.name + ' start: ' + String(e && e.message).slice(0, 90); errMsg[k] = (errMsg[k] || 0) + 1; }
 }
-console.log(JSON.stringify({ games, errs, stuck }));
+console.log(JSON.stringify({ games, errs, stuck, sacBad: globalThis.__sacBad || 0 }));
 if (errs) console.log(errMsg);

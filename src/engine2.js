@@ -3384,7 +3384,12 @@ var HX = (function () {
     return best;
   }
   function threat(pi) { var best = null, n = 99; G.players.forEach(function (p, i) { if (i !== pi && p.hand.length < n) { n = p.hand.length; best = i; } }); return best; }
-  function botChoice(pi, c, was) {
+  // Ricky 30-12: bots offeren NOOIT op als A's als de speler die daarna aan de beurt komt 1 kaart heeft — opoffering = Free State Zone = 90% van de slips
+  function liveNb(pi, d) { var n = G.players.length; for (var k = 1; k < n; k++) { var j = nextIdx(pi, k, d); if (!isOut(j)) return j; } return pi; }
+  function sacFoeOne(pi) { if (P(pi).hand.length <= 1 || G.phase === 'heat' || G.heat > 0) return false; return [1, -1].some(function (d) { var j = liveNb(pi, d); return j !== pi && P(j).hand.length === 1 && !(G.opts.teamMode && teamOf(j) === teamOf(pi)); }); }
+  function sacOnlyBad(pi, c) { if (!isSp(c) || !sacFoeOne(pi) || funcOk(c)) return false; var oo = offerOpts(c); return oo.length > 0 && oo.indexOf('JK') < 0; }
+  function botChoice(pi, c, was) { var bc = botChoice0(pi, c, was); if (bc && bc.how === 'A' && isSp(c) && sacFoeOne(pi)) { var oo2 = offerOpts(c); if (oo2.indexOf('JK') >= 0) bc.how = 'JK'; else if (funcOk(c)) bc.how = 'func'; } return bc; }
+  function botChoice0(pi, c, was) {
     var heat = (was || G.phase) === 'heat', a = {}, me = P(pi), t = pickT(pi);
     if (heat && lvl() === 'legend' && G.srPrev && G.srPrev.to === pi && !isOut(G.srPrev.from) && (c.r === 'A' || isSp(c))) { // Legend: Heatloop terug of tijd terug — stuur de Heat naar wie er het slechtst voor staat
       var snd = G.srPrev.from, tb = nextIdx(pi, 1, -G.dir), sv = function (x) { return (foeOf(pi, x) ? 0 : 50) + P(x).hand.length; };
@@ -3658,7 +3663,7 @@ var HX = (function () {
     if (canExodia(pi, false)) return exodia(pi, false);
     if (canExodia(pi, true)) return exodia(pi, true);
     if (p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP()) knock(pi);
-    var cards = legalCards(pi).filter(function (c) { return !(isSp(c) && c.k === 'op' && (!funcOk(c) || !(G.heat > 0 || P(pi).hand.length === 1 || (G.free && opSpecs(pi, c).length)))); }); // Ricky 12-12: O.P nooit zomaar op het speeldeck // Ricky 11-12: gooi O.P nooit als A of Joker — de grootste verspilling
+    var cards = legalCards(pi).filter(function (c) { return !sacOnlyBad(pi, c); }).filter(function (c) { return !(isSp(c) && c.k === 'op' && (!funcOk(c) || !(G.heat > 0 || P(pi).hand.length === 1 || (G.free && opSpecs(pi, c).length)))); }); // Ricky 12-12: O.P nooit zomaar op het speeldeck // Ricky 11-12: gooi O.P nooit als A of Joker — de grootste verspilling
     if (lvl() === 'easy' && cards.length && G.phase !== 'symbool') { // Makkelijk: speelt een willekeurige kaart die mag (wint wel als het kan)
       var wc = p.hand.length === 1 && cards.find(isWin); var rc = wc || cards[Math.floor(Math.random() * cards.length)];
       if (G.phase === 'heat' && Math.random() < 0.35) return luckyHand(pi, Math.floor(Math.random() * 7));
