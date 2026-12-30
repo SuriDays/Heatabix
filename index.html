@@ -159,7 +159,8 @@ body.heat2 .pile,body.heat3 .pile{filter:drop-shadow(0 0 14px rgba(255,80,20,.8)
 body.heat3 .pile{filter:drop-shadow(0 0 24px rgba(255,30,60,.95))}
 body.fxshake .wrap{animation:fxShake .45s ease-in-out}
 #fx .ember{position:absolute;bottom:-8px;width:5px;height:5px;border-radius:50%;background:#ffb347;box-shadow:0 0 8px 3px rgba(255,90,20,.9);animation:fxEmber linear both}
-#fx .banner{position:absolute;left:50%;top:42%;font:400 44px 'Bebas Neue',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 12px var(--mc),0 0 28px var(--mc),0 0 48px var(--mc);animation:fxBanner 1.9s ease-out both;z-index:3}
+#fx .banner.gone{transition:opacity .2s;opacity:0!important}
+#fx .banner{position:absolute;left:50%;top:36%;max-width:94vw;overflow:hidden;text-overflow:ellipsis;font:400 clamp(30px,9vw,44px) 'Bebas Neue',sans-serif;color:#fff;white-space:nowrap;text-shadow:0 0 12px var(--mc),0 0 28px var(--mc),0 0 48px var(--mc);animation:fxBanner 1.9s ease-out both;z-index:3}
 #fx .frost{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 40%,rgba(150,220,255,.55) 100%);animation:fxFrost 1.4s ease-out both}
 body.menuOpen .wrap,body.menuOpen #wmBox,body.menuOpen #fx,body.menuOpen #fxv,body.menuOpen #hv,body.menuOpen #rotFlash,body.menuOpen #ritual,body.menuOpen #fnBan,body.menuOpen #pzBan,body.menuOpen #chzTag{display:none!important}
 #fx .fly{position:fixed;width:34px;height:48px;border-radius:6px;background:linear-gradient(135deg,#fff,#ffe7b0);box-shadow:0 0 12px var(--mc,#ffcf4a);transition:transform .42s cubic-bezier(.3,.7,.3,1),opacity .42s;z-index:4}
@@ -566,6 +567,11 @@ button{transition:transform .12s ease,filter .15s ease,box-shadow .2s ease,backg
 button:active{transform:scale(.94)}
 .hand .card{transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .18s ease,filter .18s ease}
 @media (hover:hover){.hand .card:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 14px 26px rgba(0,0,0,.45)}}
+
+/* 🃏 3D-kaarten v91: kaarten kantelen onder je vinger, glans loopt mee */
+.hand{perspective:700px}
+.hand .card.tilt{transform:translateY(-12px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.06)!important;transition:transform .06s linear;z-index:5}
+.hand .card.tilt::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.45),rgba(255,255,255,0) 55%);mix-blend-mode:screen}
 </style>
 </head>
 <body>
@@ -962,6 +968,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🎬 <b>FX-regisseur + 3D-kaarten (v91)</b> — grote effecten (banners, O.P Awakening, Divine Stand, Can’t play, Lucky Hand, Extra Card) komen nu na elkaar in beeld en nooit meer over elkaar heen; dubbele worden samengevoegd, max 3 in de wachtrij. De grote tekst staat hoger en past altijd op je scherm. Kaarten in je hand kantelen in 3D onder je vinger, met een glans die meeloopt.</li>
     <li>🎨 <b>Heatabix Art v2 (v90)</b> — nieuwe poppetjes in anime-stijl: zachte vormen met omlijning, cel-shading, grote expressieve ogen met glans, knipperen en blij kijken, wapperende sjerp in je aura-kleur, vloeiend haar (kort, afro, krullen, vlechten, dreads, kaal, lang). Nieuwe wereld-art: asfalt en kinderkopjes, mozaïekplein met vlam-embleem, levende fontein met rimpels, wiegende bomen met bloesem, lantaarns met warm licht, gevels met baksteen, ramen met gordijnen, luifels en neon, stadion met tribunes en schijnwerpers, casino met tapijt en gokkasten, filmisch vignet. Statische lagen worden 1x getekend en daarna gekopieerd, dus de wereld loopt soepeler. Clean HUD: alle menuknoppen achter ☰, extra spelknoppen achter ⋯, en Heatadex-meldingen worden samengevoegd tot één chip.</li>
     <li>🇬🇧 <b>English part 1 (v89)</b> — all menus, buttons and the start screen are now in English: game modes, settings, online, Heat City, scoreboard, shortcuts, character editor and the in-game buttons (Pause, Speed, Show, Give up, Music, Sound, Voice). Next: rules, explanations and tutorial (part 2), then the changelog (part 3).</li>
     <li>🇬🇧 <b>Alles in het Engels, zo simpel mogelijk (v87)</b> — «Can’t play» (was Ik kan niet), Extra Card (was Extra Kaart), «Last Card» (was Laatste kaart), Knock 3x, Take the Heat, 💰 Double Down. Ook de vaste zinnen: No Heat · No Ace · No Stop Heat · No special cards · Can’t play. In beeld: 🙅 CAN’T PLAY en 🃏 EXTRA CARD.</li>
@@ -5322,10 +5329,18 @@ function fxMagic(c, el) {
   if (c.k === 'op') { const r2 = document.createElement('div'); r2.className = 'mring'; r2.style.left = x + 'px'; r2.style.top = y + 'px'; r2.style.setProperty('--mc', '#ff4fd8'); r2.style.animationDelay = '.18s'; fx.appendChild(r2); setTimeout(() => r2.remove(), 1200); }
   const n = c.k === 'op' ? 36 : 20;
   for (let k = 0; k < n; k++) { const sp = document.createElement('i'); sp.className = 'spark'; const a = k / n * Math.PI * 2, d = 60 + Math.random() * 70; sp.style.left = x + 'px'; sp.style.top = y + 'px'; sp.style.setProperty('--dx', Math.cos(a) * d + 'px'); sp.style.setProperty('--dy', Math.sin(a) * d + 'px'); sp.style.setProperty('--mc', k % 3 ? mc : '#ffffff'); sp.style.animationDelay = (Math.random() * .12) + 's'; fx.appendChild(sp); setTimeout(() => sp.remove(), 1100); }
-  const nm = document.createElement('div'); nm.className = 'mname'; nm.textContent = '✦ ' + HX.SPEC[c.k].n + ' ✦'; nm.style.left = x + 'px'; nm.style.top = (r.top - 34) + 'px'; nm.style.setProperty('--mc', mc); fx.appendChild(nm); setTimeout(() => nm.remove(), 1700);
+  if (FXQ.busy || FXQ.q.length) return; const nm = document.createElement('div'); nm.className = 'mname'; nm.textContent = '✦ ' + HX.SPEC[c.k].n + ' ✦'; nm.style.left = x + 'px'; nm.style.top = (r.top - 34) + 'px'; nm.style.setProperty('--mc', mc); fx.appendChild(nm); setTimeout(() => nm.remove(), 1700);
 }
 const FX2 = { on: (() => { try { return localStorage.getItem('hx-fx') !== '0'; } catch (e) { return true; } })(), seen: null, emb: 0, heat: 0 };
-function fxBanner(txt, col) { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'banner'; d.textContent = txt; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); setTimeout(() => d.remove(), 2000); }
+// 🎬 FX-regisseur (Ricky 30-12): grote effecten komen na elkaar, nooit over elkaar heen — max 3 in de wachtrij, dubbele worden samengevoegd
+const FXQ = { q: [], busy: 0, last: '' };
+function fxQueue(run, dur, key) {
+  if (key && (FXQ.q.some(x => x.key === key) || (FXQ.busy && FXQ.last === key))) return;
+  FXQ.q.push({ run, dur, key }); if (FXQ.q.length > 3) FXQ.q.splice(0, FXQ.q.length - 3); fxPump();
+}
+function fxPump() { if (FXQ.busy || !FXQ.q.length) return; const it = FXQ.q.shift(); FXQ.busy = 1; FXQ.last = it.key || ''; try { document.querySelectorAll('#fx .banner').forEach(x => x.classList.add('gone')); it.run(); } catch (e) {} setTimeout(() => { FXQ.busy = 0; FXQ.last = ''; fxPump(); }, it.dur); }
+function fxBanner(txt, col) { if (!FX2.on) return; fxQueue(() => fxBanner0(txt, col), 1250, 'b:' + txt); }
+function fxBanner0(txt, col) { const d = document.createElement('div'); d.className = 'banner'; d.textContent = txt; d.style.setProperty('--mc', col || '#ffcf4a'); $('fx').appendChild(d); setTimeout(() => d.remove(), 2000); }
 function fxShake() { if (!FX2.on || !SHAKE.on) return; document.body.classList.remove('fxshake'); void document.body.offsetWidth; document.body.classList.add('fxshake'); setTimeout(() => document.body.classList.remove('fxshake'), 500); }
 function fxFrost() { if (!FX2.on) return; const d = document.createElement('div'); d.className = 'frost'; $('fx').appendChild(d); setTimeout(() => d.remove(), 1500); }
 function fxEmbers(n) { if (!FX2.on) return; for (let k = 0; k < n; k++) { const e = document.createElement('i'); e.className = 'ember'; e.style.left = (10 + Math.random() * 80) + 'vw'; e.style.setProperty('--ex', (Math.random() * 120 - 60) + 'px'); e.style.animationDuration = (2.2 + Math.random() * 2) + 's'; e.style.animationDelay = (Math.random() * .8) + 's'; $('fx').appendChild(e); setTimeout(() => e.remove(), 5200); } }
@@ -6395,7 +6410,8 @@ function ghDrag(b) {
 }
 // 👑 O.P Awakening & 🙌 Divine Stand: grote animatie + eigen geluid (Ricky 18-12)
 const BFX = { seen: null };
-function bigFx(kind, t, sub) {
+function bigFx(kind, t, sub) { fxQueue(() => bigFx0(kind, t, sub), kind === 'div' ? 2900 : 2500, 'big:' + kind + t); }
+function bigFx0(kind, t, sub) {
   try { document.querySelectorAll('.bigFx').forEach(x => x.remove()); const d = document.createElement('div'); d.className = 'bigFx ' + kind;
     d.innerHTML = '<div style="position:relative;text-align:center">' + (kind === 'awk' ? '<div class="crown">👑</div>' : '<div class="halo">😇</div>') + '<div class="bfT">' + esc(t) + '</div>' + (sub ? '<div class="bfS" style="color:' + (kind === 'awk' ? '#ffc9c9' : '#5a3d00') + '">' + esc(sub) + '</div>' : '') + '</div>';
     if (kind === 'div') for (let i = 0; i < 12; i++) { const f = document.createElement('span'); f.className = 'feather'; f.textContent = i % 3 ? '🪶' : '✨'; f.style.left = (5 + Math.random() * 90) + '%'; f.style.animationDelay = (Math.random() * 1.2) + 's'; d.appendChild(f); }
@@ -8356,7 +8372,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '30 dec v90';
+const HXV = '30 dec v91';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -9998,6 +10014,9 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { const hd = $('hand'); let cur = null; const off = () => { if (cur) { cur.classList.remove('tilt'); cur = null; } };
+    const mv = ev => { const p = ev.touches ? ev.touches[0] : ev, el = document.elementFromPoint(p.clientX, p.clientY), cd = el && el.closest && el.closest('#hand .card'); if (cd !== cur) { off(); cur = cd; if (cd) cd.classList.add('tilt'); } if (!cd) return; const r = cd.getBoundingClientRect(), x = (p.clientX - r.left) / r.width, y = (p.clientY - r.top) / r.height; cd.style.setProperty('--ry', ((x - 0.5) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--rx', ((0.5 - y) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); cd.style.setProperty('--gy', (y * 100).toFixed(0) + '%'); };
+    hd.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' || ev.buttons) mv(ev); }, { passive: true }); hd.addEventListener('touchmove', mv, { passive: true }); ['pointerleave', 'pointerup', 'touchend', 'touchcancel'].forEach(t => hd.addEventListener(t, off, { passive: true })); } catch (e) {}
   try { const tp = document.querySelector('.wrap>.top'); $('bMenu2').onclick = ev => { ev.stopPropagation(); tp.classList.toggle('open'); }; tp.querySelector('.acts').addEventListener('click', () => setTimeout(() => tp.classList.remove('open'), 60)); document.addEventListener('click', ev => { if (!tp.contains(ev.target)) tp.classList.remove('open'); }); $('bMore').onclick = () => { const m = document.querySelector('.me'); m.classList.toggle('more'); $('bMore').textContent = m.classList.contains('more') ? '✕' : '⋯'; }; } catch (e) {}
   try { $('bDbl').onclick = () => { if (A.casDouble(ME) !== false) { try { emoShow('💰 Double Down', 'je inzet is verdubbeld'); } catch (e) {} } }; } catch (e) {}
   try { $('bBlitz').onclick = () => { BLZ.on = !BLZ.on; try { emoShow('⚡ Blitz', BLZ.on ? 'aan — tik een oplichtende kaart om in te grijpen' : 'uit'); } catch (e) {} render(); }; } catch (e) {}
