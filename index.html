@@ -607,7 +607,7 @@ setTimeout(done,9000);})();
 <div id="avEd"><div class="avIn"><div><canvas id="avCv" width="240" height="300"></canvas></div><div><h2>Create your character</h2><p class="sub">This is how you walk through Heatabix and how others see you at the table.</p>
 <label for="avName">Name above your head</label><input id="avName" maxlength="14" placeholder="Your name" autocomplete="nickname">
 <label>Skin colour</label><div class="row" id="avSkin"></div><label>Hair</label><div class="row" id="avHair"></div><label>Hair colour</label><div class="row" id="avHairC"></div>
-<label>Outfit</label><div class="row" id="avTop"></div><label>Outfit colour</label><div class="row" id="avTopC"></div><label>Trousers</label><div class="row" id="avPants"></div><label>Shoes</label><div class="row" id="avShoes"></div><label>Accessory</label><div class="row" id="avAcc"></div>
+<label>Outfit</label><div class="row" id="avTop"></div><label>Outfit colour</label><div class="row" id="avTopC"></div><label>Trousers</label><div class="row" id="avPants"></div><label>Shoes</label><div class="row" id="avShoes"></div><label>Accessory</label><div class="row" id="avAcc"></div><label>Element</label><div class="row" id="avEl"></div>
 <div class="acts"><button id="avOk" class="go">🚶 Enter the world</button><button id="avRnd">🎲 Random</button><button id="avSkip">Cancel</button></div></div></div></div>
 <div class="wrap">
   <div class="top">
@@ -968,6 +968,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🌀 <b>Elemental Aura (v91)</b> — kies bij je personage een element: 🔥 Fire (vonken stijgen op), 💧 Water (druppels met rimpels), 🌿 Earth (blaadjes dwarrelen), 🌪 Air (windwervels om je heen). Je aura, je sjerp en je Aura Burst krijgen de kleur en stijl van je element. Ook de andere poppetjes in de wereld hebben een element. Online zien vrienden jouw element.</li>
     <li>🎬 <b>FX-regisseur + 3D-kaarten (v91)</b> — grote effecten (banners, O.P Awakening, Divine Stand, Can’t play, Lucky Hand, Extra Card) komen nu na elkaar in beeld en nooit meer over elkaar heen; dubbele worden samengevoegd, max 3 in de wachtrij. De grote tekst staat hoger en past altijd op je scherm. Kaarten in je hand kantelen in 3D onder je vinger, met een glans die meeloopt.</li>
     <li>🎨 <b>Heatabix Art v2 (v90)</b> — nieuwe poppetjes in anime-stijl: zachte vormen met omlijning, cel-shading, grote expressieve ogen met glans, knipperen en blij kijken, wapperende sjerp in je aura-kleur, vloeiend haar (kort, afro, krullen, vlechten, dreads, kaal, lang). Nieuwe wereld-art: asfalt en kinderkopjes, mozaïekplein met vlam-embleem, levende fontein met rimpels, wiegende bomen met bloesem, lantaarns met warm licht, gevels met baksteen, ramen met gordijnen, luifels en neon, stadion met tribunes en schijnwerpers, casino met tapijt en gokkasten, filmisch vignet. Statische lagen worden 1x getekend en daarna gekopieerd, dus de wereld loopt soepeler. Clean HUD: alle menuknoppen achter ☰, extra spelknoppen achter ⋯, en Heatadex-meldingen worden samengevoegd tot één chip.</li>
     <li>🇬🇧 <b>English part 1 (v89)</b> — all menus, buttons and the start screen are now in English: game modes, settings, online, Heat City, scoreboard, shortcuts, character editor and the in-game buttons (Pause, Speed, Show, Give up, Music, Sound, Voice). Next: rules, explanations and tutorial (part 2), then the changelog (part 3).</li>
@@ -9236,7 +9237,7 @@ function makeP2P() {
 // ===================== 🚶 HEATABIX LIVING WORLD (Ricky 29-12) =====================
 // Je komt als eigen poppetje in de wereld, loopt door ruimtes, gaat aan tafel zitten en speelt.
 // Bovenop de bestaande game: setup, Heat City en het kaartspel blijven gewoon werken.
-const AVD = { skin: 2, hair: 'kort', hairC: 0, top: 'hoodie', topC: 0, pants: 1, shoes: 0, acc: 'geen' };
+const AVD = { skin: 2, hair: 'kort', hairC: 0, top: 'hoodie', topC: 0, pants: 1, shoes: 0, acc: 'geen', el: 'vuur' };
 const AV_SKIN = ['#f6d3b3', '#e8b48f', '#c98d62', '#a86b43', '#7d4a2b', '#55311c'];
 const AV_HAIRC = ['#1b1210', '#4a2a17', '#8a5a2b', '#d9b26a', '#b8341f', '#e8e8e8', '#3a7bd5', '#ff4fa0'];
 const AV_COL = ['#c4161c', '#ffd166', '#1f9d55', '#2f6fd6', '#7b3fd6', '#111111', '#f2f2f2', '#ff7a2a'];
@@ -9244,6 +9245,9 @@ const AV_PANTS = ['#1c1c1c', '#2b3a55', '#5a4630', '#3d3d3d', '#7a1d22', '#e9e2c
 const AV_SHOES = ['#f2f2f2', '#111111', '#c4161c', '#ffd166'];
 const AV_HAIR = [['kort', 'Short'], ['afro', 'Afro'], ['krullen', 'Curls'], ['vlechten', 'Braids'], ['dreads', 'Dreads'], ['kaal', 'Bald'], ['lang', 'Long']];
 const AV_TOP = [['hoodie', 'Hoodie'], ['jersey', 'Jersey #4'], ['pak', 'Suit'], ['trainingspak', 'Tracksuit'], ['tshirt', 'T-shirt']];
+const AV_EL = [['vuur', '🔥 Fire', '#ff7a2a'], ['water', '💧 Water', '#4fc3ff'], ['aarde', '🌿 Earth', '#7bd36a'], ['lucht', '🌪 Air', '#dff1ff']];
+function elOf(e) { const a = e && e.av; if (a && a.el) return a.el; return AV_EL[Math.floor(Math.abs(((e && e.seed) || String((e && e.name) || '').length) * 7)) % 4][0]; }
+function elCol(e) { const x = AV_EL.find(z => z[0] === elOf(e)); return x ? x[2] : '#ffd166'; }
 const AV_ACC = [['geen', 'None'], ['pet', 'Cap'], ['hoed', 'Dealer hat'], ['bril', 'Sunglasses'], ['koptelefoon', 'Headphones'], ['kroon', 'Crown']];
 const MANA = { v: 60, max: 100 }; try { MANA.v = Math.max(0, Math.min(100, +localStorage.getItem('hx-mana') || 60)); } catch (e) {}
 const WD = { parts: [], orbs: [], motes: [], on: false, av: null, scene: null, raf: 0, last: 0, t: 0, cam: { x: 0, y: 0, z: 1 }, camT: null, P: null, npcs: [], fade: 0, fadeTo: null, busy: false, tapT: 0, keys: {}, toast: null, seatInfo: null, inGame: false };
@@ -9411,7 +9415,7 @@ const AVIMG = {}; // klein portret voor aan tafel (gecachet per naam)
 
 
 // ---------- ✨ MAGIE: mana, aura, deeltjes (Ricky 29-12) ----------
-function auraCol(e) { if (e === WD.P) { try { const t = tierOf(XP.d.bxp); if (t && t[2]) return t[2]; } catch (x) {} return '#ffd166'; } return e.dealer ? '#ffd166' : (AV_COL[e.av.topC] || '#c084fc'); }
+function auraCol(e) { if (e && !e.dealer && e.av) return elCol(e); if (e === WD.P) { try { const t = tierOf(XP.d.bxp); if (t && t[2]) return t[2]; } catch (x) {} return '#ffd166'; } return e.dealer ? '#ffd166' : (AV_COL[e.av.topC] || '#c084fc'); }
 function hexA(c, a) { if (c[0] !== '#') return c; const n = parseInt(c.length === 4 ? c.slice(1).split('').map(x => x + x).join('') : c.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
 function drawAura(c, e, t) {
   const me = e === WD.P, col = auraCol(e), s = me ? 1 : 0.55, pul = 0.75 + Math.sin(t * 2.4 + (e.seed || 0)) * 0.25, y0 = e.y - (e.sitK || 0) * 9;
@@ -9435,9 +9439,18 @@ function magicStep(dt) {
   MANA.v = Math.min(MANA.max, MANA.v + dt * 1.5);
   WD.motes.forEach(m => { m.y -= m.sp * dt; m.x += Math.sin(WD.t + m.ph) * 6 * dt; if (m.y < 0) { m.y = S.h; m.x = Math.random() * S.w; } });
   WD.orbs.forEach(o => { if (o.off > 0) { o.off -= dt; return; } if (Math.hypot(P.x - o.x, P.y - o.y) < 26) { o.off = 25; MANA.v = Math.min(MANA.max, MANA.v + 15); burst(o.x, o.y - 14, '#7ee0ff', 22, 110); ring(o.x, o.y - 10, '#7ee0ff', 60); wToast('✨ +15 mana'); manaSave(); } });
-  WD.parts = WD.parts.filter(q => { q.t += dt; if (!q.ring) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 40 * dt; q.vx *= 0.98; } return q.t < q.life; });
-  if (Math.random() < dt * 6 && P) { const col = auraCol(P); WD.parts.push({ x: P.x + (Math.random() - 0.5) * 26, y: P.y - Math.random() * 40, vx: 0, vy: -24 - Math.random() * 20, life: 1 + Math.random(), t: 0, col, r: 1.2 + Math.random() * 1.4 }); }
+  WD.parts = WD.parts.filter(q => { q.t += dt; if (q.kind === 'wind') { q.an += dt * 5; q.cy += q.vy * dt; q.x = q.cx + Math.cos(q.an) * q.rad; q.y = q.cy + Math.sin(q.an) * q.rad * 0.4; } else if (!q.ring) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g != null ? q.g : 40) * dt; q.vx *= 0.98; if (q.kind === 'leaf') { q.rot += q.sp * dt; q.vx += Math.sin(WD.t * 3 + q.rot) * 20 * dt; } if (q.kind === 'drop' && q.y >= q.fy) { if (WD.parts.length < 250) WD.parts.push({ ring: true, x: q.x, y: q.fy, t: 0, life: 0.45, col: q.col, max: 12 }); return false; } } return q.t < q.life; });
+  if (P && Math.random() < dt * 9) elPart(P, 1);
+  if (WD.npcs && Math.random() < dt * 3) { const e = WD.npcs[Math.floor(Math.random() * WD.npcs.length)]; if (e && !e.dealer) elPart(e, 0.6); }
   const bar = $('wMana'); if (bar) { bar.style.width = (MANA.v / MANA.max * 100).toFixed(1) + '%'; $('wManaT').textContent = Math.floor(MANA.v) + ' / ' + MANA.max; $('wSpell').disabled = MANA.v < 40; }
+}
+// 🌀 Elemental Aura (v91): elk poppetje heeft een element — vuur, water, aarde of lucht — met eigen deeltjes
+function elPart(e, s) {
+  if (WD.parts.length > 240) return; const el = elOf(e), col = elCol(e), x = e.x + (Math.random() - 0.5) * 26 * s, y = e.y - Math.random() * 44;
+  if (el === 'vuur') WD.parts.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -38 - Math.random() * 30, g: -10, life: 0.7 + Math.random() * 0.6, t: 0, col: Math.random() < 0.4 ? '#ffd166' : col, r: 1.4 + Math.random() * 1.8 * s, kind: 'ember' });
+  else if (el === 'water') WD.parts.push({ x, y: e.y - 50 - Math.random() * 10, vx: (Math.random() - 0.5) * 14, vy: 10, g: 140, life: 0.6 + Math.random() * 0.3, t: 0, col, r: 1.6 * s + 0.6, kind: 'drop', fy: e.y });
+  else if (el === 'aarde') WD.parts.push({ x, y: e.y - 46, vx: (Math.random() - 0.5) * 30, vy: 6, g: 10, life: 1.6 + Math.random(), t: 0, col: Math.random() < 0.3 ? '#c9e86a' : col, r: 2.2 * s + 0.8, kind: 'leaf', rot: Math.random() * 7, sp: (Math.random() - 0.5) * 6 });
+  else WD.parts.push({ x: e.x, y: e.y - 24, cx: e.x, cy: e.y - 24, an: Math.random() * 7, rad: 16 + Math.random() * 10, vy: -12, g: 0, life: 1 + Math.random() * 0.5, t: 0, col, r: 1, kind: 'wind' });
 }
 function manaSave() { try { localStorage.setItem('hx-mana', String(Math.round(MANA.v))); } catch (e) {} }
 function drawMagicBack(c, S, t) {
@@ -9458,20 +9471,25 @@ function drawMagicBack(c, S, t) {
 function drawMagicFront(c, S, t) {
   S.doors.forEach((d, i) => { const tx = d.ex != null ? d.ex : d.x + d.w / 2, ty = d.ey != null ? d.ey : d.y - 6, up = d.top !== false && S.id === 'street', y = (up ? ty - 70 : S.id === 'street' ? ty + 60 : ty - 40) + Math.sin(t * 4 + i) * 5; c.fillStyle = 'rgba(255,209,102,.9)'; c.beginPath(); if (up || S.id !== 'street') { c.moveTo(tx - 9, y - 8); c.lineTo(tx + 9, y - 8); c.lineTo(tx, y + 4); } else { c.moveTo(tx - 9, y + 8); c.lineTo(tx + 9, y + 8); c.lineTo(tx, y - 4); } c.fill(); });
   WD.motes.forEach(m => { const a = 0.35 + 0.35 * Math.sin(t * 3 + m.ph); c.fillStyle = hexA(m.col, a); c.beginPath(); c.arc(m.x, m.y, m.r, 0, 7); c.fill(); });
-  WD.parts.forEach(q => { const k = q.t / q.life; if (q.ring) { c.strokeStyle = hexA(q.col, 1 - k); c.lineWidth = 3 * (1 - k) + 1; c.save(); c.translate(q.x, q.y); c.scale(1, 0.45); c.beginPath(); c.arc(0, 0, q.max * k, 0, 7); c.stroke(); c.restore(); return; } c.fillStyle = hexA(q.col, 1 - k); c.beginPath(); c.arc(q.x, q.y, q.r * (1 - k * 0.5), 0, 7); c.fill(); });
+  WD.parts.forEach(q => { const k = q.t / q.life; if (q.ring) { c.strokeStyle = hexA(q.col, 1 - k); c.lineWidth = 3 * (1 - k) + 1; c.save(); c.translate(q.x, q.y); c.scale(1, 0.45); c.beginPath(); c.arc(0, 0, q.max * k, 0, 7); c.stroke(); c.restore(); return; } const al = 1 - k;
+    if (q.kind === 'leaf') { c.save(); c.translate(q.x, q.y); c.rotate(q.rot); c.fillStyle = hexA(q.col, al); c.beginPath(); c.ellipse(0, 0, q.r * 1.6, q.r * 0.7, 0, 0, 7); c.fill(); c.strokeStyle = hexA('#2d5a1e', al * 0.6); c.lineWidth = 0.6; c.beginPath(); c.moveTo(-q.r * 1.4, 0); c.lineTo(q.r * 1.4, 0); c.stroke(); c.restore(); return; }
+    if (q.kind === 'drop') { c.fillStyle = hexA(q.col, al * 0.9); c.beginPath(); c.moveTo(q.x, q.y - q.r * 2.2); c.quadraticCurveTo(q.x + q.r, q.y, q.x, q.y + q.r); c.quadraticCurveTo(q.x - q.r, q.y, q.x, q.y - q.r * 2.2); c.fill(); return; }
+    if (q.kind === 'wind') { c.strokeStyle = hexA(q.col, al * 0.7); c.lineWidth = 1.4; c.lineCap = 'round'; c.beginPath(); c.ellipse(q.cx, q.cy, q.rad, q.rad * 0.4, 0, q.an - 0.9, q.an); c.stroke(); return; }
+    if (q.kind === 'ember') { c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = hexA(q.col, al); c.shadowColor = q.col; c.shadowBlur = 6; c.beginPath(); c.arc(q.x + Math.sin(WD.t * 9 + q.r * 5) * 1.2, q.y, q.r * (1 - k * 0.6), 0, 7); c.fill(); c.restore(); return; }
+    c.fillStyle = hexA(q.col, al); c.beginPath(); c.arc(q.x, q.y, q.r * (1 - k * 0.5), 0, 7); c.fill(); });
 }
 function wSpell() { // 🔮 Aura Burst: kost 40 mana, puur voor de show
   if (MANA.v < 40 || !WD.P) return; MANA.v -= 40; manaSave(); const P = WD.P, col = auraCol(P);
-  P.act = { t0: WD.t }; ring(P.x, P.y - 4, col, 170); ring(P.x, P.y - 4, '#7ee0ff', 120); burst(P.x, P.y - 26, col, 50, 160); burst(P.x, P.y - 26, '#ffffff', 16, 120);
+  P.act = { t0: WD.t }; for (let k = 0; k < 40; k++) { const a0 = WD.parts.length; elPart(P, 1.6); const q = WD.parts[a0]; if (q && q.kind !== 'wind') { const an = Math.random() * 7, v = 60 + Math.random() * 120; q.vx = Math.cos(an) * v; q.vy = Math.sin(an) * v - 40; q.life *= 1.4; } else if (q) q.rad *= 2.5; } ring(P.x, P.y - 4, col, 170); ring(P.x, P.y - 4, '#7ee0ff', 120); burst(P.x, P.y - 26, col, 50, 160); burst(P.x, P.y - 26, '#ffffff', 16, 120);
   WD.npcs.forEach(e => { if (Math.hypot(e.x - P.x, e.y - P.y) < 220) { e.act = { t0: WD.t + Math.random() * 0.3 }; faceTo(e, P.x - e.x, P.y - e.y); } });
-  wToast('🔮 Aura Burst!');
+  wToast({ vuur: '🔥 Fire Burst!', water: '💧 Tidal Burst!', aarde: '🌿 Earth Burst!', lucht: '🌪 Wind Burst!' }[elOf(P)] || '🔮 Aura Burst!');
 }
 
 
 // ---------- 🌍 SAMEN IN ÉÉN WERELD (Ricky 29-12): online spelers als poppetje ----------
-const AVK = ['skin', 'hair', 'hairC', 'top', 'topC', 'pants', 'shoes', 'acc'];
-function avPack(a) { return [a.skin, AV_HAIR.findIndex(x => x[0] === a.hair), a.hairC, AV_TOP.findIndex(x => x[0] === a.top), a.topC, a.pants, a.shoes, AV_ACC.findIndex(x => x[0] === a.acc)]; }
-function avUnpack(v) { if (!Array.isArray(v)) return Object.assign({}, AVD); const g = (arr, i) => (arr[i] || arr[0])[0]; return { skin: +v[0] || 0, hair: g(AV_HAIR, +v[1] || 0), hairC: +v[2] || 0, top: g(AV_TOP, +v[3] || 0), topC: +v[4] || 0, pants: +v[5] || 0, shoes: +v[6] || 0, acc: g(AV_ACC, +v[7] || 0) }; }
+const AVK = ['skin', 'hair', 'hairC', 'top', 'topC', 'pants', 'shoes', 'acc', 'el'];
+function avPack(a) { return [a.skin, AV_HAIR.findIndex(x => x[0] === a.hair), a.hairC, AV_TOP.findIndex(x => x[0] === a.top), a.topC, a.pants, a.shoes, AV_ACC.findIndex(x => x[0] === a.acc), AV_EL.findIndex(x => x[0] === a.el)]; }
+function avUnpack(v) { if (!Array.isArray(v)) return Object.assign({}, AVD); const g = (arr, i) => (arr[i] || arr[0])[0]; return { skin: +v[0] || 0, hair: g(AV_HAIR, +v[1] || 0), hairC: +v[2] || 0, top: g(AV_TOP, +v[3] || 0), topC: +v[4] || 0, pants: +v[5] || 0, shoes: +v[6] || 0, acc: g(AV_ACC, +v[7] || 0), el: v[8] != null && v[8] >= 0 ? g(AV_EL, +v[8]) : undefined }; }
 WD.rem = {}; WD.netT = 0; WD.netLast = null; WD.netBeat = 0;
 function wNetSend(dt) {
   try { if (!PL.on) return; } catch (e) { return; }
@@ -9910,9 +9928,9 @@ function avEdit(first) {
   const nm = $('avName'); nm.value = (localStorage.getItem('hx-myname') || (myName() !== 'Jij' ? myName() : '')) || '';
   const opt = (id, list, key) => { $(id).innerHTML = list.map(([v, l]) => '<button data-k="' + key + '" data-v="' + v + '" class="' + (WD.av[key] === v ? 'on' : '') + '">' + l + '</button>').join(''); };
   const sw = (id, cols, key) => { $(id).innerHTML = cols.map((c, i) => '<button data-k="' + key + '" data-v="' + i + '" class="sw' + (WD.av[key] === i ? ' on' : '') + '" style="background:' + c + '" aria-label="kleur ' + (i + 1) + '"></button>').join(''); };
-  const draw = () => { opt('avHair', AV_HAIR, 'hair'); opt('avTop', AV_TOP, 'top'); opt('avAcc', AV_ACC, 'acc'); sw('avSkin', AV_SKIN, 'skin'); sw('avHairC', AV_HAIRC, 'hairC'); sw('avTopC', AV_COL, 'topC'); sw('avPants', AV_PANTS, 'pants'); sw('avShoes', AV_SHOES, 'shoes'); };
+  const draw = () => { opt('avHair', AV_HAIR, 'hair'); opt('avTop', AV_TOP, 'top'); opt('avAcc', AV_ACC, 'acc'); opt('avEl', AV_EL, 'el'); sw('avSkin', AV_SKIN, 'skin'); sw('avHairC', AV_HAIRC, 'hairC'); sw('avTopC', AV_COL, 'topC'); sw('avPants', AV_PANTS, 'pants'); sw('avShoes', AV_SHOES, 'shoes'); };
   draw();
-  box.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.v; WD.av[k] = isNaN(+v) || ['hair', 'top', 'acc'].indexOf(k) >= 0 ? v : +v; draw(); };
+  box.onclick = e => { const b = e.target.closest('button[data-k]'); if (!b) return; const k = b.dataset.k, v = b.dataset.v; WD.av[k] = isNaN(+v) || ['hair', 'top', 'acc', 'el'].indexOf(k) >= 0 ? v : +v; draw(); };
   const prev = { x: 0, y: 0, dir: 'down', moving: true, phase: 0, seed: 2, av: WD.av, name: '' }; let t = 0, last = 0, spin = 0;
   const loop = ts => { if (!box.classList.contains('show')) return; const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; t += dt; spin += dt; prev.phase += dt * 9; prev.dir = ['down', 'right', 'up', 'left'][Math.floor(spin / 1.6) % 4]; prev.moving = Math.floor(spin / 1.6) % 2 === 1; prev.av = WD.av;
     const cv = $('avCv'), c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height); c.save(); c.translate(cv.width / 2, cv.height - 26); c.scale(3, 3); prev.x = 0; prev.y = 0; drawChar(c, prev, t); c.restore();
