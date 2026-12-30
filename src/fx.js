@@ -71,6 +71,7 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { const tp = document.querySelector('.wrap>.top'); $('bMenu2').onclick = ev => { ev.stopPropagation(); tp.classList.toggle('open'); }; tp.querySelector('.acts').addEventListener('click', () => setTimeout(() => tp.classList.remove('open'), 60)); document.addEventListener('click', ev => { if (!tp.contains(ev.target)) tp.classList.remove('open'); }); $('bMore').onclick = () => { const m = document.querySelector('.me'); m.classList.toggle('more'); $('bMore').textContent = m.classList.contains('more') ? '✕' : '⋯'; }; } catch (e) {}
   try { $('bDbl').onclick = () => { if (A.casDouble(ME) !== false) { try { emoShow('💰 Double Down', 'je inzet is verdubbeld'); } catch (e) {} } }; } catch (e) {}
   try { $('bBlitz').onclick = () => { BLZ.on = !BLZ.on; try { emoShow('⚡ Blitz', BLZ.on ? 'aan — tik een oplichtende kaart om in te grijpen' : 'uit'); } catch (e) {} render(); }; } catch (e) {}
   try { const r0 = render; render = function () { let s = null; try { s = fxSnap(); } catch (e) {} const out = r0.apply(this, arguments); try { fxAfter(HX.state(), s || {}); } catch (e) { console.log('fx', e); } return out; }; } catch (e) { console.log('fxInit', e); }

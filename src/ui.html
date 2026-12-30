@@ -310,8 +310,8 @@ button.klopNow{animation:klopP .9s infinite;border-color:#ffd166!important;box-s
 .dexI.tO{border-color:#fff;box-shadow:0 0 14px #ffd166}.dexI.tS{border-color:#ffd166}.dexI.tA{border-color:#ff9f1c}.dexI.tB{border-color:#4cc9f0}
 .dexI.shake{animation:dexSh .4s}
 @keyframes dexIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}@keyframes dexSh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.dexT{position:fixed;left:50%;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,#2a0a3e,#5a1a6e);border:2px solid #c77dff;box-shadow:0 8px 30px #c77dff88;color:#fff;animation:dexTin .45s cubic-bezier(.2,1.4,.4,1) both;cursor:pointer}
-.dexT span{font-size:26px}.dexT b{display:block;font-size:13px}.dexT small{font-size:12px;opacity:.9}.dexT.out{transition:.5s;opacity:0;transform:translate(-50%,20px)}
+.dexT{position:fixed;left:10px;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:scale(.82);transform-origin:bottom left;z-index:120;display:flex;gap:10px;align-items:center;padding:8px 14px;border-radius:14px;background:linear-gradient(90deg,#2a0a3e,#5a1a6e);border:2px solid #c77dff;box-shadow:0 8px 30px #c77dff88;color:#fff;animation:dexTin .45s cubic-bezier(.2,1.4,.4,1) both;cursor:pointer}
+.dexT span{font-size:26px}.dexT b{display:block;font-size:13px}.dexT small{font-size:12px;opacity:.9}.dexT.out{transition:.5s;opacity:0;transform:scale(.82) translateY(20px)}
 @keyframes dexTin{from{opacity:0;transform:translate(-50%,30px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
 #dpBox .box{background:radial-gradient(120% 80% at 50% 0%,#0b3a2e,#06140f 70%);border-color:#14a37f}
 .dpGoal{margin:10px 0;padding:10px;border-radius:12px;background:#ffffff12;font-size:14px}.dpStat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0;text-align:center}.dpStat div{background:#0005;border-radius:12px;padding:8px 4px}.dpStat b{display:block;font-size:22px}.dpStat small{font-size:11px;opacity:.85}
@@ -550,6 +550,22 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 #avEd .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}#avEd .acts button{padding:12px 16px;font-size:15px;border-radius:12px;font-weight:800}
 #bStand{background:linear-gradient(90deg,#1f6f45,#2f7d4c);color:#fff}
 .fxRise{animation:fxRise .9s cubic-bezier(.2,.8,.2,1)}@keyframes fxRise{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+
+/* ✨ Clean HUD v90 (Ricky 30-12): minder knoppen in beeld, alles één tik weg, zachte bewegingen */
+.wrap>.top{position:sticky;top:0;z-index:60;align-items:center;flex-wrap:nowrap;padding:6px 10px;margin:0 -4px 6px;background:linear-gradient(180deg,rgba(26,6,10,.92),rgba(26,6,10,.72));backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:0 0 18px 18px;border-bottom:1px solid rgba(255,209,102,.25)}
+.wrap>.top h1{font-size:22px;margin:0;line-height:1.1}.wrap>.top p{display:none}
+.hx2menu{font-size:22px;min-width:46px;padding:6px 10px;border-radius:14px}
+.wrap>.top .acts{display:none;position:absolute;right:8px;top:calc(100% + 6px);width:min(92vw,430px);grid-template-columns:repeat(3,1fr);gap:7px;padding:12px;background:rgba(28,8,12,.97);border:1px solid rgba(255,209,102,.45);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.6);transform-origin:top right}
+.wrap>.top.open .acts{display:grid;animation:hx2pop .22s cubic-bezier(.2,1.4,.4,1)}
+.wrap>.top .acts button{margin:0;width:100%;font-size:14px;padding:9px 6px}
+@keyframes hx2pop{from{opacity:0;transform:scale(.85) translateY(-8px)}to{opacity:1;transform:none}}
+.me .acts #bHist,.me .acts #bPause,.me .acts #bTempo,.me .acts #bNoJump,.me .acts #bShow,.me .acts #bGiveUp{display:none}
+.me.more .acts #bHist,.me.more .acts #bPause,.me.more .acts #bTempo,.me.more .acts #bNoJump,.me.more .acts #bShow,.me.more .acts #bGiveUp{display:inline-block;animation:hx2pop .2s ease-out}
+.hx2more{font-size:20px;min-width:44px;font-weight:900}
+button{transition:transform .12s ease,filter .15s ease,box-shadow .2s ease,background .2s ease}
+button:active{transform:scale(.94)}
+.hand .card{transition:transform .18s cubic-bezier(.2,1.2,.4,1),box-shadow .18s ease,filter .18s ease}
+@media (hover:hover){.hand .card:hover{transform:translateY(-10px) rotate(-1deg);box-shadow:0 14px 26px rgba(0,0,0,.45)}}
 </style>
 </head>
 <body>
@@ -590,7 +606,7 @@ setTimeout(done,9000);})();
 <div class="wrap">
   <div class="top">
     <div><h1>Heatabix — Testgame</h1><p>First Edition to Phase 5 · 7 maindecks · up to 10 players</p></div>
-    <div class="acts"><button id="bStand" hidden title="Stand up and go back into the world">🚶 Stand up</button><button id="bProf" title="My player profile">👤 Profile</button><button id="bDex" title="Heatadex — all cards">📖 Heatadex</button><button id="bZoek" title="Card library — all cards with all data, also for physical play">📚 Cards</button><button id="bRules">Rules</button><button id="bKeys" title="Shortcuts (?)">⌨️</button><button id="bTV" title="Big screen / TV mode (Shift+T)">📺</button><button id="bLogo" title="Own logos per card">🎨</button><button id="bWM" title="Win meter on/off (Shift+W)">📈</button><button id="bNew">New game</button><button id="bScore">📊 Points</button><button id="bHV" title="HeatVision on/off">👁 HeatVision</button><button id="bMusic" title="Music on/off">🔇 Music</button><button id="bSfx" title="Sound effects on/off">🔈 Sound</button><button id="bVoice" title="Play with your voice (Bixster)">🎙 Voice</button><button id="bTalk" title="Talk to the whole table (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Vote</button></div>
+    <button id="bMenu2" class="hx2menu" aria-label="Menu">☰</button><div class="acts"><button id="bStand" hidden title="Stand up and go back into the world">🚶 Stand up</button><button id="bProf" title="My player profile">👤 Profile</button><button id="bDex" title="Heatadex — all cards">📖 Heatadex</button><button id="bZoek" title="Card library — all cards with all data, also for physical play">📚 Cards</button><button id="bRules">Rules</button><button id="bKeys" title="Shortcuts (?)">⌨️</button><button id="bTV" title="Big screen / TV mode (Shift+T)">📺</button><button id="bLogo" title="Own logos per card">🎨</button><button id="bWM" title="Win meter on/off (Shift+W)">📈</button><button id="bNew">New game</button><button id="bScore">📊 Points</button><button id="bHV" title="HeatVision on/off">👁 HeatVision</button><button id="bMusic" title="Music on/off">🔇 Music</button><button id="bSfx" title="Sound effects on/off">🔈 Sound</button><button id="bVoice" title="Play with your voice (Bixster)">🎙 Voice</button><button id="bTalk" title="Talk to the whole table (online)" hidden>🔊 Voice-chat</button><button id="bVote" hidden>🗳 Vote</button></div>
   </div>
   <div id="stateBar" aria-live="polite"></div>
   <div class="bar" id="bar"><span class="big" id="status">—</span><span class="hint" id="sub"></span></div>
@@ -606,7 +622,7 @@ setTimeout(done,9000);})();
     <div class="hand" id="hand"></div>
     <div class="acts">
       <button id="bDbl" hidden title="Double Down: double your stake (once per game)">💰 Double Down</button><button id="bBlitz" hidden title="Turn Blitz on or off">⚡ Blitz: off</button><button id="bKnock">Knock 3x · «Last Card»</button>
-      <button id="bCannot">Can’t play</button>
+      <button id="bCannot">Can’t play</button><button id="bMore" class="hx2more" title="More buttons">⋯</button>
       <button id="bHist" title="Game History on/off — which cards have been played">📜 History</button>
       <button id="bPause" title="Pause: 20 seconds of stillness to read back">⏸ Pause</button>
       <button id="bTempo" title="Adjust the bots' speed during the game">🐢 Speed</button>
@@ -946,6 +962,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🎨 <b>Heatabix Art v2 (v90)</b> — nieuwe poppetjes in anime-stijl: zachte vormen met omlijning, cel-shading, grote expressieve ogen met glans, knipperen en blij kijken, wapperende sjerp in je aura-kleur, vloeiend haar (kort, afro, krullen, vlechten, dreads, kaal, lang). Nieuwe wereld-art: asfalt en kinderkopjes, mozaïekplein met vlam-embleem, levende fontein met rimpels, wiegende bomen met bloesem, lantaarns met warm licht, gevels met baksteen, ramen met gordijnen, luifels en neon, stadion met tribunes en schijnwerpers, casino met tapijt en gokkasten, filmisch vignet. Statische lagen worden 1x getekend en daarna gekopieerd, dus de wereld loopt soepeler. Clean HUD: alle menuknoppen achter ☰, extra spelknoppen achter ⋯, en Heatadex-meldingen worden samengevoegd tot één chip.</li>
     <li>🇬🇧 <b>English part 1 (v89)</b> — all menus, buttons and the start screen are now in English: game modes, settings, online, Heat City, scoreboard, shortcuts, character editor and the in-game buttons (Pause, Speed, Show, Give up, Music, Sound, Voice). Next: rules, explanations and tutorial (part 2), then the changelog (part 3).</li>
     <li>🇬🇧 <b>Alles in het Engels, zo simpel mogelijk (v87)</b> — «Can’t play» (was Ik kan niet), Extra Card (was Extra Kaart), «Last Card» (was Laatste kaart), Knock 3x, Take the Heat, 💰 Double Down. Ook de vaste zinnen: No Heat · No Ace · No Stop Heat · No special cards · Can’t play. In beeld: 🙅 CAN’T PLAY en 🃏 EXTRA CARD.</li>
     <li>🪙 <b>Geldbalk in HeataCino (v86)</b> — tijdens het potje staat bovenaan hoeveel fiches je hebt, je inzet, wat je wint als je wint, en of je nu je inzet terugkrijgt of kwijt bent (jouw kaarten tegen de Dealer met de minste kaarten). Na het potje: precies wat je terugkreeg.</li>
@@ -4543,7 +4560,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '29 dec v89';
+const HXV = '30 dec v90';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4997,11 +5014,11 @@ function dexSee(G) {
   if (!nw.length) return; try { localStorage.setItem('hx-dex', JSON.stringify(DEX.seen)); } catch (e) {}
   if (Object.keys(DEX.seen).length > nw.length) nw.forEach(k => dexToast(k)); // niet bij de allereerste keer (dan zou alles tegelijk komen)
 }
-function dexToast(k) {
-  const n = Object.keys(DEX.seen).length, tot = dexKeys().length, d = document.createElement('div'); d.className = 'dexT';
-  d.innerHTML = '<span>📖</span><div><b>Nieuw in je Heatadex</b><small>' + esc(dexName(k)) + ' · ⚡' + PW[k][0] + ' · ' + n + '/' + tot + '</small></div>';
-  d.onclick = () => { d.remove(); dexOpen(k); };
-  document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 3200); setTimeout(() => d.remove(), 3800);
+function dexToast(k) { // één compacte melding tegelijk: nieuwe kaarten worden samengevoegd (Clean HUD v90)
+  const n = Object.keys(DEX.seen).length, tot = dexKeys().length; let d = document.querySelector('.dexT:not(.out)');
+  if (d) { d._n = (d._n || 1) + 1; d._k = k; d.querySelector('small').textContent = '+' + d._n + ' new · ' + n + '/' + tot; clearTimeout(d._t1); clearTimeout(d._t2); }
+  else { d = document.createElement('div'); d.className = 'dexT'; d._n = 1; d._k = k; d.innerHTML = '<span>📖</span><div><b>New in your Heatadex</b><small>' + esc(dexName(k)) + ' · ' + n + '/' + tot + '</small></div>'; d.onclick = () => { d.remove(); dexOpen(d._k); }; document.body.appendChild(d); }
+  d._t1 = setTimeout(() => d.classList.add('out'), 2600); d._t2 = setTimeout(() => d.remove(), 3200);
 }
 const DEX_CAT = [['c:N', '🂠 Normale kaarten'], ['c:F', '⚙ Functiekaarten'], ['c:S', '✦ Speciale kaarten'], ['c:H', '🔥 Speciale Heatkaarten'], ['c:M', '🌈 Multifunctioneel'], ['c:A', '💠 Ability'], ['c:T', '🪤 Trapkaarten'], ['c:R', '💎 Rare'], ['c:SEL', '🎛 Select Mode'], ['c:HP', '❤ HeatMode']];
 function dexCats(k) { const sp = HX.SPEC[k]; if (!sp) return k === 'N' ? ['c:N'] : ['c:F']; const r = []; if (sp.ab) r.push('c:A'); else if (sp.trap) r.push('c:T'); else if (sp.multi || ['god', 'devil', 'angel', 'demon', 'human', 'animal', 'op'].indexOf(k) >= 0) r.push('c:M'); else if (sp.rare) r.push('c:R'); else if (sp.heat) r.push('c:H'); else r.push('c:S'); if (sp.sel || sp.selhp) r.push('c:SEL'); if (sp.hpOnly || sp.selhp) r.push('c:HP'); return r; }
