@@ -575,6 +575,17 @@ button:active{transform:scale(.94)}
 .hand{perspective:700px}
 .hand .card.tilt{transform:translateY(-12px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.06)!important;transition:transform .06s linear;z-index:5}
 .hand .card.tilt::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,30%),rgba(255,255,255,.45),rgba(255,255,255,0) 55%);mix-blend-mode:screen}
+
+/* 🎰 HeataCino: aantal spelers kiezen (v94) */
+#wCasPick{position:fixed;inset:0;z-index:9800;display:none;align-items:center;justify-content:center;background:rgba(10,0,6,.55);backdrop-filter:blur(4px)}
+#wCasPick.show{display:flex;animation:hx2pop .22s cubic-bezier(.2,1.4,.4,1)}
+#wCasPick .cpIn{width:min(92vw,400px);background:linear-gradient(180deg,#3a0c14,#1c060a);border:2px solid #c9a227;border-radius:20px;padding:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#wCasPick h3{margin:0 0 4px;font:400 28px 'Bebas Neue',Barlow,system-ui;color:#ffd166;letter-spacing:1px}#wCasPick p{margin:0 0 12px;font-size:13px;color:#e8d9b0}
+#wCasPick .cpRow{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:10px}
+#wCasPick .cpRow button{display:flex;flex-direction:column;align-items:center;padding:10px 2px;border-radius:14px;background:radial-gradient(#2d5a2d,#173417);border:2px solid #6b5420;color:#fff}
+#wCasPick .cpRow button b{font-size:24px;color:#ffd166}#wCasPick .cpRow button small{font-size:10px;opacity:.85}
+#wCasPick .cpRow button.on{border-color:#ffd166;box-shadow:0 0 14px rgba(255,209,102,.6)}
+#wCasPick .cpRnd,#wCasPick .cpX{width:100%;margin-top:6px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -971,6 +982,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🎰 <b>HeataCino: kies met hoeveel spelers (v94)</b> — Ricky 31-12: ga je in het casino aan tafel zitten, dan kies je eerst met hoeveel tafelspelers je speelt: 2 t/m 6 (jij meegeteld), of 🎲 Random. De 2 Dealers komen er altijd bij. Je keuze wordt onthouden. Via het menu kies je het aantal nog steeds bij Other players.</li>
     <li>✨ <b>Reactiekaarten gloeien (v93)</b> — Ricky 31-12: zodra een reactiekaart gebruikt kan worden, licht hij roze op in je hand met ⚡ TAP erboven — net als Shine en Blitz. Tik de kaart en hij reageert meteen: Cancel, Thief, Clone, O.P Destroy en hun upgrades in het reactiemoment, plus Freeze en Shield. Kan één kaart op meerdere manieren reageren, dan kies je. De oude knoppen blijven ook werken.</li>
     <li>🤖 <b>Bots offeren niet meer op als A's bij 1 kaart (v92)</b> — Ricky 30-12: een opoffering als A's maakt een Free State Zone. Heeft de speler die daarna aan de beurt komt nog 1 kaart, dan doen bots dit nooit meer: ze spelen de kaart als Joker of met zijn functie, of ze spelen iets anders. Tijdens de Heat blijft een opoffering gewoon een verdediging. Test: 60 potjes, eerst 9 van zulke opofferingen, nu 0.</li>
     <li>🌀 <b>Elemental Aura (v91)</b> — kies bij je personage een element: 🔥 Fire (vonken stijgen op), 💧 Water (druppels met rimpels), 🌿 Earth (blaadjes dwarrelen), 🌪 Air (windwervels om je heen). Je aura, je sjerp en je Aura Burst krijgen de kleur en stijl van je element. Ook de andere poppetjes in de wereld hebben een element. Online zien vrienden jouw element.</li>
@@ -2474,7 +2486,7 @@ $('sGo').onclick = () => {
   help = $('sHelp').checked;
   const fv = +$('sF1').value, many = +$('sMany').value;
   const own = ownNames();
-  let names = BOTS.map((b, i) => own[i] || b).slice(0, n); try { const rn = rosterNames(); if (rn && NET.mode === 'local') names = rn.slice(0, 19); } catch (e) {}
+  let names = BOTS.map((b, i) => own[i] || b).slice(0, n); try { const rn = rosterNames(); if (rn && NET.mode === 'local') names = rn.slice(0, 19); } catch (e) {} try { if (window.__wNames && window.__wNames.length === n) names = window.__wNames.slice(); window.__wNames = null; } catch (e) {} // wereld: dezelfde namen als aan tafel (Dealers als laatste)
   $('sOthers').value = BOTS.map((b, i) => own[i] || b).join(', ');
   opts = { names: [nm].concat(names), jumpIn: $('sJump').checked, softJump: $('sSoft').checked, speed: +$('sSpeed').value, fase1: (fv || $('sSel').checked) ? many : 0, fase: Math.max(1, fv), sel: $('sSel').checked, give: $('sGive').value || undefined };
   modeOpts(opts);
@@ -4598,7 +4610,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '31 dec v93';
+const HXV = '31 dec v94';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {

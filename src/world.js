@@ -643,7 +643,25 @@ function wStadGo() { // Start in het stadion: aan tafel gaan zitten, dan begint 
   $('world').classList.add('show'); WD.on = true; WD.last = 0; if (!WD.raf) WD.raf = requestAnimationFrame(wLoop);
   wSeatBots(T, n); const mine = T.chairs.find(c => c.mine); setTimeout(() => wSit(T, mine, true), 350);
 }
+// 🎰 HeataCino: kies met hoeveel spelers je aan tafel zit (Ricky 31-12) — jij + 1 t/m 5 tafelspelers, de 2 Dealers komen er altijd bij
+function wCasPick(T, ch) {
+  let box = $('wCasPick'); if (!box) { box = document.createElement('div'); box.id = 'wCasPick'; document.body.appendChild(box); }
+  const max = T.chairs.length, last = +(localStorage.getItem('hx-cas-n') || 0);
+  box.innerHTML = '<div class="cpIn"><h3>🎰 How many players?</h3><p>Players at the table (you included). The 2 Dealers always join.</p><div class="cpRow">' + Array.from({ length: max - 1 }, (_, i) => i + 2).map(n => '<button data-n="' + n + '" class="' + (n === last ? 'on' : '') + '"><b>' + n + '</b><small>' + (n === 2 ? 'you + 1' : 'you + ' + (n - 1)) + '</small></button>').join('') + '</div><button data-n="0" class="cpRnd">🎲 Random</button><button class="cpX">Cancel</button></div>';
+  box.classList.add('show');
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) { if (e.target === box) { box.classList.remove('show'); WD.busy = false; } return; } box.classList.remove('show'); if (b.classList.contains('cpX')) { WD.busy = false; return; }
+    let n = +b.dataset.n; if (!n) n = 2 + Math.floor(Math.random() * (max - 1)); try { localStorage.setItem('hx-cas-n', String(+b.dataset.n || last || 0)); } catch (x) {}
+    wCasSeat(T, ch, n - 1); setTimeout(() => wSit(T, ch, true), 350); };
+}
+function wCasSeat(T, ch, nb) {
+  WD.npcs = WD.npcs.filter(e => e.chair == null || T.chairs.indexOf(e.chair) < 0); T.chairs.forEach(c => { if (c.occ !== (WD.P && WD.P.name)) c.occ = null; });
+  const dn = T.dealerNames || []; let names = BOTS.map((b, i) => ownNames()[i] || b); try { const rn = rosterNames(); if (rn) names = rn; } catch (e) {}
+  names = names.filter(x => dn.indexOf(x) < 0 && x !== (WD.P && WD.P.name));
+  const free = T.chairs.filter(c => c !== ch); T.botNames = names.slice(0, Math.min(nb, free.length));
+  T.botNames.forEach((nm, i) => { const c = free[i], e = mkEnt(nm, avOf(nm), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = nm; WD.npcs.push(e); burst(c.x, c.y - 20, '#ff4fa0', 10, 60); });
+}
 function wSit(T, ch, go) {
+  if (T.kind === 'casino' && !go && !WD.inGame) { if (ch.occ && ch.occ !== WD.P.name) { wToast('🪑 This seat is taken by ' + ch.occ); return; } return wCasPick(T, ch); }
   if (T.kind === 'stadium' && !go && !WD.inGame) { if (ch.occ && ch.occ !== WD.P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; } return wStadMenu(); }
   const P = WD.P;
   if (ch.occ && ch.occ !== P.name) { wToast('🪑 Deze stoel is bezet door ' + ch.occ); return; }
@@ -665,6 +683,7 @@ function wStartGame(T) {
     const md = $('sMode'); if (T.kind === 'casino') md.value = 'heatacino'; else if (md.value === 'heatacino') md.value = md.options[0].value; md.dispatchEvent(new Event('change'));
     ['sTour', 'sOly', 'sWatch', 'sRitual'].forEach(id => { if ($(id)) $(id).checked = false; });
     if (T.kind === 'casino' && $('sCasTrn')) $('sCasTrn').value = '';
+    window.__wNames = T.kind === 'casino' ? (T.botNames || []).concat(T.dealerNames || []) : null;
   } catch (e) { console.log('wStart', e); }
   WD.inGame = true; WD.seatAt = { scene: WD.scene.id, table: T.id };
   const box = $('world'); box.classList.add('toGame');
@@ -722,4 +741,4 @@ const AVIMG_ME = { k: null };
     if (!skip) setTimeout(() => { try { if (document.getElementById('tvMenu') && !document.getElementById('tvMenu').hidden) return; wShow(false); } catch (e) { console.log('world', e); } }, 400);
   } catch (e) { console.log('wInit', e); }
 })();
-try { window.__drawChar = drawChar; window.__WD = WD; window.__wGo = id => { const d = WD.scene.doors.find(q => q.id === id); if (d) goTo(WD.P, d.ex != null ? d.ex : d.x + d.w / 2, d.ey != null ? d.ey : d.y - 6, true, () => { WD.P.doorTo = d; }); }; } catch (e) {}
+try { window.__drawChar = drawChar; window.__wSit = wSit; window.__WD = WD; window.__wGo = id => { const d = WD.scene.doors.find(q => q.id === id); if (d) goTo(WD.P, d.ex != null ? d.ex : d.x + d.w / 2, d.ey != null ? d.ey : d.y - 6, true, () => { WD.P.doorTo = d; }); }; } catch (e) {}
