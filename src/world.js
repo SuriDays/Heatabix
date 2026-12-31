@@ -646,12 +646,19 @@ function wStadGo() { // Start in het stadion: aan tafel gaan zitten, dan begint 
 // 🎰 HeataCino: kies met hoeveel spelers je aan tafel zit (Ricky 31-12) — jij + 1 t/m 5 tafelspelers, de 2 Dealers komen er altijd bij
 function wCasPick(T, ch) {
   let box = $('wCasPick'); if (!box) { box = document.createElement('div'); box.id = 'wCasPick'; document.body.appendChild(box); }
-  const max = T.chairs.length, last = +(localStorage.getItem('hx-cas-n') || 0);
-  box.innerHTML = '<div class="cpIn"><h3>🎰 How many players?</h3><p>Players at the table (you included). The 2 Dealers always join.</p><div class="cpRow">' + Array.from({ length: max - 1 }, (_, i) => i + 2).map(n => '<button data-n="' + n + '" class="' + (n === last ? 'on' : '') + '"><b>' + n + '</b><small>' + (n === 2 ? 'you + 1' : 'you + ' + (n - 1)) + '</small></button>').join('') + '</div><button data-n="0" class="cpRnd">🎲 Random</button><button class="cpX">Cancel</button></div>';
+  const max = 18, last = +(localStorage.getItem('hx-cas-n') || 0); // Ricky 31-12: tot 20 man, net als normaal (18 tafelspelers + 2 Dealers)
+  box.innerHTML = '<div class="cpIn"><h3>🎰 How many players?</h3><p>Players at the table (you included). The 2 Dealers always join — max 20 in total, just like normal.</p><div class="cpRow">' + Array.from({ length: max - 1 }, (_, i) => i + 2).map(n => '<button data-n="' + n + '" class="' + (n === last ? 'on' : '') + '"><b>' + n + '</b><small>' + (n + 2) + ' total' + '</small></button>').join('') + '</div><button data-n="0" class="cpRnd">🎲 Random</button><button class="cpX">Cancel</button></div>';
   box.classList.add('show');
   box.onclick = e => { const b = e.target.closest('button'); if (!b) { if (e.target === box) { box.classList.remove('show'); WD.busy = false; } return; } box.classList.remove('show'); if (b.classList.contains('cpX')) { WD.busy = false; return; }
     let n = +b.dataset.n; if (!n) n = 2 + Math.floor(Math.random() * (max - 1)); try { localStorage.setItem('hx-cas-n', String(+b.dataset.n || last || 0)); } catch (x) {}
-    wCasSeat(T, ch, n - 1); setTimeout(() => wSit(T, ch, true), 350); };
+    const oldCh = T.chairs; WD.npcs = WD.npcs.filter(e => !e.chair || oldCh.indexOf(e.chair) < 0); T.chairs = casChairs(T, n); const mine = T.chairs.find(c => c.mine); wCasSeat(T, mine, n - 1); setTimeout(() => wSit(T, mine, true), 350); };
+}
+function casChairs(T, n) { // stoelen in een boog rond de tafel; de Dealers zitten bovenaan, jij onderaan in het midden
+  const cx = T.x + T.w / 2, cy = T.y + T.h / 2, rx = T.w / 2 + 34 + Math.max(0, n - 8) * 3, ry = T.h / 2 + 30 + Math.max(0, n - 8) * 2, a0 = -0.55, a1 = Math.PI + 0.55, out = [];
+  const mineI = Math.floor((n - 1) / 2);
+  for (let i = 0; i < n; i++) { const a = n === 1 ? Math.PI / 2 : a1 - (a1 - a0) * (i / (n - 1)), sx = Math.cos(a), sy = Math.sin(a);
+    out.push({ x: Math.round(cx + sx * rx), y: Math.round(cy + sy * ry), face: sy > 0.55 ? 'up' : sx > 0 ? 'left' : 'right', mine: i === mineI }); }
+  return out;
 }
 function wCasSeat(T, ch, nb) {
   WD.npcs = WD.npcs.filter(e => e.chair == null || T.chairs.indexOf(e.chair) < 0); T.chairs.forEach(c => { if (c.occ !== (WD.P && WD.P.name)) c.occ = null; });
