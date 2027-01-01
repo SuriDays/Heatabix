@@ -1952,6 +1952,7 @@ var HX = (function () {
   function reWindow(c) { return isEnder(c) && (G.reWin || G.phase === 'heat'); }
   function reactable(c) { if (reWindow(c)) return true; if (G && isSp(c) && c.k === 'op' && !G.heat && G.players.some(function (q, i) { return i !== G.cur && hasAb(i, 'blitz'); })) return true; if (G && G.opts.opMode && isSp(c) && c.k === 'op') return true; if ((isSp(c) ? c.k !== 'opdestroy' : (c.r === 'JK' || c.r === '2' || G.phase === 'heat')) && G && [nextIdx(G.cur, 1), nextIdx(G.cur, -1)].some(function (i) { return P(i).hand.some(function (x) { return isSp(x) && x.k === 'opdestroy'; }); })) return true; if (isSp(c)) return ['op', 'royalq', 'royal10', 'omni', 'echo', 'overheat', 'stopheat', 'cancel', 'dief', 'cloon', 'cancelp', 'diefp', 'cloonp', 'weerkaats', 'resetheat'].indexOf(c.k) < 0 && !SPEC[c.k].ab; return FUNC_R.indexOf(c.r) >= 0; }
   function targetsMe(ri, c, ans) {
+    if (isSp(c) && c.k === 'superreset') return !!ans && (!ans.how || ans.how === 'func') && Array.isArray(ans.srList) && ans.srList.indexOf('all') < 0 && ans.srList.map(Number).indexOf(ri) >= 0; // Ricky 01-01: Weerkaats ook tegen Super Reset (als jij gekozen bent)
     if (!isSp(c) || !ans || (ans.how && ans.how !== 'func') || TARGETED.indexOf(c.k) < 0) return false;
     if (c.k === 'devil' && ['onekaart', 'supersnitch'].indexOf(ans.f) < 0) return false;
     if (c.k === 'demon' && ['s10shift', 's10sniper'].indexOf(ans.f) < 0) return false;
@@ -1998,7 +1999,8 @@ var HX = (function () {
     if (has('angel') && clonable) out.push(['cloonplus', has('angel').id, 'Angel: Cloon+']);
     if (has('weerkaats') && targetsMe(ri, c, ans)) {
       var ht = HEAT_TARGET.indexOf(c.k) >= 0;
-      others(ri, ht).forEach(function (x) { if (x[0] !== ri && !invis(x[0])) out.push(['weerkaats', has('weerkaats').id, 'Weerkaats → ' + P(x[0]).name, x[0]]); });
+      var srIn = isSp(c) && c.k === 'superreset' && ans && Array.isArray(ans.srList) ? ans.srList.map(Number) : null;
+      others(ri, ht).forEach(function (x) { if (x[0] !== ri && !invis(x[0]) && !(srIn && srIn.indexOf(x[0]) >= 0)) out.push(['weerkaats', has('weerkaats').id, 'Weerkaats → ' + P(x[0]).name, x[0]]); });
     }
     return out;
   }
@@ -2114,7 +2116,8 @@ var HX = (function () {
     if (kind === 'weerkaats') {
       G.pile.splice(G.pile.length - 1, 0, card);
       var nt = opt[3];
-      if (eff.ans.target === ri) eff.ans.target = nt; else eff.ans.target2 = nt;
+      if (isSp(eff.c) && eff.c.k === 'superreset' && Array.isArray(eff.ans.srList)) eff.ans.srList = eff.ans.srList.map(function (v) { return +v === ri ? nt : v; });
+      else if (eff.ans.target === ri) eff.ans.target = nt; else eff.ans.target2 = nt;
       say('↪ ' + r.name + ' speelt WEERKAATS: het effect van ' + name(eff.c) + ' gaat naar ' + P(nt).name + '.');
       return resolve(eff);
     }

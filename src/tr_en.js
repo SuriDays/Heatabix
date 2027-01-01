@@ -3,6 +3,8 @@
 const TREN = [
   // ---- hele zinnen (meest voorkomend eerst) ----
   [/ABILITY SACRIFICE — (.+?) offert zijn geactiveerde (.+?) op als (Joker|Ace)\. De Ability is weg\./, 'ABILITY SACRIFICE — $1 sacrifices their activated $2 as a $3. The Ability is gone.'],
+  [/^↪ (.+?) speelt WEERKAATS: het effect van (.+?) gaat naar (.+?)\.$/, '↪ $1 plays REFLECT: the effect of $2 goes to $3.'],
+  [/^Super Reset: (.+?) terug naar 7 kaarten/, 'Super Reset: $1 back to 7 cards'],
   // v104 — tweede ronde hele zinnen (gemeten in 140 botpotjes)
   [/^JUMP IN! (.+?) speelt ook (.+?) — de rotatie gaat verder vanaf (.+?)\.$/, 'JUMP IN! $1 also plays $2 — the rotation continues from $3.'],
   [/^JUMP IN! (.+?) speelt ook (.+?) — op zichzelf\.$/, 'JUMP IN! $1 also plays $2 — on themselves.'],
