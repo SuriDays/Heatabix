@@ -628,6 +628,14 @@ body.t3on #ring .seat{background:rgba(20,8,12,.72);backdrop-filter:blur(3px)}
 #wxSig b{position:absolute;left:0;right:0;top:12%;text-align:center;font:900 clamp(34px,10vw,78px) Barlow,system-ui;color:#ffd166;text-shadow:0 0 24px #ff7a2a,0 4px 0 #5a1a00;animation:wxPop .6s cubic-bezier(.2,1.6,.4,1)}#wxSig small{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font:600 12px Barlow,system-ui}
 @keyframes wxPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 #askT{white-space:pre-line}
+
+/* 🧠 meer diepte (v105) */
+#dpMis,#dpTrk{position:fixed;left:6px;z-index:16;background:rgba(15,5,20,.86);border:1px solid #ffd16666;border-radius:12px;color:#fff;font:600 11px Barlow,system-ui;padding:5px 9px;max-width:60vw;box-shadow:0 4px 14px #0008}
+#dpMis{top:96px;cursor:pointer}#dpMis span,#dpTrk span{display:block;color:#ffe9a8;font-weight:500}#dpMis:not(.open) span{display:none}#dpMis:not(.open)::after{content:' ▸';opacity:.6}
+#dpTrk{top:136px;border-color:#7ee0ff66}
+body:has(.over.show) #dpMis,body:has(.over.show) #dpTrk,body.prestart #dpMis,body.prestart #dpTrk{visibility:hidden}
+#dpEnd{margin:6px 0;padding:6px 10px;border-radius:10px;background:#ffffff0f;border:1px solid #ffd16644;font-size:14px;line-height:1.45;text-align:left}
+#dpLoBox .dpLoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:46vh;overflow:auto}#dpLoBox .dpLoGrid button{padding:6px;border-radius:10px;font:700 12px Barlow,system-ui;text-align:left}#dpLoBox .dpLoGrid button small{display:block;opacity:.65;font-size:9.5px;font-weight:500}#dpLoBox .dpLoGrid button.on{background:linear-gradient(90deg,#a0431a,#ff7a2a);color:#fff;border-color:#ffd166}
 </style>
 </head>
 <body>
@@ -1024,6 +1032,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🧠 <b>Meer diepte (v105)</b> — Ricky 01-01: 🎯 geheime missie per potje (tik op het chipje; gehaald = +10 seizoenspunten) · 🧠 elke bot heeft een vaste speelstijl (🔥 Aggressor, 🛡 Careful, 💰 Greedy, 🎭 Bluffer) — na 3 potjes tegen een bot zie je zijn stijl in het spelverloop · 🧮 kaartteller (☰ → Tracker on/off): hoeveel Jokers, Aces, 2's en speciale kaarten deze kaartenronde gespeeld zijn · 🃏 Loadout: kies 3 speciale kaarten uit je verzameling — 1 zit bij de start in je hand, 2 in de maindecks; bots nemen hun eigen 3 mee · 🏆 seizoensranglijst per maand (Spark → Flame → Blaze → Inferno → Meltdown → Heatabix) · ⚔ rivalen: de game onthoudt tegen wie je het vaakst speelt en verliest, met eigen teksten · 📖 Story Mode: na hoofdstuk 4 kies je Stadium Crew of HeataCino Crew — dat verandert je tegenstanders en het einde · 👑 eigen legendes: Exodia-winst, winst met 50+ Heat, 5 winsten op rij of Inferno-rang → jouw gouden standbeeld in de Hall of Legends. Alle punten en drempels zijn voorstel.</li>
     <li>🇬🇧 <b>English part 3b (v104)</b> — two more translation rounds for the game log: measured in 140 bot games (27,700 lines), Dutch left went from 5.2% to 0.1%. Also fixed: Jump In, rotation switch, Ace Sacrifice, Sniper, abilities («I activate …»), Expose, Freeze, Clone+, Heatloop, Poison, Blood, Wall, Dealer wins.</li>
     <li>🇬🇧 <b>English part 3 (v103)</b> — the game log is now shown in English (plays, takes, Heat, Lucky Hand, Can’t play, Jump In, Bound/Free State, Shield, Last Card Defense …). Inside the engine it stays Dutch, so sounds, banners and the tutorial keep working. Rare messages can still contain a Dutch word here and there.</li>
     <li>🃏 <b>–10: kaarten op het speeldeck (v102)</b> — Ricky 01-01: alle normale kaarten die je met –10 weggooit (ook die je daarna trekt) komen in willekeurige volgorde óp het speeldeck, met de –10 eronder. Er ligt dus altijd een symboolgebonden kaart bovenop; de volgende speler volgt die kaart.</li>
@@ -2164,7 +2173,7 @@ var HX = (function () {
   // Bot-niveau: 'easy' (Makkelijk), 'normal' (Normaal), 'legend' (Legend — speelt met de Heataskills)
   function lvl() { return (G && G.opts && G.opts.lvl) || 'normal'; }
   function knockP() { return lvl() === 'easy' ? 0.75 : lvl() === 'legend' ? 1 : 0.92; }
-  function botKnock(pi) { var p = P(pi); if (p.bot && p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP()) knock(pi); } // Onzichtbaar: hoeft niet te kloppen (Cold Win)
+  function botKnock(pi) { var p = P(pi); if (p.bot && p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP() * (styleOf(pi) === 'bluff' ? 0.88 : 1)) knock(pi); } // Onzichtbaar: hoeft niet te kloppen (Cold Win)
 
   // ---------- kaart spelen ----------
   // 🤖 Eigen bots (Ricky 15-12): elke bot met een eigen geheugen leert van wat hij ziet — van jou (gewicht 1) en van de andere spelers aan tafel (gewicht 0,5)
@@ -4757,7 +4766,17 @@ var HX = (function () {
   var TAC = { cheapHeat: false, dumpFirst: false, suitKeep: false };
   function tac(pi, k) { var t = G.opts.tacOn; if (t) return !!(t[pi] && t[pi][k]); return !!TAC[k]; }
   function deadAfter(pi, c) { if (G.opts.abOff && G.opts.abOff[pi]) return false; /* alleen voor A/B-tests */ var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
-  function score(pi, c) {
+  // 🧠 Bot-speelstijlen (v105, Ricky 01-01 — voorstel): elke bot heeft een vaste stijl die je kunt leren herkennen
+  var STYLE_FIX = { Yeto: 'bluff', Mopa: 'greedy', Vekk: 'aggro', Boesko: 'careful', Busko: 'careful', Jerra: 'aggro', Foega: 'careful' }, STYLES = ['aggro', 'careful', 'greedy', 'bluff'];
+  function styleOf(pi) { var p = P(pi); if (!p || !p.bot) return null; if (p.style) return p.style; var n = String(p.name).replace(/^\S*🎩\s*/, '').trim(); if (STYLE_FIX[n]) return (p.style = STYLE_FIX[n]); var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return (p.style = STYLES[h % 4]); }
+  var DEF_K = ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'jverz', 'jshield', 's10verz', 's10shield', 'weerkaats'];
+  function score(pi, c) { var s = score0(pi, c); if (Math.abs(s) >= 100 || lvl() === 'easy') return s; var st = styleOf(pi), left = P(pi).hand.length;
+    if (st === 'aggro') { if (isHeatBasic(c) || (isSp(c) && SPEC[c.k] && SPEC[c.k].heat)) s += 18; } // Aanvaller: start graag Heat
+    else if (st === 'careful') { if (!G.heat && isHeatBasic(c)) s -= 12; if (c.r === 'A' || (isSp(c) && DEF_K.indexOf(c.k) >= 0)) s -= 12; } // Voorzichtig: bewaart zijn verdediging
+    else if (st === 'greedy') { if (isSp(c) && left > 3) s -= 18; } // Gierig: houdt speciale kaarten vast
+    else if (st === 'bluff') { if (left <= 3 && !isSp(c)) s += 6; } // Bluffer: rent op het einde af
+    return s; }
+  function score0(pi, c) {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
     if (G.sc === pi && (G.scPlays || 0) < 2 && left === 1) return -500; // Super Combo: niet uitgaan vóór set 3 (overtreding)
     if (left === 1) return isWin(c) ? 100 : 1;
@@ -4896,7 +4915,7 @@ var HX = (function () {
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
     if (casDblOk(pi) && p.hand.length <= 3 && Math.random() < (lvl() === 'legend' ? 0.6 : 0.3)) casDouble(pi); // bots verdubbelen als ze dicht bij winnen zitten
-    if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
+    if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < (styleOf(pi) === 'bluff' ? 0.22 : 0.08)) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
     if (canDivine(pi).length && p.hand.length <= 6 && Math.random() < 0.5) return divine(pi, canDivine(pi)[0]);
     if (abCancelOpts(pi).length && abCancelBot(pi)) return true;
     if (canExodia(pi, false)) return exodia(pi, false);
@@ -5013,6 +5032,7 @@ var HX = (function () {
   }
 
   return {
+    styleOf: function (i) { return G ? styleOf(i) : null; }, SPEC: SPEC,
     talk: talk, TALK: TALK, casDouble: casDouble, casDblOk: casDblOk,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },
@@ -5915,6 +5935,7 @@ function showEnd(G) {
   if ($('endBox').dataset.shown === String(G.seqEnd)) return;
   G.seqEnd = G.seqEnd || Date.now(); $('endBox').dataset.shown = String(G.seqEnd);
   try { window.__wxEnd && window.__wxEnd(G, ME, WATCH.on); } catch (e) {}
+  setTimeout(() => { try { dpEnd(G); } catch (e) {} }, 0);
   const w = G.players[G.winner];
   $('endT').textContent = (G.winner === ME ? 'Gewonnen!' : w.name + ' wint') + (G.result.hp ? ' · ❤ ' + G.result.pts + ' HP' : ' · +' + G.result.pts);
   const ms = G.result.ms || 0, mm = Math.floor(ms / 60000), ss = Math.round(ms / 1000) % 60, per = G.result.turns ? Math.round(ms / 1000 / G.result.turns) : 0;
@@ -6347,7 +6368,7 @@ function start(keepScore) {
   try { teamFix(opts); } catch (e) {}
   try { delete opts.learn; if ($('sLearn').checked && NET.mode === 'local' && !WATCH.on) opts.learn = LEARN; } catch (e) {}
   try { rbAttach(opts); } catch (e) {}
-  HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { casStart(HX.state()); } catch (e) {} try { poolArm(); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
+  HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { dpStart(HX.state(), opts); } catch (e) {} try { casStart(HX.state()); } catch (e) {} try { poolArm(); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
   try { if (TOUR.on && !opts.tiebreak) tourStageShow(); } catch (e) {}
   try { knockRitual('start'); } catch (e) {}
 }
@@ -8484,7 +8505,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '1 jan v104';
+const HXV = '1 jan v105';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -8727,6 +8748,7 @@ function setupFrom(o) {
 function storyPlay(i) {
   const c = STORY[i]; $('storyBox').classList.remove('show');
   $('tutBody').innerHTML = '<div class="hint">Hoofdstuk ' + (i + 1) + ' / ' + STORY.length + ' · tegen ' + esc(c.who) + '</div><h2 style="margin:4px 0 8px;font-size:28px">' + esc(c.t) + '</h2><p style="font-size:16px;line-height:1.45">' + esc(c.intro) + '</p><p class="hint">Doel: win het potje' + (c.o.tour ? ' (het toernooi)' : '') + '. Je leert: ' + esc(c.skill) + '.</p>';
+  if (i >= 4 && STY.d.crew) $('tutBody').innerHTML += '<p class="hint" style="margin-top:8px">' + (STY.d.crew === 'stadium' ? '🏟 You ride with the Stadium Crew — tonight the HeataCino Crew (greedy players and bluffers) sits across from you.' : '🎰 You ride with the HeataCino Crew — tonight the Stadium Crew (aggressors and careful defenders) sits across from you.') + '</p>';
   $('tutPrev').disabled = true; $('tutNext').textContent = '▶ Start hoofdstuk'; $('tutBox').classList.add('show');
   $('tutNext').onclick = () => { $('tutBox').classList.remove('show'); setupFrom(c.o); RIT.skipOnce = !!c.o.tour; $('sGo').click(); STY.cur = i; COACH.on = i < 4; COACH.seen = {}; $('tutNext').onclick = tutNextDefault; };
 }
@@ -8735,6 +8757,8 @@ function storyEnd(G) {
   if (c.o.tour && !(typeof TOUR !== 'undefined' && TOUR.champ)) return; // toernooi: pas klaar als er een kampioen is
   const won = c.o.tour ? (TOUR.champ === G.players[ME].name) : G.winner === ME;
   if (won && STY.d.done.indexOf(i) < 0) { STY.d.done.push(i); try { localStorage.setItem('hx-story', JSON.stringify(STY.d)); } catch (e) {} }
+  if (won && i === 3 && !STY.d.crew) setTimeout(() => { try { dpCrewAsk(); } catch (e) {} }, 1800); // v105: kies je crew
+  if (won && i === STORY.length - 1 && STY.d.crew) setTimeout(() => { try { $('endS').textContent += ' · ' + DP_ENDING[STY.d.crew]; } catch (e) {} }, 50);
   $('endS').textContent += won ? ' · 📖 Hoofdstuk ' + (i + 1) + ' gehaald!' + (i + 1 < STORY.length ? ' Hoofdstuk ' + (i + 2) + ' is vrij.' : ' 🏆 Universal Heat Award!') : ' · 📖 Hoofdstuk ' + (i + 1) + ' nog niet gehaald — probeer opnieuw.';
   STY.cur = null;
 }
@@ -10439,6 +10463,7 @@ function wxLoad(id) {
   if (id === 'street') WD.npcs.forEach((e, i) => { e.role = i < 2 ? 'talk' : i === 2 ? 'visit' : null; e.roleT = 20 + wxRnd(20); e.talkI = i; });
   if (id === 'bijlmer') pool.slice(0, 6).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 230, 470 + (i % 3) * 110); e.wander = true; if (i < 2) { e.role = 'talk'; e.talkI = i; e.roleT = 30; } WD.npcs.push(e); });
   if (id === 'stadium') for (let r = 0; r < 4; r++) for (let k = 0; k < 7 - (r === 3 ? 2 : 0); k++) { const n = pool[(r * 7 + k) % pool.length] || 'Fan', e = mkEnt(n, Object.assign({}, avOf(n), { topC: (r * 3 + k) % 6 }), 140 + k * 105 + (r % 2) * 50, 130 - r * 20); e.h3y = 16 + 28 * r; e.dir = 'down'; e.seed = r * 7 + k; WX.crowd.push(e); }
+  if (id === 'legends') { let my = []; try { my = JSON.parse(localStorage.getItem('hx-mylegends') || '[]'); } catch (e) {} WX.myLeg = my.slice(0, 4).map((l, i) => ({ t: l.t, d: l.d, x: [290, 610, 160, 740][i], y: [560, 560, 620, 620][i] })); WX.myLeg.forEach(l => { const e = mkEnt((WD.P && WD.P.name) || 'You', WD.av, l.x, l.y); e.h3y = 26; e.dir = 'down'; e.tint = '#e9c46a'; e.em = { k: 'pose', perm: true }; WX.statues.push(e); }); }
   if (id === 'legends') WX_LEG.forEach(l => { const e = mkEnt(l.n, avOf(l.n), l.x, l.y); e.h3y = 26; e.dir = 'down'; e.tint = '#d9a93a'; e.em = { k: 'pose', perm: true }; WX.statues.push(e); });
   if (id === 'myhome' || id === 'legends' || id === 'bijlmer') $('wHint').textContent = { myhome: 'Your own home · tap a chair to play at your own table · 🏆 Exodia display left · 📋 Home menu right', legends: 'Tap a statue to read the legend · 📜 Legends Archive in the middle', bijlmer: 'Kraaiennest, Bijlmer — where Heatabix began (2018) · 🚇 Metro to travel' }[id];
   if (['stadium', 'casino', 'bijlmer', 'legends', 'myhome'].indexOf(id) >= 0) wxQ('visit', 1, id);
@@ -10527,6 +10552,7 @@ function wxTap(x, y, sx, sy) {
   if (S.id === 'myhome') { if (near(115, 165, 70)) { walkDo(115, 225, () => ask([{ k: 'a', t: '🏆 Your Exodia display: Stop Heat · Human · Demon · Devil · Angel · God · O.P — the 7 cards of the Heat Exodia Ritual. Win with Exodia and your Signature Move plays.', o: [['ok', '👑 Nice']] }], () => {})); return true; }
     if (near(695, 160, 60)) { walkDo(695, 215, () => { wHide(); cityShow(); cityHome(); }); return true; } }
   if (S.id === 'legends') { for (const l of WX_LEG) if (near(l.x, l.y, 46)) { walkDo(l.x, l.y + 50, () => ask([{ k: 'a', t: '👑 ' + l.t, o: [['ok', '🙏 Respect'], ['arch', '📜 Open the Legends Archive']] }], a => { if (a.a === 'arch') legShow(); })); return true; }
+    for (const l of (WX.myLeg || [])) if (near(l.x, l.y, 46)) { walkDo(l.x, l.y - 50, () => ask([{ k: 'a', t: '★ YOUR LEGEND — ' + l.t + ' (' + l.d + ')\nYour statue stands here forever.', o: [['ok', '👑']] }], () => {})); return true; }
     if (near(450, 440, 50)) { walkDo(450, 490, () => legShow()); return true; } }
   if (S.id === 'bijlmer') { if (near(700, 878, 70)) { wToast('🎨 HEATABIX · SINCE 2018 · BIJLMER'); return true; } if (near(1050, 715, 90)) { P.em = { k: 'cheer', t0: WD.t }; wToast('🏀 Swish!'); return false; } }
   return false;
@@ -10590,6 +10616,7 @@ function wxScene3(R, S, t, glow) { // eigen 3D-decor voor de nieuwe plekken (tru
     h3Draw(R, 'box', M4.trs(S.w / 2, 80, 56, 0, S.w, 160, 112), h3Col('#3a2c08'), { outline: 0.8 }); h3Bill(R, S.w / 2, 178, 60, 400, 62, [1, 1, 1, 1], { tex: w3Sign(R, '👑 HALL OF LEGENDS') });
     for (let x = 90; x < S.w; x += 180) h3Draw(R, 'cyl', M4.trs(x, 80, 118, 0, 12, 160, 12), h3Col('#c9b27a'), { outline: 0.5 });
     WX_LEG.forEach(l => { h3Shadow(R, l.x, l.y, 34); h3Draw(R, 'cyl', M4.trs(l.x, 13, l.y, 0, 30, 26, 24), h3Col('#4a4038'), { outline: 0.7 }); h3Draw(R, 'cyl', M4.trs(l.x, 26.5, l.y, 0, 31, 1.5, 25), h3Col('#c9a227'), { emis: 0.2 }); h3Draw(R, 'box', M4.trs(l.x, 10, l.y + 26, 0, 34, 12, 2), h3Col('#ffd166'), { emis: 0.3 }); h3Bill(R, l.x, 60, l.y, 110, 130, [1, 0.8, 0.35, 0.2 + Math.sin(t * 2 + l.x) * 0.06], { tex: glow, add: true, noDepth: true }); });
+    (WX.myLeg || []).forEach(l => { h3Draw(R, 'cyl', M4.trs(l.x, 13, l.y, 0, 30, 26, 24), h3Col('#5a4a2a'), { outline: 0.7 }); h3Draw(R, 'cyl', M4.trs(l.x, 26.5, l.y, 0, 31, 1.5, 25), h3Col('#ffd166'), { emis: 0.3 }); h3Bill(R, l.x, 60, l.y, 110, 130, [1, 0.85, 0.4, 0.25], { tex: glow, add: true, noDepth: true }); });
     WX.statues.forEach(e => { try { h3Char(R, e, 0); } catch (x) {} });
     [[120, 480], [780, 480]].forEach(([x, z], i) => { h3Draw(R, 'cyl', M4.trs(x, 22, z, 0, 10, 44, 10), h3Col('#2a2418'), { outline: 0.5 }); for (let k = 0; k < 10; k++) { const y = (k * 9 + t * 60) % 40; h3Bill(R, x + Math.sin(t * 7 + k) * 4, 48 + y, z, 14 - y / 4, 18 - y / 3, [1, 0.5 + (k % 2) * 0.3, 0.1, 1 - y / 40], { tex: glow, add: true, noDepth: true }); } });
     h3Draw(R, 'box', M4.trs(450, 20, 440, 0, 56, 40, 36), h3Col('#5a3a22'), { outline: 0.6 }); h3Draw(R, 'box', M4.trs(450, 42, 440, 0, 40, 4, 28), h3Col('#f5ecd0'), { emis: 0.4 }); h3Bill(R, 450, 74, 440, 150, 34, [1, 1, 1, 1], { tex: w3Sign(R, '📜 Archive') });
@@ -10653,7 +10680,7 @@ function wxOverlay(c, W, H) {
   WX.bub.forEach(b => { const e = b.e, [sx, sy] = P3(e.x, e.y, 96 - (e.sitK || 0) * 9), al = Math.min(1, (3.2 - (WD.t - b.t0)) * 2); if (sx < -80 || sx > W + 80 || sy < -40) return; c.globalAlpha = al; c.font = '700 12.5px Barlow, system-ui'; const tw = Math.min(200, c.measureText(b.x).width + 18);
     c.fillStyle = 'rgba(255,255,255,.95)'; rr(c, sx - tw / 2, sy - 34, tw, 24, 12); c.fill(); c.beginPath(); c.moveTo(sx - 5, sy - 10.5); c.lineTo(sx + 5, sy - 10.5); c.lineTo(sx, sy - 3); c.fill(); c.fillStyle = '#1a1014'; c.fillText(b.x, sx, sy - 21.5, 190); c.globalAlpha = 1; });
   const tag = (x, z, h, txt, col) => { const [sx, sy] = P3(x, z, h); if (sx < -60 || sx > W + 60 || sy < -20 || sy > H + 20) return; c.font = '800 11.5px Barlow, system-ui'; const tw = c.measureText(txt).width + 14; c.fillStyle = 'rgba(20,12,4,.82)'; rr(c, sx - tw / 2, sy - 9, tw, 18, 9); c.fill(); c.strokeStyle = col || '#ffd166'; c.lineWidth = 1; c.stroke(); c.fillStyle = col || '#ffd166'; c.fillText(txt, sx, sy + 1); };
-  if (S.id === 'legends') WX_LEG.forEach((l, i) => tag(l.x, l.y + 30, 2, '#' + (i + 1) + ' ' + l.n));
+  if (S.id === 'legends') { WX_LEG.forEach((l, i) => tag(l.x, l.y + 30, 2, '#' + (i + 1) + ' ' + l.n)); (WX.myLeg || []).forEach(l => tag(l.x, l.y + 30, 2, '★ You · ' + l.t, '#7ee0ff')); }
   if (S.id === 'street') { tag(610, 535, 110, '📜 Daily Quest'); }
   if (S.id === 'myhome') tag(115, 165, 104, '🏆 Exodia display');
 }
@@ -10675,6 +10702,150 @@ function wxOverlay(c, W, H) {
   } catch (e) { console.log('wxInit', e); }
 })();
 try { window.__WX = WX; window.__wxSig = wxSig; window.__wxQ = wxQ; window.__wxMetroGo = id => { WD.busy = false; wFade(() => wLoad(id)); }; } catch (e) {}
+// ================= 🧠 MEER DIEPTE (v105, Ricky 01-01: 1·4·5·6·7·8·9·10 "zetten") =================
+// 1 geheime missie · 4 botstijlen (engine) + scouting · 5 kaartteller · 6 loadout (deck bouwen) · 7 seizoensranglijst · 8 rivalen · 9 story-keuzes · 10 eigen legendes
+// Punten, drempels en beloningen zijn voorstel.
+const DPX = { mis: null, t0: null, trk: false, lo: [], loOn: false };
+const dpJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+const dpS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+try { DPX.trk = localStorage.getItem('hx-trk') === '1'; DPX.lo = dpJ('hx-loadout', []); DPX.loOn = localStorage.getItem('hx-lo-on') === '1'; } catch (e) {}
+const dpEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const STYLE_TXT = { aggro: ['🔥 Aggressor', 'starts Heat whenever they can'], careful: ['🛡 Careful', 'saves Aces and Stop Heats for later'], greedy: ['💰 Greedy', 'hoards special cards'], bluff: ['🎭 Bluffer', 'bluffs with shown cards and at Last Card'] };
+
+// ---------- 1 · geheime missie ----------
+const DP_MIS = [
+  { k: 'win', t: 'Win this game', ok: (G, me, L, nm) => G.winner === me },
+  { k: 'slip', t: 'Make {X} slip', ok: (G, me, L, nm, m) => G.result.slip === m.x },
+  { k: 'jump', t: 'Do 2 Jump Ins', ok: (G, me, L, nm) => L.filter(l => l.indexOf('JUMP IN! ' + nm + ' speelt ook') === 0).length >= 2 },
+  { k: 'noheat', t: 'Never take a Heat', ok: (G, me, L, nm) => !L.some(l => l.indexOf(nm + ': «Can’t play» — kan niet verdedigen en pakt de Heat') === 0) },
+  { k: 'spec', t: 'Play 3 special cards', ok: (G, me, L, nm) => L.filter(l => new RegExp('^' + dpEsc(nm) + ' speelt .+✦').test(l)).length >= 3 },
+  { k: 'ace', t: 'Play 3 Aces', ok: (G, me, L, nm) => L.filter(l => new RegExp('^' + dpEsc(nm) + ' speelt A[♥♠♦♣]').test(l)).length >= 3 },
+  { k: 'low', t: 'End with 3 cards or fewer', ok: (G, me) => G.winner === me || G.players[me].hand.length <= 3 },
+  { k: 'joker', t: 'Play 3 Jokers', ok: (G, me, L, nm) => L.filter(l => new RegExp('^' + dpEsc(nm) + ' speelt Joker( ✦)?\\.$').test(l) || l.indexOf(nm + ' speelt Joker.') === 0).length >= 3 }
+];
+function dpMisText(m, G) { return m ? m.t.replace('{X}', G && G.players[m.x] ? G.players[m.x].name : '?') : ''; }
+
+// ---------- start van een potje ----------
+function dpStart(G, opts) {
+  try {
+    if (!G || WATCH.on) { DPX.mis = null; return; } DPX.t0 = G.t0;
+    const foes = G.players.map((p, i) => i).filter(i => i !== ME && !(G.opts.teamMode && HX.teamOf && HX.teamOf(i) === HX.teamOf(ME)));
+    const def = DP_MIS[Math.floor(Math.random() * DP_MIS.length)]; DPX.mis = { k: def.k, t: def.t, x: foes.length ? foes[Math.floor(Math.random() * foes.length)] : null, t0: G.t0 };
+    if (DPX.mis.k === 'slip' && DPX.mis.x == null) DPX.mis = { k: 'win', t: DP_MIS[0].t, t0: G.t0 };
+    const add = t => G.log.unshift(t);
+    // 4 · scouting: na 3 potjes tegen een bot weet je zijn stijl
+    const sc = dpJ('hx-scout', {}); G.players.forEach((p, i) => { if (!p.bot || i === ME) return; const n = p.name; sc[n] = (sc[n] || 0) + 1; const st = HX.styleOf(i); if (st && sc[n] > 3) add('🧠 Scouting: ' + n + ' = ' + STYLE_TXT[st][0] + ' — ' + STYLE_TXT[st][1] + '.'); }); dpS('hx-scout', sc);
+    // 9 · story-crew: de tegenstanders krijgen de stijl van de andere crew
+    if (typeof STY !== 'undefined' && STY.cur != null && STY.cur >= 4 && STY.d.crew) G.players.forEach((p, i) => { if (p.bot && i !== ME) p.style = STY.d.crew === 'stadium' ? (i % 2 ? 'greedy' : 'bluff') : (i % 2 ? 'aggro' : 'careful'); });
+    // 8 · rivaal aan tafel?
+    const rv = dpRival(); if (rv && G.players.some((p, i) => i !== ME && p.name === rv.n)) add('⚔ Your rival ' + rv.n + ' is at the table (you ' + rv.w + ' : ' + rv.l + ' ' + rv.n + ').');
+    // 6 · loadout
+    if (DPX.loOn && DPX.lo.length === 3 && !G.opts.specialMode && !G.opts.heatacino && !G.opts.online && (typeof NET === 'undefined' || NET.mode === 'local')) dpLoadout(G, add);
+    dpMisChip(G);
+  } catch (e) { console.log('dpStart', e); }
+}
+function dpLoadout(G, add) {
+  const find = k => { for (let d = 0; d < G.decks.length; d++) { const i = G.decks[d].findIndex(c => c.r === 'SP' && c.k === k); if (i >= 0) return [d, i]; } return null; };
+  const give = (pi, ks) => { const got = []; ks.forEach((k, j) => { const f = find(k); if (!f) return; const c = G.decks[f[0]].splice(f[1], 1)[0], p = G.players[pi];
+      if (j === 0) { const ni = p.hand.findIndex(x => x.r !== 'SP'); if (ni >= 0) G.decks[f[0]].unshift(p.hand.splice(ni, 1)[0]); p.hand.push(c); } // 1 kaart direct in je hand
+      else { const d = Math.floor(Math.random() * G.decks.length), pos = Math.max(0, G.decks[d].length - 3 - Math.floor(Math.random() * 6)); G.decks[d].splice(pos, 0, c); } // 2 kaarten bovenin de maindecks
+      got.push(HX.SPEC[k] ? HX.SPEC[k].n : k); }); return got; };
+  const mine = DPX.lo.slice().sort(() => Math.random() - 0.5), g = give(ME, mine);
+  const pool = Object.keys(HX.SPEC).filter(k => k !== 'op' && !HX.SPEC[k].trap);
+  G.players.forEach((p, i) => { if (i === ME || !p.bot) return; const ks = pool.slice().sort(() => Math.random() - 0.5).slice(0, 3); give(i, ks); });
+  if (g.length) add('🃏 LOADOUT — your deck: ' + g.join(', ') + '. One is in your hand, the others are in the maindecks. The bots brought their own loadout too.');
+  else add('🃏 LOADOUT — your cards are not in this game mode.');
+}
+function dpMisChip(G) {
+  let el = $('dpMis'); if (!el) { el = document.createElement('div'); el.id = 'dpMis'; document.body.appendChild(el); el.onclick = () => el.classList.toggle('open'); }
+  el.hidden = !DPX.mis; if (DPX.mis) el.innerHTML = '🎯 <b>Secret mission</b><span>' + esc(dpMisText(DPX.mis, G)) + ' · +10 season pts</span>';
+}
+
+// ---------- 5 · kaartteller ----------
+function dpTrack() {
+  let el = $('dpTrk'); const G = HX.state && HX.state();
+  if (!DPX.trk || !G || G.winner != null || (typeof WD !== 'undefined' && WD.on) || WATCH.on) { if (el) el.hidden = true; return; }
+  if (!el) { el = document.createElement('div'); el.id = 'dpTrk'; document.body.appendChild(el); }
+  const L = (typeof PROF !== 'undefined' && PROF.log) || []; let i0 = 0; for (let i = L.length - 1; i >= 0; i--) if (/Kaartenronde \d+|speeldeck geschud/.test(L[i])) { i0 = i; break; }
+  const c = { jk: 0, a: 0, two: 0, sp: 0 }; for (let i = i0; i < L.length; i++) { const l = L[i]; if (!/ speelt /.test(l) || /^JUMP|test een nieuwe zet/.test(l)) { if (/^JUMP IN! .+ speelt ook (A|2)[♥♠♦♣]/.test(l)) { if (/ook A/.test(l)) c.a++; else c.two++; } continue; }
+    if (/ speelt Joker\.$/.test(l)) c.jk++; else if (/ speelt A[♥♠♦♣]/.test(l)) c.a++; else if (/ speelt 2[♥♠♦♣]/.test(l)) c.two++; else if (/✦/.test(l)) c.sp++; }
+  el.hidden = false; el.innerHTML = '🧮 <b>Played this card round</b><span>🃏 Joker ' + c.jk + ' · 🅰 Ace ' + c.a + ' · 2️⃣ ' + c.two + ' · ✦ special ' + c.sp + '</span>';
+}
+setInterval(() => { try { dpTrack(); } catch (e) {} }, 700);
+
+// ---------- 7 · seizoen ----------
+const DP_RANKS = [[0, '✨ Spark', '#ffd166'], [100, '🔥 Flame', '#ff9a3c'], [250, '🌋 Blaze', '#ff6a2a'], [450, '☄️ Inferno', '#ff3b3b'], [700, '💥 Meltdown', '#c04dff'], [1000, '👑 Heatabix', '#4fc3ff']];
+function dpSeasonId() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function dpSeasonName(id) { const [y, m] = id.split('-'); return ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m - 1] + ' ' + y; }
+function dpSeason() { let s = dpJ('hx-season', null); const id = dpSeasonId(); if (!s) s = { id, pts: 0, games: 0, best: 0, past: [] }; if (s.id !== id) { if (s.games) s.past.unshift({ id: s.id, rank: dpRank(s.pts)[1], pts: s.pts }); s = { id, pts: 0, games: 0, best: 0, past: s.past.slice(0, 24) }; } return s; }
+function dpRank(p) { let r = DP_RANKS[0]; DP_RANKS.forEach(x => { if (p >= x[0]) r = x; }); return r; }
+function dpSeasonShow() { const s = dpSeason(), r = dpRank(s.pts), nx = DP_RANKS.find(x => x[0] > s.pts);
+  ask([{ k: 'a', t: '🏆 Season ' + dpSeasonName(s.id) + '\nRank: ' + r[1] + ' · ' + s.pts + ' pts · ' + s.games + ' games' + (nx ? '\nNext: ' + nx[1] + ' at ' + nx[0] + ' pts' : '\nTop rank reached!') + '\n\nPoints (proposal): win +25 · Exodia/HEATABIX win +40 · mission +10 · loss −5 · slip −10.\nRanks: ' + DP_RANKS.map(x => x[1] + ' ' + x[0]).join(' · ') + (s.past.length ? '\n\nPast seasons: ' + s.past.map(p => dpSeasonName(p.id) + ' ' + p.rank).join(' · ') : ''), o: [['ok', '👍']] }], () => {}); }
+
+// ---------- 8 · rivalen ----------
+function dpRival() { const R = dpJ('hx-riv', {}); let best = null; Object.keys(R).forEach(n => { const r = R[n], g = r.w + r.l; if (g < 3 || !r.l) return; const sc = g + r.l * 0.5 + (r.s || 0); if (!best || sc > best.sc) best = { n, w: r.w, l: r.l, s: r.s || 0, sc }; }); return best; }
+const DP_TAUNT = { win: ['{R}: «Again, {M}? Really?»', '{R}: «That one stings.»', '{R}: «Enjoy it while it lasts.»'], lose: ['{R}: «Told you. My table.»', '{R}: «Heata la Heat, {M}!»', '{R}: «See you next round.»'] };
+
+// ---------- 10 · eigen legendes ----------
+function dpLegends() { return dpJ('hx-mylegends', []); }
+function dpLegend(k, t) { const L = dpLegends(); if (L.some(x => x.k === k)) return null; const it = { k, t, d: new Date().toLocaleDateString('nl-NL') }; L.push(it); dpS('hx-mylegends', L); return it; }
+
+// ---------- einde van een potje ----------
+function dpEnd(G) {
+  try {
+    if (!G || WATCH.on || G.winner == null || DPX.endFor === G.t0) return; DPX.endFor = G.t0; const out = [], nm = G.players[ME].name, L = (typeof PROF !== 'undefined' && PROF.log) || [], won = G.winner === ME, kd = String(G.result.kind || '');
+    let pts = 0;
+    // 1 · missie
+    if (DPX.mis && DPX.mis.t0 === G.t0) { const def = DP_MIS.find(d => d.k === DPX.mis.k); let ok = false; try { ok = !!def.ok(G, ME, L, nm, DPX.mis); } catch (e) {} out.push('🎯 Secret mission «' + esc(dpMisText(DPX.mis, G)) + '»: ' + (ok ? '✅ done! +10 pts' : '❌ not this time')); if (ok) pts += 10; }
+    // 7 · seizoen
+    const s = dpSeason(), r0 = dpRank(s.pts); pts += won ? (/EXODIA|HEATABIX/i.test(kd) ? 40 : 25) : G.result.slip === ME ? -10 : -5; s.pts = Math.max(0, s.pts + pts); s.games++; const r1 = dpRank(s.pts); s.best = Math.max(s.best || 0, s.pts); dpS('hx-season', s);
+    out.push('🏆 Season ' + dpSeasonName(s.id) + ': ' + (pts >= 0 ? '+' : '') + pts + ' → ' + s.pts + ' pts · ' + r1[1] + (r1 !== r0 && r1[0] > r0[0] ? ' ⬆ RANK UP!' : ''));
+    // 8 · rivalen
+    const R = dpJ('hx-riv', {}); G.players.forEach((p, i) => { if (i === ME || (G.opts.teamMode && HX.teamOf && HX.teamOf(i) === HX.teamOf(ME))) return; const r = R[p.name] || (R[p.name] = { w: 0, l: 0, s: 0 }); if (won) r.w++; else if (G.winner === i) { r.l++; if (G.result.slip === ME) r.s++; } }); dpS('hx-riv', R);
+    const rv = dpRival(); if (rv && G.players.some((p, i) => i !== ME && p.name === rv.n)) { const ri = G.players.findIndex(p => p.name === rv.n), L2 = won ? DP_TAUNT.win : G.winner === ri ? DP_TAUNT.lose : null; out.push('⚔ Rival ' + esc(rv.n) + ': you ' + rv.w + ' : ' + rv.l + (L2 ? ' · ' + esc(L2[Math.floor(Math.random() * L2.length)].replace('{R}', rv.n).replace('{M}', nm)) : '')); }
+    // 10 · legendes
+    const maxHeat = Math.max(0, ...L.map(l => { const m = /Heat staat op (\d+)|HEAT! (\d+) kaarten/.exec(l); return m ? +(m[1] || m[2]) : 0; }));
+    const newL = [];
+    if (won && /EXODIA/i.test(kd) && !/Mini/i.test(kd)) newL.push(dpLegend('exodia', '🌟 Exodia win'));
+    if (won && maxHeat >= 50) newL.push(dpLegend('heat50', '🔥 Won a game with a ' + maxHeat + ' Heat'));
+    if (won && typeof XP !== 'undefined' && (XP.d.streak || 0) >= 5) newL.push(dpLegend('streak5', '⚡ 5 wins in a row'));
+    if (r1[0] >= 450) newL.push(dpLegend('inferno', '☄️ Reached Inferno rank'));
+    newL.filter(Boolean).forEach(x => out.push('👑 NEW LEGEND: ' + esc(x.t) + ' — your statue now stands in the Hall of Legends!'));
+    // 9 · story: crew kiezen na hoofdstuk 4
+    let box = $('dpEnd'); if (!box) { box = document.createElement('div'); box.id = 'dpEnd'; $('endS').after(box); } box.innerHTML = out.map(x => '<div>' + x + '</div>').join('');
+    if (DPX.mis) { DPX.mis = null; dpMisChip(G); }
+  } catch (e) { console.log('dpEnd', e); }
+}
+function dpCrewAsk() {
+  ask([{ k: 'c', t: '📖 Chapter 4 done — choose your side!\n\n🏟 Stadium Crew: the old guard of Kraaiennest. Honest Heat, loud tables, loyal to the end. You will face the HeataCino Crew: greedy players and bluffers.\n\n🎰 HeataCino Crew: money, style and big risks. You will face the Stadium Crew: aggressors and careful defenders.\n\nYour choice changes your opponents in chapters 5–8 and the ending.', o: [['stadium', '🏟 Stadium Crew'], ['casino', '🎰 HeataCino Crew']] }], a => { STY.d.crew = a.c; try { localStorage.setItem('hx-story', JSON.stringify(STY.d)); } catch (e) {} try { emoShow(a.c === 'stadium' ? '🏟 Stadium Crew' : '🎰 HeataCino Crew', 'Your side is chosen'); } catch (e) {} });
+}
+const DP_ENDING = { stadium: '🏟 STADIUM ENDING — The HeataCino Crew bows. The Stadium lights stay on all night and Kraaiennest chants your name: the table belongs to the people again.', casino: '🎰 HEATACINO ENDING — The Stadium Crew hands over the keys. Under the golden lights of the HeataCino you are the new house: every game in the city now runs through your table.' };
+
+// ---------- 6 · loadout-scherm ----------
+function dpLoadoutShow() {
+  const all = Object.keys(HX.SPEC).filter(k => k !== 'op' && !HX.SPEC[k].trap), seen = all.filter(k => DEX.all || DEX.seen[k] || DEX.seen['SP:' + k] || DEX.seen[HX.SPEC[k].n]), pool = seen.length >= 6 ? seen : all;
+  let pick = DPX.lo.filter(k => pool.indexOf(k) >= 0); let box = $('dpLoBox');
+  if (!box) { box = document.createElement('div'); box.id = 'dpLoBox'; box.className = 'over'; document.body.appendChild(box); }
+  const draw = () => { box.innerHTML = '<div class="box"><h2 style="margin:0">🃏 My Loadout</h2><p class="hint">Choose 3 special cards from your collection (' + pool.length + ' cards' + (pool === all ? ', all unlocked for now' : ' seen in your Heatadex') + '). At the start of a game 1 of them is in your hand and the other 2 are in the maindecks. The bots bring their own 3. Not in Special Mode, HeataCino or online.</p><div class="dpLoGrid">' +
+      pool.map(k => '<button data-k="' + k + '" class="' + (pick.indexOf(k) >= 0 ? 'on' : '') + '">' + esc(HX.SPEC[k].n) + '<small>' + esc(HX.SPEC[k].tag || '') + '</small></button>').join('') + '</div>' +
+      '<label style="display:block;margin:10px 0"><input type="checkbox" id="dpLoOn"' + (DPX.loOn ? ' checked' : '') + '> Use my loadout in games</label><div class="acts"><button class="go" id="dpLoOk">✔ Save (' + pick.length + '/3)</button><button id="dpLoX">Cancel</button></div></div>'; };
+  draw(); box.classList.add('show');
+  box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.k) { const k = b.dataset.k, i = pick.indexOf(k); if (i >= 0) pick.splice(i, 1); else if (pick.length < 3) pick.push(k); else { pick.shift(); pick.push(k); } const on = $('dpLoOn').checked; draw(); $('dpLoOn').checked = on; return; }
+    if (b.id === 'dpLoOk') { if (pick.length !== 3) { try { emoShow('🃏 Loadout', 'Pick exactly 3 cards'); } catch (x) {} return; } DPX.lo = pick.slice(); DPX.loOn = $('dpLoOn').checked; dpS('hx-loadout', DPX.lo); localStorage.setItem('hx-lo-on', DPX.loOn ? '1' : '0'); box.classList.remove('show'); try { emoShow('🃏 Loadout saved', DPX.lo.map(k => HX.SPEC[k].n).join(' · ') + (DPX.loOn ? '' : ' (off)')); } catch (x) {} }
+    if (b.id === 'dpLoX') box.classList.remove('show'); };
+}
+
+// ---------- menu-knoppen ----------
+(function dpInit() {
+  try {
+    const acts = document.querySelector('.wrap>.top .acts'); if (!acts) return;
+    const mk = (txt, title, fn) => { const b = document.createElement('button'); b.textContent = txt; b.title = title; b.onclick = fn; acts.insertBefore(b, $('bNew')); return b; };
+    mk('🏆 Season', 'Season ranking', dpSeasonShow); mk('🃏 Loadout', 'Build your deck: choose 3 special cards', dpLoadoutShow);
+    const tb = mk('', 'Card tracker: how many Jokers, Aces, 2s and specials were played this card round', () => { DPX.trk = !DPX.trk; localStorage.setItem('hx-trk', DPX.trk ? '1' : '0'); lbl(); dpTrack(); }), lbl = () => { tb.textContent = '🧮 Tracker: ' + (DPX.trk ? 'on' : 'off'); }; lbl();
+    mk('⚔ Rivals', 'Your rivals', () => { const R = dpJ('hx-riv', {}), L = Object.keys(R).map(n => [n, R[n]]).sort((a, b) => (b[1].w + b[1].l) - (a[1].w + a[1].l)).slice(0, 8), rv = dpRival(); ask([{ k: 'a', t: '⚔ Rivals' + (rv ? '\nYour rival: ' + rv.n + ' (you ' + rv.w + ' : ' + rv.l + ')' : '\nNo rival yet — play at least 3 games against someone who beat you once.') + (L.length ? '\n\n' + L.map(([n, r]) => n + ': you ' + r.w + ' : ' + r.l + (r.s ? ' · you slipped ' + r.s + '×' : '')).join('\n') : ''), o: [['ok', '👍']] }], () => {}); });
+  } catch (e) { console.log('dpInit', e); }
+})();
+try { window.__dp = { DPX, dpEnd, dpStart, dpRival, dpSeason, dpCrewAsk, dpLoadoutShow }; } catch (e) {}
 // 🇬🇧 English part 3 (v103, Ricky: "Alles moet in het engels") — het spelverloop wordt pas bij het TONEN vertaald.
 // De engine schrijft intern Nederlands (geluiden, banners, tutorial lezen dat), het scherm toont Engels.
 const TREN = [
@@ -10889,7 +11060,7 @@ function fxAfter(G, s) {
 }
 (function fxInit() {
   try { // ✋ Alles verschuifbaar (Ricky 01-01): houd een balk/knop even vast (0,35 s) en sleep hem waar je wilt — onthouden per apparaat
-    const SEL = { fnBan: '#fnBan', ghBox: '#ghBox', meFrom: '#meFrom', emoBar: '#emoBar', rzBox: '#rzBox', casHud: '#casHud', plInv: '#plInv' };
+    const SEL = { fnBan: '#fnBan', ghBox: '#ghBox', meFrom: '#meFrom', emoBar: '#emoBar', rzBox: '#rzBox', casHud: '#casHud', plInv: '#plInv', dpMis: '#dpMis', dpTrk: '#dpTrk' };
     let POS = {}; try { POS = JSON.parse(localStorage.getItem('hx-pos') || '{}') || {}; } catch (e) {}
     const apply = () => Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el && POS[k]) el.style.translate = POS[k][0] + 'px ' + POS[k][1] + 'px'; });
     window.__posApply = apply; window.__posReset = () => { POS = {}; try { localStorage.removeItem('hx-pos'); } catch (e) {} Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el) el.style.translate = ''; }); };

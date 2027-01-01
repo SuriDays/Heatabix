@@ -62,6 +62,7 @@ function wxLoad(id) {
   if (id === 'street') WD.npcs.forEach((e, i) => { e.role = i < 2 ? 'talk' : i === 2 ? 'visit' : null; e.roleT = 20 + wxRnd(20); e.talkI = i; });
   if (id === 'bijlmer') pool.slice(0, 6).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 230, 470 + (i % 3) * 110); e.wander = true; if (i < 2) { e.role = 'talk'; e.talkI = i; e.roleT = 30; } WD.npcs.push(e); });
   if (id === 'stadium') for (let r = 0; r < 4; r++) for (let k = 0; k < 7 - (r === 3 ? 2 : 0); k++) { const n = pool[(r * 7 + k) % pool.length] || 'Fan', e = mkEnt(n, Object.assign({}, avOf(n), { topC: (r * 3 + k) % 6 }), 140 + k * 105 + (r % 2) * 50, 130 - r * 20); e.h3y = 16 + 28 * r; e.dir = 'down'; e.seed = r * 7 + k; WX.crowd.push(e); }
+  if (id === 'legends') { let my = []; try { my = JSON.parse(localStorage.getItem('hx-mylegends') || '[]'); } catch (e) {} WX.myLeg = my.slice(0, 4).map((l, i) => ({ t: l.t, d: l.d, x: [290, 610, 160, 740][i], y: [560, 560, 620, 620][i] })); WX.myLeg.forEach(l => { const e = mkEnt((WD.P && WD.P.name) || 'You', WD.av, l.x, l.y); e.h3y = 26; e.dir = 'down'; e.tint = '#e9c46a'; e.em = { k: 'pose', perm: true }; WX.statues.push(e); }); }
   if (id === 'legends') WX_LEG.forEach(l => { const e = mkEnt(l.n, avOf(l.n), l.x, l.y); e.h3y = 26; e.dir = 'down'; e.tint = '#d9a93a'; e.em = { k: 'pose', perm: true }; WX.statues.push(e); });
   if (id === 'myhome' || id === 'legends' || id === 'bijlmer') $('wHint').textContent = { myhome: 'Your own home · tap a chair to play at your own table · 🏆 Exodia display left · 📋 Home menu right', legends: 'Tap a statue to read the legend · 📜 Legends Archive in the middle', bijlmer: 'Kraaiennest, Bijlmer — where Heatabix began (2018) · 🚇 Metro to travel' }[id];
   if (['stadium', 'casino', 'bijlmer', 'legends', 'myhome'].indexOf(id) >= 0) wxQ('visit', 1, id);
@@ -150,6 +151,7 @@ function wxTap(x, y, sx, sy) {
   if (S.id === 'myhome') { if (near(115, 165, 70)) { walkDo(115, 225, () => ask([{ k: 'a', t: '🏆 Your Exodia display: Stop Heat · Human · Demon · Devil · Angel · God · O.P — the 7 cards of the Heat Exodia Ritual. Win with Exodia and your Signature Move plays.', o: [['ok', '👑 Nice']] }], () => {})); return true; }
     if (near(695, 160, 60)) { walkDo(695, 215, () => { wHide(); cityShow(); cityHome(); }); return true; } }
   if (S.id === 'legends') { for (const l of WX_LEG) if (near(l.x, l.y, 46)) { walkDo(l.x, l.y + 50, () => ask([{ k: 'a', t: '👑 ' + l.t, o: [['ok', '🙏 Respect'], ['arch', '📜 Open the Legends Archive']] }], a => { if (a.a === 'arch') legShow(); })); return true; }
+    for (const l of (WX.myLeg || [])) if (near(l.x, l.y, 46)) { walkDo(l.x, l.y - 50, () => ask([{ k: 'a', t: '★ YOUR LEGEND — ' + l.t + ' (' + l.d + ')\nYour statue stands here forever.', o: [['ok', '👑']] }], () => {})); return true; }
     if (near(450, 440, 50)) { walkDo(450, 490, () => legShow()); return true; } }
   if (S.id === 'bijlmer') { if (near(700, 878, 70)) { wToast('🎨 HEATABIX · SINCE 2018 · BIJLMER'); return true; } if (near(1050, 715, 90)) { P.em = { k: 'cheer', t0: WD.t }; wToast('🏀 Swish!'); return false; } }
   return false;
@@ -213,6 +215,7 @@ function wxScene3(R, S, t, glow) { // eigen 3D-decor voor de nieuwe plekken (tru
     h3Draw(R, 'box', M4.trs(S.w / 2, 80, 56, 0, S.w, 160, 112), h3Col('#3a2c08'), { outline: 0.8 }); h3Bill(R, S.w / 2, 178, 60, 400, 62, [1, 1, 1, 1], { tex: w3Sign(R, '👑 HALL OF LEGENDS') });
     for (let x = 90; x < S.w; x += 180) h3Draw(R, 'cyl', M4.trs(x, 80, 118, 0, 12, 160, 12), h3Col('#c9b27a'), { outline: 0.5 });
     WX_LEG.forEach(l => { h3Shadow(R, l.x, l.y, 34); h3Draw(R, 'cyl', M4.trs(l.x, 13, l.y, 0, 30, 26, 24), h3Col('#4a4038'), { outline: 0.7 }); h3Draw(R, 'cyl', M4.trs(l.x, 26.5, l.y, 0, 31, 1.5, 25), h3Col('#c9a227'), { emis: 0.2 }); h3Draw(R, 'box', M4.trs(l.x, 10, l.y + 26, 0, 34, 12, 2), h3Col('#ffd166'), { emis: 0.3 }); h3Bill(R, l.x, 60, l.y, 110, 130, [1, 0.8, 0.35, 0.2 + Math.sin(t * 2 + l.x) * 0.06], { tex: glow, add: true, noDepth: true }); });
+    (WX.myLeg || []).forEach(l => { h3Draw(R, 'cyl', M4.trs(l.x, 13, l.y, 0, 30, 26, 24), h3Col('#5a4a2a'), { outline: 0.7 }); h3Draw(R, 'cyl', M4.trs(l.x, 26.5, l.y, 0, 31, 1.5, 25), h3Col('#ffd166'), { emis: 0.3 }); h3Bill(R, l.x, 60, l.y, 110, 130, [1, 0.85, 0.4, 0.25], { tex: glow, add: true, noDepth: true }); });
     WX.statues.forEach(e => { try { h3Char(R, e, 0); } catch (x) {} });
     [[120, 480], [780, 480]].forEach(([x, z], i) => { h3Draw(R, 'cyl', M4.trs(x, 22, z, 0, 10, 44, 10), h3Col('#2a2418'), { outline: 0.5 }); for (let k = 0; k < 10; k++) { const y = (k * 9 + t * 60) % 40; h3Bill(R, x + Math.sin(t * 7 + k) * 4, 48 + y, z, 14 - y / 4, 18 - y / 3, [1, 0.5 + (k % 2) * 0.3, 0.1, 1 - y / 40], { tex: glow, add: true, noDepth: true }); } });
     h3Draw(R, 'box', M4.trs(450, 20, 440, 0, 56, 40, 36), h3Col('#5a3a22'), { outline: 0.6 }); h3Draw(R, 'box', M4.trs(450, 42, 440, 0, 40, 4, 28), h3Col('#f5ecd0'), { emis: 0.4 }); h3Bill(R, 450, 74, 440, 150, 34, [1, 1, 1, 1], { tex: w3Sign(R, '📜 Archive') });
@@ -276,7 +279,7 @@ function wxOverlay(c, W, H) {
   WX.bub.forEach(b => { const e = b.e, [sx, sy] = P3(e.x, e.y, 96 - (e.sitK || 0) * 9), al = Math.min(1, (3.2 - (WD.t - b.t0)) * 2); if (sx < -80 || sx > W + 80 || sy < -40) return; c.globalAlpha = al; c.font = '700 12.5px Barlow, system-ui'; const tw = Math.min(200, c.measureText(b.x).width + 18);
     c.fillStyle = 'rgba(255,255,255,.95)'; rr(c, sx - tw / 2, sy - 34, tw, 24, 12); c.fill(); c.beginPath(); c.moveTo(sx - 5, sy - 10.5); c.lineTo(sx + 5, sy - 10.5); c.lineTo(sx, sy - 3); c.fill(); c.fillStyle = '#1a1014'; c.fillText(b.x, sx, sy - 21.5, 190); c.globalAlpha = 1; });
   const tag = (x, z, h, txt, col) => { const [sx, sy] = P3(x, z, h); if (sx < -60 || sx > W + 60 || sy < -20 || sy > H + 20) return; c.font = '800 11.5px Barlow, system-ui'; const tw = c.measureText(txt).width + 14; c.fillStyle = 'rgba(20,12,4,.82)'; rr(c, sx - tw / 2, sy - 9, tw, 18, 9); c.fill(); c.strokeStyle = col || '#ffd166'; c.lineWidth = 1; c.stroke(); c.fillStyle = col || '#ffd166'; c.fillText(txt, sx, sy + 1); };
-  if (S.id === 'legends') WX_LEG.forEach((l, i) => tag(l.x, l.y + 30, 2, '#' + (i + 1) + ' ' + l.n));
+  if (S.id === 'legends') { WX_LEG.forEach((l, i) => tag(l.x, l.y + 30, 2, '#' + (i + 1) + ' ' + l.n)); (WX.myLeg || []).forEach(l => tag(l.x, l.y + 30, 2, '★ You · ' + l.t, '#7ee0ff')); }
   if (S.id === 'street') { tag(610, 535, 110, '📜 Daily Quest'); }
   if (S.id === 'myhome') tag(115, 165, 104, '🏆 Exodia display');
 }

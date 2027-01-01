@@ -74,7 +74,7 @@ function fxAfter(G, s) {
 }
 (function fxInit() {
   try { // ✋ Alles verschuifbaar (Ricky 01-01): houd een balk/knop even vast (0,35 s) en sleep hem waar je wilt — onthouden per apparaat
-    const SEL = { fnBan: '#fnBan', ghBox: '#ghBox', meFrom: '#meFrom', emoBar: '#emoBar', rzBox: '#rzBox', casHud: '#casHud', plInv: '#plInv' };
+    const SEL = { fnBan: '#fnBan', ghBox: '#ghBox', meFrom: '#meFrom', emoBar: '#emoBar', rzBox: '#rzBox', casHud: '#casHud', plInv: '#plInv', dpMis: '#dpMis', dpTrk: '#dpTrk' };
     let POS = {}; try { POS = JSON.parse(localStorage.getItem('hx-pos') || '{}') || {}; } catch (e) {}
     const apply = () => Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el && POS[k]) el.style.translate = POS[k][0] + 'px ' + POS[k][1] + 'px'; });
     window.__posApply = apply; window.__posReset = () => { POS = {}; try { localStorage.removeItem('hx-pos'); } catch (e) {} Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el) el.style.translate = ''; }); };

@@ -934,7 +934,7 @@ var HX = (function () {
   // Bot-niveau: 'easy' (Makkelijk), 'normal' (Normaal), 'legend' (Legend — speelt met de Heataskills)
   function lvl() { return (G && G.opts && G.opts.lvl) || 'normal'; }
   function knockP() { return lvl() === 'easy' ? 0.75 : lvl() === 'legend' ? 1 : 0.92; }
-  function botKnock(pi) { var p = P(pi); if (p.bot && p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP()) knock(pi); } // Onzichtbaar: hoeft niet te kloppen (Cold Win)
+  function botKnock(pi) { var p = P(pi); if (p.bot && p.hand.length === 1 && !p.knocked && !invis(pi) && Math.random() < knockP() * (styleOf(pi) === 'bluff' ? 0.88 : 1)) knock(pi); } // Onzichtbaar: hoeft niet te kloppen (Cold Win)
 
   // ---------- kaart spelen ----------
   // 🤖 Eigen bots (Ricky 15-12): elke bot met een eigen geheugen leert van wat hij ziet — van jou (gewicht 1) en van de andere spelers aan tafel (gewicht 0,5)
@@ -3527,7 +3527,17 @@ var HX = (function () {
   var TAC = { cheapHeat: false, dumpFirst: false, suitKeep: false };
   function tac(pi, k) { var t = G.opts.tacOn; if (t) return !!(t[pi] && t[pi][k]); return !!TAC[k]; }
   function deadAfter(pi, c) { if (G.opts.abOff && G.opts.abOff[pi]) return false; /* alleen voor A/B-tests */ var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
-  function score(pi, c) {
+  // 🧠 Bot-speelstijlen (v105, Ricky 01-01 — voorstel): elke bot heeft een vaste stijl die je kunt leren herkennen
+  var STYLE_FIX = { Yeto: 'bluff', Mopa: 'greedy', Vekk: 'aggro', Boesko: 'careful', Busko: 'careful', Jerra: 'aggro', Foega: 'careful' }, STYLES = ['aggro', 'careful', 'greedy', 'bluff'];
+  function styleOf(pi) { var p = P(pi); if (!p || !p.bot) return null; if (p.style) return p.style; var n = String(p.name).replace(/^\S*🎩\s*/, '').trim(); if (STYLE_FIX[n]) return (p.style = STYLE_FIX[n]); var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return (p.style = STYLES[h % 4]); }
+  var DEF_K = ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'jverz', 'jshield', 's10verz', 's10shield', 'weerkaats'];
+  function score(pi, c) { var s = score0(pi, c); if (Math.abs(s) >= 100 || lvl() === 'easy') return s; var st = styleOf(pi), left = P(pi).hand.length;
+    if (st === 'aggro') { if (isHeatBasic(c) || (isSp(c) && SPEC[c.k] && SPEC[c.k].heat)) s += 18; } // Aanvaller: start graag Heat
+    else if (st === 'careful') { if (!G.heat && isHeatBasic(c)) s -= 12; if (c.r === 'A' || (isSp(c) && DEF_K.indexOf(c.k) >= 0)) s -= 12; } // Voorzichtig: bewaart zijn verdediging
+    else if (st === 'greedy') { if (isSp(c) && left > 3) s -= 18; } // Gierig: houdt speciale kaarten vast
+    else if (st === 'bluff') { if (left <= 3 && !isSp(c)) s += 6; } // Bluffer: rent op het einde af
+    return s; }
+  function score0(pi, c) {
     var p = P(pi), nxt = P(nextIdx(pi)), left = p.hand.length, s = 0;
     if (G.sc === pi && (G.scPlays || 0) < 2 && left === 1) return -500; // Super Combo: niet uitgaan vóór set 3 (overtreding)
     if (left === 1) return isWin(c) ? 100 : 1;
@@ -3666,7 +3676,7 @@ var HX = (function () {
     var pi = G.cur, p = P(pi);
     if (!p.bot) return;
     if (casDblOk(pi) && p.hand.length <= 3 && Math.random() < (lvl() === 'legend' ? 0.6 : 0.3)) casDouble(pi); // bots verdubbelen als ze dicht bij winnen zitten
-    if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < 0.08) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
+    if (lvl() !== 'easy' && G.phase === 'normal' && !(G.shown && G.shown[pi] && G.shown[pi].length) && Math.random() < (styleOf(pi) === 'bluff' ? 0.22 : 0.08)) { var stg = p.hand.filter(function (c) { return hotWeight(c) >= 2; }); if (stg.length >= 3) showCards(pi, stg.slice(0, 2).map(function (c) { return c.id; })); } // Legend-psychologie: sterke kaarten laten zien, maar niet allemaal
     if (canDivine(pi).length && p.hand.length <= 6 && Math.random() < 0.5) return divine(pi, canDivine(pi)[0]);
     if (abCancelOpts(pi).length && abCancelBot(pi)) return true;
     if (canExodia(pi, false)) return exodia(pi, false);
@@ -3783,6 +3793,7 @@ var HX = (function () {
   }
 
   return {
+    styleOf: function (i) { return G ? styleOf(i) : null; }, SPEC: SPEC,
     talk: talk, TALK: TALK, casDouble: casDouble, casDblOk: casDblOk,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },

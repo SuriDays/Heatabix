@@ -628,6 +628,14 @@ body.t3on #ring .seat{background:rgba(20,8,12,.72);backdrop-filter:blur(3px)}
 #wxSig b{position:absolute;left:0;right:0;top:12%;text-align:center;font:900 clamp(34px,10vw,78px) Barlow,system-ui;color:#ffd166;text-shadow:0 0 24px #ff7a2a,0 4px 0 #5a1a00;animation:wxPop .6s cubic-bezier(.2,1.6,.4,1)}#wxSig small{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:rgba(255,255,255,.6);font:600 12px Barlow,system-ui}
 @keyframes wxPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 #askT{white-space:pre-line}
+
+/* 🧠 meer diepte (v105) */
+#dpMis,#dpTrk{position:fixed;left:6px;z-index:16;background:rgba(15,5,20,.86);border:1px solid #ffd16666;border-radius:12px;color:#fff;font:600 11px Barlow,system-ui;padding:5px 9px;max-width:60vw;box-shadow:0 4px 14px #0008}
+#dpMis{top:96px;cursor:pointer}#dpMis span,#dpTrk span{display:block;color:#ffe9a8;font-weight:500}#dpMis:not(.open) span{display:none}#dpMis:not(.open)::after{content:' ▸';opacity:.6}
+#dpTrk{top:136px;border-color:#7ee0ff66}
+body:has(.over.show) #dpMis,body:has(.over.show) #dpTrk,body.prestart #dpMis,body.prestart #dpTrk{visibility:hidden}
+#dpEnd{margin:6px 0;padding:6px 10px;border-radius:10px;background:#ffffff0f;border:1px solid #ffd16644;font-size:14px;line-height:1.45;text-align:left}
+#dpLoBox .dpLoGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;max-height:46vh;overflow:auto}#dpLoBox .dpLoGrid button{padding:6px;border-radius:10px;font:700 12px Barlow,system-ui;text-align:left}#dpLoBox .dpLoGrid button small{display:block;opacity:.65;font-size:9.5px;font-weight:500}#dpLoBox .dpLoGrid button.on{background:linear-gradient(90deg,#a0431a,#ff7a2a);color:#fff;border-color:#ffd166}
 </style>
 </head>
 <body>
@@ -1024,6 +1032,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🧠 <b>Meer diepte (v105)</b> — Ricky 01-01: 🎯 geheime missie per potje (tik op het chipje; gehaald = +10 seizoenspunten) · 🧠 elke bot heeft een vaste speelstijl (🔥 Aggressor, 🛡 Careful, 💰 Greedy, 🎭 Bluffer) — na 3 potjes tegen een bot zie je zijn stijl in het spelverloop · 🧮 kaartteller (☰ → Tracker on/off): hoeveel Jokers, Aces, 2's en speciale kaarten deze kaartenronde gespeeld zijn · 🃏 Loadout: kies 3 speciale kaarten uit je verzameling — 1 zit bij de start in je hand, 2 in de maindecks; bots nemen hun eigen 3 mee · 🏆 seizoensranglijst per maand (Spark → Flame → Blaze → Inferno → Meltdown → Heatabix) · ⚔ rivalen: de game onthoudt tegen wie je het vaakst speelt en verliest, met eigen teksten · 📖 Story Mode: na hoofdstuk 4 kies je Stadium Crew of HeataCino Crew — dat verandert je tegenstanders en het einde · 👑 eigen legendes: Exodia-winst, winst met 50+ Heat, 5 winsten op rij of Inferno-rang → jouw gouden standbeeld in de Hall of Legends. Alle punten en drempels zijn voorstel.</li>
     <li>🇬🇧 <b>English part 3b (v104)</b> — two more translation rounds for the game log: measured in 140 bot games (27,700 lines), Dutch left went from 5.2% to 0.1%. Also fixed: Jump In, rotation switch, Ace Sacrifice, Sniper, abilities («I activate …»), Expose, Freeze, Clone+, Heatloop, Poison, Blood, Wall, Dealer wins.</li>
     <li>🇬🇧 <b>English part 3 (v103)</b> — the game log is now shown in English (plays, takes, Heat, Lucky Hand, Can’t play, Jump In, Bound/Free State, Shield, Last Card Defense …). Inside the engine it stays Dutch, so sounds, banners and the tutorial keep working. Rare messages can still contain a Dutch word here and there.</li>
     <li>🃏 <b>–10: kaarten op het speeldeck (v102)</b> — Ricky 01-01: alle normale kaarten die je met –10 weggooit (ook die je daarna trekt) komen in willekeurige volgorde óp het speeldeck, met de –10 eronder. Er ligt dus altijd een symboolgebonden kaart bovenop; de volgende speler volgt die kaart.</li>
@@ -2105,6 +2114,7 @@ function showEnd(G) {
   if ($('endBox').dataset.shown === String(G.seqEnd)) return;
   G.seqEnd = G.seqEnd || Date.now(); $('endBox').dataset.shown = String(G.seqEnd);
   try { window.__wxEnd && window.__wxEnd(G, ME, WATCH.on); } catch (e) {}
+  setTimeout(() => { try { dpEnd(G); } catch (e) {} }, 0);
   const w = G.players[G.winner];
   $('endT').textContent = (G.winner === ME ? 'Gewonnen!' : w.name + ' wint') + (G.result.hp ? ' · ❤ ' + G.result.pts + ' HP' : ' · +' + G.result.pts);
   const ms = G.result.ms || 0, mm = Math.floor(ms / 60000), ss = Math.round(ms / 1000) % 60, per = G.result.turns ? Math.round(ms / 1000 / G.result.turns) : 0;
@@ -2537,7 +2547,7 @@ function start(keepScore) {
   try { teamFix(opts); } catch (e) {}
   try { delete opts.learn; if ($('sLearn').checked && NET.mode === 'local' && !WATCH.on) opts.learn = LEARN; } catch (e) {}
   try { rbAttach(opts); } catch (e) {}
-  HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { casStart(HX.state()); } catch (e) {} try { poolArm(); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
+  HX.newGame(opts); try { hpmStart(HX.state()); } catch (e) {} try { dpStart(HX.state(), opts); } catch (e) {} try { casStart(HX.state()); } catch (e) {} try { poolArm(); } catch (e) {} try { RPL.f = []; RPL.t0 = HX.state().t0; } catch (e) {}
   try { if (TOUR.on && !opts.tiebreak) tourStageShow(); } catch (e) {}
   try { knockRitual('start'); } catch (e) {}
 }
@@ -4674,7 +4684,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '1 jan v104';
+const HXV = '1 jan v105';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -4917,6 +4927,7 @@ function setupFrom(o) {
 function storyPlay(i) {
   const c = STORY[i]; $('storyBox').classList.remove('show');
   $('tutBody').innerHTML = '<div class="hint">Hoofdstuk ' + (i + 1) + ' / ' + STORY.length + ' · tegen ' + esc(c.who) + '</div><h2 style="margin:4px 0 8px;font-size:28px">' + esc(c.t) + '</h2><p style="font-size:16px;line-height:1.45">' + esc(c.intro) + '</p><p class="hint">Doel: win het potje' + (c.o.tour ? ' (het toernooi)' : '') + '. Je leert: ' + esc(c.skill) + '.</p>';
+  if (i >= 4 && STY.d.crew) $('tutBody').innerHTML += '<p class="hint" style="margin-top:8px">' + (STY.d.crew === 'stadium' ? '🏟 You ride with the Stadium Crew — tonight the HeataCino Crew (greedy players and bluffers) sits across from you.' : '🎰 You ride with the HeataCino Crew — tonight the Stadium Crew (aggressors and careful defenders) sits across from you.') + '</p>';
   $('tutPrev').disabled = true; $('tutNext').textContent = '▶ Start hoofdstuk'; $('tutBox').classList.add('show');
   $('tutNext').onclick = () => { $('tutBox').classList.remove('show'); setupFrom(c.o); RIT.skipOnce = !!c.o.tour; $('sGo').click(); STY.cur = i; COACH.on = i < 4; COACH.seen = {}; $('tutNext').onclick = tutNextDefault; };
 }
@@ -4925,6 +4936,8 @@ function storyEnd(G) {
   if (c.o.tour && !(typeof TOUR !== 'undefined' && TOUR.champ)) return; // toernooi: pas klaar als er een kampioen is
   const won = c.o.tour ? (TOUR.champ === G.players[ME].name) : G.winner === ME;
   if (won && STY.d.done.indexOf(i) < 0) { STY.d.done.push(i); try { localStorage.setItem('hx-story', JSON.stringify(STY.d)); } catch (e) {} }
+  if (won && i === 3 && !STY.d.crew) setTimeout(() => { try { dpCrewAsk(); } catch (e) {} }, 1800); // v105: kies je crew
+  if (won && i === STORY.length - 1 && STY.d.crew) setTimeout(() => { try { $('endS').textContent += ' · ' + DP_ENDING[STY.d.crew]; } catch (e) {} }, 50);
   $('endS').textContent += won ? ' · 📖 Hoofdstuk ' + (i + 1) + ' gehaald!' + (i + 1 < STORY.length ? ' Hoofdstuk ' + (i + 2) + ' is vrij.' : ' 🏆 Universal Heat Award!') : ' · 📖 Hoofdstuk ' + (i + 1) + ' nog niet gehaald — probeer opnieuw.';
   STY.cur = null;
 }
@@ -5537,6 +5550,7 @@ function makeP2P() {
 }
 /*WORLD*/
 /*H3D*/
+/*DEPTH*/
 /*TREN*/
 /*FX*/
 }
