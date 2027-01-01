@@ -603,6 +603,14 @@ body.t3on #ring .seat{background:rgba(20,8,12,.72);backdrop-filter:blur(3px)}
 #turnFlash{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;box-shadow:inset 0 0 0 6px #ffd166,inset 0 0 60px rgba(255,209,102,.7)}
 #turnFlash.go{animation:turnFl 1.1s ease-out}
 @keyframes turnFl{0%{opacity:0}15%{opacity:1}40%{opacity:.35}60%{opacity:1}100%{opacity:0}}
+
+/* 🔍 Tafel-zoom (v99, Ricky 01-01): op iPhone uitzoomen zodat je iedereen aan tafel ziet */
+#ring{zoom:var(--rz,1)}
+#rzBox{position:absolute;right:8px;top:0;padding:3px 6px!important;z-index:70;display:none;flex-direction:row;align-items:center;gap:4px;background:rgba(20,6,10,.82);border:1px solid rgba(255,209,102,.5);border-radius:18px;padding:5px 4px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#rzBox.on{display:flex}
+#rzBox button{width:30px;height:30px;font-size:19px!important;border-radius:50%;padding:0;font:900 22px/1 Barlow,system-ui;margin:0}
+#rzBox span{font:800 11px Barlow,system-ui;color:#ffd166}
+#rzBox .fit{font-size:15px}
 </style>
 </head>
 <body>
@@ -999,6 +1007,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🔍 <b>Tafel-zoom (v99)</b> — Ricky 01-01: op je telefoon kun je de tafel nu uitzoomen zodat je elke speler ziet. Rechts op het scherm staan − en +, en ⤢ zet de tafel zo dat iedereen past. Knijpen met twee vingers op de tafel werkt ook. Je zoom wordt onthouden. Bij veel spelers zoomt de tafel de eerste keer vanzelf uit.</li>
     <li>🇬🇧 <b>English part 2 (v98)</b> — the rules screen (basic rules, phases, abilities, game modes, reacting, Side Position and Counter Slip Rule), Heataskills, Bixcode, Coaching Rule, Lore, the tutorial and Story Mode are now in English, using the English card names (Thief, Clone, Dig, Gate, Jack …). The outdated line «not in this version yet: Exodia, O.P Awakening…» is gone — those are in the game.</li>
     <li>🇬🇧 <b>A's heet nu Ace (v97)</b> — overal in het spel: opofferen als Ace, Joker Ace, 10 Ace, «Ace — tijd terug».</li>
     <li>🂠 <b>Lege maindecks weg (v97)</b> — Ricky 01-01: is een maindeck op, dan verdwijnt hij van tafel, net als in het echt. Bij de nieuwe kaartronde (schudden) komen ze allemaal terug.</li>
@@ -8442,7 +8451,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '1 jan v98';
+const HXV = '1 jan v99';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -10375,7 +10384,7 @@ function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
 function fxAfter(G, s) {
   if (!G) return;
   const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
-  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {} try { t3Ready(); } catch (e) {}
+  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {} try { const rb = $('rzBox'), ring = $('ring'), vis = !!(ring && ring.offsetParent !== null && G && !(document.getElementById('world') && document.getElementById('world').offsetParent !== null && !WD.inGame)); if (rb) { rb.classList.toggle('on', vis); if (vis) { let bot = ring.getBoundingClientRect().bottom; ring.querySelectorAll('.seat').forEach(el => { bot = Math.max(bot, el.getBoundingClientRect().bottom); }); rb.style.top = Math.round(bot + scrollY + 4) + 'px'; } } if (vis && !localStorage.getItem('hx-rz') && G.players.length >= 9 && !fxAfter.rzAuto) { fxAfter.rzAuto = 1; setTimeout(() => window.__rzFit && window.__rzFit(), 300); } } catch (e) {} try { t3Ready(); } catch (e) {}
   const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
   const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
   const myT = G.cur === ME && G.winner == null && !(typeof WATCH !== 'undefined' && WATCH.on); if (myT && !FXS.myT && !fresh) fxBuzz(); FXS.myT = myT;
@@ -10400,6 +10409,17 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { // 🔍 tafel-zoom
+    const box = document.createElement('div'); box.id = 'rzBox'; box.innerHTML = '<span>🔍</span><button data-z="-1" aria-label="Zoom out">−</button><span id="rzV">100%</span><button data-z="1" aria-label="Zoom in">+</button><button class="fit" data-z="0" aria-label="Fit everyone">⤢</button>'; document.body.appendChild(box);
+    let z = +(localStorage.getItem('hx-rz') || 0) || 0; window.__rzSet = (v, save) => { z = Math.max(0.45, Math.min(1.3, Math.round(v * 100) / 100)); document.documentElement.style.setProperty('--rz', z); $('rzV').textContent = Math.round(z * 100) + '%'; if (save) try { localStorage.setItem('hx-rz', String(z)); } catch (e) {} };
+    const fit = () => { const ring = $('ring'); if (!ring) return; window.__rzSet(1); const r0 = ring.getBoundingClientRect(); let minX = r0.left, maxX = r0.right; ring.querySelectorAll('.seat').forEach(el => { const r = el.getBoundingClientRect(); minX = Math.min(minX, r.left); maxX = Math.max(maxX, r.right); }); const need = (maxX - minX) + 16, have = innerWidth - 56; window.__rzSet(Math.min(1, have / need), true); };
+    window.__rzFit = fit; if (z) window.__rzSet(z); else document.documentElement.style.setProperty('--rz', 1);
+    box.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const d = +b.dataset.z; if (!d) fit(); else window.__rzSet((z || 1) + d * 0.1, true); };
+    let pd = 0, pz = 1; const ringWrap = document; ringWrap.addEventListener('touchstart', ev => { if (ev.touches.length === 2 && ev.target.closest && ev.target.closest('#ring')) { pd = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY); pz = z || 1; } }, { passive: true });
+    ringWrap.addEventListener('touchmove', ev => { if (pd && ev.touches.length === 2) { ev.preventDefault(); const d = Math.hypot(ev.touches[0].clientX - ev.touches[1].clientX, ev.touches[0].clientY - ev.touches[1].clientY); window.__rzSet(pz * d / pd, false); } }, { passive: false });
+    ringWrap.addEventListener('touchend', ev => { if (pd && ev.touches.length < 2) { pd = 0; window.__rzSet(z, true); } }, { passive: true });
+    document.addEventListener('gesturestart', ev => { if (ev.target.closest && ev.target.closest('#ring')) ev.preventDefault(); }, { passive: false });
+  } catch (e) {}
   try { const acts = document.querySelector('.wrap>.top .acts'), b = document.createElement('button'); b.id = 'b3d'; const lab = () => b.textContent = '🧊 3D: ' + (H3.on ? 'on' : 'off'); lab(); b.title = '3D on/off'; b.onclick = () => { h3Toggle(!H3.on); lab(); if (H3.on) setTimeout(() => location.reload(), 150); }; acts.insertBefore(b, acts.firstChild); } catch (e) {}
   try { const hd = $('hand'); let cur = null; const off = () => { if (cur) { cur.classList.remove('tilt'); cur = null; } };
     const mv = ev => { const p = ev.touches ? ev.touches[0] : ev, el = document.elementFromPoint(p.clientX, p.clientY), cd = el && el.closest && el.closest('#hand .card'); if (cd !== cur) { off(); cur = cd; if (cd) cd.classList.add('tilt'); } if (!cd) return; const r = cd.getBoundingClientRect(), x = (p.clientX - r.left) / r.width, y = (p.clientY - r.top) / r.height; cd.style.setProperty('--ry', ((x - 0.5) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--rx', ((0.5 - y) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); cd.style.setProperty('--gy', (y * 100).toFixed(0) + '%'); };
