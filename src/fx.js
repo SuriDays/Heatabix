@@ -48,7 +48,7 @@ function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
 function fxAfter(G, s) {
   if (!G) return;
   const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
-  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {} try { const rb = $('rzBox'), ring = $('ring'), vis = !!(ring && ring.offsetParent !== null && G && !(document.getElementById('world') && document.getElementById('world').offsetParent !== null && !WD.inGame)); if (rb) { rb.classList.toggle('on', vis); if (vis) { let bot = ring.getBoundingClientRect().bottom; ring.querySelectorAll('.seat').forEach(el => { bot = Math.max(bot, el.getBoundingClientRect().bottom); }); rb.style.top = Math.round(bot + scrollY + 4) + 'px'; } } if (vis && !localStorage.getItem('hx-rz') && G.players.length >= 9 && !fxAfter.rzAuto) { fxAfter.rzAuto = 1; setTimeout(() => window.__rzFit && window.__rzFit(), 300); } } catch (e) {} try { t3Ready(); } catch (e) {}
+  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {} try { window.__posApply && window.__posApply(); } catch (e) {} try { const rb = $('rzBox'), ring = $('ring'), vis = !!(ring && ring.offsetParent !== null && G && !(document.getElementById('world') && document.getElementById('world').offsetParent !== null && !WD.inGame)); if (rb) { rb.classList.toggle('on', vis); if (vis) { let bot = ring.getBoundingClientRect().bottom; ring.querySelectorAll('.seat').forEach(el => { bot = Math.max(bot, el.getBoundingClientRect().bottom); }); rb.style.top = Math.round(bot + scrollY + 4) + 'px'; } } if (vis && !localStorage.getItem('hx-rz') && G.players.length >= 9 && !fxAfter.rzAuto) { fxAfter.rzAuto = 1; setTimeout(() => window.__rzFit && window.__rzFit(), 300); } } catch (e) {} try { t3Ready(); } catch (e) {}
   const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
   const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
   const myT = G.cur === ME && G.winner == null && !(typeof WATCH !== 'undefined' && WATCH.on); if (myT && !FXS.myT && !fresh) fxBuzz(); FXS.myT = myT;
@@ -73,6 +73,24 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { // ✋ Alles verschuifbaar (Ricky 01-01): houd een balk/knop even vast (0,35 s) en sleep hem waar je wilt — onthouden per apparaat
+    const SEL = { fnBan: '#fnBan', ghBox: '#ghBox', meFrom: '#meFrom', emoBar: '#emoBar', rzBox: '#rzBox', casHud: '#casHud', plInv: '#plInv' };
+    let POS = {}; try { POS = JSON.parse(localStorage.getItem('hx-pos') || '{}') || {}; } catch (e) {}
+    const apply = () => Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el && POS[k]) el.style.translate = POS[k][0] + 'px ' + POS[k][1] + 'px'; });
+    window.__posApply = apply; window.__posReset = () => { POS = {}; try { localStorage.removeItem('hx-pos'); } catch (e) {} Object.keys(SEL).forEach(k => { const el = document.querySelector(SEL[k]); if (el) el.style.translate = ''; }); };
+    let hold = null, drag = null, eat = false;
+    const keyOf = t => { for (const k of Object.keys(SEL)) { const el = t.closest && t.closest(SEL[k]); if (el) return [k, el]; } return null; };
+    document.addEventListener('pointerdown', ev => { const hit = keyOf(ev.target); if (!hit) return; const [k, el] = hit, x0 = ev.clientX, y0 = ev.clientY, b = POS[k] || [0, 0];
+      hold = { k, el, x0, y0, t: setTimeout(() => { drag = { k, el, x0, y0, b }; el.classList.add('hxDrag'); try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }, 350) }; }, true);
+    document.addEventListener('pointermove', ev => { if (hold && !drag && Math.hypot(ev.clientX - hold.x0, ev.clientY - hold.y0) > 10) { clearTimeout(hold.t); hold = null; }
+      if (!drag) return; ev.preventDefault(); const dx = drag.b[0] + ev.clientX - drag.x0, dy = drag.b[1] + ev.clientY - drag.y0; drag.el.style.translate = dx + 'px ' + dy + 'px'; drag.cur = [Math.round(dx), Math.round(dy)]; }, { passive: false, capture: true });
+    document.addEventListener('touchmove', ev => { if (drag) ev.preventDefault(); }, { passive: false, capture: true });
+    const end = () => { if (hold) { clearTimeout(hold.t); hold = null; } if (!drag) return; drag.el.classList.remove('hxDrag'); if (drag.cur) { POS[drag.k] = drag.cur; try { localStorage.setItem('hx-pos', JSON.stringify(POS)); } catch (e) {} eat = true; setTimeout(() => eat = false, 350); } drag = null; };
+    document.addEventListener('pointerup', end, true); document.addEventListener('pointercancel', end, true);
+    document.addEventListener('click', ev => { if (eat) { ev.stopPropagation(); ev.preventDefault(); eat = false; } }, true);
+    document.addEventListener('contextmenu', ev => { if (keyOf(ev.target)) ev.preventDefault(); }, true);
+    const acts = document.querySelector('.wrap>.top .acts'), rb = document.createElement('button'); rb.textContent = '✋ Reset positions'; rb.title = 'Zet alle verschoven balken terug'; rb.onclick = () => window.__posReset(); acts.appendChild(rb);
+  } catch (e) {}
   try { // 🔍 tafel-zoom
     const box = document.createElement('div'); box.id = 'rzBox'; box.innerHTML = '<span>🔍</span><button data-z="-1" aria-label="Zoom out">−</button><span id="rzV">100%</span><button data-z="1" aria-label="Zoom in">+</button><button class="fit" data-z="0" aria-label="Fit everyone">⤢</button>'; document.body.appendChild(box);
     let z = +(localStorage.getItem('hx-rz') || 0) || 0; window.__rzSet = (v, save) => { z = Math.max(0.45, Math.min(1.3, Math.round(v * 100) / 100)); document.documentElement.style.setProperty('--rz', z); $('rzV').textContent = Math.round(z * 100) + '%'; if (save) try { localStorage.setItem('hx-rz', String(z)); } catch (e) {} };
