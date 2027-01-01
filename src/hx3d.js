@@ -138,7 +138,7 @@ function w3Ready() {
   try { let cv = $('w3d'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'w3d'; const w2 = $('wCv'); w2.parentNode.insertBefore(cv, w2); } W3.R = h3Init(cv); if (!W3.R) throw new Error('no webgl'); H3.ok = true; $('world').classList.add('w3on'); return true; }
   catch (e) { W3.failed = true; H3.ok = false; try { console.warn('3D uit:', e.message); } catch (x) {} return false; }
 }
-function w3Cam() { const cam = WD.cam, dist = 640 / Math.max(0.9, Math.min(1.6, cam.z)), pitch = 0.82; return { eye: [cam.x, Math.sin(pitch) * dist, cam.y + Math.cos(pitch) * dist - 10], tgt: [cam.x, 20, cam.y - 30] }; }
+function w3Cam() { const cam = WD.cam, dist = 980 / Math.max(0.9, Math.min(1.6, cam.z)), pitch = 0.86; /* Ricky 01-01: verder uitgezoomd */ return { eye: [cam.x, Math.sin(pitch) * dist, cam.y + Math.cos(pitch) * dist - 10], tgt: [cam.x, 20, cam.y - 30] }; }
 function w3Facade(R, d, top) { // gevel-textuur = de bestaande 2D-gevel, elke 4 sec ververst (ramen leven)
   const key = 'fac3|' + d.id, slot = Math.floor(WD.t / 4); let rec = W3['f_' + d.id];
   if (!rec || rec.slot !== slot) { const c = (rec && rec.c) || document.createElement('canvas'), h = top ? 270 : 200; c.width = 440; c.height = h * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 220, h); x.translate(-(d.x - 110), -(top ? 0 : 820)); try { drawFacade(x, d, top, WD.t); } catch (e) {} rec = { c, slot, t: h3TexFromCanvas(R, c, rec && rec.t) }; W3['f_' + d.id] = rec; }
@@ -202,13 +202,23 @@ function t3Ready() {
   catch (e) { T3.failed = true; return false; }
 }
 function t3Card(R, c) {
-  const key = 'card|' + (c.r || '') + '|' + (c.s || '') + '|' + (c.k || '');
-  return h3Tex(R, key, 128, 180, (x, w, h) => { const sp = c.r === 'SP', red = c.s === '♥' || c.s === '♦';
-    x.fillStyle = sp ? '#1b0c2a' : '#fffdf6'; rr(x, 2, 2, w - 4, h - 4, 14); x.fill(); x.lineWidth = 4; x.strokeStyle = sp ? '#ffd166' : '#d9cfb8'; x.stroke();
-    let nm = ''; try { nm = HX.name(c); } catch (e) {}
-    x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (sp) { x.fillStyle = '#ffd166'; x.font = '900 22px Barlow, system-ui'; const words = String(nm).split(' '); words.slice(0, 3).forEach((wd, i) => x.fillText(wd, w / 2, h / 2 - (words.length - 1) * 12 + i * 24)); x.font = '900 18px system-ui'; x.fillText('✦', w / 2, 26); x.fillText('✦', w / 2, h - 24); }
-    else { x.fillStyle = c.r === 'JK' ? '#7a1d8a' : red ? '#c4161c' : '#111'; const r = c.r === 'JK' ? '🃏' : c.r; x.font = '900 30px Barlow, system-ui'; x.fillText(r, 24, 28); x.font = '700 24px system-ui'; x.fillText(c.s || '', 24, 58); x.font = '900 64px system-ui'; x.fillText(c.r === 'JK' ? '🃏' : (c.s || ''), w / 2, h / 2 + 6); }
+  const key = 'card2|' + (c.r || '') + '|' + (c.s || '') + '|' + (c.k || '') + '|' + (c.k && MYLOGO[c.k] ? JSON.stringify(MYLOGO[c.k]).length : 0);
+  return h3Tex(R, key, 160, 224, (x, w, h) => { const sp = c.r === 'SP', red = c.s === '♥' || c.s === '♦';
+    if (sp) { const S = HX.SPEC[c.k] || {}, kind = c.k === 'op' ? 'op' : (c.k === 'god' || c.k === 'devil' || S.multi) ? 'mul' : S.ab ? 'ab' : S.trap ? 'trap' : 'sp';
+      const cols = { sp: ['#2b0a3d', '#6b1d8f'], ab: ['#08324a', '#137a8f'], trap: ['#1a1a1a', '#4a0d4d'], op: ['#4a3400', '#e0a91b'], mul: ['#3a0000', '#a3121b'] }[kind];
+      const g = x.createLinearGradient(0, 0, w * 0.6, h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]); x.fillStyle = g; rr(x, 3, 3, w - 6, h - 6, 16); x.fill(); x.lineWidth = 5; x.strokeStyle = '#e0a91b'; x.stroke();
+      const rg = x.createRadialGradient(w / 2, h * 0.46, 4, w / 2, h * 0.46, w * 0.5); rg.addColorStop(0, 'rgba(255,255,255,.28)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = rg; x.fillRect(0, 0, w, h);
+      const tc = kind === 'op' ? '#1a0d00' : '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      const mine = MYLOGO[c.k], emo = (mine && mine.e) || LOGO[c.k] || (typeof AB_ICON !== 'undefined' && AB_ICON[c.k]) || '✦';
+      if (mine && mine.img) { const im = new Image(); im.src = mine.img; try { x.save(); x.beginPath(); x.arc(w / 2, h * 0.46, 46, 0, 7); x.clip(); x.drawImage(im, w / 2 - 46, h * 0.46 - 46, 92, 92); x.restore(); } catch (e) {} }
+      else { x.font = '76px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",system-ui'; x.fillStyle = tc; x.fillText(String(emo).replace(/<[^>]*>/g, ''), w / 2, h * 0.47); }
+      let nm = S.n || ''; x.fillStyle = tc; x.font = '900 ' + (nm.length > 12 ? 17 : 21) + 'px Barlow, system-ui'; x.fillText(nm.toUpperCase(), w / 2, 26);
+      if (S.tag) { x.font = '800 13px Barlow, system-ui'; x.globalAlpha = 0.85; x.fillText(String(S.tag).slice(0, 18), w / 2, h - 22); x.globalAlpha = 1; } }
+    else { x.fillStyle = '#fffdf6'; rr(x, 3, 3, w - 6, h - 6, 16); x.fill(); x.lineWidth = 4; x.strokeStyle = '#d9cfb8'; x.stroke(); x.textAlign = 'center'; x.textBaseline = 'middle';
+      const jk = c.r === 'JK', col = jk ? '#7a1d8a' : red ? '#c4161c' : '#111'; x.fillStyle = col;
+      x.font = '900 ' + (jk ? 22 : 36) + 'px Barlow, system-ui'; x.fillText(jk ? 'JOKER' : c.r, jk ? w / 2 : 28, 32); if (!jk && c.r !== 'J') { x.font = '700 28px system-ui'; x.fillText(c.s || '', 28, 66); }
+      x.font = (jk ? '88px "Apple Color Emoji","Noto Color Emoji",system-ui' : '900 84px system-ui'); x.fillText(jk ? '🃏' : c.r === 'J' ? '🤴' : (c.s || ''), w / 2, h / 2 + 12);
+      if (!jk) { x.save(); x.translate(w - 28, h - 32); x.rotate(Math.PI); x.font = '900 36px Barlow, system-ui'; x.fillText(c.r, 0, 0); x.restore(); } }
   });
 }
 function t3Felt(R) { return h3Tex(R, 'felt', 256, 256, (x, w, h) => { const g = x.createRadialGradient(w * 0.42, h * 0.38, 10, w / 2, h / 2, w * 0.62); g.addColorStop(0, '#5fd08a'); g.addColorStop(0.6, '#2f9a5e'); g.addColorStop(1, '#1b6b40'); x.fillStyle = g; x.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { x.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,.03)' : 'rgba(0,0,0,.05)'; x.fillRect(Math.random() * w, Math.random() * h, 1, 1); } x.strokeStyle = 'rgba(255,209,102,.5)'; x.lineWidth = 2; x.setLineDash([8, 6]); x.beginPath(); x.arc(w / 2, h / 2, w * 0.36, 0, 7); x.stroke(); x.setLineDash([]); x.font = '900 18px Barlow, system-ui'; x.fillStyle = 'rgba(255,209,102,.35)'; x.textAlign = 'center'; x.fillText('HEATABIX', w / 2, h * 0.78); }); }
@@ -218,12 +228,12 @@ function t3Loop() {
   const R = T3.R, ring = $('ring'), G = HX.state && HX.state(); if (!R) return;
   const wEl = document.getElementById('world'), vis = H3.on && ring && G && ring.offsetParent !== null && !(wEl && wEl.offsetParent !== null && getComputedStyle(wEl).visibility !== 'hidden' && !WD.inGame);
   R.cv.style.display = vis ? 'block' : 'none'; document.body.classList.toggle('t3on', !!vis); if (!vis) return;
-  const rc = ring.getBoundingClientRect(); if (rc.width < 50) return; const pad = rc.width * 0.12;
-  Object.assign(R.cv.style, { left: (rc.left - pad) + 'px', top: (rc.top - pad) + 'px', width: (rc.width + pad * 2) + 'px', height: (rc.height + pad * 2) + 'px' });
+  const rc = ring.getBoundingClientRect(); if (rc.width < 50) return; const nP = (G.players || []).length, pad = rc.width * 0.3;
+  Object.assign(R.cv.style, { left: (rc.left - pad) + 'px', top: (rc.top - pad) + 'px', width: (rc.width + pad * 2) + 'px', height: (rc.height + pad * 2) + 'px', clipPath: 'inset(0 0 ' + Math.round(pad * 0.9) + 'px 0)' }); // onderkant afknippen: niet over het spelverloop heen
   const W = rc.width + pad * 2, H = rc.height + pad * 2, t = (performance.now() - T3.t0) / 1000;
   // camera: schuin van voren, zodat de tafel precies in het vierkant van de ring valt
   const heat = G.phase === 'heat' || G.heat > 0, free = !G.sc && !G.heat && G.phase === 'normal' && G.pile && G.pile.length && G.freeState;
-  h3Frame(R, W, H, [0, 560, 380], [0, 0, 18], 0.74, { bg: [0, 0, 0, 0], fogD: 2000, amb: [1, 0.97, 0.95] });
+  h3Frame(R, W, H, [0, 640 * 1.4, 430 * 1.4], [0, 0, 18], 0.74 / 1.4, { bg: [0, 0, 0, 0], fogD: 2000, amb: [1, 0.97, 0.95] });
   const glow = h3Glow(R), st = heat ? h3Col('#ff5a1f') : free ? h3Col('#b06bff') : h3Col('#4caf50');
   // tafel: hout + vilt + gloeiende rand in de kleur van de toestand
   h3Shadow(R, 0, 14, 300, 0.5);
@@ -243,13 +253,13 @@ function t3Loop() {
     for (let k = 0; k < n; k++) h3Draw(R, 'box', M4.trs(p[0], 2 + k * 1.3, p[2], 0.02 * Math.sin(k), 34, 1.2, 48), k === n - 1 ? [1, 1, 1, 1] : h3Col('#6c1016'), k === n - 1 ? { tex: t3Back(R), outline: 0.4 } : {});
     if (hot) h3Draw(R, 'quad', M4.trs(p[0], 3, p[2], 0, 90, 110, 1, -Math.PI / 2), [1, 0.3, 0.1, 0.5 + Math.sin(t * 6) * 0.2], { tex: glow, add: true, noDepth: true, flat: true }); });
   // spelers: 3D-poppetjes achter hun stoel-plaatje, naar de tafel gekeerd
-  ring.querySelectorAll('.seat').forEach((el, i) => { const p = toTable(el), ang = Math.atan2(p[0], p[2]), far = Math.abs(p[0]) > Math.abs(p[2]) ? 1.16 : 1.42, x = p[0] * far, z = p[2] * far;
+  ring.querySelectorAll('.seat').forEach((el, i) => { const p = toTable(el), ang = Math.atan2(p[0], p[2]), far = 1 + 30 / Math.max(60, Math.hypot(p[0], p[2])), x = p[0] * far, z = p[2] * far;
     if (z > 150) return; // spelers vooraan (jij) staan al onderaan in beeld
     const nm = (el.querySelector('.nm,.name,b') || {}).textContent || ''; const pl = (G.players || []).find(q => nm && nm.indexOf(q.name.replace('🎩 ', '')) >= 0) || {};
     const av = (typeof avOf === 'function') ? avOf(String(pl.name || nm).replace('🎩 ', '')) : AVD; const e = T3['e' + i] || (T3['e' + i] = { x: 0, y: 0, seed: i });
     e.x = x; e.y = z; e.av = pl.dealer ? Object.assign({}, av, { acc: 'hoed', top: 'pak', topC: 5 }) : av; e.name = pl.name || nm; e.dealer = !!pl.dealer; e.sitK = 1; e.moving = false;
     const facing = Math.abs(x) > Math.abs(z) ? (x > 0 ? 'left' : 'right') : (z > 0 ? 'up' : 'down'); e.dir = facing; e.act = el.classList.contains('now') ? (e.act && t - e.act.t0 < 2 ? e.act : { t0: t }) : null;
-    try { h3Char(R, e, t, 1.6); } catch (x2) {}
+    try { h3Char(R, e, t, nP > 12 ? 0.95 : nP > 8 ? 1.15 : 1.4); } catch (x2) {}
     if (el.classList.contains('now')) h3Draw(R, 'quad', M4.trs(x, 1, z, 0, 70, 50, 1, -Math.PI / 2), [1, 1, 1, 0.5 + Math.sin(t * 5) * 0.2], { tex: glow, add: true, noDepth: true, flat: true }); });
 }
 function h3Toggle(on) { H3.on = on; try { localStorage.setItem('hx-3d', on ? '1' : '0'); } catch (e) {} if (!on) { document.body.classList.remove('t3on'); const w = $('world'); if (w) w.classList.remove('w3on'); } }

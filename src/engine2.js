@@ -7,7 +7,7 @@ var HX = (function () {
   var SPEC = {
     abyss: { n: 'Abyss', tag: 'WILDCARD', c: 5 },
     jshift: { n: 'Joker Shift', tag: 'HEAT +5 · CHOOSE', c: 5, heat: 5 },
-    jas: { n: "Joker A's", tag: 'HEAT + TIME', c: 1, heat: 5 },
+    jas: { n: "Joker Ace", tag: 'HEAT + TIME', c: 1, heat: 5 },
     symbool: { n: 'Symbol', tag: 'WIN CARD', c: 1 },
     stopheat: { n: 'Stop Heat', tag: 'STOP + TURN', c: 1 },
     reset: { n: 'Reset', tag: 'TO 7', c: 1 },
@@ -32,12 +32,12 @@ var HX = (function () {
     switch: { n: 'Switch', tag: 'SWAP HANDS', c: 1, f2: 1 },
     min10: { n: '–10', tag: 'DISCARD 10', c: 1, f2: 1 },
     weerkaats: { n: 'Reflect', tag: 'PASS ON', c: 1, f2: 1 },
-    j8as: { n: "Joker 8 A's", tag: 'HEAT +5 · MULTI', c: 1, f2: 1, heat: 5 },
+    j8as: { n: "Joker 8 Ace", tag: 'HEAT +5 · MULTI', c: 1, f2: 1, heat: 5 },
     j10: { n: 'Joker 10', tag: 'HEAT +10', c: 1, heat: 10 },
     s10shift: { n: '10 Shift', tag: 'HEAT +10 · CHOOSE', c: 1, f2: 1, heat: 10 },
     s10verz: { n: '10 Insurance', tag: 'HEAT +10 · IMMUNE', c: 1, f2: 1, heat: 10 },
     s10shield: { n: '10 Shield', tag: 'HEAT +10 · SHIELD', c: 1, f2: 1, heat: 10 },
-    s10as: { n: "10 A's", tag: 'HEAT +10 + TIME', c: 1, f2: 1, heat: 10 },
+    s10as: { n: "10 Ace", tag: 'HEAT +10 + TIME', c: 1, f2: 1, heat: 10 },
     s10sniper: { n: '10 Sniper', tag: 'TARGETED HEAT 10', c: 1, f2: 1, heat: 10 },
     magneet: { n: 'Magnet', tag: 'BUNDLE HEAT', c: 1, f2: 1 },
     angel: { n: 'Angel', tag: 'MULTI', c: 1, f2: 1, multi: 1 },
@@ -149,7 +149,7 @@ var HX = (function () {
   function isWin(c) { return isNormal(c) || (isSp(c) && (c.k === 'op' || c.k === 'royalq' || c.k === 'royal10' || c.k === 'omni')); }
   function isHeatBasic(c) { return c.r === '2' || c.r === 'JK'; }
   function heatValue(c) { return c.r === 'JK' ? 5 : c.r === '2' ? 2 : isSp(c) && SPEC[c.k].heat ? SPEC[c.k].heat : 0; }
-  function name(c) { if (!c) return '—'; return isSp(c) ? SPEC[c.k].n : c.r === 'JK' ? 'Joker' : c.r === 'J' ? 'Boer' : c.virt && c.s === '★' ? (c.r === 'A' ? "A's (zonder symbool)" : c.r) : c.r + c.s; }
+  function name(c) { if (!c) return '—'; return isSp(c) ? SPEC[c.k].n : c.r === 'JK' ? 'Joker' : c.r === 'J' ? 'Boer' : c.virt && c.s === '★' ? (c.r === 'A' ? "Ace (zonder symbool)" : c.r) : c.r + c.s; }
 
   function buildDeck(level, maxF, sel, allin) {
     var d = [], id = 0;
@@ -388,7 +388,7 @@ var HX = (function () {
   function invis(i) { return hasAb(i, 'onzicht'); }
   function isOut(i) { return (G.vortex[i] || 0) > 0 || !!(G.placed && G.placed[i] != null) || !!(G.casPlace && G.casPlace[i] != null) || !!(G.coOut && G.coOut[i]); }
   function isPlaced(i) { return !!(G.placed && G.placed[i] != null) || !!(G.coOut && G.coOut[i]); } // Ricky 14-12: een Co-Captain die gewonnen heeft is uit het spel tot zijn Captain wint
-  // Shield Setup / Shield Break (Ricky 11-12): de buren links én rechts van een beschermde speler gooien allebei A's → de Shield breekt
+  // Shield Setup / Shield Break (Ricky 11-12): de buren links én rechts van een beschermde speler gooien allebei Ace → de Shield breekt
   function shieldAce(pi) {
     if (!G.shield || G.players.length < 3) return;
     Object.keys(G.shield).forEach(function (k0) { var sp = +k0; if (!G.shield[sp] || sp === pi) return; var L = nbr(sp, 1, -1), Rr = nbr(sp, 1, 1); if (pi !== L && pi !== Rr) return;
@@ -462,7 +462,7 @@ var HX = (function () {
     say('✨ DIVINE SACRIFICE — ' + p.name + ' offert ' + SPEC[DIV[k][0]].n + ' en ' + SPEC[DIV[k][1]].n + ' op: +3 punten. Win hij nu, dan komen zijn winpunten erbij (max 5).');
     return extraTurn(pi, 'Divine Sacrifice');
   }
-  // Heatloop met Joker A's / 10 A's (Ricky 11-12): het A's-deel stuurt de Heat terug naar de Shift-afzender, de rotatie blijft
+  // Heatloop met Joker Ace / 10 Ace (Ricky 11-12): het Ace-deel stuurt de Heat terug naar de Shift-afzender, de rotatie blijft
   function heatLoopSp(pi, a, nm) {
     var sr = G.srPrev; if (!(sr && sr.to === pi && sr.from !== pi && !isOut(sr.from) && (!a || a.rev !== 'time') && !revBlock(pi))) return false;
     G.srPrev = null; var ln = (sr.n || 0) + 1; G.shiftRev = { from: pi, to: sr.from, n: ln }; G.sniper = false;
@@ -509,7 +509,7 @@ var HX = (function () {
     if (c.k === 'freeze') return others(pi).some(function (x) { return !invis(x[0]); });
     if (c.k === 'blood') return pi === G.cur && G.players.filter(function (q, i) { return !invis(i) && !isOut(i); }).length >= 2 && !G.blood;
     if (c.k === 'weerkaats') return others(pi).some(function (x) { return !invis(x[0]); }); // Ricky 14-12: Weerkaats ook in Normal State — Turn Redirection
-    if (G.lock && ['jas', 'j8as', 's10as'].indexOf(c.k) >= 0) return true; // alleen de A's-functie (tijd terug)
+    if (G.lock && ['jas', 'j8as', 's10as'].indexOf(c.k) >= 0) return true; // alleen de Ace-functie (tijd terug)
     if (c.k === 'angel') return true;
     if (c.k === 'human') return true;
     if (c.k === 'animal') return true;
@@ -525,12 +525,12 @@ var HX = (function () {
     G.players.forEach(function (q, i) { if (i === pi || hasAb(i, 'ghost')) return; q.ab.forEach(function (a) { if (a.k !== 'opab') o.push([a.id, SPEC[a.k].n + ' van ' + q.name]); }); });
     return o;
   }
-  // Opoffering: Ability-, Trap- en Speciale kaarten mogen als Joker of A's (Speciale Heatkaarten niet) (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
+  // Opoffering: Ability-, Trap- en Speciale kaarten mogen als Joker of Ace (Speciale Heatkaarten niet) (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
   function offerOpts(c) {
-    if (c.k === 's10as' || RARE.indexOf(c.k) >= 0) return []; // 10 A's en Rare Cards: niet opofferen
-    if ((bCat(c) === 3 && ['resetheat', 'stopheat', 'overheat'].indexOf(c.k) < 0) || G.heaven) return []; // Ricky 14-12: Speciale Heatkaarten kun je niet opofferen — behalve Overheat, Stop Heat en Reset Heat (Shield als A's is een functie, geen offer) // Ricky 07-12: Reset Heat mag wél opgeofferd worden als Joker of A's // Heaven State: opofferen mag niet // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
+    if (c.k === 's10as' || RARE.indexOf(c.k) >= 0) return []; // 10 Ace en Rare Cards: niet opofferen
+    if ((bCat(c) === 3 && ['resetheat', 'stopheat', 'overheat'].indexOf(c.k) < 0) || G.heaven) return []; // Ricky 14-12: Speciale Heatkaarten kun je niet opofferen — behalve Overheat, Stop Heat en Reset Heat (Shield als Ace is een functie, geen offer) // Ricky 07-12: Reset Heat mag wél opgeofferd worden als Joker of Ace // Heaven State: opofferen mag niet // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
     if (G.loop && G.phase !== 'heat') return ['A']; // Loop: geen Heat starten
-    var base = SPEC[c.k].heat >= 10 ? ['A'] : ['JK', 'A']; // kaarten met 10: alleen als 10 of A's
+    var base = SPEC[c.k].heat >= 10 ? ['A'] : ['JK', 'A']; // kaarten met 10: alleen als 10 of Ace
     if (G.phase === 'heat') return G.sniper ? [] : base;
     return G.lock ? ['A'] : base;
   }
@@ -555,7 +555,7 @@ var HX = (function () {
   }
   function soloHeat() { if (!G || !(G.heat > 0)) return false; var act = G.players.map(function (q, i) { return i; }).filter(function (i) { return !isOut(i) && !isPlaced(i); }); return act.length === 2 && act.some(function (i) { return i !== G.cur && G.insured[i]; }); }
   // 🧪 Testregel Busko 18-12 — Heat Grenseffect 20 + Heat Threshold System (elke 10): sta je precies op 20 Heat, dan mag je de grens niet met een gewone 2 of Joker doorbreken.
-  // Wel: A's (Heat blijft 20), een speciale kaart opofferen als Joker, of een speciale Heatkaart. Daarna is de grens doorbroken en mag iedereen weer normaal.
+  // Wel: Ace (Heat blijft 20), een speciale kaart opofferen als Joker, of een speciale Heatkaart. Daarna is de grens doorbroken en mag iedereen weer normaal.
   function g20Block(c) { if (!G.opts.grens20 || isSp(c) || !(c.r === '2' || c.r === 'JK')) return false; if (G.opts.grens20 === 'streng') return G.heat <= 20 && G.heat + heatValue(c) > 20; /* vergelijkingsvariant (alleen voor tests): ook niet met een gewone kaart óver de 20 springen */ return G.heat >= 20 && G.heat % 10 === 0; /* Heat Threshold System (Busko 18-12): elke tientalgrens 20, 30, 40… opnieuw een special nodig */ }
   function heatLegal(c) {
     if (g20Block(c)) return false;
@@ -616,13 +616,13 @@ var HX = (function () {
   function suitOpts() { return SUITS.map(function (s) { return [s, s]; }); }
   function questions(pi, c) { var qq = questions0(pi, c); if (G && G.heaven) qq.forEach(function (x) { if (x.k === 'f' && x.o) x.o = x.o.filter(function (o) { return !heavenHeat(o[0]); }); }); return qq; }
   function questions0(pi, c) {
-    if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "A's op een 2 Shift / Joker Shift / 10 Shift — 2 opties: waar stuur je de Heat heen?", o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + ')'], ['time', '⟲ Terug in de tijd — naar ' + P(nextIdx(pi, 1, -G.dir)).name + ' (rotatie om)']] }];
+    if (!isSp(c) && c.r === 'A' && G.phase === 'heat' && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) return [{ k: 'rev', t: "Ace op een 2 Shift / Joker Shift / 10 Shift — 2 opties: waar stuur je de Heat heen?", o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + ')'], ['time', '⟲ Terug in de tijd — naar ' + P(nextIdx(pi, 1, -G.dir)).name + ' (rotatie om)']] }];
     if (!isSp(c)) return c.r === 'J' ? [{ k: 'suit', t: 'Boer — kies het nieuwe symbool', o: suitOpts() }] : [];
     if (G.hack && G.hack.by !== pi && ['hacker', 'human', 'op', 'shuffle'].indexOf(c.k) >= 0 && G.phase !== 'heat' && (function () { G.hackRaw = true; var r = hacked(pi, c); G.hackRaw = false; return r; })()) return [{ k: 'hk', t: '💻 Hacker Counter Protocol — ' + SPEC[c.k].n + ' opofferen om de Hacker van ' + P(G.hack.by).name + ' uit te schakelen?', o: [['off', c.k === 'op' ? '«Hacker, ik schakel jou uit.» (O.P opofferen)' : '«Hacker, ik schakel Hacker uit.» (' + SPEC[c.k].n + ' opofferen)']].concat(c.k === 'shuffle' || c.k === 'op' ? [['fn', 'Speel ' + SPEC[c.k].n + ' met zijn functie — de Hacker valt ook weg']] : []) }];
     var heat = G.phase === 'heat', q = [], fo = funcOk(c, pi), oo = offerOpts(c);
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
-    oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "A's (opoffering)"]); });
+    oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "Ace (opoffering)"]); });
     if (how.length > 1 || !fo) q.push({ k: 'how', t: SPEC[c.k].n + ' — hoe speel je hem?' + (c.k === 'op' && oo.length ? ' (💡 tip: O.P nooit als A of Joker — de grootste verspilling, amateurzet)' : ''), o: how.map(function (h) { return h[0] === 'func' && SPEC[c.k].ab ? ['func', 'Activeer: ' + SPEC[c.k].n] : h; }) });
     var rest = specQuestions(pi, c, heat);
     if (bk(c.k) === 'cloon' && !heat && fo) { var src = cloneSrc(); rest = src.k ? specQuestions(pi, { r: 'SP', k: src.k, id: c.id }, false) : src.r === 'J' ? [{ k: 'suit', t: 'Cloon als Boer — kies het symbool', o: suitOpts() }] : []; rest.unshift({ k: 'info', t: 'Cloon kopieert: ' + (src.k ? SPEC[src.k].n : src.r === 'JK' ? 'Joker' : src.r), o: [['ok', 'Doorgaan']] }); }
@@ -642,14 +642,14 @@ var HX = (function () {
         break;
       case 'shift2': q.push({ k: 'target', t: '2 Shift — naar wie stuur je de Heat (+2)?', o: others(pi, true) }); break;
       case 'jshift': q.push({ k: 'target', t: 'Joker Shift — naar wie stuur je de Heat (+5)?', o: others(pi, true) }); break;
-      case 'jas': q.push({ k: 'mode', t: "Joker A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', 'Joker + tijd terug'], ['joker', 'Alleen Joker (+5)'], ['as', "Alleen A's (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
+      case 'jas': q.push({ k: 'mode', t: "Joker Ace — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen Ace (tijd terug) — Heat-verbod"]] : [['both', 'Joker + tijd terug'], ['joker', 'Alleen Joker (+5)'], ['as', "Alleen Ace (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
       case 'symbool': q.push({ k: 'suit', t: 'Symbool — welk symbool speel je leeg?', o: suitOpts() }); break;
       case 'reset': q.push({ k: 'target', t: 'Reset — wie gaat terug naar 7 kaarten?', o: everyone(pi) }); break;
       case 'snitch':
         q.push({ k: 'target', t: 'Snitch — wie moet zijn kaarten tonen?', o: others(pi) });
-        q.push({ k: 'after', t: 'En daarna?', o: [['niks', 'Niks — beurt gaat door'], ['as', "A's — tijd terug"], ['joker', 'Joker — Heat starten']], w: function () { return !G.lock; } });
+        q.push({ k: 'after', t: 'En daarna?', o: [['niks', 'Niks — beurt gaat door'], ['as', "Ace — tijd terug"], ['joker', 'Joker — Heat starten']], w: function () { return !G.lock; } });
         break;
-      case 'jverz': if (heat) q.push({ k: 'mode', t: 'Joker Verzekering', o: [['joker', 'Joker Verzekering (+5, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
+      case 'jverz': if (heat) q.push({ k: 'mode', t: 'Joker Verzekering', o: [['joker', 'Joker Verzekering (+5, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "Ace Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
       case 'onekaart': q.push({ k: 'target', t: '1 Kaart — wie gaat naar 1 kaart?', o: everyone(pi) }); break;
       case 'god':
         srQuestions(pi, q, function (a) { return a.f === 'superreset'; });
@@ -696,12 +696,12 @@ var HX = (function () {
         q.push({ k: 'target2', t: 'Switch — wisselt met (deze speler is daarna aan de beurt)', o: everyone(pi).filter(function (x) { return P(x[0]).hand.length !== 1; }) });
         break;
       case 'weerkaats': q.push(heat ? { k: 'target', t: 'Weerkaats — naar wie stuur je de Heat (' + G.heat + ')?', o: others(pi, true) } : { k: 'target', t: 'Weerkaats — Turn Redirection: wie krijgt de volgende beurt? (jezelf mag niet)', o: others(pi).filter(function (x) { return !invis(x[0]); }) }); break;
-      case 'j8as': q.push({ k: 'mode', t: "Joker 8 A's — kies de optie", o: G.lock && !heat ? [['as', "A's (tijd terug) — Heat-verbod"]] : [['as', "A's (tijd terug)"]].concat([['joker', 'Joker (+5)'], ['jas', "Joker A's (+5, tijd terug)"], ['j8', 'Joker + 8 (+5, slaat 1 speler over)'], ['full', "Volledig (+5, tijd terug, slaat 1 over)"]]) }); break;
+      case 'j8as': q.push({ k: 'mode', t: "Joker 8 Ace — kies de optie", o: G.lock && !heat ? [['as', "Ace (tijd terug) — Heat-verbod"]] : [['as', "Ace (tijd terug)"]].concat([['joker', 'Joker (+5)'], ['jas', "Joker Ace (+5, tijd terug)"], ['j8', 'Joker + 8 (+5, slaat 1 speler over)'], ['full', "Volledig (+5, tijd terug, slaat 1 over)"]]) }); break;
       case 's10shift':
         q.push({ k: 'target', t: '10 Shift — naar wie stuur je alle 10 Heat? (niet te verdelen)', o: others(pi, true) });
         break;
-      case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "A's Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
-      case 's10as': q.push({ k: 'mode', t: "10 A's — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen A's (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen A's (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
+      case 's10verz': if (heat) q.push({ k: 'mode', t: '10 Verzekering', o: [['joker', '10 Verzekering (+10, jij uit de Heat)']].concat(G.sniper ? [] : [['as', "Ace Verzekering (tijd terug, jij uit de Heat)"]]) }); break;
+      case 's10as': q.push({ k: 'mode', t: "10 Ace — hoe gebruik je hem?", o: G.lock && !heat ? [['as', "Alleen Ace (tijd terug) — Heat-verbod"]] : [['both', '10 + tijd terug'], ['joker', 'Alleen 10 (+10)'], ['as', "Alleen Ace (tijd terug)"]] }); if (heat && G.shiftRev && G.shiftRev.to === pi && !isOut(G.shiftRev.from)) q.push({ k: 'rev', t: 'Heatloop of tijd terug?', o: [['sender', '♾️ Heatloop — terug naar de afzender (' + P(G.shiftRev.from).name + '), rotatie blijft'], ['time', '⟲ Terug in de tijd (rotatie om)']], w: function (a) { return a.mode !== 'joker'; } }); break;
       case 's10sniper': q.push({ k: 'target', t: '10 Sniper — op wie richt je?', o: others(pi, true) }); break;
       case 'magneet':
         q.push({ k: 'm1', t: 'Magneet — eerste speler die al zijn Heat moet gooien', o: others(pi) });
@@ -757,7 +757,7 @@ var HX = (function () {
       case 'op': { // O.P Regels (Ricky 05-12): elke Functiekaart, eindigen als normale kaart (blijft O.P), en met speelvrijheid elke speciale kaart
         var opSp = opSpecs(pi, c); // Ricky 12-12: O.P kan alle kaarten veranderen — elke speciale kaart en speciale Heatkaart, met zoekbalk
         if (G.heaven) { opSp = opSpecs(pi, c).filter(function (k) { return bCat({ r: 'SP', k: k }) !== 3; }); q.push({ k: 'f', t: 'O.P — waar verander je in? (Heaven State: geen functie of Heat)', o: [['win', '👑 Eindigen / spelen als normale kaart (blijft O.P)']].concat(opSp.length ? [['spec', '🔎 Speciale kaart naar keuze…']] : []) }); if (opSp.length) { q.push({ k: 'into', t: 'O.P — in welke speciale kaart verander je? (zoek op naam)', search: true, o: opSp.map(function (k) { return [k, SPEC[k].n]; }), w: function (a) { return a.f === 'spec'; } }); opSp.forEach(function (k) { specQuestions(pi, { r: 'SP', k: k, id: c.id }, false).forEach(function (x) { var w0 = x.w; x.w = function (a) { if (a.f === 'spec:' + k) { a.into = k; } return (a.f === 'spec' || a.f === 'spec:' + k) && a.into === k && (!w0 || w0(a)); }; q.push(x); }); }); } break; }
-        var opF = { o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "A's"]], opSp.length ? [['spec', '🔎 Zoek: speciale Heatkaart / speciale kaart…']] : []) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Zoek: elke speciale kaart / speciale Heatkaart…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) };
+        var opF = { o: (G.hp ? [['hp40', '💚 +40 HP (Heatmode) — je beurt eindigt direct']] : []).concat(heat ? [['stopheat', 'Stop Heat'], ['joker', 'Joker (+5)'], ['2', '2 (+2)']].concat(G.sniper ? [] : [['as', "Ace"]], opSp.length ? [['spec', '🔎 Zoek: speciale Heatkaart / speciale kaart…']] : []) : (P(pi).hand.length <= 1 ? [['win', '👑 Eindigen als normale kaart (je laatste kaart — blijft O.P)']] : []).concat(opSp.length ? [['spec', '🔎 Zoek: elke speciale kaart / speciale Heatkaart…']] : [], G.lock ? [] : [['joker', 'Joker — Heat +5'], ['2', '2 — Heat +2']], [['as', 'A — rotatie om'], ['7', '7 — combo'], ['8', '8 — overslaan'], ['J', 'Boer — symbool kiezen'], ['K', 'Heer (K) — combo']])) };
         var opAll = opSp.map(function (k) { return ['spec:' + k, '✦ ' + SPEC[k].n + (bCat({ r: 'SP', k: k }) === 3 || SPEC[k].heat ? ' — 🔥 Speciale Heatkaart' + (SPEC[k].heat ? ' (+' + SPEC[k].heat + ')' : '') : ' — Speciale kaart')]; }).sort(function (x, y) { return x[1] < y[1] ? -1 : 1; });
         var opBase = opF.o.filter(function (o) { return o[0] !== 'spec'; });
         q.push({ k: 'f', t: 'O.P — waar verander je in? Zoek in de zoekbalk (' + (opBase.length + opAll.length) + ' mogelijkheden nu)', search: true, o: opBase.concat(opAll) }); // Ricky 13-12: zoekbalk direct met alle kaarten waar O.P op dit moment in kan veranderen
@@ -772,10 +772,10 @@ var HX = (function () {
     return q;
   }
 
-  var HACK = [['onlynormal', 'Alleen normale kaarten (3–6, 9, 10, Q)'], ['nonormal', 'Geen normale kaarten'], ['onlyheat', 'Alleen Heat'], ['noheat', 'Geen Heat'], ['onlyspec', "Alleen speciale kaarten (+ Joker en A's)"], ['nospec', 'Geen speciale kaarten'], ['onlysuit', 'Alleen symbool …']];
+  var HACK = [['onlynormal', 'Alleen normale kaarten (3–6, 9, 10, Q)'], ['nonormal', 'Geen normale kaarten'], ['onlyheat', 'Alleen Heat'], ['noheat', 'Geen Heat'], ['onlyspec', "Alleen speciale kaarten (+ Joker en Ace)"], ['nospec', 'Geen speciale kaarten'], ['onlysuit', 'Alleen symbool …']];
   function hackName() { var h = HACK.filter(function (x) { return x[0] === G.hack.cmd; })[0][1]; return G.hack.cmd === 'onlysuit' ? 'Alleen symbool ' + G.hack.suit : h; }
   var absAns = {}, delAns = {}, srAns = {};
-  var TRASH = [['8', 'Alle Achten'], ['combo', 'Alle combo-kaarten (7 en K)'], ['heat', 'Alle Heatkaarten (Joker en 2)'], ['A', "Alle A's"], ['J', 'Alle Boeren (J)'], ['spheat', 'Alle Speciale Heatkaarten'], ['spec1', 'Precies 1 speciale kaart'], ['suit', 'Alle kaarten van 1 symbool']];
+  var TRASH = [['8', 'Alle Achten'], ['combo', 'Alle combo-kaarten (7 en K)'], ['heat', 'Alle Heatkaarten (Joker en 2)'], ['A', "Alle Ace"], ['J', 'Alle Boeren (J)'], ['spheat', 'Alle Speciale Heatkaarten'], ['spec1', 'Precies 1 speciale kaart'], ['suit', 'Alle kaarten van 1 symbool']];
   var OVER = ['jshift', 'jas', 'jverz', 'sniper', 'jshield', 'stopheat', 'j8as', 'j10', 's10shift', 's10verz', 's10shield', 's10as', 's10sniper', 'joker20', 'resetheat'];
   function lockedTxt(list) { var s = {}; (list || []).forEach(function (x) { if (!absorbOk(x)) s[name(x)] = (s[name(x)] || 0) + 1; }); var k = Object.keys(s); return k.length ? ' 🔒 Je ziet hier ook: ' + k.map(function (n) { return n + (s[n] > 1 ? ' ×' + s[n] : ''); }).join(', ') + ' — die mag je niet pakken.' : ''; }
   function absorbOk(x) { return !(isSp(x) && ['op', 'overheat', 'opab'].indexOf(x.k) >= 0); }
@@ -969,7 +969,7 @@ var HX = (function () {
     G.mustHeat = null; G.srPrev = G.shiftRev || null; G.shiftRev = null;
     if (G.chaos && G.chaos.pi === pi) G.chaos.played = true;
     if (G.shineBy != null && G.shineBy !== pi) G.shineBy = null;
-    if (G.sniper && G.phase === 'heat' && isSp(c)) { // tegen Sniper / 10 Sniper nooit A's
+    if (G.sniper && G.phase === 'heat' && isSp(c)) { // tegen Sniper / 10 Sniper nooit Ace
       if (ans.how === 'A') ans.how = 'func';
       if (ans.mode === 'as') ans.mode = 'joker';
       if (c.k === 'op' && ans.f === 'as') ans.f = 'stopheat';
@@ -1009,7 +1009,7 @@ var HX = (function () {
   }
 
   // Ability activeren («Ik activeer»): kaart gaat voor je op tafel, je beurt gaat gewoon door
-   var AB_TXT = { hpplus: '1x: verlies je een Heat, dan mag je HP+ gebruiken — je pakt niks en de Heat gaat naar je HP (Heat 10 = +10 HP).', divinehand: 'Eindig je met een functiekaart of speciale kaart (Fast Finish), dan pak je maar 1 kaart in plaats van 2.', water: 'Moet jij Heat pakken, dan pak je maar de helft (altijd naar beneden afgerond: 9 → 4).', abcancel: 'Vanaf nu mag je op je eigen beurt een Ability van een andere speler uitschakelen: wijs speler + Ability aan, beide kaarten gaan op het speeldeck en je beurt is voorbij.', explosion: 'In de Heat (of als je Heat start) gooi je al je Heat in één keer + Explosion (telt als Joker). Pakt het doelwit de Heat direct, dan is het speeldeck een Free State Zone voor jóu (1x).', phoenix: 'Zit je op 15 kaarten of meer, dan wordt je hand automatisch 5 nieuwe kaarten (1x).', thiefeye: 'Je ziet altijd de bovenste kaart van één maindeck naar keuze.', doubleedge: 'Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', sun: 'Verlies je de Heat, dan verdwijnt hij volledig en speel je nog een keer (1x).', moon: '3x extra Jump In op een normale kaart (zelfde cijfer + symbool), ook buiten het gewone Jump In-moment. Jump In kan alleen op normale kaarten.', poison: 'Kies een speler: hij moet 2 beurten lang eerst 2 kaarten pakken.', star: 'Laadt op bij elk Heat-moment; na 3 ladingen keert de volgende verloren Heat terug naar de afzender.', lucky: 'In de Heat 3 verborgen Lucky Hands (max 3, daarna uitgewerkt).', ladder: 'Mag de combo of het Symbool van een buurman doorbreken.', onzicht: 'Niet meer te targeten, kaartaantal verborgen, hoeft niet te kloppen.', blitz: 'Mag 1x buiten de beurt ingrijpen (niet bij de speler direct na hem).', plus1: '+1 punt bij winst.', ghost: 'Niemand kan van hem stelen, cancelen of klonen.', skip: 'Mag om de beurt zijn eigen beurt overslaan, ook in de Heat.', noheat: 'Immuun voor Heat van anderen.', life: 'Na zijn winst speelt hij door met 7 nieuwe kaarten.', net: 'Pakt bij een verloren Heat maar de helft (elke 2e Heatkaart weg).', muur: 'Beschermd tot 20 Heat.', jumpinx: 'Na een Jump In mag hij nog een kaart spelen.', aura2: '+2 punten bij winst.', healing: 'Na een verloren Heat van 25+ hand terug naar 7 (max 2x).', reverse: "A's van anderen draaien de rotatie niet meer om.", mirror: 'Symbool-match wordt kleur-match (rood ♥♦, zwart ♠♣).', excuse: '3 charges: elke charge vangt een persoonlijke fout op.' };
+   var AB_TXT = { hpplus: '1x: verlies je een Heat, dan mag je HP+ gebruiken — je pakt niks en de Heat gaat naar je HP (Heat 10 = +10 HP).', divinehand: 'Eindig je met een functiekaart of speciale kaart (Fast Finish), dan pak je maar 1 kaart in plaats van 2.', water: 'Moet jij Heat pakken, dan pak je maar de helft (altijd naar beneden afgerond: 9 → 4).', abcancel: 'Vanaf nu mag je op je eigen beurt een Ability van een andere speler uitschakelen: wijs speler + Ability aan, beide kaarten gaan op het speeldeck en je beurt is voorbij.', explosion: 'In de Heat (of als je Heat start) gooi je al je Heat in één keer + Explosion (telt als Joker). Pakt het doelwit de Heat direct, dan is het speeldeck een Free State Zone voor jóu (1x).', phoenix: 'Zit je op 15 kaarten of meer, dan wordt je hand automatisch 5 nieuwe kaarten (1x).', thiefeye: 'Je ziet altijd de bovenste kaart van één maindeck naar keuze.', doubleedge: 'Verlies je de Heat, dan pakt wie jou aanviel de helft (2x).', sun: 'Verlies je de Heat, dan verdwijnt hij volledig en speel je nog een keer (1x).', moon: '3x extra Jump In op een normale kaart (zelfde cijfer + symbool), ook buiten het gewone Jump In-moment. Jump In kan alleen op normale kaarten.', poison: 'Kies een speler: hij moet 2 beurten lang eerst 2 kaarten pakken.', star: 'Laadt op bij elk Heat-moment; na 3 ladingen keert de volgende verloren Heat terug naar de afzender.', lucky: 'In de Heat 3 verborgen Lucky Hands (max 3, daarna uitgewerkt).', ladder: 'Mag de combo of het Symbool van een buurman doorbreken.', onzicht: 'Niet meer te targeten, kaartaantal verborgen, hoeft niet te kloppen.', blitz: 'Mag 1x buiten de beurt ingrijpen (niet bij de speler direct na hem).', plus1: '+1 punt bij winst.', ghost: 'Niemand kan van hem stelen, cancelen of klonen.', skip: 'Mag om de beurt zijn eigen beurt overslaan, ook in de Heat.', noheat: 'Immuun voor Heat van anderen.', life: 'Na zijn winst speelt hij door met 7 nieuwe kaarten.', net: 'Pakt bij een verloren Heat maar de helft (elke 2e Heatkaart weg).', muur: 'Beschermd tot 20 Heat.', jumpinx: 'Na een Jump In mag hij nog een kaart spelen.', aura2: '+2 punten bij winst.', healing: 'Na een verloren Heat van 25+ hand terug naar 7 (max 2x).', reverse: "Ace van anderen draaien de rotatie niet meer om.", mirror: 'Symbool-match wordt kleur-match (rood ♥♦, zwart ♠♣).', excuse: '3 charges: elke charge vangt een persoonlijke fout op.' };
   function activate(pi, c, ans) {
     var p = P(pi);
     if (c.k === 'opab') { var opts = Object.keys(SPEC).filter(function (x) { return SPEC[x].ab && x !== 'opab' && fase(x) <= G.maxF; }); c.as = ans && ans.as && opts.indexOf(ans.as) >= 0 ? ans.as : opts[Math.floor(Math.random() * opts.length)]; say('O.P Ability verandert in ' + SPEC[c.as].n + '.'); }
@@ -1051,8 +1051,8 @@ var HX = (function () {
     }
     if (isSp(c) && eff.ans.how && eff.ans.how !== 'func') {
       c.sacr = true; // Ricky 26-12: opgeofferde kaarten mag Net niet pakken
-      var off = virtual(c, eff.ans.how, eff.ans.how === 'A' || eff.ans.how === 'JK' ? null : (G.suit || SUITS[0])); G.top = off; // Ricky 14-12: opgeofferd als A's of Joker = zonder symbool — de A is er alleen voor dat moment
-      say(p.name + ' offert ' + name(c) + ' op als ' + (eff.ans.how === 'JK' ? 'Joker' : "A's") + '.'); sttSay(pi);
+      var off = virtual(c, eff.ans.how, eff.ans.how === 'A' || eff.ans.how === 'JK' ? null : (G.suit || SUITS[0])); G.top = off; // Ricky 14-12: opgeofferd als Ace of Joker = zonder symbool — de A is er alleen voor dat moment
+      say(p.name + ' offert ' + name(c) + ' op als ' + (eff.ans.how === 'JK' ? 'Joker' : "Ace") + '.'); sttSay(pi);
       if (c.k === 'op') say('💡 TIP: gooi O.P nooit als A of Joker — dat is de grootste verspilling in Heatabix (amateurzet).');
       var hw = hotWeight(c); if (hw) { G.hot = G.hot || {}; G.hot[pi] = (G.hot[pi] || 0) + hw; if (hw >= 2) say('🔥 ' + p.name + ' offert een sterke kaart op — of hij heeft geen keus, of hij heeft nog sterkere kaarten. ' + p.name + ' is HEET.'); }
       return basic(pi, off, was, {});
@@ -1095,7 +1095,7 @@ var HX = (function () {
           say("♾️ HEATLOOP — " + P(pi).name + " stuurt de Heat (" + G.heat + ') met A\'s terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' HEATLOOP ' + ln + 'x — wie houdt het het langst vol?' : ''));
           G.prevActor = pi; G.cur = sr.from; beginTurn(); return true;
         }
-        if (!revBlock(pi)) { G.dir *= -1; say((sr ? "🔒 A's ROTATION LOCK — " : '') + "A's — tijd terug, de Heat (" + G.heat + ') gaat de andere kant op' + (sr ? ', nooit mee met de Shift.' : '.')); } return passTurn(1);
+        if (!revBlock(pi)) { G.dir *= -1; say((sr ? "🔒 Ace ROTATION LOCK — " : '') + "Ace — tijd terug, de Heat (" + G.heat + ') gaat de andere kant op' + (sr ? ', nooit mee met de Shift.' : '.')); } return passTurn(1);
       }
       G.heat += heatValue(c); G.lastHeat = { c: realTop(), v: heatValue(c), by: pi }; say('Heat staat op ' + G.heat + ' — ' + heatLv(G.heat).n + '.'); G.sniper = false; return passTurn(1);
     }
@@ -1127,12 +1127,12 @@ var HX = (function () {
   }
 
   function revBlock() { return false; }
-  // Reverse (ability): om de beurt het effect van een A's gebruiken (ook in de Heat als hij al actief is)
+  // Reverse (ability): om de beurt het effect van een Ace gebruiken (ook in de Heat als hij al actief is)
   function canReverse(pi) { return !!G && pi === G.cur && hasAb(pi, 'reverse') && !G.revLast[pi] && !G.react && !G.jump && !G.lh && !G.drew && G.winner == null && G.mustHeat == null && (G.phase === 'normal' || G.phase === 'heat') && !G.sniper; }
   function reverseTurn(pi) {
     if (!canReverse(pi)) return false;
     G.revLast[pi] = true; G.dir *= -1;
-    say('🔄 REVERSE: ' + P(pi).name + " gebruikt het A's-effect — " + (G.heat ? 'tijd terug, de Heat (' + G.heat + ') gaat de andere kant op.' : 'de rotatie draait om.'));
+    say('🔄 REVERSE: ' + P(pi).name + " gebruikt het Ace-effect — " + (G.heat ? 'tijd terug, de Heat (' + G.heat + ') gaat de andere kant op.' : 'de rotatie draait om.'));
     return passTurn(1);
   }
   function virtual(c, r, s) { return { r: r, s: s || '★', id: c.id, virt: SPEC[c.k].n }; }
@@ -1238,8 +1238,8 @@ var HX = (function () {
       case 'jas': {
         var m = a.mode || 'both';
         if (m !== 'as') addHeat(5);
-        if (m !== 'joker' && heat && heatLoopSp(pi, a, "Joker A's")) return true; // Ricky 11-12: Joker A's mag in een Heatloop
-        if (m !== 'joker') { G.dir *= -1; say("Joker A's — tijd terug."); }
+        if (m !== 'joker' && heat && heatLoopSp(pi, a, "Joker Ace")) return true; // Ricky 11-12: Joker Ace mag in een Heatloop
+        if (m !== 'joker') { G.dir *= -1; say("Joker Ace — tijd terug."); }
         if (!heat && m === 'as') return fszPass(1);
         G.sniper = false; return passTurn(1);
       }
@@ -1263,13 +1263,13 @@ var HX = (function () {
         var t3 = a.target != null ? a.target : nextIdx(pi);
         reveal(bloodAdd([t3], 'de Snitch'), pi);
         var af = G.lock ? 'niks' : (a.after || 'niks');
-        if (af === 'as') { G.dir *= -1; say("Snitch + A's — tijd terug."); return heat ? passTurn(1) : fszPass(1); }
+        if (af === 'as') { G.dir *= -1; say("Snitch + Ace — tijd terug."); return heat ? passTurn(1) : fszPass(1); }
         if (af === 'joker') { addHeat(5); return passTurn(1); }
         if (heat) { say('👁 Snitch in de Heat — de Heat (' + G.heat + ') gaat door naar de volgende speler.'); return passTurn(1); } // Ricky 14-12: Snitch mag ook in de Heat
         return fszPass(1);
       }
       case 'jverz': {
-        if (a.mode === 'as' && heat) { G.dir *= -1; say("A's Verzekering — tijd terug."); }
+        if (a.mode === 'as' && heat) { G.dir *= -1; say("Ace Verzekering — tijd terug."); }
         else addHeat(5);
         G.insured[pi] = true; say(P(pi).name + ' is verzekerd: doet niet meer mee in deze Heat.');
         G.sniper = false; return passTurn(1);
@@ -1410,14 +1410,14 @@ var HX = (function () {
       }
       case 'j8as': {
         var m8 = a.mode || (heat ? 'jas' : 'full');
-        var sr8 = G.srPrev; if (m8 !== 'joker' && m8 !== 'j8' && heat && sr8 && sr8.to === pi && sr8.from !== pi && !isOut(sr8.from) && (!a || a.rev !== 'time') && !revBlock(pi)) { if (m8 !== 'as') addHeat(5); if (heatLoopSp(pi, a, "Joker 8 A's")) return true; } // Ricky 18-12: Joker 8 A's heeft ook Heatloop (A's-deel terug naar de Shift-afzender)
-        if (m8 === 'as') { G.dir *= -1; say("Joker 8 A's als A's — tijd terug."); return heat ? passTurn(1) : fszPass(1); }
+        var sr8 = G.srPrev; if (m8 !== 'joker' && m8 !== 'j8' && heat && sr8 && sr8.to === pi && sr8.from !== pi && !isOut(sr8.from) && (!a || a.rev !== 'time') && !revBlock(pi)) { if (m8 !== 'as') addHeat(5); if (heatLoopSp(pi, a, "Joker 8 Ace")) return true; } // Ricky 18-12: Joker 8 Ace heeft ook Heatloop (Ace-deel terug naar de Shift-afzender)
+        if (m8 === 'as') { G.dir *= -1; say("Joker 8 Ace als Ace — tijd terug."); return heat ? passTurn(1) : fszPass(1); }
         addHeat(5); G.sniper = false;
         if (m8 === 'jas' || m8 === 'full') { G.dir *= -1; say('Tijd terug.'); }
         if (m8 === 'j8' || m8 === 'full') {
           say(P(nextIdx(pi)).name + ' wordt overgeslagen (8).');
           var st8 = 2; while (st8 < G.players.length && invis(nextIdx(pi, st8))) { say(P(nextIdx(pi, st8)).name + ' is Onzichtbaar — de 8-sprong kan hem niet raken.'); st8++; }
-          if (nextIdx(pi, st8) !== pi) G.shiftRev = { from: pi, to: nextIdx(pi, st8), n: 0 }; // Ricky 11-12: Joker 8 A's is ook een Heatloop-kaart
+          if (nextIdx(pi, st8) !== pi) G.shiftRev = { from: pi, to: nextIdx(pi, st8), n: 0 }; // Ricky 11-12: Joker 8 Ace is ook een Heatloop-kaart
           return passTurn(st8);
         }
         return passTurn(1);
@@ -1431,14 +1431,14 @@ var HX = (function () {
         G.prevActor = pi; G.cur = ts; beginTurn(); return true;
       }
       case 's10verz':
-        if (a.mode === 'as' && heat) { G.dir *= -1; say("A's Verzekering — tijd terug."); } else addHeat(10);
+        if (a.mode === 'as' && heat) { G.dir *= -1; say("Ace Verzekering — tijd terug."); } else addHeat(10);
         G.insured[pi] = true; say(P(pi).name + ' is verzekerd: doet niet meer mee in deze Heat.'); G.sniper = false; return passTurn(1);
       case 's10shield': if (a.smode === 'as') return shieldAs(pi, heat); addHeat(10); G.sniper = false; G.shield[pi] = 1; say(P(pi).name + ' heeft een 10 Shield: komt de Heat terug, dan gaat hij 1 keer over hem heen.'); return passTurn(1);
       case 's10as': {
         var ma = a.mode || 'both';
         if (ma !== 'as') addHeat(10);
-        if (ma !== 'joker' && heat && heatLoopSp(pi, a, "10 A's")) return true; // Ricky 11-12: 10 A's mag in een Heatloop
-        if (ma !== 'joker') { G.dir *= -1; say("10 A's — tijd terug."); }
+        if (ma !== 'joker' && heat && heatLoopSp(pi, a, "10 Ace")) return true; // Ricky 11-12: 10 Ace mag in een Heatloop
+        if (ma !== 'joker') { G.dir *= -1; say("10 Ace — tijd terug."); }
         if (!heat && ma === 'as') return fszPass(1);
         G.sniper = false; return passTurn(1);
       }
@@ -1647,13 +1647,14 @@ var HX = (function () {
       case 'flow': {
         if (invisAsk(eff, 'Flow')) return true;
         if (awakeAsk(eff)) return true;
-        var part = []; for (var s3 = 0; s3 < G.players.length; s3++) { var iq = nextIdx(pi, s3); if ((!invis(iq) || eff.ijoin[iq]) && !isOut(iq)) part.push(iq); }
+        var part = []; for (var s3 = 0; s3 < G.players.length; s3++) { var iq = nextIdx(pi, s3); if ((!invis(iq) || eff.ijoin[iq]) && !isOut(iq) && !(eff.exempt && eff.exempt.indexOf(iq) >= 0)) part.push(iq); }
+        if (eff.exempt) eff.exempt.forEach(function (i) { say(P(i).name + ' cancelde Flow voor zichzelf en houdt zijn eigen hand (Side Position Rule).'); });
         var keptF = {}; part.forEach(function (i) { var ko = awaken(i); if (ko) keptF[i] = ko; }); // Ricky 13-12: O.P Awakening ook bij Flow — goed geraden = je O.P blijft bij jou
         var hands = part.map(function (i) { return P(i).hand; });
         part.forEach(function (i, n) { P(part[(n + 1) % part.length]).hand = hands[n]; });
         part.forEach(function (i) { if (keptF[i]) P(i).hand.push(keptF[i]); });
         part.forEach(function (i) { P(i).knocked = false; if (P(i).hand.length === 1) botKnock(i); });
-        say('🌊 FLOW! Iedereen schuift zijn hand door met de rotatie mee' + (part.length < G.players.filter(function (q, i) { return !isOut(i); }).length ? ' (Onzichtbaar koos om niet mee te doen)' : '') + '. ' + P(pi).name + ' speelt nog een keer.');
+        say('🌊 FLOW! Iedereen schuift zijn hand door met de rotatie mee' + (part.length + (eff.exempt || []).length < G.players.filter(function (q, i) { return !isOut(i); }).length ? ' (Onzichtbaar koos om niet mee te doen)' : '') + '. ' + P(pi).name + ' speelt nog een keer.');
         return extraTurn(pi, 'Flow');
       }
       case 'max8': { // Ricky 14-12 — Max 8: een 8 die twee spelers laat wachten
@@ -1760,7 +1761,7 @@ var HX = (function () {
     if (midT && weak) return [pi]; // Self Reset: de tafel staat gelijk, jouw hand is slecht
     if (danger.length) return me >= 10 ? danger.concat([pi]) : danger;
     return me >= 8 ? [pi] : opp; }
-  // Heet lezen: wie sterke kaarten opoffert als Joker of A's is gevaarlijk (heet), los van zijn aantal kaarten
+  // Heet lezen: wie sterke kaarten opoffert als Joker of Ace is gevaarlijk (heet), los van zijn aantal kaarten
   var HOT3 = ['op', 'god', 'devil', 'angel', 'demon', 'human', 'animal', 'overheat', 'royalq', 'royal10', 'omni', 'echo'];
   var HOT2 = ['stopheat', 'symbool', 'min10', 'superreset', 'lms', 'blackhole', 'j10', 'joker20', 'cancelp', 'diefp', 'cloonp', 'onekaart', 'reset', 'supercombo', 'shine', 'absorb', 'resetheat', 'freeze', 'opdestroy'];
   function hotWeight(c) { return !isSp(c) ? 0 : HOT3.indexOf(c.k) >= 0 ? 3 : HOT2.indexOf(c.k) >= 0 ? 2 : 1; }
@@ -1804,7 +1805,7 @@ var HX = (function () {
     say('🎯 10 Sniper op ' + P(tt).name + ': alleen Stop Heat, Cancel, Dief, Cloon, Verzekering, Shield, God, Angel of O.P mogen verdedigen. De rotatie blijft gelijk.');
     G.prevActor = pi; G.cur = tt; beginTurn(); return true;
   }
-  // Magneet: 2 spelers gooien al hun Jokers, 2's en Speciale Heatkaarten (geen A's, Stop Heat, Reset Heat, Overheat) in de Magneet — functies uit — jij stuurt de totale Heat naar 1 speler
+  // Magneet: 2 spelers gooien al hun Jokers, 2's en Speciale Heatkaarten (geen Ace, Stop Heat, Reset Heat, Overheat) in de Magneet — functies uit — jij stuurt de totale Heat naar 1 speler
   function magVal(x) { if (x.r === 'JK') return 5; if (x.r === '2') return 2; if (isSp(x) && SPEC[x.k].heat && ['overheat', 'resetheat', 'stopheat'].indexOf(x.k) < 0) return SPEC[x.k].heat; return 0; }
   // ---------- DEADLY SETUP — The Last-Card Showdown (Ricky 12-12) ----------
   function dsFits(x) { var t = G.top; if (!x || !t) return false; if (isSp(x)) return funcOk(x); return x.s === G.suit || x.r === t.r || x.r === 'JK'; }
@@ -1972,14 +1973,15 @@ var HX = (function () {
     var nb = ri === nbr(from, 1) || ri === nbr(from, -1) || targetsMe(ri, c, ans), out = [] /* Ricky 15-12: plekgebonden = op jezelf of je buren links/rechts — wie het doelwit is mag dus altijd reageren */, h = P(ri).hand;
     function has(k) { return h.find(function (x) { return isSp(x) && x.k === k; }); }
     var func = !isSp(c), fnc = func && !isHeatBasic(c); // functiekaart (A, 7, 8, J, K)
-    var big = isSp(c) && ['lms', 'blackhole', 'superreset'].indexOf(c.k) >= 0; // tafelbrede kaarten: positieregel
+    var big = isSp(c) && ['lms', 'blackhole', 'superreset', 'flow'].indexOf(c.k) >= 0; // Side Position Rule (Ricky 01-01): LMS, Super Reset, Flow, Black Hole — buren: volledige tegenactie · op afstand: Cancel alleen voor jezelf, Cancel+/Dief+ volledig
+    var noClone = isSp(c) && ['flow', 'blackhole', 'lms'].indexOf(c.k) >= 0; // Ricky 01-01: Cloon mag je niet gebruiken op Flow, Black Hole en LMS
     if (G.opts.opMode && isSp(c) && c.k === 'op') { var myOp = has('op'); return myOp ? [['cancelplus', myOp.id, 'Jouw O.P als Cancel+ (O.P Mode)'], ['diefplus', myOp.id, 'Jouw O.P als Dief+ — steel de O.P (O.P Mode)'], ['cloonplus', myOp.id, 'Jouw O.P als Cloon+ — kopieer de O.P (O.P Mode)']].concat(G.heat > 0 ? [] : [['freeze', myOp.id, 'Jouw O.P als Freeze (O.P Mode)']]) : []; } // Ricky 18-12 (aantallen Cancel 5, Dief 5, Cloon 4 = Lore #21): in O.P Mode mag O.P een O.P cancelen, stelen, klonen en freezen // O.P kan alleen door een andere O.P gestopt worden
     if (isSp(c) && c.k === 'op' && hasAb(ri, 'blitz') && !G.heat) return [['blitzop', abCard(ri, 'blitz').id, '⚡ BLITZ! — onderschep de O.P vóór de aankondiging']]; // Ricky 11-12: Blitz Split-Second Intercept
     if (guarded(c)) return []; // O.P, Overheat en Rare Cards: niet te stelen, cancelen, klonen of freezen
     var heatNow = G.heat > 0 && G.phase === 'heat';
-    var clonable = !(isSp(c) && (SPEC[c.k].trap || SPEC[c.k].ab || c.k === 'overheat' || c.k === 'op')); // Ricky 18-12: Cloon/Cloon+ op functiekaarten, speciale (Heat)kaarten en multifunctionele kaarten — ook tijdens Heat; niet op trapcards, abilities, Overheat en O.P
-    if (nb && has('cancel') && !fnc) out.push(['cancel', has('cancel').id, 'Cancel']);
-    if (!nb && has('cancel') && big && c.k !== 'superreset') out.push(['cancelself', has('cancel').id, 'Cancel (alleen voor jezelf)']);
+    var clonable = !(isSp(c) && (SPEC[c.k].trap || SPEC[c.k].ab || c.k === 'overheat' || c.k === 'op' || ['flow', 'blackhole', 'lms'].indexOf(c.k) >= 0)); // Ricky 18-12: Cloon/Cloon+ op functiekaarten, speciale (Heat)kaarten en multifunctionele kaarten — ook tijdens Heat; niet op trapcards, abilities, Overheat en O.P
+    if (nb && has('cancel') && !fnc) out.push(['cancel', has('cancel').id, big ? 'Cancel — volledige functie uitschakelen (je zit ernaast)' : 'Cancel']);
+    if (!nb && has('cancel') && big) out.push(['cancelself', has('cancel').id, 'Cancel (op afstand: alleen voor jezelf)']);
     if (nb && has('dief')) out.push(['dief', has('dief').id, 'Dief']);
     if (nb && has('cloon') && clonable) out.push(['cloon', has('cloon').id, 'Cloon']);
     if (has('god') && !fnc) out.push(['cancelplus', has('god').id, 'God: Cancel+']);
@@ -2156,9 +2158,13 @@ var HX = (function () {
         if (crr) { G.reWin = true; G.crevWin = true; return openReact(cre); }
       }
       endHeat(kind === 'cancel' ? 'Cancel' : 'Cancel+');
+      var sideNb = ri === nbr(eff.pi, 1) || ri === nbr(eff.pi, -1);
+      if (kind === 'cancelplus') { G.counterBy = { by: eff.pi, card: name(eff.c), target: ri, react: 'Cancel+' }; return extraTurn(ri, 'Cancel+'); }
+      // Counter Slip Rule (Ricky 01-01): de speler die de kaart speelde blijft verantwoordelijk voor een slip; cancelt het doelwit op afstand, dan blijft de rotatie gewoon doorlopen vanaf de initiator
+      G.counterBy = { by: eff.pi, card: name(eff.c), target: ri, react: 'Cancel', keep: !sideNb };
+      if (!sideNb) { say('🔁 ROTATIE BLIJFT — ' + r.name + ' verdedigde zich alleen: de beurt gaat door na ' + P(eff.pi).name + ' → ' + P(nextIdx(eff.pi)).name + '. Wint die speler, dan slipt ' + P(eff.pi).name + ' (Counter Slip Rule).'); G.free = true; G.prevActor = eff.pi; G.cur = nextIdx(eff.pi); beginTurn(); return true; }
       if (against) { G.dir *= -1; say('Tegen de tijd in — de tijd gaat terug.'); }
-      if (kind === 'cancelplus') return extraTurn(ri, 'Cancel+');
-      G.free = true; G.prevActor = ri; G.cur = nextIdx(ri); beginTurn(); return true;
+      G.free = true; G.prevActor = eff.pi; G.cur = nextIdx(ri); beginTurn(); return true;
     }
     if (kind === 'dief' || kind === 'diefplus') {
       G.pile.pop(); G.top = G.pile[G.pile.length - 1] || null; G.pile.push(card); G.top = card;
@@ -2331,7 +2337,7 @@ var HX = (function () {
     say('🕸 NET: ' + P(pi).name + ' pakt ' + name(x) + ' uit deze Heat van het speeldeck.'); hooks.render(); return true;
   }
   function netCards(pi) { var o = G && G.netOffer && G.netOffer[pi]; if (!o) return null; return G.pile.filter(function (c) { return o.ids.indexOf(c.id) >= 0; }); }
-  function shieldAs(pi, heat) { // Heataskills: Joker Shield / 10 Shield als A's — tijd terug, Shield automatisch actief
+  function shieldAs(pi, heat) { // Heataskills: Joker Shield / 10 Shield als Ace — tijd terug, Shield automatisch actief
     G.dir *= -1; G.shield[pi] = 1; G.sniper = false;
     say('🛡 ' + P(pi).name + ' speelt het Shield als A\'s — tijd terug' + (heat ? ', er komt geen Heat bij' : '') + '. Shield is automatisch actief.');
     return heat ? passTurn(1) : fszPass(1);
@@ -2554,12 +2560,12 @@ var HX = (function () {
     var add = 5 + rest.reduce(function (s, c) { return s + heatValue(c); }, 0); // Explosion telt als Joker (+5)
     rest.forEach(function (c) { p.hand.splice(p.hand.indexOf(c), 1); c.by = pi; G.pile.push(c); });
     // Ricky 18-12 (Bible Bix): bij Explosion telt ALLES — ook de functies van de andere kaarten. Bescherming en verzekering gaan voor jou af,
-    // A's-functies draaien de tijd terug. Doel en richting (Shift, Sniper) bepaalt de bovenste kaart, want de Heat kan maar naar één speler (voorstel).
+    // Ace-functies draaien de tijd terug. Doel en richting (Shift, Sniper) bepaalt de bovenste kaart, want de Heat kan maar naar één speler (voorstel).
     var fx = [];
     rest.forEach(function (c) { if (!isSp(c)) return; var k = c.k, nm = SPEC[k] ? SPEC[k].n : k;
       if (k === 'jshield' || k === 's10shield') { G.shield[pi] = 1; fx.push(nm + ': Shield'); }
       else if (k === 'jverz' || k === 's10verz' || k === 's20verz') { G.insured[pi] = true; fx.push(nm + ': verzekerd'); }
-      else if (/A's/.test(nm)) { G.dir *= -1; fx.push(nm + ': tijd terug'); } });
+      else if (/Ace/.test(nm)) { G.dir *= -1; fx.push(nm + ': tijd terug'); } });
     if (fx.length) say('💥 Explosion — ook deze functies tellen: ' + fx.join(' · ') + '.');
     if (G.phase !== 'heat') { G.phase = 'heat'; G.heat = 0; }
     G.heat += add; G.lastHeat = { c: top, v: add, by: pi }; G.lock = false;
@@ -3098,7 +3104,7 @@ var HX = (function () {
       hooks.later(function () { if (G.race && G.race.seq === rs) rotReact(Math.random() < 0.5 ? na : nb, true); }, 2600);
       hooks.render(); return true;
     }
-    // Spelersronde: alle actieve spelers één beurt, zonder onderbroken rotatie (A's, Reverse, Skip breken hem)
+    // Spelersronde: alle actieve spelers één beurt, zonder onderbroken rotatie (Ace, Reverse, Skip breken hem)
     // Spelersronde-teller: zie rtAll (Ricky 15-12)
     var n = nextIdx(G.cur, steps), guard = 0;
     // Verzekering / Shield: de Heat gaat over beschermde spelers heen
@@ -3384,7 +3390,7 @@ var HX = (function () {
     return best;
   }
   function threat(pi) { var best = null, n = 99; G.players.forEach(function (p, i) { if (i !== pi && p.hand.length < n) { n = p.hand.length; best = i; } }); return best; }
-  // Ricky 30-12: bots offeren NOOIT op als A's als de speler die daarna aan de beurt komt 1 kaart heeft — opoffering = Free State Zone = 90% van de slips
+  // Ricky 30-12: bots offeren NOOIT op als Ace als de speler die daarna aan de beurt komt 1 kaart heeft — opoffering = Free State Zone = 90% van de slips
   function liveNb(pi, d) { var n = G.players.length; for (var k = 1; k < n; k++) { var j = nextIdx(pi, k, d); if (!isOut(j)) return j; } return pi; }
   function sacFoeOne(pi) { if (P(pi).hand.length <= 1 || G.phase === 'heat' || G.heat > 0) return false; return [1, -1].some(function (d) { var j = liveNb(pi, d); return j !== pi && P(j).hand.length === 1 && !(G.opts.teamMode && teamOf(j) === teamOf(pi)); }); }
   function sacOnlyBad(pi, c) { if (!isSp(c) || !sacFoeOne(pi) || funcOk(c)) return false; var oo = offerOpts(c); return oo.length > 0 && oo.indexOf('JK') < 0; }
@@ -3561,7 +3567,7 @@ var HX = (function () {
       if (isNormal(c)) { var same = p.hand.filter(function (x) { return isNormal(x) && x.s === c.s; }).length; s += same * 2; } // Jump In uitlokken
       var dang2 = G.players.some(function (q, i) { return foeOf(pi, i) && q.hand.length <= 2; });
       if (dang2 && isNormal(c) && (c.r === 'Q' || c.r === '10') && left > 1) s -= 8; // Heatabix-kennis (Ricky 14-12): de meeste Jump Ins vallen op Q en 10 — geef een speler met 1–2 kaarten die kans niet
-      if (!(G.heat > 0) && !dang2 && left > 2 && (c.r === 'A' || (isSp(c) && ['cancel', 'dief', 'freeze', 'weerkaats'].indexOf(c.k) >= 0))) s -= 14; // Legend: bewaar je verdediging (A's, Cancel, Dief, Freeze) voor de Heat
+      if (!(G.heat > 0) && !dang2 && left > 2 && (c.r === 'A' || (isSp(c) && ['cancel', 'dief', 'freeze', 'weerkaats'].indexOf(c.k) >= 0))) s -= 14; // Legend: bewaar je verdediging (Ace, Cancel, Dief, Freeze) voor de Heat
       if (!(G.heat > 0) && isSp(c) && FSZ_PASS.indexOf(c.k) >= 0 && nxt.hand.length <= 2 && foeOf(pi, nextIdx(pi))) s -= 60; // Legend: geef geen Free State Zone aan een speler met 1–2 kaarten (slip-gevaar)
       if (G.heat > 0 && c.r === 'A' && nxt.hand.length >= 8 && p.hand.some(function (x) { return x.r === 'JK' || x.r === '2'; })) s -= 10; // Legend: in de Heat liever opbouwen tegen een volle hand dan de tijd terugdraaien
     }
