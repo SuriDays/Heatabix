@@ -393,7 +393,7 @@ var HX = (function () {
     if (!G.shield || G.players.length < 3) return;
     Object.keys(G.shield).forEach(function (k0) { var sp = +k0; if (!G.shield[sp] || sp === pi) return; var L = nbr(sp, 1, -1), Rr = nbr(sp, 1, 1); if (pi !== L && pi !== Rr) return;
       G.shAce = G.shAce || {}; var m = G.shAce[sp] = G.shAce[sp] || {}; m[pi === L ? 'l' : 'r'] = 1;
-      if (m.l && m.r) { delete G.shield[sp]; delete G.shAce[sp]; say('🛡💥 SHIELD BREAK — links en rechts van ' + P(sp).name + ' zijn A\'s gegooid: zijn Shield is gebroken.'); }
+      if (m.l && m.r) { delete G.shield[sp]; delete G.shAce[sp]; say('🛡💥 SHIELD BREAK — links en rechts van ' + P(sp).name + ' zijn Ace gegooid: zijn Shield is gebroken.'); }
       else say('🛡 SHIELD SETUP — ' + P(pi).name + ' gooit de eerste A naast ' + P(sp).name + '. Nog één A van de andere buur en de Shield breekt.'); });
   }
   // Last Card Defense System (Tactiekboek): benoem de verdediging tegen een speler met 1 kaart
@@ -676,7 +676,7 @@ var HX = (function () {
       case 'hacker': q.push({ k: 'cmd', t: 'Hacker — welk commando voor iedereen behalve jou (2 volledige rondes)?', o: HACK }); q.push({ k: 'hsuit', t: 'Hacker — welk symbool?', o: suitOpts(), w: function (a) { return a.cmd === 'onlysuit'; } }); break;
       case 'sniper': q.push({ k: 'target', t: 'Sniper — naar wie stuur je de Heat (+5)?', o: others(pi, true) }); break;
       case 'joker20': break;
-      case 'jshield': case 's10shield': q.push({ k: 'smode', t: SPEC[c.k].n + ' — speel je hem als ' + (c.k === 'jshield' ? 'Joker' : '10') + ' of als A\'s? (Shield is altijd automatisch actief)', o: [['heat', (c.k === 'jshield' ? 'Joker (+5)' : '10 (+10)') + ' + Shield'], ['as', 'A\'s (tijd terug, geen Heat erbij) + Shield']] }); break;
+      case 'jshield': case 's10shield': q.push({ k: 'smode', t: SPEC[c.k].n + ' — speel je hem als ' + (c.k === 'jshield' ? 'Joker' : '10') + ' of als Ace? (Shield is altijd automatisch actief)', o: [['heat', (c.k === 'jshield' ? 'Joker (+5)' : '10 (+10)') + ' + Shield'], ['as', 'Ace (tijd terug, geen Heat erbij) + Shield']] }); break;
       case 'omni':
         q.push({ k: 'osuit', t: 'Omni — welk symbool noem je?', o: suitOpts() });
         q.push({ k: 'orank', t: 'Omni — welk cijfer noem je?', o: ['3', '4', '5', '6', '9', '10', 'Q'].map(function (r) { return [r, r]; }) });
@@ -1092,7 +1092,7 @@ var HX = (function () {
         var sr = G.srPrev; G.srPrev = null;
         if (sr && sr.to === pi && sr.from !== pi && !isOut(sr.from) && (!ans || ans.rev !== 'time') && !revBlock(pi)) { // Shift Reversal: terug naar de afzender
           var ln = (sr.n || 0) + 1; G.shiftRev = { from: pi, to: sr.from, n: ln }; hs(pi, 'hloop');
-          say("♾️ HEATLOOP — " + P(pi).name + " stuurt de Heat (" + G.heat + ') met A\'s terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' HEATLOOP ' + ln + 'x — wie houdt het het langst vol?' : ''));
+          say("♾️ HEATLOOP — " + P(pi).name + " stuurt de Heat (" + G.heat + ') met Ace terug naar de afzender: ' + P(sr.from).name + '.' + (ln >= 2 ? ' HEATLOOP ' + ln + 'x — wie houdt het het langst vol?' : ''));
           G.prevActor = pi; G.cur = sr.from; beginTurn(); return true;
         }
         if (!revBlock(pi)) { G.dir *= -1; say((sr ? "🔒 Ace ROTATION LOCK — " : '') + "Ace — tijd terug, de Heat (" + G.heat + ') gaat de andere kant op' + (sr ? ', nooit mee met de Shift.' : '.')); } return passTurn(1);
@@ -1103,7 +1103,7 @@ var HX = (function () {
     if ((c.r === 'A' || c.r === '8') && G.blitzBy === pi && !(G.heat > 0)) { say('⚡ Blitz verandert de beurt, niet de rotatie — de ' + (c.r === 'A' ? 'A draait niets om' : '8 slaat niemand over') + '.'); return afterPlay(pi, c, 1); } // Ricky 14-12
     if (c.r === 'A') { if (revBlock(pi)) return afterPlay(pi, c, 1); G.dir *= -1; say('Rotatie om — nu ' + (G.dir === 1 ? 'Heatflow' : 'HeatBack') + '.' + (G.players.length >= 3 && !G.lock ? ' 🔄 HEAT ROTATION SWITCH: ' + P(pi).name + ' verdedigt nu ' + P(nextIdx(pi)).name + ', ' + P(nextIdx(pi, 1, -G.dir)).name + ' verdedigt nu ' + P(pi).name + '.' : ''));
       if (c.virt && G.phase !== 'heat') { G.free = true; say('🔓 ACE SACRIFICE — ' + c.virt + ' is opgeofferd: symbool en cijfer zijn weg, dus het speeldeck is een Free State Zone — de volgende speler mag alles spelen (een normale A bindt wél aan symbool/cijfer).'); } // Ricky 29-12: opgeofferd = altijd vrijheid van spelen, ook direct na een Heat // Ricky 12-12: Ace Sacrifice — The Reverse Time Advantage
-      if (duo()) { say('1 tegen 1 — A\'s: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
+      if (duo()) { say('1 tegen 1 — Ace: ' + P(pi).name + ' mag nog een keer spelen.'); return afterPlay(pi, c, 2); } // Ricky 07-12: in een tiebreak (1 tegen 1) geven A en 8 een extra beurt
       return afterPlay(pi, c, 1); }
     if (c.r === '8') {
       var v8 = nextIdx(pi); hs(v8, 'gemist'); say(P(v8).name + ' slaat een beurt over.' + (duo() ? ' 1 tegen 1 — ' + P(pi).name + ' mag nog een keer spelen.' : '')); var r8 = afterPlay(pi, c, 2);
@@ -1641,7 +1641,7 @@ var HX = (function () {
       case 'icecold': { var ic0 = G.heat; G.heat = Math.max(0, G.heat - 10); G.sniper = false; say('🧊 ICE COLD — negatieve Heat: −10. De Heat gaat van ' + ic0 + ' naar ' + G.heat + (G.heat ? '' : ' (0)') + ' — de Heat is níet voorbij.'); return passTurn(1); }
       case 'resetheat': {
         G.heat = 0; G.lastHeat = null; G.sniper = false; G.insured = {}; G.shield = {}; G.heatQ = [];
-        say('♻ RESET HEAT: de Heat staat op 0 maar blijft actief — ' + P(pi).name + ' moet nu direct een nieuwe Heat starten (2, Joker, Speciale Heatkaart of opofferen als Joker; geen A\'s).');
+        say('♻ RESET HEAT: de Heat staat op 0 maar blijft actief — ' + P(pi).name + ' moet nu direct een nieuwe Heat starten (2, Joker, Speciale Heatkaart of opofferen als Joker; geen Ace).');
         G.mustHeat = pi; G.cur = pi; G.prevActor = pi; beginTurn(); return true;
       }
       case 'flow': {
@@ -2339,7 +2339,7 @@ var HX = (function () {
   function netCards(pi) { var o = G && G.netOffer && G.netOffer[pi]; if (!o) return null; return G.pile.filter(function (c) { return o.ids.indexOf(c.id) >= 0; }); }
   function shieldAs(pi, heat) { // Heataskills: Joker Shield / 10 Shield als Ace — tijd terug, Shield automatisch actief
     G.dir *= -1; G.shield[pi] = 1; G.sniper = false;
-    say('🛡 ' + P(pi).name + ' speelt het Shield als A\'s — tijd terug' + (heat ? ', er komt geen Heat bij' : '') + '. Shield is automatisch actief.');
+    say('🛡 ' + P(pi).name + ' speelt het Shield als Ace — tijd terug' + (heat ? ', er komt geen Heat bij' : '') + '. Shield is automatisch actief.');
     return heat ? passTurn(1) : fszPass(1);
   }
   function noHeatFoul(pi) { // Ricky 07-12: No Heat verliezen + 2 kaarten + Heat pakken; de beurt valt terug bij wie aan de beurt was, in een FSZ met No Heat bovenop
