@@ -3528,6 +3528,10 @@ var HX = (function () {
   var TAC = { cheapHeat: false, dumpFirst: false, suitKeep: false };
   function tac(pi, k) { var t = G.opts.tacOn; if (t) return !!(t[pi] && t[pi][k]); return !!TAC[k]; }
   function deadAfter(pi, c) { if (G.opts.abOff && G.opts.abOff[pi]) return false; /* alleen voor A/B-tests */ var rest = P(pi).hand.filter(function (x) { return x !== c; }); return rest.length === 1 && !isWin(rest[0]); }
+  function abSacOpts(pi) { if (!G || G.winner != null || G.cur !== pi) return []; var p = P(pi), out = []; p.ab.slice().forEach(function (c) { p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var how = []; try { if (legal(pi, c)) how = offerOpts(c).filter(function (h) { return h === 'JK' || h === 'A'; }); } catch (e) {} delete c._abSac; p.hand.splice(p.hand.indexOf(c), 1); p.ab.push(c); if (how.length) out.push({ id: c.id, k: c.k, n: SPEC[c.k].n, how: how }); }); return out; }
+  function abSac(pi, abid, how) { if (!G || G.winner != null || (how !== 'JK' && how !== 'A')) return false; var p = P(pi), c = p.ab.find(function (x) { return x.id === abid; }); if (!c) return false; p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var ok = false; try { ok = play(pi, c.id, { how: how }); } catch (e) { ok = false; } delete c._abSac; if (!ok) { var hi = p.hand.indexOf(c); if (hi >= 0) { p.hand.splice(hi, 1); p.ab.push(c); } } else say('⚔ ABILITY SACRIFICE — ' + p.name + ' offert zijn geactiveerde ' + SPEC[c.k].n + ' op als ' + (how === 'JK' ? 'Joker' : 'Ace') + '. De Ability is weg.'); hooks.render(); return !!ok; }
+  // 🤖 Bots offeren een geactiveerde Ability op als ze anders de Heat moeten pakken (v107, voorstel: vanaf 5 Heat; Aggressor/Bluffer eerder als Joker, de rest als Ace)
+  function botAbSac(pi) { if (lvl() === 'easy' || !G.heat || G.heat < 5) return false; var L = abSacOpts(pi); if (!L.length) return false; var it = L[0], st = styleOf(pi), how = (st === 'aggro' || st === 'bluff') && it.how.indexOf('JK') >= 0 ? 'JK' : it.how.indexOf('A') >= 0 ? 'A' : it.how[0]; if (how === 'A' && sacFoeOne(pi)) { if (it.how.indexOf('JK') >= 0) how = 'JK'; else return false; } return abSac(pi, it.id, how); }
   // 🧠 Bot-speelstijlen (v105, Ricky 01-01 — voorstel): elke bot heeft een vaste stijl die je kunt leren herkennen
   var STYLE_FIX = { Yeto: 'bluff', Mopa: 'greedy', Vekk: 'aggro', Boesko: 'careful', Busko: 'careful', Jerra: 'aggro', Foega: 'careful' }, STYLES = ['aggro', 'careful', 'greedy', 'bluff'];
   function styleOf(pi) { var p = P(pi); if (!p || !p.bot) return null; if (p.style) return p.style; var n = String(p.name).replace(/^\S*🎩\s*/, '').trim(); if (STYLE_FIX[n]) return (p.style = STYLE_FIX[n]); var h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) >>> 0; return (p.style = STYLES[h % 4]); }
@@ -3752,6 +3756,7 @@ var HX = (function () {
       cards.sort(function (x, y) { return pref(y) - pref(x); });
       if (tac(pi, 'cheapHeat') && cards.length && G.heat <= 4 && p.hand.length >= 3 && isSp(cards[0]) && ['stopheat', 'stopheatx', 'cancel', 'cancelp', 'god', 'devil', 'diefp', 'op', 'jverz', 'jshield'].indexOf(cards[0].k) >= 0 && !cards.some(function (c) { return isHeatBasic(c) || c.r === 'A'; })) return luckyHand(pi, Math.floor(Math.random() * 7)); // kleine Heat: pak hem liever dan een topkaart te verspillen
       if (cards.length && pref(cards[0]) >= 0 && (pref(cards[0]) > 0 || !hasAb(pi, 'lucky') || (abCard(pi, 'lucky').ch != null && abCard(pi, 'lucky').ch <= 0))) return play(pi, cards[0].id, botChoice(pi, cards[0], 'heat'));
+      if (botAbSac(pi)) return true;
       if (canSkip(pi) && G.heat >= 6) return skipTurn(pi);
       return luckyHand(pi, Math.floor(Math.random() * 7));
     }
@@ -3796,8 +3801,8 @@ var HX = (function () {
   return {
     styleOf: function (i) { return G ? styleOf(i) : null; }, SPEC: SPEC,
     // ⚔ Ability Sacrifice (v106, Ricky 01-01): een geactiveerde Ability mag je altijd opofferen als Joker of Ace (als dat op dat moment mag)
-    abSacOpts: function (pi) { if (!G || G.winner != null || G.cur !== pi) return []; var p = P(pi), out = []; p.ab.slice().forEach(function (c) { p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var how = []; try { if (legal(pi, c)) how = offerOpts(c).filter(function (h) { return h === 'JK' || h === 'A'; }); } catch (e) {} delete c._abSac; p.hand.splice(p.hand.indexOf(c), 1); p.ab.push(c); if (how.length) out.push({ id: c.id, k: c.k, n: SPEC[c.k].n, how: how }); }); return out; },
-    abSac: function (pi, abid, how) { if (!G || G.winner != null || (how !== 'JK' && how !== 'A')) return false; var p = P(pi), c = p.ab.find(function (x) { return x.id === abid; }); if (!c) return false; p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var ok = false; try { ok = play(pi, c.id, { how: how }); } catch (e) { ok = false; } delete c._abSac; if (!ok) { var hi = p.hand.indexOf(c); if (hi >= 0) { p.hand.splice(hi, 1); p.ab.push(c); } } else say('⚔ ABILITY SACRIFICE — ' + p.name + ' offert zijn geactiveerde ' + SPEC[c.k].n + ' op als ' + (how === 'JK' ? 'Joker' : 'Ace') + '. De Ability is weg.'); hooks.render(); return !!ok; },
+    abSacOpts: function (pi) { return abSacOpts(pi); },
+    abSac: function (pi, abid, how) { return abSac(pi, abid, how); },
     talk: talk, TALK: TALK, casDouble: casDouble, casDblOk: casDblOk,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },
