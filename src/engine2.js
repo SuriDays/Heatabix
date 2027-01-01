@@ -1911,8 +1911,11 @@ var HX = (function () {
   function min10End(pi, c, gone, had, mlog, blind, fail10) {
     var p = P(pi), nn = { length: had };
     for (var ix = G.pile.length - 1; ix >= 0; ix--) if (G.pile[ix].id === c.id) G.pile.splice(ix, 1);
-    G.pile.push(c); G.top = c;
-    say('–10: ' + p.name + ' gooit ' + gone + ' normale kaarten weg' + (blind ? ' (met Blind Draw)' : '') + '.' + (fail10 ? ' 🪦 Min 10 Grave mislukt — de trekfase is klaar, je mag je hand weer dichtdoen.' : ''));
+    // Ricky 01-01: alle weggegooide normale kaarten komen in willekeurige volgorde óp het speeldeck (–10 eronder) — er ligt dus altijd een symboolgebonden kaart bovenop
+    var m10c = gone > 0 ? G.pile.splice(G.pile.length - gone, gone) : [];
+    for (var si = m10c.length - 1; si > 0; si--) { var sj = Math.floor(Math.random() * (si + 1)), st = m10c[si]; m10c[si] = m10c[sj]; m10c[sj] = st; }
+    G.pile.push(c); m10c.forEach(function (x) { G.pile.push(x); }); G.top = G.pile[G.pile.length - 1];
+    say('–10: ' + p.name + ' gooit ' + gone + ' normale kaarten weg' + (blind ? ' (met Blind Draw)' : '') + '.' + (gone ? ' Bovenop ligt nu ' + name(G.top) + ' — volg die kaart.' : '') + (fail10 ? ' 🪦 Min 10 Grave mislukt — de trekfase is klaar, je mag je hand weer dichtdoen.' : ''));
     if (blind) G.m10 = { by: pi, seq: (G.m10 ? G.m10.seq : 0) + 1, had: nn.length, draws: mlog, won: p.hand.length === 0 }; // Ricky 14-12: Min 10 Grave-animatie
     if (p.hand.length === 0) return win(pi, blind ? 'miracle' : 'min10', c);
     if (p.hand.length === 1) p.knocked = false;
