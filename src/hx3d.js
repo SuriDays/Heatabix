@@ -57,7 +57,7 @@ function h3TexFromCanvas(R, c, old) { const gl = R.gl, t = old || gl.createTextu
 function h3Tex(R, key, w, h, paint) { let t = R.tex.get(key); if (t) return t; const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); t = h3TexFromCanvas(R, c); R.tex.set(key, t); if (R.tex.size > 260) { const k0 = R.tex.keys().next().value; R.gl.deleteTexture(R.tex.get(k0)); R.tex.delete(k0); } return t; }
 function h3Col(hex, a) { const h = String(hex || '#888').replace('#', ''), f = h.length === 3 ? h.split('').map(x => x + x).join('') : h.slice(0, 6); const n = parseInt(f, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, a == null ? 1 : a]; }
 function h3Frame(R, W, H, eye, tgt, fov, env) {
-  const gl = R.gl, dpr = Math.min(2, devicePixelRatio || 1); if (R.cv.width !== Math.round(W * dpr) || R.cv.height !== Math.round(H * dpr)) { R.cv.width = Math.round(W * dpr); R.cv.height = Math.round(H * dpr); }
+  const gl = R.gl, dpr = Math.min(H3.lite ? 1 : 2, devicePixelRatio || 1); if (R.cv.width !== Math.round(W * dpr) || R.cv.height !== Math.round(H * dpr)) { R.cv.width = Math.round(W * dpr); R.cv.height = Math.round(H * dpr); }
   gl.viewport(0, 0, R.cv.width, R.cv.height); const bg = env.bg || [0, 0, 0, 0]; gl.clearColor(bg[0], bg[1], bg[2], bg[3]); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   R.P = M4.persp(fov, W / H, 10, 4000); R.V = M4.look(eye, tgt, [0, 1, 0]); R.VP = M4.mul(R.P, R.V); R.W = W; R.H = H; R.eye = eye;
   gl.uniformMatrix4fv(R.u.uVP, false, new Float32Array(R.VP)); gl.uniform3fv(R.u.uL, env.light || [0.35, 0.9, 0.55]); gl.uniform3fv(R.u.uFog, env.fog || [0.08, 0.05, 0.1]); gl.uniform1f(R.u.uFogD, env.fogD || 700); gl.uniform3fv(R.u.uAmb, env.amb || [1, 1, 1]);
@@ -73,7 +73,7 @@ function h3Draw(R, mk, M, col, o) {
   gl.uniform1f(R.u.uE, o.emis || 0); gl.uniform1f(R.u.uFlat, o.flat ? 1 : 0);
   if (o.noDepth) gl.depthMask(false); if (o.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE); if (o.twoSide) gl.disable(gl.CULL_FACE);
   gl.uniform1f(R.u.uOut, 0); gl.uniform4fv(R.u.uC, col); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
-  if (o.outline) { gl.cullFace(gl.FRONT); gl.uniform1f(R.u.uOut, o.outline); gl.uniform1f(R.u.uTex, 0); gl.uniform1f(R.u.uFlat, 1); gl.uniform1f(R.u.uE, 0); gl.uniform4fv(R.u.uC, [0.11, 0.055, 0.05, 1]); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); gl.cullFace(gl.BACK); }
+  if (o.outline && !H3.lite) { gl.cullFace(gl.FRONT); gl.uniform1f(R.u.uOut, o.outline); gl.uniform1f(R.u.uTex, 0); gl.uniform1f(R.u.uFlat, 1); gl.uniform1f(R.u.uE, 0); gl.uniform4fv(R.u.uC, [0.11, 0.055, 0.05, 1]); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0); gl.cullFace(gl.BACK); }
   if (o.noDepth) gl.depthMask(true); if (o.add) gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); if (o.twoSide) gl.enable(gl.CULL_FACE);
 }
 function h3Proj(R, x, y, z) { const p = M4.xf(R.VP, [x, y, z]); return [(p[0] + 1) / 2 * R.W, (1 - p[1]) / 2 * R.H, p[2]]; }
@@ -90,13 +90,15 @@ function h3Face(R, e, blink, happy) {
     c.translate(64, 60); c.scale(4.4, 4.4); face(c, false, 0, eyeC, sk, blink ? 0.05 : 2.0, 0, happy ? { act: { t0: 1.5 } } : { act: null }); });
 }
 function h3Char(R, e, t, scale) {
-  const a = e.av || AVD, S = scale || 1, sk = h3Col(AV_SKIN[a.skin] || AV_SKIN[2]), hc = h3Col(AV_HAIRC[a.hairC] || AV_HAIRC[0]), tc = h3Col(AV_COL[a.topC] || AV_COL[0]), pc = h3Col(AV_PANTS[a.pants] || AV_PANTS[0]), shc = h3Col(AV_SHOES[a.shoes] || AV_SHOES[0]);
-  const au = h3Col((typeof auraCol === 'function' ? auraCol(e) : '#ffd166') || '#ffd166'), OL = 0.9 * S;
+  let a = e.av || AVD, S = scale || 1, sk = h3Col(AV_SKIN[a.skin] || AV_SKIN[2]), hc = h3Col(AV_HAIRC[a.hairC] || AV_HAIRC[0]), tc = h3Col(AV_COL[a.topC] || AV_COL[0]), pc = h3Col(AV_PANTS[a.pants] || AV_PANTS[0]), shc = h3Col(AV_SHOES[a.shoes] || AV_SHOES[0]);
+  let au = h3Col((typeof auraCol === 'function' ? auraCol(e) : '#ffd166') || '#ffd166'), OL = 0.9 * S;
+  if (e.tint) { const g = h3Col(e.tint); sk = hc = tc = pc = shc = au = g; } // standbeeld
+  const em = e.em && (e.em.perm || t - e.em.t0 < 2.6) ? e.em.k : null, ek = em && !e.em.perm ? t - e.em.t0 : 0; // emotes (v101)
   const want = { down: 0, up: Math.PI, left: -Math.PI / 2, right: Math.PI / 2 }[e.dir || 'down'] || 0;
   if (e._ry == null) e._ry = want; let d = want - e._ry; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; e._ry += d * Math.min(1, 0.25);
-  const ry = e._ry, mv = e.moving ? (e.run ? 1.35 : 1) : 0, ph = e.phase || 0, sit = e.sitK || 0, sw = Math.sin(ph) * (e.run ? 0.9 : 0.6) * mv * (1 - sit), bob = e.moving ? Math.abs(Math.sin(ph)) * 2.2 : Math.sin(t * 2.1 + (e.seed || 0)) * 0.5;
-  const X = e.x, Z = e.y, base = M4.trs(X, (bob - sit * 6) * S, Z, ry, S), P = (x, y, z, rx, sx, sy, sz, rz) => M4.mul(base, M4.trs(x, y, z, 0, sx, sy, sz, rx, rz));
-  h3Shadow(R, X, Z, 14 * S);
+  const ry = e._ry + (em === 'dance' ? Math.sin(t * 9) * 0.7 : em === 'sig' ? ek * 6 * Math.max(0, 1 - ek) : 0), emy = em === 'cheer' ? Math.abs(Math.sin(t * 9)) * 9 : em === 'dance' ? Math.abs(Math.sin(t * 9)) * 3 : em === 'sig' ? Math.max(0, Math.sin(Math.min(1, ek / 0.9) * Math.PI)) * 24 : 0, mv = e.moving ? (e.run ? 1.35 : 1) : 0, ph = e.phase || 0, sit = e.sitK || 0, sw = Math.sin(ph) * (e.run ? 0.9 : 0.6) * mv * (1 - sit), bob = e.moving ? Math.abs(Math.sin(ph)) * 2.2 : Math.sin(t * 2.1 + (e.seed || 0)) * 0.5;
+  const X = e.x, Z = e.y, base = M4.trs(X, (bob - sit * 6 + emy) * S + (e.h3y || 0), Z, ry, S), P = (x, y, z, rx, sx, sy, sz, rz) => M4.mul(base, M4.trs(x, y, z, 0, sx, sy, sz, rx, rz));
+  if (!e.h3y) h3Shadow(R, X, Z, 14 * S);
   const hip = 17, sh = 31;
   // benen (scharnier op de heup)
   [-4, 4].forEach((lx, i) => { const an = sit ? -1.45 : sw * (i ? 1 : -1); const L = M4.mul(P(lx, hip, 0, an, 1, 1, 1), M4.trs(0, -8, 0, 0, 5.2, 16, 5.6)); h3Draw(R, 'cyl', L, pc, { outline: OL * 0.35 }); const F = M4.mul(P(lx, hip, 0, an, 1, 1, 1), M4.trs(0, -16, 2.2, 0, 6, 4, 9)); h3Draw(R, 'box', F, shc, { outline: OL * 0.3 }); });
@@ -106,12 +108,13 @@ function h3Char(R, e, t, scale) {
   h3Draw(R, 'box', P(-4, hip - 4, -6.5, 0.15 + Math.sin(t * 5) * 0.12, 3.2, 10, 1.2), au, {});
   // armen
   const act = e.act && t - e.act.t0 < 0.7 ? (t - e.act.t0) / 0.7 : 0;
-  [-1, 1].forEach(s => { const wave = act && s === 1, an = wave ? -2.6 + Math.sin(act * Math.PI * 4) * 0.35 : -sw * s * 0.8 + (sit ? -0.5 : 0); const A = P(s * 10.5, sh - 1, 0, an, 1, 1, 1, s * 0.18); h3Draw(R, 'cyl', M4.mul(A, M4.trs(0, -6.5, 0, 0, 3.4, 13, 3.6)), tc, { outline: OL * 0.3 }); h3Draw(R, 'sph', M4.mul(A, M4.trs(0, -13.5, 0, 0, 2.8)), sk, { outline: OL * 0.25 }); });
+  [-1, 1].forEach(s => { const wave = act && s === 1; let an = wave ? -2.6 + Math.sin(act * Math.PI * 4) * 0.35 : -sw * s * 0.8 + (sit ? -0.5 : 0);
+    if (em === 'cheer' || em === 'heat') an = -2.7 + Math.sin(t * 14 + s) * 0.2; else if (em === 'dance') an = -1.6 + Math.sin(t * 9 + (s > 0 ? 0 : Math.PI)) * 1.1; else if (em === 'wave' && s === 1) an = -2.6 + Math.sin(t * 12) * 0.4; else if ((em === 'sig' || em === 'pose') && s === 1) an = -3.0; else if (em === 'pose') an = -0.35; const A = P(s * 10.5, sh - 1, 0, an, 1, 1, 1, s * 0.18); h3Draw(R, 'cyl', M4.mul(A, M4.trs(0, -6.5, 0, 0, 3.4, 13, 3.6)), tc, { outline: OL * 0.3 }); h3Draw(R, 'sph', M4.mul(A, M4.trs(0, -13.5, 0, 0, 2.8)), sk, { outline: OL * 0.25 }); });
   // hoofd + gezicht
   const hy = 44; h3Draw(R, 'cyl', P(0, sh + 3, 0, 0, 2.6, 5, 2.6), sk, {});
   h3Draw(R, 'sph', P(0, hy, 0, 0, 11, 11.6, 10.6), sk, { outline: OL * 0.4 });
   const blink = ((t + (e.seed || 0)) % 4.2) < 0.13, happy = !!(e.act && t - e.act.t0 < 1.2);
-  h3Draw(R, 'quad', P(0, hy - 1.5, 10.75, 0, 20, 20, 1), [1, 1, 1, 1], { tex: h3Face(R, e, blink, happy), flat: true });
+  if (!e.tint) h3Draw(R, 'quad', P(0, hy - 1.5, 10.75, 0, 20, 20, 1), [1, 1, 1, 1], { tex: h3Face(R, e, blink, happy), flat: true });
   // haar
   const hs = a.hair || 'kort';
   if (hs !== 'kaal') {
@@ -138,7 +141,7 @@ function w3Ready() {
   try { let cv = $('w3d'); if (!cv) { cv = document.createElement('canvas'); cv.id = 'w3d'; const w2 = $('wCv'); w2.parentNode.insertBefore(cv, w2); } W3.R = h3Init(cv); if (!W3.R) throw new Error('no webgl'); H3.ok = true; $('world').classList.add('w3on'); return true; }
   catch (e) { W3.failed = true; H3.ok = false; try { console.warn('3D uit:', e.message); } catch (x) {} return false; }
 }
-function w3Cam() { const cam = WD.cam, dist = 980 / Math.max(0.9, Math.min(1.6, cam.z)), pitch = 0.86; /* Ricky 01-01: verder uitgezoomd */ return { eye: [cam.x, Math.sin(pitch) * dist, cam.y + Math.cos(pitch) * dist - 10], tgt: [cam.x, 20, cam.y - 30] }; }
+function w3Cam() { const cam = WD.cam, dist = 980 / Math.max(0.9, Math.min(1.6, cam.z)) * WX.zoom, pitch = 0.86, back = Math.cos(pitch) * dist + 20, tz = cam.y - 30; /* Ricky 01-01: verder uitgezoomd · v101: draaien (WX.yaw) en zoomen */ return { eye: [cam.x + Math.sin(WX.yaw) * back, Math.sin(pitch) * dist, tz + Math.cos(WX.yaw) * back], tgt: [cam.x, 20, tz] }; }
 function w3Facade(R, d, top) { // gevel-textuur = de bestaande 2D-gevel, elke 4 sec ververst (ramen leven)
   const key = 'fac3|' + d.id, slot = Math.floor(WD.t / 4); let rec = W3['f_' + d.id];
   if (!rec || rec.slot !== slot) { const c = (rec && rec.c) || document.createElement('canvas'), h = top ? 270 : 200; c.width = 440; c.height = h * 2; const x = c.getContext('2d'); x.setTransform(2, 0, 0, 2, 0, 0); x.clearRect(0, 0, 220, h); x.translate(-(d.x - 110), -(top ? 0 : 820)); try { drawFacade(x, d, top, WD.t); } catch (e) {} rec = { c, slot, t: h3TexFromCanvas(R, c, rec && rec.t) }; W3['f_' + d.id] = rec; }
@@ -147,7 +150,7 @@ function w3Facade(R, d, top) { // gevel-textuur = de bestaande 2D-gevel, elke 4 
 function w3Sign(R, label) { return h3Tex(R, 'sign|' + label, 256, 64, (c) => { c.fillStyle = 'rgba(12,6,10,.88)'; rr(c, 4, 6, 248, 52, 18); c.fill(); c.strokeStyle = '#ff7a2a'; c.lineWidth = 3; c.stroke(); c.font = '900 28px Barlow, system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#ff7a2a'; c.shadowBlur = 10; c.fillStyle = '#ffe3a0'; c.fillText(label, 128, 33); }); }
 function w3Render(W, H) {
   const R = W3.R, S = WD.scene, t = WD.t, cam = w3Cam(), street = S.id === 'street', cas = S.id === 'casino';
-  h3Frame(R, W, H, cam.eye, cam.tgt, 0.78, { bg: street ? h3Col('#140f1c') : cas ? h3Col('#1a070a') : h3Col('#0b1a13'), fog: street ? [0.08, 0.06, 0.13] : cas ? [0.12, 0.03, 0.05] : [0.04, 0.1, 0.07], fogD: 650, amb: street ? [0.92, 0.88, 1.0] : [1, 0.95, 0.92], pl: [WD.P.x, 60, WD.P.y], plc: h3Col((typeof auraCol === 'function' ? auraCol(WD.P) : '#ffd166')).slice(0, 3) });
+  h3Frame(R, W, H, cam.eye, cam.tgt, 0.78, wxEnv({ bg: street ? h3Col('#140f1c') : cas ? h3Col('#1a070a') : h3Col('#0b1a13'), fog: street ? [0.08, 0.06, 0.13] : cas ? [0.12, 0.03, 0.05] : [0.04, 0.1, 0.07], fogD: 650, amb: street ? [0.92, 0.88, 1.0] : [1, 0.95, 0.92], pl: [WD.P.x, 60, WD.P.y], plc: h3Col((typeof auraCol === 'function' ? auraCol(WD.P) : '#ffd166')).slice(0, 3) }, S));
   // vloer = de bestaande 2D-kunstlaag als textuur
   let key = street ? 'street' : 'room' + S.id; if (!ART.cache[key]) { try { const tmp = document.createElement('canvas').getContext('2d'); street ? drawStreet(tmp, S, 0) : drawRoom(tmp, S, 0); } catch (e) {} }
   const L = ART.cache[key]; if (L) { let tx = W3['g_' + key]; if (!tx) tx = W3['g_' + key] = h3TexFromCanvas(R, L); h3Draw(R, 'ground', M4.trs(0, 0, 0, 0, S.w, 1, S.h), [1, 1, 1, 1], { tex: tx, flat: true }); }
@@ -168,9 +171,9 @@ function w3Render(W, H) {
     h3Draw(R, 'cyl', M4.trs(fx, 28, fz, 0, 7, 34, 7), h3Col('#b6b0c2'), { outline: 0.6 }); h3Draw(R, 'cyl', M4.trs(fx, 46, fz, 0, 16, 4, 16), h3Col('#9a94a6'), { outline: 0.5 });
     for (let i = 0; i < 18; i++) { const k = (t * 0.8 + i / 18) % 1, an = i / 18 * Math.PI * 2; h3Bill(R, fx + Math.cos(an) * k * 44, 48 + Math.sin(k * Math.PI) * 38, fz + Math.sin(an) * k * 22, 5, 5, [0.78, 0.92, 1, 1 - k], { tex: glow, add: true, noDepth: true }); }
     // lantaarns
-    [120, 400, 680, 960, 1240].forEach((x0, i) => [330, 728].forEach(z => { const x = x0 + 40, fl = 0.85 + Math.sin(t * 3 + i + z) * 0.08; h3Draw(R, 'cyl', M4.trs(x, 26, z, 0, 2.2, 52, 2.2), h3Col('#16141c'), { outline: 0.4 }); h3Draw(R, 'sph', M4.trs(x, 56, z, 0, 5), h3Col('#ffe6b0'), { emis: 1.2 * fl, flat: true });
+    [120, 400, 680, 960, 1240].forEach((x0, i) => [330, 728].forEach(z => { const x = x0 + 40, fl = (0.85 + Math.sin(t * 3 + i + z) * 0.08) * WX.lampK; h3Draw(R, 'cyl', M4.trs(x, 26, z, 0, 2.2, 52, 2.2), h3Col('#16141c'), { outline: 0.4 }); h3Draw(R, 'sph', M4.trs(x, 56, z, 0, 5), h3Col('#ffe6b0'), { emis: 1.2 * fl, flat: true });
       h3Bill(R, x, 56, z, 46, 46, [1, 0.6, 0.25, 0.35 * fl], { tex: glow, add: true, noDepth: true }); h3Draw(R, 'quad', M4.trs(x, 1, z, 0, 180, 110, 1, -Math.PI / 2), [1, 0.62, 0.3, 0.22 * fl], { tex: glow, add: true, noDepth: true, flat: true }); }));
-  } else {
+  } else if (!wxScene3(R, S, t, glow)) {
     // muren + decor binnen
     h3Draw(R, 'box', M4.trs(S.w / 2, 70, 56, 0, S.w, 140, 112), h3Col(cas ? '#4a0f16' : '#123a2a'), { outline: 0.8 });
     h3Bill(R, S.w / 2, 150, 60, 380, 60, [1, 1, 1, 1], { tex: w3Sign(R, cas ? '🎰 HEATACINO' : '🏟 HEATABIX STADIUM') });
@@ -186,10 +189,11 @@ function w3Render(W, H) {
   // mana-orbs
   WD.orbs.forEach(o => { if (o.off > 0) return; const b = Math.sin(t * 2.5 + o.ph) * 4; h3Draw(R, 'sph', M4.trs(o.x, 18 + b, o.y, 0, 5), h3Col('#7ee0ff'), { emis: 1, flat: true }); h3Bill(R, o.x, 18 + b, o.y, 34, 34, [0.5, 0.88, 1, 0.7], { tex: glow, add: true, noDepth: true }); });
   // poppetjes
-  const ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]); ents.forEach(e => { try { h3Char(R, e, t); } catch (x) {} });
+  const ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]).filter(e => !e.hid); ents.forEach(e => { try { h3Char(R, e, t); } catch (x) {} });
   // deeltjes (magie + elementen) als gloeiende puntjes
   (WD.parts || []).forEach(q => { const k = q.t / q.life; if (q.ring) { h3Draw(R, 'quad', M4.trs(q.x, 1.5, q.y, 0, (q.max || 60) * 2 * k, (q.max || 60) * 1.2 * k, 1, -Math.PI / 2), h3Col(q.col, (1 - k) * 0.7), { tex: glow, add: true, noDepth: true, flat: true }); return; }
     const gy = q.gy != null ? q.gy : q.y + 36, h = Math.max(2, gy - q.y); h3Bill(R, q.x, h, gy, (q.r || 2) * 3.4, (q.r || 2) * 3.4, h3Col(q.col || '#ffd166', 1 - k), { tex: glow, add: true, noDepth: true }); });
+  try { wxExtra(R, S, t, glow); } catch (e) { console.warn('wx', e); }
 }
 function w3Proj(x, y, h) { const p = h3Proj(W3.R, x, h || 0, y); return [p[0], p[1]]; }
 function w3Pick(sx, sy) { const p = h3Ray(W3.R, sx, sy, 0); return [p[0], p[2]]; }

@@ -249,6 +249,7 @@ function wSpell() { // 🔮 Aura Burst: kost 40 mana, puur voor de show
   P.act = { t0: WD.t }; for (let k = 0; k < 40; k++) { const a0 = WD.parts.length; elPart(P, 1.6); const q = WD.parts[a0]; if (q && q.kind !== 'wind') { const an = Math.random() * 7, v = 60 + Math.random() * 120; q.vx = Math.cos(an) * v; q.vy = Math.sin(an) * v - 40; q.life *= 1.4; } else if (q) q.rad *= 2.5; } ring(P.x, P.y - 4, col, 170); ring(P.x, P.y - 4, '#7ee0ff', 120); burst(P.x, P.y - 26, col, 50, 160); burst(P.x, P.y - 26, '#ffffff', 16, 120);
   WD.npcs.forEach(e => { if (Math.hypot(e.x - P.x, e.y - P.y) < 220) { e.act = { t0: WD.t + Math.random() * 0.3 }; faceTo(e, P.x - e.x, P.y - e.y); } });
   wToast({ vuur: '🔥 Fire Burst!', water: '💧 Tidal Burst!', aarde: '🌿 Earth Burst!', lucht: '🌪 Wind Burst!' }[elOf(P)] || '🔮 Aura Burst!');
+  try { wxPower(P, elOf(P)); } catch (e) {}
 }
 
 
@@ -261,8 +262,8 @@ function wNetSend(dt) {
   try { if (!PL.on) return; } catch (e) { return; }
   WD.netT += dt; WD.netBeat += dt; if (WD.netT < 0.25) return; WD.netT = 0;
   const P = WD.P, S = WD.scene; if (!P || !S) return;
-  const w = { s: S.id, x: Math.round(P.x), y: Math.round(P.y), d: P.dir[0], m: P.moving ? 1 : 0, r: P.run ? 1 : 0, k: P.sitTo > 0.5 ? 1 : 0, a: avPack(WD.av), n: P.name };
-  const L = WD.netLast, ch = !L || L.s !== w.s || Math.abs(L.x - w.x) > 3 || Math.abs(L.y - w.y) > 3 || L.d !== w.d || L.m !== w.m || L.k !== w.k;
+  const w = { s: S.id, x: Math.round(P.x), y: Math.round(P.y), d: P.dir[0], m: P.moving ? 1 : 0, r: P.run ? 1 : 0, k: P.sitTo > 0.5 ? 1 : 0, a: avPack(WD.av), n: P.name, f: WX.netF || '' };
+  const L = WD.netLast, ch = !L || L.s !== w.s || Math.abs(L.x - w.x) > 3 || Math.abs(L.y - w.y) > 3 || L.d !== w.d || L.m !== w.m || L.k !== w.k || L.f !== w.f;
   if (!ch && WD.netBeat < 4) return; WD.netBeat = 0; WD.netLast = w; plPush({ w });
 }
 function wNetOff() { try { if (PL.on && WD.netLast) { WD.netLast = null; plPush({ w: null }); } } catch (e) {} }
@@ -271,7 +272,7 @@ function wNetRecv(dt) {
   const S = WD.scene, now = Date.now(), seen = {};
   list.forEach(q => { const w = q.w; if (!w || w.s !== S.id || now - (q.wt || 0) > 15000) return; seen[q.pid] = 1;
     let e = WD.rem[q.pid]; if (!e) { e = WD.rem[q.pid] = mkEnt(q.name, avUnpack(w.a), w.x, w.y); e.remote = true; e.pid = q.pid; burst(w.x, w.y - 20, '#3ddc84', 14, 80); }
-    e.name = q.name; e.av = avUnpack(w.a); e.tx = w.x; e.ty = w.y; e.tdir = { l: 'left', r: 'right', u: 'up', d: 'down' }[w.d] || 'down'; e.run = !!w.r; e.sitTo = w.k ? 1 : 0; });
+    e.name = q.name; e.av = avUnpack(w.a); e.tx = w.x; e.ty = w.y; e.tdir = { l: 'left', r: 'right', u: 'up', d: 'down' }[w.d] || 'down'; e.run = !!w.r; e.sitTo = w.k ? 1 : 0; if (e._f === undefined) e._f = w.f || ''; else if ((w.f || '') !== e._f) { e._f = w.f || ''; if (e._f) try { wxRemoteF(e, e._f); } catch (x) {} } });
   Object.keys(WD.rem).forEach(id => { if (!seen[id]) delete WD.rem[id]; });
   Object.values(WD.rem).forEach(e => { if (e.turnT > 0) e.turnT = Math.max(0, e.turnT - dt); e.sitK += (e.sitTo - e.sitK) * Math.min(1, dt * 7);
     const dx = e.tx - e.x, dy = e.ty - e.y, d = Math.hypot(dx, dy);
@@ -318,6 +319,7 @@ function mkScenes() {
   S.casino = { id: 'casino', name: '🎰 HeataCino', w: 900, h: 700, spawn: { x: 450, y: 620 }, obst: [{ x: 270, y: 230, w: 360, h: 180 }, { x: 0, y: 0, w: 900, h: 110 }, { x: 30, y: 150, w: 70, h: 330 }, { x: 800, y: 150, w: 70, h: 330 }], doors: [{ id: 'out', label: '🚪 Naar buiten', x: 420, y: 668, w: 60, h: 32, to: 'street', from: 'casino' }], tables: [], deco: [] };
   S.casino.tables.push({ id: 'casT', kind: 'casino', x: 270, y: 230, w: 360, h: 180, dealers: [{ x: 400, y: 214 }, { x: 500, y: 214 }], chairs: [
     { x: 250, y: 300, face: 'right' }, { x: 300, y: 432, face: 'up' }, { x: 400, y: 440, face: 'up', mine: true }, { x: 500, y: 440, face: 'up' }, { x: 600, y: 432, face: 'up' }, { x: 650, y: 300, face: 'left' }] });
+  try { wxScenes(S); } catch (e) { console.log('wxScenes', e); }
   return S;
 }
 
@@ -373,7 +375,7 @@ function wLoad(id, at) {
   if (id === 'street') { pool.slice(0, 7).forEach((n, i) => { const e = mkEnt(n, avOf(n), 200 + i * 170, 380 + (i % 3) * 120); e.wander = true; WD.npcs.push(e); }); }
   magicInit(S); WD.doorFree = false;
   const cz = wZoom(); WD.cam = { x: P.x, y: P.y - 40, z: cz }; WD.camT = null;
-  $('wRoom').textContent = S.name; wHint();
+  $('wRoom').textContent = S.name; wHint(); try { wxLoad(id); } catch (e) { console.log('wxLoad', e); }
 }
 function wZoom() { const vw = innerWidth, vh = innerHeight; return Math.max(1.1, Math.min(2.2, Math.min(vw / 620, vh / 560) * 1.3)); }
 function wHint() { const S = WD.scene; $('wHint').textContent = S.id === 'street' ? 'Tik op een gebouw of loop naar de gouden pijl om naar binnen te gaan · 🗺 = snel ergens heen' : (S.id === 'stadium' ? 'Tik op een stoel: je kiest hoe je speelt en gaat aan tafel zitten · pak de blauwe mana-orbs' : 'Tik op een vrije stoel om aan tafel te gaan zitten · pak de blauwe mana-orbs'); }
@@ -384,7 +386,7 @@ function wDraw() {
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const S0 = WD.scene; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = S0.id === 'street' ? '#1d1d22' : S0.id === 'casino' ? '#1a070a' : '#0d1a14'; c.fillRect(0, 0, W, H);
   const S = WD.scene, cam = WD.cam, t = WD.t, is3 = w3Ready();
-  let ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]);
+  let ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]).filter(e => !e.hid);
   if (is3) { c.clearRect(0, 0, W, H); try { w3Render(W, H); } catch (e) { W3.failed = true; $('world').classList.remove('w3on'); try { console.warn('3D fout', e); } catch (x) {} } }
   else {
   c.save(); c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
@@ -410,6 +412,7 @@ function wDraw() {
     c.fillStyle = me ? '#2a1a00' : '#fff'; c.fillText(txt, sx, sy + 1); });
   // deurlabels en stoelmarkering
   S.doors.forEach(d => { const [sx, sy] = toScr(d.x + d.w / 2, d.top === false ? d.y + d.h + 22 : d.y - 18); if (S.id === 'street') return; c.font = '700 12px Barlow, system-ui'; const tw = c.measureText(d.label).width + 14; c.fillStyle = 'rgba(20,10,10,.75)'; rr(c, sx - tw / 2, sy - 9, tw, 18, 9); c.fill(); c.fillStyle = '#ffd166'; c.fillText(d.label, sx, sy + 1); });
+  try { wxOverlay(c, W, H); } catch (e) {}
   if (WD.toast && t - WD.toast.t0 < 2.2) { c.globalAlpha = Math.min(1, (2.2 - (t - WD.toast.t0)) * 2); c.font = '800 15px Barlow, system-ui'; const tw = c.measureText(WD.toast.x).width + 28; c.fillStyle = 'rgba(0,0,0,.8)'; rr(c, W / 2 - tw / 2, H - 120, tw, 34, 17); c.fill(); c.fillStyle = '#ffd166'; c.fillText(WD.toast.x, W / 2, H - 102); c.globalAlpha = 1; }
   if (WD.fade > 0) { c.fillStyle = 'rgba(0,0,0,' + Math.min(1, WD.fade) + ')'; c.fillRect(0, 0, W, H); }
 }
@@ -570,7 +573,7 @@ function wLoop(ts) {
   else stepEnt(P, dt, S);
   WD.npcs.forEach(e => { stepEnt(e, dt, S); if (e.wander && !e.path.length) { e.idleT -= dt; if (e.idleT <= 0) { e.idleT = 2 + Math.random() * 4; for (let k = 0; k < 6; k++) { const x = 60 + Math.random() * (S.w - 120), y = 340 + Math.random() * 380; if (walkable(S, x, y)) { goTo(e, x, y, Math.random() < 0.15); break; } } if (Math.random() < 0.25) e.act = { t0: WD.t }; } }
     if (e.sitK > 0.9 && Math.random() < dt * 0.15) e.act = { t0: WD.t }; });
-  magicStep(dt); wNetSend(dt); wNetRecv(dt);
+  magicStep(dt); try { wxStep(dt); } catch (e) { console.log('wxStep', e); } wNetSend(dt); wNetRecv(dt);
   if (!WD.busy && !P.chair && !P.doorTo && WD.fadeTo == null) { let near = null; for (const d of S.doors) { const tx = d.ex != null ? d.ex : d.x + d.w / 2, ty = d.ey != null ? d.ey : d.y - 6; if (Math.hypot(P.x - tx, P.y - ty) < 28) near = d; }
     if (!near) WD.doorFree = true; else if (WD.doorFree && !P.path.length) { WD.doorFree = false; P.act = { t0: WD.t }; wEnter(near); } }
   // deur in de straat: binnenlopen
@@ -591,6 +594,7 @@ function wTap(ev) {
   const r = $('wCv').getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top, z = WD.cam.z, p3 = (W3.R && !W3.failed && H3.on) ? w3Pick(sx, sy) : null, x = p3 ? p3[0] : (sx - innerWidth / 2) / z + WD.cam.x, y = p3 ? p3[1] : (sy - innerHeight / 2) / z + WD.cam.y;
   const now = performance.now(), dbl = now - WD.tapT < 320; WD.tapT = now; const S = WD.scene, P = WD.P;
   if (P.chair) return;
+  if (wxTap(x, y, sx, sy)) return;
   // stoel?
   for (const T of S.tables) for (const ch of T.chairs) if (Math.hypot(x - ch.x, y - ch.y) < 24) return wSit(T, ch);
   // deur? (ruime tikzone rond elke deur)
@@ -619,7 +623,7 @@ function wGoDoor(id) {
   wToast('🏃 Op weg naar ' + d.label.replace(/^\S+\s/, ''));
 }
 function wEnter(d) {
-  const S = WD.scene;
+  const S = WD.scene; if (wxEnter(d)) return;
   if (d.to === 'street') { const back = WD.scenes.street.doors.find(q => q.id === d.from); return wFade(() => wLoad('street', back ? { x: back.ex, y: back.ey + 10 } : null)); }
   if (d.to === 'casino') return wFade(() => wLoad(d.to));
   if (d.to === 'stadium') return wFade(() => { wLoad('stadium'); setTimeout(wStadMenu, 450); });
@@ -640,7 +644,7 @@ function wSeatBots(T, n) { // zet precies n bots aan de stadiontafel (de rest va
   T.botNames.slice(0, free.length).forEach((nm, i) => { const c = free[i], e = mkEnt(nm, avOf(nm), c.x, c.y); e.dir = c.face; e.sitTo = e.sitK = 1; e.chair = c; c.occ = nm; WD.npcs.push(e); burst(c.x, c.y - 20, '#7ee0ff', 10, 60); });
 }
 function wStadMenu() { // 🏟 in het stadion: het bestaande menu om te kiezen hoe je speelt
-  if (!WD.scene || WD.scene.id !== 'stadium' || WD.inGame) return;
+  if (!WD.scene || (WD.scene.id !== 'stadium' && WD.scene.id !== 'myhome') || WD.inGame) return;
   WD.stadMenu = true; wHide(); $('setup').classList.add('show'); const b = $('sStadBan'); if (b) b.hidden = false; try { $('setup').querySelector('.box').scrollTop = 0; } catch (e) {}
 }
 function wStadGo() { // Start in het stadion: aan tafel gaan zitten, dan begint het potje met jouw keuzes
