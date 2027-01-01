@@ -10812,7 +10812,7 @@ const TREN = [
   [/\bof\b/g, 'or'], [/\bmet\b/g, 'with'], [/\bzonder\b/g, 'without'], [/\bvoor\b/g, 'for'], [/\bvan\b/g, 'ⓞf'], [/\been\b/g, 'a'], [/\ben\b/g, 'and'], [/\bals\b/g, 'if'], [/\bmaar\b/g, 'but'], [/\bnu\b/g, 'now'], [/\bheeft\b/g, 'has'], [/\bzijn\b/g, 'their'], [/\bhij\b/g, 'they'], [/\bje\b/g, 'you'], [/\bjij\b/g, 'you'], [/\bjouw\b/g, 'your'],
   [/\bde\b/g, 'the'], [/\bDe\b/g, 'The'], [/\bhet\b/g, 'the'], [/\bHet\b/g, 'The'], [/\bop\b/g, 'on'], [/\bin de\b/g, 'in the'], [/\bdaarna\b/g, 'then'], [/\bDaarna\b/g, 'Then'], [/\book\b/g, 'also'], [/\bweer\b/g, 'again']
 ];
-function trEN(t) { let s = String(t); for (const [re, to] of TREN) s = s.replace(re, to); return s.replace(/choose a allowed card to choice/g, 'choose an allowed card').replace(/ⓞf/g, 'of').replace(/\ba ([AEIOU])/g, 'an $1'); }
+function trEN(t) { let s = String(t); for (const [re, to] of TREN) s = s.replace(re, to); return s.replace(/choose a allowed card to choice/g, 'choose an allowed card').replace(/may still an? Extra Card take\./g, 'may still take an Extra Card.').replace(/ⓞf/g, 'of').replace(/\ba ([AEIOU])/g, 'an $1'); }
 // ===================== 🎬 TAFEL-ANIMATIES (Ricky 29-12) =====================
 // Alleen beeld: kaarten vliegen naar de stapel en naar je hand, effecten voor Heat, Stop Heat en speciale kaarten,
 // poppetjes aan tafel. Spelregels en kaartfuncties veranderen niet.
