@@ -46,7 +46,7 @@ function fxAvatars(G) { // poppetjes in de stoelen en bij jouw hand
 function fxAfter(G, s) {
   if (!G) return;
   const fresh = FXS.gameT0 !== G.t0; if (fresh) { FXS.gameT0 = G.t0; FXS.topId = null; FXS.hand = null; FXS.counts = null; FXS.heat = 0; const old = document.getElementById('fxMeAv'); if (old) old.remove(); }
-  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {}
+  fxAvatars(G); try { blzBtn(G); } catch (e) {} try { casOnlineTick(G); } catch (e) {} try { casHud(G); } catch (e) {} try { t3Ready(); } catch (e) {}
   const tbl = document.querySelector('.table'); if (tbl) { const h = Math.min(1, (G.heat || 0) / 40); tbl.style.setProperty('--fxh', h.toFixed(2)); tbl.classList.toggle('fxHeat', (G.heat || 0) > 0); tbl.classList.toggle('fxBig', (G.heat || 0) >= 30); }
   const meBox = document.querySelector('.me'); if (meBox) meBox.classList.toggle('fxMyTurn', G.cur === ME && G.winner == null);
   const myT = G.cur === ME && G.winner == null && !(typeof WATCH !== 'undefined' && WATCH.on); if (myT && !FXS.myT && !fresh) fxBuzz(); FXS.myT = myT;
@@ -71,6 +71,7 @@ function fxAfter(G, s) {
   FXS.counts = cnt; FXS.heat = G.heat || 0;
 }
 (function fxInit() {
+  try { const acts = document.querySelector('.wrap>.top .acts'), b = document.createElement('button'); b.id = 'b3d'; const lab = () => b.textContent = '🧊 3D: ' + (H3.on ? 'on' : 'off'); lab(); b.title = '3D on/off'; b.onclick = () => { h3Toggle(!H3.on); lab(); if (H3.on) setTimeout(() => location.reload(), 150); }; acts.insertBefore(b, acts.firstChild); } catch (e) {}
   try { const hd = $('hand'); let cur = null; const off = () => { if (cur) { cur.classList.remove('tilt'); cur = null; } };
     const mv = ev => { const p = ev.touches ? ev.touches[0] : ev, el = document.elementFromPoint(p.clientX, p.clientY), cd = el && el.closest && el.closest('#hand .card'); if (cd !== cur) { off(); cur = cd; if (cd) cd.classList.add('tilt'); } if (!cd) return; const r = cd.getBoundingClientRect(), x = (p.clientX - r.left) / r.width, y = (p.clientY - r.top) / r.height; cd.style.setProperty('--ry', ((x - 0.5) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--rx', ((0.5 - y) * 22).toFixed(1) + 'deg'); cd.style.setProperty('--gx', (x * 100).toFixed(0) + '%'); cd.style.setProperty('--gy', (y * 100).toFixed(0) + '%'); };
     hd.addEventListener('pointermove', ev => { if (ev.pointerType === 'mouse' || ev.buttons) mv(ev); }, { passive: true }); hd.addEventListener('touchmove', mv, { passive: true }); ['pointerleave', 'pointerup', 'touchend', 'touchcancel'].forEach(t => hd.addEventListener(t, off, { passive: true })); } catch (e) {}

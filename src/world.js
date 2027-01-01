@@ -210,7 +210,9 @@ function magicStep(dt) {
 }
 // 🌀 Elemental Aura (v91): elk poppetje heeft een element — vuur, water, aarde of lucht — met eigen deeltjes
 function elPart(e, s) {
-  if (WD.parts.length > 240) return; const el = elOf(e), col = elCol(e), x = e.x + (Math.random() - 0.5) * 26 * s, y = e.y - Math.random() * 44;
+  if (WD.parts.length > 240) return; const n0 = WD.parts.length; try { elPart0(e, s); } finally { for (let k = n0; k < WD.parts.length; k++) if (WD.parts[k].gy == null) WD.parts[k].gy = e.y; }
+}
+function elPart0(e, s) { const el = elOf(e), col = elCol(e), x = e.x + (Math.random() - 0.5) * 26 * s, y = e.y - Math.random() * 44;
   if (el === 'vuur') WD.parts.push({ x, y, vx: (Math.random() - 0.5) * 10, vy: -38 - Math.random() * 30, g: -10, life: 0.7 + Math.random() * 0.6, t: 0, col: Math.random() < 0.4 ? '#ffd166' : col, r: 1.4 + Math.random() * 1.8 * s, kind: 'ember' });
   else if (el === 'water') WD.parts.push({ x, y: e.y - 50 - Math.random() * 10, vx: (Math.random() - 0.5) * 14, vy: 10, g: 140, life: 0.6 + Math.random() * 0.3, t: 0, col, r: 1.6 * s + 0.6, kind: 'drop', fy: e.y });
   else if (el === 'aarde') WD.parts.push({ x, y: e.y - 46, vx: (Math.random() - 0.5) * 30, vy: 6, g: 10, life: 1.6 + Math.random(), t: 0, col: Math.random() < 0.3 ? '#c9e86a' : col, r: 2.2 * s + 0.8, kind: 'leaf', rot: Math.random() * 7, sp: (Math.random() - 0.5) * 6 });
@@ -381,12 +383,15 @@ function wDraw() {
   const cv = $('wCv'), c = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
   const S0 = WD.scene; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = S0.id === 'street' ? '#1d1d22' : S0.id === 'casino' ? '#1a070a' : '#0d1a14'; c.fillRect(0, 0, W, H);
-  const S = WD.scene, cam = WD.cam, t = WD.t;
+  const S = WD.scene, cam = WD.cam, t = WD.t, is3 = w3Ready();
+  let ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]);
+  if (is3) { c.clearRect(0, 0, W, H); try { w3Render(W, H); } catch (e) { W3.failed = true; $('world').classList.remove('w3on'); try { console.warn('3D fout', e); } catch (x) {} } }
+  else {
   c.save(); c.translate(W / 2, H / 2); c.scale(cam.z, cam.z); c.translate(-cam.x, -cam.y);
   if (S.id === 'street') drawStreet(c, S, t); else drawRoom(c, S, t);
   drawMagicBack(c, S, t);
   // diepte-sortering: alles met een y
-  const ents = WD.npcs.concat(Object.values(WD.rem || {}), [WD.P]).slice().sort((a, b) => a.y - b.y);
+  ents = ents.slice().sort((a, b) => a.y - b.y);
   const tables = S.tables;
   const items = ents.map(e => ({ y: e.y, f: () => { drawAura(c, e, t); drawChar(c, e, t); } }));
   tables.forEach(T => items.push({ y: T.y + T.h * 0.55, f: () => drawTable(c, T, t) }));
@@ -395,9 +400,10 @@ function wDraw() {
   if (S.id === 'street') drawStreetFront(c, S, t);
   drawMagicFront(c, S, t);
   c.restore();
+  }
   try { drawAmbient(c, W, H, S, t); } catch (e) {}
   // naambalken (altijd leesbaar, boven alles)
-  const toScr = (x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2];
+  const toScr = is3 ? ((x, y) => w3Proj(x, y + 62, 76)) : ((x, y) => [(x - cam.x) * cam.z + W / 2, (y - cam.y) * cam.z + H / 2]);
   c.textAlign = 'center'; c.textBaseline = 'middle';
   ents.forEach(e => { const [sx, sy] = toScr(e.x, e.y - 62 + (e.sitK || 0) * 9); if (sx < -60 || sx > W + 60 || sy < -30 || sy > H + 30) return; const me = e === WD.P, txt = (e.dealer ? '🎩 ' : e.remote ? '🌐 ' : '') + e.name; c.font = (me ? '800 ' : '700 ') + '13px Barlow, system-ui, sans-serif'; const tw = c.measureText(txt).width + 16;
     c.fillStyle = me ? 'rgba(255,209,102,.95)' : e.remote ? 'rgba(20,110,60,.92)' : e.dealer ? 'rgba(60,40,0,.85)' : 'rgba(0,0,0,.62)'; rr(c, sx - tw / 2, sy - 10, tw, 20, 10); c.fill(); if (!me) { c.strokeStyle = e.dealer ? '#ffd166' : 'rgba(255,255,255,.25)'; c.lineWidth = 1; c.stroke(); }
@@ -582,7 +588,7 @@ function wToast(x) { WD.toast = { x, t0: WD.t }; }
 // ---------- interactie ----------
 function wTap(ev) {
   if (WD.busy || WD.inGame) return;
-  const r = $('wCv').getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top, z = WD.cam.z, x = (sx - innerWidth / 2) / z + WD.cam.x, y = (sy - innerHeight / 2) / z + WD.cam.y;
+  const r = $('wCv').getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top, z = WD.cam.z, p3 = (W3.R && !W3.failed && H3.on) ? w3Pick(sx, sy) : null, x = p3 ? p3[0] : (sx - innerWidth / 2) / z + WD.cam.x, y = p3 ? p3[1] : (sy - innerHeight / 2) / z + WD.cam.y;
   const now = performance.now(), dbl = now - WD.tapT < 320; WD.tapT = now; const S = WD.scene, P = WD.P;
   if (P.chair) return;
   // stoel?
@@ -748,4 +754,4 @@ const AVIMG_ME = { k: null };
     if (!skip) setTimeout(() => { try { if (document.getElementById('tvMenu') && !document.getElementById('tvMenu').hidden) return; wShow(false); } catch (e) { console.log('world', e); } }, 400);
   } catch (e) { console.log('wInit', e); }
 })();
-try { window.__drawChar = drawChar; window.__wSit = wSit; window.__WD = WD; window.__wGo = id => { const d = WD.scene.doors.find(q => q.id === id); if (d) goTo(WD.P, d.ex != null ? d.ex : d.x + d.w / 2, d.ey != null ? d.ey : d.y - 6, true, () => { WD.P.doorTo = d; }); }; } catch (e) {}
+try { window.__drawChar = drawChar; window.__wSit = wSit; window.__w3Proj = (x, y) => (W3.R && H3.on && !W3.failed) ? w3Proj(x, y, 0) : null; window.__WD = WD; window.__wGo = id => { const d = WD.scene.doors.find(q => q.id === id); if (d) goTo(WD.P, d.ex != null ? d.ex : d.x + d.w / 2, d.ey != null ? d.ey : d.y - 6, true, () => { WD.P.doorTo = d; }); }; } catch (e) {}

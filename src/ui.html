@@ -586,6 +586,16 @@ button:active{transform:scale(.94)}
 #wCasPick .cpRow button b{font-size:20px;color:#ffd166}#wCasPick .cpRow button small{font-size:10px;opacity:.85}
 #wCasPick .cpRow button.on{border-color:#ffd166;box-shadow:0 0 14px rgba(255,209,102,.6)}
 #wCasPick .cpRnd,#wCasPick .cpX{width:100%;margin-top:6px;border-radius:12px}
+
+/* 🧊 Heatabix 3D (v96) */
+#w3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#world.w3on #wCv{background:transparent}
+#t3d{position:fixed;z-index:1;pointer-events:none;display:none}
+body.t3on #ring{z-index:2}
+body.t3on .ring::before{opacity:0}
+body.t3on #ring .deck{opacity:0.02}
+body.t3on .pile>.card,body.t3on .pile .topc{opacity:0}
+body.t3on #ring .seat{background:rgba(20,8,12,.72);backdrop-filter:blur(3px)}
 </style>
 </head>
 <body>
@@ -982,6 +992,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>🧊 <b>HEATABIX 3D (v96)</b> — Ricky 01-01: de game is nu 3D, in anime-stijl met omlijning en toon-shading. <b>Wereld:</b> straat, gebouwen met hun gevels, fontein met waterstralen, bomen, lantaarns met licht, stadion en casino — alles in 3D, met een camera die je volgt. Alle poppetjes zijn 3D (hoofd met anime-gezicht dat knippert, haar, kleding, sjerp in je element-kleur, accessoires) en lopen, zwaaien en zitten. <b>Speeltafel:</b> echte 3D-tafel met vilt en houten rand, gloed in de kleur van de toestand (groen/oranje/paars), de stapel kaarten ligt echt op elkaar, de maindecks zijn 3D-stapels, Heat-vonken boven de stapel, en de spelers zitten als 3D-poppetjes aan tafel. Je hand en de knoppen blijven plat, zodat alles goed leesbaar blijft. Eigen 3D-engine, dus geen extra downloads en het werkt offline. Zet 3D uit via ☰ → 🧊 3D als je telefoon het zwaar vindt.</li>
     <li>🎰 <b>HeataCino tot 20 man (v95)</b> — Ricky 31-12: net als normaal speel je in het casino met maximaal 20 man: 2 t/m 18 tafelspelers plus de 2 Dealers. De stoelen schuiven vanzelf in een boog rond de tafel, hoe meer spelers hoe breder.</li>
     <li>🎰 <b>HeataCino: kies met hoeveel spelers (v94)</b> — Ricky 31-12: ga je in het casino aan tafel zitten, dan kies je eerst met hoeveel tafelspelers je speelt: 2 t/m 6 (jij meegeteld), of 🎲 Random. De 2 Dealers komen er altijd bij. Je keuze wordt onthouden. Via het menu kies je het aantal nog steeds bij Other players.</li>
     <li>✨ <b>Reactiekaarten gloeien (v93)</b> — Ricky 31-12: zodra een reactiekaart gebruikt kan worden, licht hij roze op in je hand met ⚡ TAP erboven — net als Shine en Blitz. Tik de kaart en hij reageert meteen: Cancel, Thief, Clone, O.P Destroy en hun upgrades in het reactiemoment, plus Freeze en Shield. Kan één kaart op meerdere manieren reageren, dan kies je. De oude knoppen blijven ook werken.</li>
@@ -4611,7 +4622,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '31 dec v95';
+const HXV = '1 jan v96';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
@@ -5473,6 +5484,7 @@ function makeP2P() {
   return { room, db };
 }
 /*WORLD*/
+/*H3D*/
 /*FX*/
 }
 </script>
