@@ -2,6 +2,7 @@
 // De engine schrijft intern Nederlands (geluiden, banners, tutorial lezen dat), het scherm toont Engels.
 const TREN = [
   // ---- hele zinnen (meest voorkomend eerst) ----
+  [/ABILITY SACRIFICE — (.+?) offert zijn geactiveerde (.+?) op als (Joker|Ace)\. De Ability is weg\./, 'ABILITY SACRIFICE — $1 sacrifices their activated $2 as a $3. The Ability is gone.'],
   // v104 — tweede ronde hele zinnen (gemeten in 140 botpotjes)
   [/^JUMP IN! (.+?) speelt ook (.+?) — de rotatie gaat verder vanaf (.+?)\.$/, 'JUMP IN! $1 also plays $2 — the rotation continues from $3.'],
   [/^JUMP IN! (.+?) speelt ook (.+?) — op zichzelf\.$/, 'JUMP IN! $1 also plays $2 — on themselves.'],

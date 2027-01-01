@@ -527,6 +527,7 @@ var HX = (function () {
   }
   // Opoffering: Ability-, Trap- en Speciale kaarten mogen als Joker of Ace (Speciale Heatkaarten niet) (niet tegen een Sniper; Joker niet tijdens Heat-verbod)
   function offerOpts(c) {
+    if (SPEC[c.k] && SPEC[c.k].ab && !c._abSac) return []; // Ricky 01-01: een Ability offer je pas op als hij geactiveerd voor je ligt — via de knop «Ability Sacrifice»
     if (c.k === 's10as' || RARE.indexOf(c.k) >= 0) return []; // 10 Ace en Rare Cards: niet opofferen
     if ((bCat(c) === 3 && ['resetheat', 'stopheat', 'overheat'].indexOf(c.k) < 0) || G.heaven) return []; // Ricky 14-12: Speciale Heatkaarten kun je niet opofferen — behalve Overheat, Stop Heat en Reset Heat (Shield als Ace is een functie, geen offer) // Ricky 07-12: Reset Heat mag wél opgeofferd worden als Joker of Ace // Heaven State: opofferen mag niet // Ricky 06-12: Speciale Heatkaarten hebben hun eigen regels (ze zijn al Heat) — opofferen mag met Ability-, Trap-, Speciale en Multifunctionele kaarten
     if (G.loop && G.phase !== 'heat') return ['A']; // Loop: geen Heat starten
@@ -3794,6 +3795,9 @@ var HX = (function () {
 
   return {
     styleOf: function (i) { return G ? styleOf(i) : null; }, SPEC: SPEC,
+    // ⚔ Ability Sacrifice (v106, Ricky 01-01): een geactiveerde Ability mag je altijd opofferen als Joker of Ace (als dat op dat moment mag)
+    abSacOpts: function (pi) { if (!G || G.winner != null || G.cur !== pi) return []; var p = P(pi), out = []; p.ab.slice().forEach(function (c) { p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var how = []; try { if (legal(pi, c)) how = offerOpts(c).filter(function (h) { return h === 'JK' || h === 'A'; }); } catch (e) {} delete c._abSac; p.hand.splice(p.hand.indexOf(c), 1); p.ab.push(c); if (how.length) out.push({ id: c.id, k: c.k, n: SPEC[c.k].n, how: how }); }); return out; },
+    abSac: function (pi, abid, how) { if (!G || G.winner != null || (how !== 'JK' && how !== 'A')) return false; var p = P(pi), c = p.ab.find(function (x) { return x.id === abid; }); if (!c) return false; p.ab.splice(p.ab.indexOf(c), 1); p.hand.push(c); c._abSac = true; var ok = false; try { ok = play(pi, c.id, { how: how }); } catch (e) { ok = false; } delete c._abSac; if (!ok) { var hi = p.hand.indexOf(c); if (hi >= 0) { p.hand.splice(hi, 1); p.ab.push(c); } } else say('⚔ ABILITY SACRIFICE — ' + p.name + ' offert zijn geactiveerde ' + SPEC[c.k].n + ' op als ' + (how === 'JK' ? 'Joker' : 'Ace') + '. De Ability is weg.'); hooks.render(); return !!ok; },
     talk: talk, TALK: TALK, casDouble: casDouble, casDblOk: casDblOk,
     abText: AB_TXT, rename: function (i, n) { if (!G || !G.players[i]) return false; n = String(n || '').trim().slice(0, 14); if (!n) return false; var old = G.players[i].name; G.players[i].name = n; if (G.opts.names) G.opts.names[i] = n; say(old + ' heet nu ' + n + '.'); hooks.render(); return true; },
     setEye: function (pi, d) { if (!G || d < 0 || d > 6) return false; G.eye = G.eye || {}; G.eye[pi] = +d; hooks.render(); return true; }, eyeTop: function (pi) { return G ? eyeTop(pi) : null; },

@@ -518,6 +518,7 @@ body.hvmax #hv{box-shadow:inset 0 0 160px 50px rgba(255,30,10,.75);animation-dur
 
 /* 💰 HeataCino-geldbalk (v86) */
 #casHud{position:relative;z-index:5;margin:4px auto 6px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:96vw;pointer-events:none}#casHud span{background:rgba(20,8,10,.92);border:1px solid #c9a227;border-radius:12px;padding:2px 8px;font:800 12px Barlow,system-ui;color:#f5ecd0;box-shadow:0 3px 10px rgba(0,0,0,.5)}#casHud b{color:#ffd166}#casHud .ok{border-color:#3ddc84}#casHud .bad{border-color:#ff5a5a}#casHud .win{border-color:#ffd166;background:rgba(60,40,0,.92)}
+#bAbSac{padding:6px 10px;font-size:13px;border-radius:16px;background:linear-gradient(90deg,#5a1a7a,#b04dff);color:#fff;border:1px solid #e0a8ff;font-weight:900}
 #bDbl{padding:6px 10px;font-size:13px;border-radius:16px;background:linear-gradient(90deg,#7a5a00,#c9a227);color:#2a1a00;border:1px solid #ffd166;font-weight:900}
 /* ⚡ Blitz-knop (v80) */
 #bBlitz{padding:6px 10px;font-size:13px;border-radius:16px;background:#1c2630;color:#9fe8ff;border:1px solid #2f6f8f}#bBlitz.on{background:linear-gradient(90deg,#0077a8,#00b7ff);color:#fff;border-color:#7df9ff;box-shadow:0 0 10px rgba(0,229,255,.5)}#bBlitz.ready{animation:blzF .4s steps(2) infinite}
@@ -691,7 +692,7 @@ setTimeout(done,9000);})();
     <div id="meFrom" hidden></div>
     <div class="hand" id="hand"></div>
     <div class="acts">
-      <button id="bDbl" hidden title="Double Down: double your stake (once per game)">💰 Double Down</button><button id="bBlitz" hidden title="Turn Blitz on or off">⚡ Blitz: off</button><button id="bKnock">Knock 3x · «Last Card»</button>
+      <button id="bAbSac" hidden title="Sacrifice one of your activated Abilities as a Joker or an Ace">⚔ Ability Sacrifice</button><button id="bDbl" hidden title="Double Down: double your stake (once per game)">💰 Double Down</button><button id="bBlitz" hidden title="Turn Blitz on or off">⚡ Blitz: off</button><button id="bKnock">Knock 3x · «Last Card»</button>
       <button id="bCannot">Can’t play</button><button id="bMore" class="hx2more" title="More buttons">⋯</button>
       <button id="bHist" title="Game History on/off — which cards have been played">📜 History</button>
       <button id="bPause" title="Pause: 20 seconds of stillness to read back">⏸ Pause</button>
@@ -1032,6 +1033,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>⚔ <b>Ability Sacrifice-knop (v106)</b> — Ricky 01-01: een Ability offer je pas op als hij al geactiveerd voor je ligt — dan mag het altijd (als het op dat moment kan). Op je beurt verschijnt de knop «⚔ Ability Sacrifice»: kies de Ability en daarna Joker of Ace. De Ability is daarna weg. Een Ability in je hand kun je alleen nog activeren.</li>
     <li>🧠 <b>Meer diepte (v105)</b> — Ricky 01-01: 🎯 geheime missie per potje (tik op het chipje; gehaald = +10 seizoenspunten) · 🧠 elke bot heeft een vaste speelstijl (🔥 Aggressor, 🛡 Careful, 💰 Greedy, 🎭 Bluffer) — na 3 potjes tegen een bot zie je zijn stijl in het spelverloop · 🧮 kaartteller (☰ → Tracker on/off): hoeveel Jokers, Aces, 2's en speciale kaarten deze kaartenronde gespeeld zijn · 🃏 Loadout: kies 3 speciale kaarten uit je verzameling — 1 zit bij de start in je hand, 2 in de maindecks; bots nemen hun eigen 3 mee · 🏆 seizoensranglijst per maand (Spark → Flame → Blaze → Inferno → Meltdown → Heatabix) · ⚔ rivalen: de game onthoudt tegen wie je het vaakst speelt en verliest, met eigen teksten · 📖 Story Mode: na hoofdstuk 4 kies je Stadium Crew of HeataCino Crew — dat verandert je tegenstanders en het einde · 👑 eigen legendes: Exodia-winst, winst met 50+ Heat, 5 winsten op rij of Inferno-rang → jouw gouden standbeeld in de Hall of Legends. Alle punten en drempels zijn voorstel.</li>
     <li>🇬🇧 <b>English part 3b (v104)</b> — two more translation rounds for the game log: measured in 140 bot games (27,700 lines), Dutch left went from 5.2% to 0.1%. Also fixed: Jump In, rotation switch, Ace Sacrifice, Sniper, abilities («I activate …»), Expose, Freeze, Clone+, Heatloop, Poison, Blood, Wall, Dealer wins.</li>
     <li>🇬🇧 <b>English part 3 (v103)</b> — the game log is now shown in English (plays, takes, Heat, Lucky Hand, Can’t play, Jump In, Bound/Free State, Shield, Last Card Defense …). Inside the engine it stays Dutch, so sounds, banners and the tutorial keep working. Rare messages can still contain a Dutch word here and there.</li>
@@ -2110,6 +2112,14 @@ function phaseText(G, my) {
   { const t1 = G.players.findIndex((q, i) => i !== ME && q.hand.length === 1); if (my && t1 >= 0 && !G.heat && G.players[ME].hand.length > 2) return '🛡 SAVE THE TABLE: ' + G.players[t1].name + ' staat op 1 kaart! Stuur Heat of offer een speciale kaart op als Joker/Ace — niet wachten op anderen.'; }
   return my ? 'Speel ' + G.suit + ' of een ' + G.top.r + ' — of pak vrij een Extra Card (Vrijheidsregel: dat mag altijd, ook als je kunt spelen).' : '';
 }
+// ⚔ Ability Sacrifice-knop (v106, Ricky 01-01): kies een geactiveerde Ability en offer hem op als Joker of Ace
+function abSacTap() { const L = HX.abSacOpts(ME); if (!L.length) { try { emoShow('⚔ Ability Sacrifice', 'Not possible right now'); } catch (e) {} return; }
+  const q = []; if (L.length > 1) q.push({ k: 'id', t: '⚔ Ability Sacrifice — which Ability?', o: L.map(x => [String(x.id), x.n]) });
+  q.push({ k: 'how', t: '⚔ Sacrifice as…', o: [['JK', '🃏 Joker'], ['A', '🅰 Ace']] });
+  ask(q, a => { const it = L.length > 1 ? L.find(x => String(x.id) === String(a.id)) : L[0]; if (!it) return; if (it.how.indexOf(a.how) < 0) { try { emoShow('⚔ Ability Sacrifice', (a.how === 'JK' ? 'Joker' : 'Ace') + ' is not allowed right now'); } catch (e) {} return; } if (!HX.abSac(ME, it.id, a.how)) { try { emoShow('⚔ Ability Sacrifice', 'Not possible right now'); } catch (e) {} } render(); }); }
+function abSacBtn() { const G = HX.state(); const bas = $('bAbSac'); if (bas) { let ok = false; try { ok = !!G && !WATCH.on && G.winner == null && NET.mode === 'local' && G.players[ME].ab.length > 0 && HX.abSacOpts(ME).length > 0; } catch (e) {} bas.hidden = !ok; } }
+setInterval(() => { try { abSacBtn(); } catch (e) {} }, 500);
+try { $('bAbSac').onclick = abSacTap; } catch (e) {}
 function showEnd(G) {
   if ($('endBox').dataset.shown === String(G.seqEnd)) return;
   G.seqEnd = G.seqEnd || Date.now(); $('endBox').dataset.shown = String(G.seqEnd);
@@ -4684,7 +4694,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '1 jan v105';
+const HXV = '1 jan v106';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
