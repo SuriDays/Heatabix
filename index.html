@@ -1007,6 +1007,7 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>✨ <b>Ability opofferen in beeld (v99)</b> — Ricky 01-01: tik je op je eigen beurt een ability-kaart aan, dan krijg je nu de keuze: <b>Activeer</b> of <b>Opofferen als Joker / Ace</b> — ook in Slide Mode, gewoon tikken. Buiten je beurt blijft tikken = activeren.</li>
     <li>🔍 <b>Tafel-zoom (v99)</b> — Ricky 01-01: op je telefoon kun je de tafel nu uitzoomen zodat je elke speler ziet. Rechts op het scherm staan − en +, en ⤢ zet de tafel zo dat iedereen past. Knijpen met twee vingers op de tafel werkt ook. Je zoom wordt onthouden. Bij veel spelers zoomt de tafel de eerste keer vanzelf uit.</li>
     <li>🇬🇧 <b>English part 2 (v98)</b> — the rules screen (basic rules, phases, abilities, game modes, reacting, Side Position and Counter Slip Rule), Heataskills, Bixcode, Coaching Rule, Lore, the tutorial and Story Mode are now in English, using the English card names (Thief, Clone, Dig, Gate, Jack …). The outdated line «not in this version yet: Exodia, O.P Awakening…» is gone — those are in the game.</li>
     <li>🇬🇧 <b>A's heet nu Ace (v97)</b> — overal in het spel: opofferen als Ace, Joker Ace, 10 Ace, «Ace — tijd terug».</li>
@@ -1828,7 +1829,7 @@ var HX = (function () {
     var heat = G.phase === 'heat', q = [], fo = funcOk(c, pi), oo = offerOpts(c);
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
-    oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "Ace (opoffering)"]); });
+    oo.forEach(function (x) { how.push([x, x === 'JK' ? (SPEC[c.k].ab ? '🃏 Opofferen als Joker (ability gaat weg)' : 'Joker (opoffering)') : (SPEC[c.k].ab ? '🅰 Opofferen als Ace (ability gaat weg)' : 'Ace (opoffering)')]); });
     if (how.length > 1 || !fo) q.push({ k: 'how', t: SPEC[c.k].n + ' — hoe speel je hem?' + (c.k === 'op' && oo.length ? ' (💡 tip: O.P nooit als A of Joker — de grootste verspilling, amateurzet)' : ''), o: how.map(function (h) { return h[0] === 'func' && SPEC[c.k].ab ? ['func', 'Activeer: ' + SPEC[c.k].n] : h; }) });
     var rest = specQuestions(pi, c, heat);
     if (bk(c.k) === 'cloon' && !heat && fo) { var src = cloneSrc(); rest = src.k ? specQuestions(pi, { r: 'SP', k: src.k, id: c.id }, false) : src.r === 'J' ? [{ k: 'suit', t: 'Cloon als Boer — kies het symbool', o: suitOpts() }] : []; rest.unshift({ k: 'info', t: 'Cloon kopieert: ' + (src.k ? SPEC[src.k].n : src.r === 'JK' ? 'Joker' : src.r), o: [['ok', 'Doorgaan']] }); }
@@ -6423,6 +6424,7 @@ $('hand').onclick = e => {
   if (blz && !HX.legal(ME, c)) return;
   if (help && G.phase !== 'chooseSuit' && !HX.legal(ME, c)) return;
   let qs = HX.legal(ME, c) && G.phase !== 'symbool' ? HX.questions(ME, c) : [];
+  if (SLIDE.abTap && c.r === 'SP' && HX.SPEC[c.k] && HX.SPEC[c.k].ab && HX.state().cur === ME && !HX.state().jump && (HX.questions(ME, c).find(q => q.k === 'how') || { o: [] }).o.some(o => o[0] !== 'func')) { SLIDE.abTap = false; } // Ricky 01-01: op je eigen beurt kies je bij een ability ook «Opofferen als Joker/Ace» — gewoon tikken, geen slide nodig
   if (SLIDE.abTap && c.r === 'SP' && HX.SPEC[c.k] && HX.SPEC[c.k].ab) { SLIDE.abTap = false; qs = qs.map(q => q.k === 'how' ? Object.assign({}, q, { o: q.o.filter(o => o[0] === 'func') }) : q).filter(q => q.k !== 'how' || q.o.length > 1); const hq = HX.questions(ME, c).find(q => q.k === 'how'); if (hq && !hq.o.some(o => o[0] === 'func')) { try { emoShow('🎯', 'Opofferen = sliden (Living Deck)'); } catch (x) {} return; } if (hq) { const go = ans => A.play(ME, c.id, Object.assign({ how: 'func' }, ans)); if (qs.length) ask(qs, go); else go({}); return; } }
   if (qs.length) ask(qs, ans => A.play(ME, c.id, ans)); else A.play(ME, c.id);
 };

@@ -622,7 +622,7 @@ var HX = (function () {
     var heat = G.phase === 'heat', q = [], fo = funcOk(c, pi), oo = offerOpts(c);
     var how = [];
     if (fo) how.push(['func', 'Functie: ' + SPEC[c.k].n]);
-    oo.forEach(function (x) { how.push([x, x === 'JK' ? 'Joker (opoffering)' : "Ace (opoffering)"]); });
+    oo.forEach(function (x) { how.push([x, x === 'JK' ? (SPEC[c.k].ab ? '🃏 Opofferen als Joker (ability gaat weg)' : 'Joker (opoffering)') : (SPEC[c.k].ab ? '🅰 Opofferen als Ace (ability gaat weg)' : 'Ace (opoffering)')]); });
     if (how.length > 1 || !fo) q.push({ k: 'how', t: SPEC[c.k].n + ' — hoe speel je hem?' + (c.k === 'op' && oo.length ? ' (💡 tip: O.P nooit als A of Joker — de grootste verspilling, amateurzet)' : ''), o: how.map(function (h) { return h[0] === 'func' && SPEC[c.k].ab ? ['func', 'Activeer: ' + SPEC[c.k].n] : h; }) });
     var rest = specQuestions(pi, c, heat);
     if (bk(c.k) === 'cloon' && !heat && fo) { var src = cloneSrc(); rest = src.k ? specQuestions(pi, { r: 'SP', k: src.k, id: c.id }, false) : src.r === 'J' ? [{ k: 'suit', t: 'Cloon als Boer — kies het symbool', o: suitOpts() }] : []; rest.unshift({ k: 'info', t: 'Cloon kopieert: ' + (src.k ? SPEC[src.k].n : src.r === 'JK' ? 'Joker' : src.r), o: [['ok', 'Doorgaan']] }); }
