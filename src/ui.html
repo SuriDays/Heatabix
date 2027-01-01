@@ -611,6 +611,14 @@ body.t3on #ring .seat{background:rgba(20,8,12,.72);backdrop-filter:blur(3px)}
 #rzBox button{width:30px;height:30px;font-size:19px!important;border-radius:50%;padding:0;font:900 22px/1 Barlow,system-ui;margin:0}
 #rzBox span{font:800 11px Barlow,system-ui;color:#ffd166}
 #rzBox .fit{font-size:15px}
+
+/* 🔵 gloedbal bij de vorige speler (v100) */
+#ring .orb.prevOrb{width:16px;height:16px;margin:-8px 0 0 -8px;z-index:4;background:radial-gradient(circle,#fff 0 25%,#aeeaff 45%,rgba(60,170,255,.55) 70%,transparent 72%);box-shadow:0 0 12px 5px rgba(120,200,255,.95),0 0 30px 10px rgba(40,120,255,.5);animation:none;opacity:1;transition:left .5s ease,top .5s ease}
+
+/* ✋ verschuifbaar (v100) */
+.hxDrag{outline:2px dashed #ffd166!important;outline-offset:3px;opacity:.92;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6));z-index:9999!important;transition:none!important}
+#fnBan,#ghBox,#meFrom,#emoBar,#rzBox,#casHud,#plInv{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#casHud{pointer-events:auto!important}
 </style>
 </head>
 <body>
@@ -1007,6 +1015,8 @@ setTimeout(done,9000);})();
     <li>🎲 <b>Nieuwe side bets (v88)</b> — side bets gaan nu over de tafel, niet over je eigen winst (zoals bij blackjack). Weg: Win (vóór de Dealers) en Inzet behouden. Nieuw: 🔥 Heat 30+ (×2: ergens loopt een Heat op tot 30+), ⚡ Jump In Storm (×2,5: 3 of meer Jump Ins dit potje), 🌀 Heatloop (×4: de Heat gaat de hele tafel rond). Uitbetalingen zijn voorstel.</li>
     <li>🪙 <b>Kies zelf je inzet (v88)</b> — je inzet staat niet meer vast. Tik op de fiches naast de cirkel om bij te leggen (+100, +500, +1K, +5K), ↺ min zet hem terug. Standaard tafel 100 – 5.000, VIP-tafel 1.000 – 25.000 (voorstel). Je inzet wordt onthouden voor het volgende potje. Ook online.</li>
     <li>🎰 <b>Inzet en side bets apart (v87)</b> — net als bij blackjack: bovenaan ① JOUW INZET in een eigen cirkel (verplicht, hiermee speel je tegen het casino), daaronder ② SIDE BETS (optioneel, winnen of verliezen los van je inzet). Onderaan een optelling: inzet · side bets · fiches daarna. Ook in de geldbalk staan inzet en side bets apart.</li>
+    <li>✋ <b>Alles verschuifbaar (v100)</b> — Ricky 01-01: staat iets in de weg? Houd het even vast (± 0,35 sec) en sleep het waarheen je wilt: de kaart-uitlegbalk bovenaan, het mini-spelverloop, de «→ jou»-balk, de emoji-knop, de zoombalk, de geldbalk en de JOIN-balk. De plek wordt onthouden. Terugzetten: ☰ → ✋ Reset positions.</li>
+    <li>🔵 <b>Tweede gloedbal (v100)</b> — Ricky 01-01: naast de gouden gloedbal bij wie aan de beurt is, staat er nu een kleinere blauwe gloedbal bij degene die daarvoor speelde. Zo zie je altijd waar de rotatie vandaan komt.</li>
     <li>✨ <b>Ability opofferen in beeld (v99)</b> — Ricky 01-01: tik je op je eigen beurt een ability-kaart aan, dan krijg je nu de keuze: <b>Activeer</b> of <b>Opofferen als Joker / Ace</b> — ook in Slide Mode, gewoon tikken. Buiten je beurt blijft tikken = activeren.</li>
     <li>🔍 <b>Tafel-zoom (v99)</b> — Ricky 01-01: op je telefoon kun je de tafel nu uitzoomen zodat je elke speler ziet. Rechts op het scherm staan − en +, en ⤢ zet de tafel zo dat iedereen past. Knijpen met twee vingers op de tafel werkt ook. Je zoom wordt onthouden. Bij veel spelers zoomt de tafel de eerste keer vanzelf uit.</li>
     <li>🇬🇧 <b>English part 2 (v98)</b> — the rules screen (basic rules, phases, abilities, game modes, reacting, Side Position and Counter Slip Rule), Heataskills, Bixcode, Coaching Rule, Lore, the tutorial and Story Mode are now in English, using the English card names (Thief, Clone, Dig, Gate, Jack …). The outdated line «not in this version yet: Exodia, O.P Awakening…» is gone — those are in the game.</li>
@@ -1642,6 +1652,10 @@ function orbTick(G) {
   const ring = $('ring'); if (!ring || !ORB.on) return; const seats = ring.querySelectorAll('.seat'), N = G.players.length; if (!seats[G.cur]) return;
   if (!ORB.el) { ORB.el = document.createElement('div'); ORB.el.className = 'orb'; }
   ring.appendChild(ORB.el); ORB.el.classList.toggle('rev', G.dir < 0); ORB.el.style.display = G.winner != null ? 'none' : '';
+  // Ricky 01-01: tweede gloedbal bij degene die daarvoor speelde — zo volg je de rotatie
+  try { if (!ORB.pel) { ORB.pel = document.createElement('div'); ORB.pel.className = 'orb prevOrb'; ORB.pel.title = 'Speelde hiervoor'; }
+    const pv = G.prevActor != null ? G.prevActor : ORB.prev;
+    if (pv != null && pv !== G.cur && seats[pv] && G.winner == null) { ring.appendChild(ORB.pel); const pa = orbSeatAng(seats[pv]), pp = orbPos(pa.a, pa.r * 0.6); ORB.pel.style.left = pp.l; ORB.pel.style.top = pp.t; ORB.pel.style.display = ''; } else ORB.pel.style.display = 'none'; } catch (e) {}
   if (ORB.prev != null && seats[ORB.prev] && ORB.prev !== G.cur) seats[ORB.prev].classList.add('wasT');
   if (G.winner == null) { const no = document.createElement('i'); no.className = 'nowOrb' + (G.dir < 0 ? ' rev' : ''); no.title = 'Aan de beurt'; seats[G.cur].appendChild(no); }
   const tgt = orbSeatAng(seats[G.cur]), R0 = tgt.r * 0.6;
@@ -4646,7 +4660,7 @@ function hotRender(G) {
 }
 $('psGo').onclick = () => { const G = HX.state(); if (!G) return; ME = G.cur; $('passBox').classList.remove('show'); document.body.classList.remove('hs-hide'); render(); };
 
-const HXV = '1 jan v99';
+const HXV = '1 jan v100';
 // ---------- Automatische updates: zelfde link, altijd de nieuwste versie ----------
 const UPD = { busy: false, shown: false };
 async function updCheck(auto) {
