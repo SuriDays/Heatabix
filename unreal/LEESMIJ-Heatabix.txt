@@ -1,0 +1,29 @@
+HEATABIX IN UNREAL — basis v1
+==============================
+
+Wat zit erin
+- De spelregels uit de testgame (basis): 2 = Heat +2, Joker = Heat +5, Ace = rotatie om,
+  8 = volgende slaat over, 7 / Heer = nog een keer, Boer = kies symbool,
+  Heat verdedigen met 2, Joker, Ace of 8, anders pak je de Heat.
+  Kloppen op 2 kaarten; vergeet je het, dan pak je 2 strafkaarten (voorstel).
+- 3D-speeltafel met spelers rondom, speeldeck, maindeck en Heat-teller.
+- Je hand onderin het scherm: klik op een gouden (speelbare) kaart om hem te spelen.
+- Knoppen: Extra Card / Pass / Take the Heat, Knock, New game.
+- 3 bots: Mopa, Yeto, Vekk.
+- Speciale kaarten, de wereld en de anime-poppetjes komen in de volgende stappen.
+
+Installeren (1x)
+1. Sluit Unreal.
+2. Pak deze zip uit IN je projectmap (de map waar MyProject.uproject staat).
+   Vervang MyProject.uproject als Windows/Mac daarom vraagt.
+3. Nodig om C++ te bouwen:
+   - Windows: Visual Studio 2022 met de onderdelen "Game development with C++"
+     (en "Desktop development with C++").
+   - Mac: Xcode.
+4. Dubbelklik MyProject.uproject. Unreal vraagt: "The following modules are missing
+   or built with a different engine version… Would you like to rebuild them now?"
+   Klik YES. Het bouwen duurt de eerste keer een paar minuten.
+5. Druk op Play (groene knop bovenin). De Heatabix-tafel start vanzelf.
+
+Lukt het bouwen niet? Stuur een screenshot of het foutbericht, of koppel je laptop
+via de Claude desktop-app, dan los ik het zelf op.
